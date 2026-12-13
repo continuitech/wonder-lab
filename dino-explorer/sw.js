@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dino-roar-pwa-v3';
+const CACHE_NAME = 'dino-roar-pwa-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -50,3 +50,4 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+

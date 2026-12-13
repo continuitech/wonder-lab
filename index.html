@@ -369,8 +369,9 @@
       playGentleChime();
       const toast = document.getElementById('soon-toast');
       const text = document.getElementById('soon-toast-text');
-      text.textContent = `${emoji} "${title}" is on the Future Explorers Shelf! Ask your AI helper anytime to build it and add it here.`;
+      text.textContent = `${emoji} "${title}" is on the Future Explorers Shelf! Ask your helper anytime to build it and add it here.`;
       toast.classList.remove('hidden');
+      speakHubElements(['soon-toast-text']);
     }
 
     function setFilter(filterKey) {

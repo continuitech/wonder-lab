@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wonder-lab-prod-v1';
+const CACHE_NAME = 'wonder-lab-prod-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,3 +41,4 @@ self.addEventListener('fetch', (e) => {
     })
   );
 });
+
