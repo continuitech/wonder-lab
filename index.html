@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wonder Lab! Kids Science &amp; Time Explorers Hub</title>
+
+  <!-- Progressive Web App (PWA) Metadata -->
+  <meta name="description" content="Table of Contents launcher for interactive kids science PWAs: Earth Shaker! Tectonic Plates, Dino Roar! Dinosaurs, and future explorers." />
+  <meta name="theme-color" content="#0284c7" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wonder Lab!" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', system-ui, sans-serif;
+      --font-body: 'Nunito', system-ui, sans-serif;
+    }
+
+    html, body {
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: linear-gradient(160deg, #dbeafe 0%, #d1fae5 50%, #fef9c3 100%);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(3px);
+    }
+
+    .app-card {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .app-card:hover {
+      transform: translateY(-4px);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-slow {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+
+    .read-word {
+      display: inline;
+      border-radius: 0.38rem;
+      padding: 0 0.1rem;
+      transition: background-color 0.1s ease, color 0.1s ease, box-shadow 0.1s ease;
+    }
+    .spoken-word-active {
+      background-color: #fde047 !important;
+      color: #0f172a !important;
+      box-shadow: 0 0 0 3px #fde047, 0 2px 8px rgba(250, 204, 21, 0.55);
+      font-weight: 800;
+    }
+    .spoken-word-done {
+      background-color: rgba(254, 240, 138, 0.28);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-3 sm:p-5 text-slate-800">
+
+  <div class="w-full max-w-5xl flex flex-col gap-4 sm:gap-5">
+
+    <!-- =================================================================== -->
+    <!-- HEADER: WONDER LAB HUB & INSTALL PWA                                -->
+    <!-- =================================================================== -->
+    <header class="bg-white/95 backdrop-blur rounded-3xl shadow-md border-2 border-sky-200 px-4 py-3.5 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-emerald-500 to-amber-400 flex items-center justify-center text-2xl sm:text-3xl shadow-md border-2 border-white float-slow" aria-hidden="true">
+          🧭
+        </div>
+        <div>
+          <h1 id="hub-title" class="text-xl sm:text-2xl md:text-3xl font-bold text-sky-950 leading-tight">Wonder Lab!</h1>
+          <p id="hub-subtitle" class="text-xs sm:text-sm font-bold text-emerald-700 leading-tight">Interactive Science &amp; Time Explorers (Ages 4–6+)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-1 bg-sky-50 border-2 border-sky-200 rounded-2xl px-2.5 py-1.5">
+          <span class="text-sm" aria-hidden="true">🎙️</span>
+          <select id="hub-voice-select" onchange="onHubVoiceChange(this.value)" aria-label="Choose Narrator Voice"
+            class="bg-transparent text-xs sm:text-sm font-bold text-sky-900 focus:outline-none max-w-[130px] sm:max-w-[165px] truncate cursor-pointer">
+            <option value="">Auto Best Voice</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-1 bg-amber-50 border-2 border-amber-200 rounded-2xl px-2 py-1.5" title="Reading Speed">
+          <select id="hub-speed-select" onchange="onHubSpeedChange(this.value)" aria-label="Choose Reading Speed"
+            class="bg-transparent text-xs font-extrabold text-amber-950 focus:outline-none cursor-pointer">
+            <option value="0.78">🐢 Slow</option>
+            <option value="0.94" selected>📖 Normal</option>
+            <option value="1.10">🐇 Brisk</option>
+          </select>
+        </div>
+
+        <button id="btn-hub-read" type="button" onclick="readHubWelcome()"
+          class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-300 px-3 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#065f46] whitespace-nowrap">
+          <span id="hub-read-icon">🗣️</span>
+          <span id="hub-read-label">Read Page</span>
+        </button>
+
+        <button id="btn-install-hub" type="button" onclick="promptInstallHub()"
+          class="hidden btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 border-2 border-amber-500 px-3.5 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#b45309] whitespace-nowrap">
+          <span>📲</span>
+          <span>Install Wonder Lab</span>
+        </button>
+
+        <button id="btn-parent-guide" type="button" onclick="toggleParentGuide()" aria-expanded="false"
+          class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#7dd3fc] whitespace-nowrap">
+          <span>➕</span>
+          <span>Add Future Apps</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- COLLAPSIBLE PARENT GUIDE FOR ADDING FUTURE PWAs                     -->
+    <!-- =================================================================== -->
+    <section id="parent-guide" class="hidden bg-slate-900 text-slate-100 rounded-3xl p-4 sm:p-5 border-2 border-sky-400 shadow-lg flex flex-col gap-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-base sm:text-lg text-amber-300">🛠️ How to Add Future Science PWAs to This Hub</h2>
+        <button type="button" onclick="toggleParentGuide()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-xl border border-slate-600">✖ Close</button>
+      </div>
+      <ol class="text-xs sm:text-sm space-y-1.5 text-slate-200 list-decimal list-inside font-semibold">
+        <li>Put each new explorer in its own subfolder (for example, <code class="bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">solar-system/index.html</code>).</li>
+        <li>Open <code class="bg-slate-800 text-amber-300 px-1.5 py-0.5 rounded">toc.html</code> and add one entry to the <code class="bg-slate-800 text-sky-300 px-1.5 py-0.5 rounded">EXPLORER_APPS</code> list at the top of the script (with <code class="bg-slate-800 px-1 rounded">status: "ready"</code> and its <code class="bg-slate-800 px-1 rounded">url</code>).</li>
+        <li>Optional: add the new file path to <code class="bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">CORE_ASSETS</code> in <code class="bg-slate-800 text-amber-300 px-1.5 py-0.5 rounded">toc-sw.js</code> so it also works 100% offline!</li>
+      </ol>
+      <p class="text-[11px] sm:text-xs text-sky-300 font-bold">
+        💡 Note: Your original Tectonic Plates app stays right at <code class="bg-slate-800 px-1 rounded">./index.html</code> so any existing links or bookmarks keep working without interruption!
+      </p>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FILTER BAR & LIVE STATUS BANNER                                     -->
+    <!-- =================================================================== -->
+    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap" role="group" aria-label="Filter Explorers">
+        <button id="filter-all" type="button" onclick="setFilter('all')"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all bg-sky-600 text-white border-sky-700 shadow-sm">
+          ✨ All Explorers
+        </button>
+        <button id="filter-ready" type="button" onclick="setFilter('ready')"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all bg-white hover:bg-emerald-50 text-emerald-900 border-emerald-200">
+          ✅ Ready to Play (<span id="ready-count">3</span>)
+        </button>
+        <button id="filter-soon" type="button" onclick="setFilter('soon')"
+          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all bg-white hover:bg-amber-50 text-amber-900 border-amber-200">
+          🔮 Coming Soon (<span id="soon-count">3</span>)
+        </button>
+      </div>
+
+      <span id="hub-status-pill" class="text-xs font-extrabold text-amber-950 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-full shadow-sm">
+        🏆 0 / 15 Wonder Lab Stickers Earned!
+      </span>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TOAST FEEDBACK FOR "COMING SOON" CARDS                              -->
+    <!-- =================================================================== -->
+    <div id="soon-toast" class="hidden bg-violet-900 text-amber-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold shadow-md border-2 border-violet-400 flex items-center justify-between gap-2">
+      <span id="soon-toast-text">🔮 This explorer is waiting to be built next!</span>
+      <button type="button" onclick="document.getElementById('soon-toast').classList.add('hidden')" class="text-white/80 hover:text-white text-xs font-extrabold">✖</button>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- READY-TO-PLAY EXPLORERS GRID                                        -->
+    <!-- =================================================================== -->
+    <section id="ready-section" class="flex flex-col gap-2.5">
+      <div class="flex items-center gap-2 px-1">
+        <span class="text-xl">🚀</span>
+        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Ready to Explore Now!</h2>
+      </div>
+      <div id="ready-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- FUTURE EXPLORERS (COMING SOON) GRID                                 -->
+    <!-- =================================================================== -->
+    <section id="soon-section" class="flex flex-col gap-2.5 mt-1">
+      <div class="flex items-center justify-between gap-2 px-1 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🔮</span>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-800">Future Explorers Shelf</h2>
+        </div>
+        <span class="text-xs font-bold text-slate-600">Tap an idea to vote for what we build next!</span>
+      </div>
+      <div id="soon-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs font-bold text-slate-600 py-2">
+      🌟 Every Wonder Lab app includes 🐣 4-Year-Old &amp; 🦖 6-Year-Old modes, voice narration, sound effects, and detective missions!
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXPLORER APPS REGISTRY — ADD FUTURE PWAs RIGHT HERE!
+    // =========================================================================
+    const EXPLORER_APPS = [
+      {
+        id: 'earth-shaker',
+        status: 'ready',
+        title: 'Earth Shaker!',
+        subtitle: 'World Tectonic Plates & 250M-Year Drift',
+        emoji: '🌍',
+        url: './earth-shaker/index.html',
+        badge: 'LIVE • ACTIVE APP',
+        badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
+        cardBorder: 'border-sky-300',
+        headerGradient: 'from-sky-500 via-cyan-500 to-emerald-500',
+        btnClass: 'bg-sky-600 hover:bg-sky-500 shadow-[0_4px_0_#0369a1]',
+        description: 'Push, slide, dive, and pull real tectonic plates! Watch 250M-year Pangaea drift, test Quake-Proof Houses, erupt volcanoes, slice Earth’s core, and read along with highlighted words!',
+        highlights: ['🏗️ Quake House Lab', '🌋 Volcano Lab', '🌍 Earth Slice', '🗺️ 250M Drift', '🗣️ Word Highlight']
+      },
+      {
+        id: 'dino-roar',
+        status: 'ready',
+        title: 'Dino Roar!',
+        subtitle: 'Evolution & End of the Dinosaurs',
+        emoji: '🦕',
+        url: './dino-explorer/index.html',
+        badge: 'NEW • INSTALLABLE PWA',
+        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        cardBorder: 'border-emerald-300',
+        headerGradient: 'from-emerald-500 via-teal-500 to-amber-500',
+        btnClass: 'bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_0_#047857]',
+        description: 'Hatch tiny Pangaea dinos, drag dinos & the 66M asteroid, feed & size-compare dinos, brush away rock in the Fossil Dig Pit, evolve your own dino, and sort 66M survivors!',
+        highlights: ['🍽️ Feed & Size Lab', '⛏️ Brush Fossil Pit', '🧬 Evolve-a-Dino', '☄️ 66M Survival Quiz', '🐾 Roar & Tracks']
+      },
+      {
+        id: 'solar-zoom',
+        status: 'ready',
+        title: 'Solar Zoom!',
+        subtitle: 'Planets, Moons & Rocket Explorer',
+        emoji: '🪐',
+        url: './solar-explorer/index.html',
+        badge: 'NEW • INSTALLABLE PWA',
+        badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-300',
+        cardBorder: 'border-indigo-300',
+        headerGradient: 'from-indigo-600 via-violet-600 to-sky-500',
+        btnClass: 'bg-indigo-600 hover:bg-indigo-500 shadow-[0_4px_0_#312e81]',
+        description: 'Watch 8 planets orbit the glowing Sun, launch rockets to Mars & Saturn’s icy rings, leap 6× higher in the Gravity Jump Lab, spin Moon Phases, and spot stars over ★ Lusaka!',
+        highlights: ['🌌 Live Orbits', '🦘 Gravity Jump', '🚀 Rocket Lab', '🌗 Moon Dial', '🕵️ Space Detective']
+      },
+      // --- FUTURE EXPLORERS (change status to 'ready' & add url when built!) ---
+      {
+        id: 'ocean-deep',
+        status: 'soon',
+        title: 'Ocean Deep!',
+        subtitle: 'Coral Reefs to the Midnight Trench',
+        emoji: '🐙',
+        url: null,
+        accent: 'from-cyan-500 to-blue-700',
+        description: 'Dive a yellow submarine from sunny whales down to glowing deep-sea anglerfish and thermal vents!'
+      },
+      {
+        id: 'body-heroes',
+        status: 'soon',
+        title: 'Body Heroes!',
+        subtitle: 'Heart, Lungs, Bones & Brain',
+        emoji: '🫀',
+        url: null,
+        accent: 'from-rose-500 to-pink-600',
+        description: 'Pump red blood cells, inflate bouncy lungs, and zap brain signals in a kid-friendly body lab!'
+      },
+      {
+        id: 'weather-makers',
+        status: 'soon',
+        title: 'Weather Makers!',
+        subtitle: 'Clouds, Rainbows, Lightning & Wind',
+        emoji: '🌈',
+        url: null,
+        accent: 'from-amber-400 to-orange-500',
+        description: 'Heat up the ocean, build thunderclouds, spark lightning, and bend sunlight into giant rainbows!'
+      }
+    ];
+
+    let activeFilter = 'all';
+    let deferredInstallPrompt = null;
+
+    // =========================================================================
+    // 2. PWA SERVICE WORKER & INSTALL BUTTON
+    // =========================================================================
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-hub');
+      if (btn) btn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btn-install-hub');
+      if (btn) btn.classList.add('hidden');
+    });
+
+    function promptInstallHub() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(() => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById('btn-install-hub');
+        if (btn) btn.classList.add('hidden');
+      });
+    }
+
+    // =========================================================================
+    // 3. RENDER CARDS & INTERACTIONS
+    // =========================================================================
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [523.25, 659.25].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.08);
+          gain.gain.setValueAtTime(0.08, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function toggleParentGuide() {
+      const panel = document.getElementById('parent-guide');
+      const btn = document.getElementById('btn-parent-guide');
+      const isHidden = panel.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', String(!isHidden));
+    }
+
+    function onSoonClick(title, emoji) {
+      playGentleChime();
+      const toast = document.getElementById('soon-toast');
+      const text = document.getElementById('soon-toast-text');
+      text.textContent = `${emoji} "${title}" is on the Future Explorers Shelf! Ask your AI helper anytime to build it and add it here.`;
+      toast.classList.remove('hidden');
+    }
+
+    function setFilter(filterKey) {
+      activeFilter = filterKey;
+      const styles = {
+        all: 'bg-sky-600 text-white border-sky-700 shadow-sm',
+        ready: 'bg-emerald-600 text-white border-emerald-700 shadow-sm',
+        soon: 'bg-amber-500 text-white border-amber-600 shadow-sm'
+      };
+      const offStyle = 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200';
+
+      ['all', 'ready', 'soon'].forEach(k => {
+        const btn = document.getElementById(`filter-${k}`);
+        if (btn) {
+          btn.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all ${activeFilter === k ? styles[k] : offStyle}`;
+        }
+      });
+
+      document.getElementById('ready-section').classList.toggle('hidden', filterKey === 'soon');
+      document.getElementById('soon-section').classList.toggle('hidden', filterKey === 'ready');
+    }
+
+    function renderApps() {
+      const readyApps = EXPLORER_APPS.filter(a => a.status === 'ready');
+      const soonApps = EXPLORER_APPS.filter(a => a.status !== 'ready');
+
+      document.getElementById('ready-count').textContent = String(readyApps.length);
+      document.getElementById('soon-count').textContent = String(soonApps.length);
+
+      const readyGrid = document.getElementById('ready-grid');
+      readyGrid.innerHTML = readyApps.map(app => `
+        <article class="app-card bg-white rounded-3xl shadow-md border-2 ${app.cardBorder} overflow-hidden flex flex-col">
+          <div class="bg-gradient-to-r ${app.headerGradient} p-4 sm:p-5 text-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur border-2 border-white/60 flex items-center justify-center text-3xl sm:text-4xl shadow-inner">
+                ${app.emoji}
+              </div>
+              <div>
+                <h3 id="card-title-${app.id}" class="text-xl sm:text-2xl font-bold leading-tight drop-shadow-sm">${app.title}</h3>
+                <p id="card-sub-${app.id}" class="text-xs sm:text-sm font-bold text-white/95 leading-snug">${app.subtitle}</p>
+              </div>
+            </div>
+            <button type="button" onclick="speakHubElements(['card-title-${app.id}', 'card-sub-${app.id}', 'card-desc-${app.id}'])" title="Read to Me"
+              class="btn-3d shrink-0 bg-white/95 hover:bg-amber-200 text-slate-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl shadow flex items-center gap-1">
+              <span>🗣️</span><span>Read</span>
+            </button>
+          </div>
+
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
+            <div class="flex flex-col gap-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${app.badgeClass}">
+                  ${app.badge}
+                </span>
+                <span class="text-[11px] font-extrabold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">🏅 ${getAppStickerCount(app.id)} / 5 Stickers</span>
+              </div>
+
+              <p id="card-desc-${app.id}" class="text-sm text-slate-700 font-semibold leading-snug">
+                ${app.description}
+              </p>
+
+              <div class="flex flex-wrap gap-1.5">
+                ${app.highlights.map(tag => `
+                  <span class="bg-slate-100 text-slate-700 text-[11px] font-extrabold px-2.5 py-1 rounded-xl border border-slate-200">
+                    ${tag}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+
+            <a href="${app.url}"
+              class="btn-3d w-full ${app.btnClass} text-white font-display font-bold text-base sm:text-lg py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-center border-2 border-white/30">
+              <span>▶️</span>
+              <span>Open ${app.title}</span>
+            </a>
+          </div>
+        </article>
+      `).join('');
+
+      const soonGrid = document.getElementById('soon-grid');
+      soonGrid.innerHTML = soonApps.map(app => `
+        <button type="button" onclick="onSoonClick('${app.title.replace(/'/g, "\\'")}', '${app.emoji}')"
+          class="app-card text-left bg-white/85 hover:bg-white rounded-3xl shadow-sm border-2 border-dashed border-slate-300 hover:border-amber-400 p-4 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${app.accent} text-white flex items-center justify-center text-2xl shadow-sm">
+              ${app.emoji}
+            </div>
+            <span class="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">
+              Coming Soon
+            </span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <h3 id="soon-title-${app.id}" class="text-base font-bold text-slate-900 leading-tight">${app.title}</h3>
+              <span role="button" tabindex="0" onclick="event.stopPropagation(); speakHubElements(['soon-title-${app.id}', 'soon-desc-${app.id}']);"
+                class="bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-sky-200">🗣️</span>
+            </div>
+            <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">${app.subtitle}</p>
+            <p id="soon-desc-${app.id}" class="text-xs text-slate-600 font-semibold mt-1.5 leading-snug">${app.description}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function getAppStickerCount(appId) {
+      const keyMap = { 'earth-shaker': 'earthShakerStickers', 'dino-roar': 'dinoRoarStickers', 'solar-zoom': 'solarZoomStickers' };
+      try {
+        const obj = JSON.parse(localStorage.getItem(keyMap[appId] || '') || '{}');
+        return Object.values(obj).filter(Boolean).length;
+      } catch (e) { return 0; }
+    }
+
+    function updateMasterPassportPill() {
+      const total = getAppStickerCount('earth-shaker') + getAppStickerCount('dino-roar') + getAppStickerCount('solar-zoom');
+      const pill = document.getElementById('hub-status-pill');
+      if (pill) pill.textContent = `🏆 ${total} / 15 Wonder Lab Stickers Earned!`;
+    }
+
+    renderApps();
+    updateMasterPassportPill();
+    window.addEventListener('focus', () => { renderApps(); updateMasterPassportPill(); });
+
+    // =========================================================================
+    // 4. SHARED NATURAL VOICE + LIVE WORD-BY-WORD HIGHLIGHT ENGINE
+    // =========================================================================
+    let hubVoices = [];
+    let hubVoiceURI = '';
+    let hubSpeechRate = 0.94;
+    let hubQueueId = 0;
+    let hubSpeaking = false;
+    let hubRestoreList = [];
+    let hubTimers = [];
+    let hubTokSeq = 0;
+
+    try { hubVoiceURI = localStorage.getItem('earthShakerVoiceURI') || ''; } catch (e) {}
+    try {
+      const sr = parseFloat(localStorage.getItem('wonderLabSpeechRate') || '');
+      if (sr >= 0.65 && sr <= 1.3) hubSpeechRate = sr;
+    } catch (e) {}
+    (function syncHubSpeed() {
+      const sel = document.getElementById('hub-speed-select');
+      if (sel) sel.value = hubSpeechRate <= 0.84 ? '0.78' : (hubSpeechRate >= 1.04 ? '1.10' : '0.94');
+    })();
+    function onHubSpeedChange(val) {
+      hubSpeechRate = parseFloat(val) || 0.94;
+      try { localStorage.setItem('wonderLabSpeechRate', String(hubSpeechRate)); } catch (e) {}
+    }
+
+    function scoreHubVoice(v) {
+      const name = v.name || '';
+      const lang = (v.lang || '').replace('_', '-').toLowerCase();
+      if (!lang.startsWith('en')) return -1000;
+      let s = 0;
+      if (/natural|neural|premium|enhanced|wavenet/i.test(name)) s += 120;
+      if (/online/i.test(name) && /microsoft/i.test(name)) s += 45;
+      if (/aria|jenny|ana|ava|emma|sonia|libby|maisie|clara|natasha|michelle|stephanie/i.test(name)) s += 35;
+      if (/google us english/i.test(name)) s += 95;
+      if (/google uk english female/i.test(name)) s += 90;
+      if (/samantha|karen|moira|tessa|serena/i.test(name)) s += 75;
+      if (/\b(david|zira|mark|george|hazel|susan|richard)\b/i.test(name) && !/natural|neural|online/i.test(name)) s -= 60;
+      if (lang === 'en-us' || lang === 'en-gb' || lang === 'en-za' || lang === 'en-au') s += 8;
+      return s;
+    }
+
+    function getRankedHubVoices() {
+      return hubVoices.filter(v => /^en([-_]|$)/i.test(v.lang || '')).sort((a, b) => scoreHubVoice(b) - scoreHubVoice(a));
+    }
+
+    function refreshHubVoices() {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        hubVoices = window.speechSynthesis.getVoices() || [];
+        const sel = document.getElementById('hub-voice-select');
+        if (!sel) return;
+        const ranked = getRankedHubVoices().slice(0, 12);
+        sel.innerHTML = '';
+        const autoOpt = document.createElement('option');
+        autoOpt.value = '';
+        autoOpt.textContent = ranked.length ? `Auto (${ranked[0].name.replace(/^Microsoft\s+/i,'').replace(/\s+Online.*$/i,'')})` : 'Auto Best Voice';
+        sel.appendChild(autoOpt);
+        ranked.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI || v.name;
+          opt.textContent = v.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online\s*\(Natural\)/i, ' (Natural)').replace(/\s*-\s*English.*$/i, '');
+          sel.appendChild(opt);
+        });
+        sel.value = (hubVoiceURI && ranked.some(v => (v.voiceURI || v.name) === hubVoiceURI)) ? hubVoiceURI : '';
+      } catch (e) {}
+    }
+
+    if ('speechSynthesis' in window) {
+      refreshHubVoices();
+      if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', refreshHubVoices);
+      }
+    }
+
+    function onHubVoiceChange(val) {
+      hubVoiceURI = val || '';
+      try { localStorage.setItem('earthShakerVoiceURI', hubVoiceURI); } catch (e) {}
+      speakHubElements(['hub-title', 'hub-subtitle']);
+    }
+
+    function restoreHubHighlights() {
+      hubTimers.forEach(id => clearTimeout(id));
+      hubTimers = [];
+      hubRestoreList.forEach(item => {
+        try {
+          if (item.el && item.el.dataset.readToken === String(item.token)) {
+            item.el.innerHTML = item.originalHTML;
+            delete item.el.dataset.readToken;
+          }
+        } catch (e) {}
+      });
+      hubRestoreList = [];
+    }
+
+    function setHubReadBtn(speaking) {
+      hubSpeaking = speaking;
+      const icon = document.getElementById('hub-read-icon');
+      const label = document.getElementById('hub-read-label');
+      const btn = document.getElementById('btn-hub-read');
+      if (!btn) return;
+      if (speaking) {
+        icon.textContent = '⏹️';
+        label.textContent = 'Stop';
+        btn.className = "btn-3d bg-amber-500 hover:bg-amber-400 text-white border-2 border-amber-200 px-3 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#b45309] whitespace-nowrap";
+      } else {
+        icon.textContent = '🗣️';
+        label.textContent = 'Read Page';
+        btn.className = "btn-3d bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-300 px-3 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#065f46] whitespace-nowrap";
+      }
+    }
+
+    function stopHubSpeaking() {
+      hubQueueId++;
+      restoreHubHighlights();
+      setHubReadBtn(false);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    function cleanHubWord(w) {
+      return String(w || '')
+        .replace(/\p{Extended_Pictographic}|[\u{FE0E}\u{FE0F}\u{200D}★☆●○•]/gu, '')
+        .replace(/\b(\d+)M\b/g, '$1 million')
+        .replace(/\b250M-Year\b/gi, '250 million year')
+        .replace(/\bLusaka\b/gi, 'Loosaka')
+        .replace(/\bLuangwa\b/gi, 'Looangwa')
+        .replace(/&/g, 'and')
+        .replace(/—/g, ',')
+        .trim();
+    }
+
+    function speakHubElements(ids) {
+      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
+      const myId = ++hubQueueId;
+      restoreHubHighlights();
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+
+      const ranked = getRankedHubVoices();
+      const chosen = (hubVoiceURI && ranked.find(v => (v.voiceURI || v.name) === hubVoiceURI)) || ranked[0] || null;
+      const isNatural = chosen ? /natural|neural|online|google|premium|enhanced|samantha/i.test(chosen.name) : false;
+
+      const chunks = [];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.classList.contains('hidden')) return;
+        const orig = el.innerHTML;
+        const text = (el.textContent || '').trim();
+        if (!text) return;
+        const token = ++hubTokSeq;
+        el.dataset.readToken = String(token);
+        hubRestoreList.push({ el, originalHTML: orig, token });
+
+        const parts = text.split(/(\s+)/);
+        const frag = document.createDocumentFragment();
+        let curStr = '';
+        let curMap = [];
+        const flush = () => {
+          if (curStr.trim() && curMap.length) chunks.push({ text: curStr.trim(), map: curMap });
+          curStr = '';
+          curMap = [];
+        };
+
+        parts.forEach(p => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) {
+            frag.appendChild(document.createTextNode(p));
+          } else {
+            const sp = document.createElement('span');
+            sp.className = 'read-word';
+            sp.textContent = p;
+            frag.appendChild(sp);
+            const spoken = cleanHubWord(p);
+            if (spoken) {
+              if (curStr.length) curStr += ' ';
+              const start = curStr.length;
+              curStr += spoken;
+              curMap.push({ span: sp, start, end: curStr.length, len: spoken.length, raw: p });
+            }
+            if (/[.!?]["'”’)]*$/.test(p) && curMap.length) flush();
+          }
+        });
+        flush();
+        el.innerHTML = '';
+        el.appendChild(frag);
+      });
+
+      if (!chunks.length) return;
+      setHubReadBtn(true);
+
+      const hl = (map, activeIdx) => {
+        for (let i = 0; i < map.length; i++) {
+          const sp = map[i].span;
+          sp.classList.toggle('spoken-word-active', i === activeIdx);
+          sp.classList.toggle('spoken-word-done', i < activeIdx);
+        }
+      };
+
+      const runChunk = (idx) => {
+        if (myId !== hubQueueId) return;
+        hubTimers.forEach(id => clearTimeout(id));
+        hubTimers = [];
+        if (idx >= chunks.length) {
+          setHubReadBtn(false);
+          setTimeout(() => { if (myId === hubQueueId) restoreHubHighlights(); }, 350);
+          return;
+        }
+        const ch = chunks[idx];
+        const utt = new SpeechSynthesisUtterance(ch.text);
+        utt.lang = chosen ? chosen.lang : 'en-US';
+        utt.rate = hubSpeechRate;
+        utt.pitch = isNatural ? 1.0 : 1.03;
+        if (chosen) utt.voice = chosen;
+        let boundCount = 0;
+
+        utt.onstart = () => {
+          if (myId !== hubQueueId) return;
+          hl(ch.map, 0);
+          let ms = 0;
+          for (let i = 0; i < ch.map.length; i++) {
+            const item = ch.map[i];
+            const d = Math.max(150, item.len * 65 + (/,|—/.test(item.raw) ? 150 : 50));
+            if (i > 0) {
+              const ti = i;
+              hubTimers.push(setTimeout(() => { if (myId === hubQueueId && boundCount < 2) hl(ch.map, ti); }, ms));
+            }
+            ms += d;
+          }
+        };
+        utt.onboundary = (ev) => {
+          if (myId !== hubQueueId) return;
+          if (ev && typeof ev.charIndex === 'number' && (!ev.name || ev.name === 'word')) {
+            boundCount++;
+            if (boundCount >= 2) { hubTimers.forEach(id => clearTimeout(id)); hubTimers = []; }
+            let m = 0;
+            for (let i = 0; i < ch.map.length; i++) {
+              if (ev.charIndex >= ch.map[i].start) m = i;
+              if (ev.charIndex >= ch.map[i].start && ev.charIndex <= ch.map[i].end) { m = i; break; }
+            }
+            hl(ch.map, m);
+          }
+        };
+        utt.onend = () => { if (myId === hubQueueId) { hl(ch.map, ch.map.length); runChunk(idx + 1); } };
+        utt.onerror = () => { if (myId === hubQueueId) { setHubReadBtn(false); restoreHubHighlights(); } };
+        window.speechSynthesis.speak(utt);
+      };
+      runChunk(0);
+    }
+
+    function readHubWelcome() {
+      if (hubSpeaking) {
+        stopHubSpeaking();
+        return;
+      }
+      const readyIds = EXPLORER_APPS.filter(a => a.status === 'ready').flatMap(a => [`card-title-${a.id}`, `card-desc-${a.id}`]);
+      speakHubElements(['hub-title', 'hub-subtitle', ...readyIds]);
+    }
+  </script>
+</body>
+</html>
+

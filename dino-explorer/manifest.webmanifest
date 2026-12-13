@@ -1,0 +1,20 @@
+{
+  "name": "Dino Roar! Dinosaur Evolution & Time Explorer",
+  "short_name": "Dino Roar!",
+  "description": "Interactive kid-friendly explorer for the 180-million-year evolution of dinosaurs, the 66-million-year Chicxulub asteroid impact, fossil digging, and how feathered dinosaurs became modern birds!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ecfdf5",
+  "theme_color": "#059669",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Wonder Lab! Kids Science & Time Explorers",
+  "short_name": "Wonder Lab!",
+  "description": "Family launcher hub for interactive kids science PWAs — including Earth Shaker! Tectonic Plates, Dino Roar! Dinosaurs, and future explorers.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f0f9ff",
+  "theme_color": "#0284c7",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

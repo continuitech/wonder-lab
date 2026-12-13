@@ -1,0 +1,20 @@
+{
+  "name": "Solar Zoom! Planets, Moons & Rocket Explorer",
+  "short_name": "Solar Zoom!",
+  "description": "Kid-friendly interactive Solar System explorer with orbiting planets, rocket launches, gravity jump lab, moon phases, and Space Detective missions!",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

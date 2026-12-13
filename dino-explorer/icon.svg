@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="55%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#fde68a"/>
+    </linearGradient>
+    <linearGradient id="dino" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <!-- Rounded App Icon Base -->
+  <rect width="512" height="512" rx="112" fill="url(#sky)"/>
+  <!-- Glowing Shooting Asteroid -->
+  <path d="M350 132 L456 58" stroke="#fef08a" stroke-width="18" stroke-linecap="round" opacity="0.85"/>
+  <circle cx="344" cy="136" r="24" fill="#f97316" stroke="#fef08a" stroke-width="8"/>
+  <!-- Ground Hill -->
+  <path d="M0 400 Q256 350 512 405 L512 512 L0 512 Z" fill="#064e3b"/>
+  <!-- Friendly Long-Neck Dinosaur Silhouette -->
+  <path d="M104 416 Q130 392 156 360 L176 210 Q180 154 222 150 L264 150 Q290 152 290 176 Q290 198 262 200 L226 200 L220 302 Q284 294 334 328 Q372 354 378 416 L336 416 L332 378 L294 378 L290 416 L236 416 L234 378 L198 378 L194 416 Z" fill="url(#dino)" stroke="#ffffff" stroke-width="10" stroke-linejoin="round"/>
+  <circle cx="256" cy="172" r="8" fill="#1e293b"/>
+  <!-- Flying Bird Survivor -->
+  <path d="M116 154 Q142 132 164 156 Q186 132 212 154 Q184 148 164 172 Q144 148 116 154 Z" fill="#ffffff"/>
+</svg>
