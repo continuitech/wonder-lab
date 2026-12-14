@@ -28,6 +28,19 @@
       if (!out.settings.voice) out.settings.voice = localStorage.getItem('earthShakerVoiceURI') || '';
       const r = parseFloat(localStorage.getItem('wonderLabSpeechRate') || '');
       if (!(s.settings && s.settings.rate) && r >= 0.6 && r <= 1.3) out.settings.rate = r;
+      // One-time migration of legacy Dino Roar stickers into shared Wonder Lab stickers
+      const oldDino = JSON.parse(localStorage.getItem('dinoRoarStickers') || 'null');
+      if (oldDino && typeof oldDino === 'object') {
+        let migrated = false;
+        Object.keys(oldDino).forEach((k) => {
+          if (oldDino[k] && !out.stickers['dino:' + k]) {
+            out.stickers['dino:' + k] = { t: Date.now(), gold: false };
+            migrated = true;
+          }
+        });
+        localStorage.removeItem('dinoRoarStickers');
+        if (migrated) localStorage.setItem(KEY, JSON.stringify(out));
+      }
     } catch (e) {}
     return out;
   }
@@ -169,6 +182,18 @@
       .replace(/\bMosi-oa-Tunya\b/gi, 'Moh-see oh-ah Toon-yah')
       .replace(/\bArgentinosaurus\b/gi, 'Ar-jen-teen-oh-sore-us')
       .replace(/\bichthyosaur/gi, 'ick-thee-oh-sore')
+      .replace(/\bChicxulub\b/gi, 'Cheek-shoo-loob')
+      .replace(/\bArchaeopteryx\b/gi, 'Ar-kee-op-ter-ix')
+      .replace(/\bEoraptor\b/gi, 'Ee-oh-rap-tor')
+      .replace(/\bGiraffatitan\b/gi, 'Jih-raf-ah-tie-tan')
+      .replace(/\bAnkylosaurus\b/gi, 'An-kigh-loh-sore-us')
+      .replace(/\bPteranodon\b/gi, 'Ter-an-oh-don')
+      .replace(/\bPangaea\b/gi, 'Pan-jee-ah')
+      .replace(/\bLuangwa\b/gi, 'Loo-ang-wah')
+      .replace(/\bTendaguru\b/gi, 'Ten-dah-goo-roo')
+      .replace(/\bIschigualasto\b/gi, 'Ees-chee-gwah-lah-stoh')
+      .replace(/\bK-Pg\b/g, 'K P G')
+      .replace(/\bMYA\b/g, 'million years ago')
       .replace(/\bBC\b/g, 'B.C.')
       .replace(/&/g, 'and')
       .trim();
@@ -354,7 +379,6 @@
   // ---------------------------------------------------------------- stickers
   const LEGACY = [
     { key: 'earthShakerStickers', name: 'Earth Shaker', emoji: '🌍' },
-    { key: 'dinoRoarStickers', name: 'Dino Roar', emoji: '🦕' },
     { key: 'solarZoomStickers', name: 'Solar Zoom', emoji: '🪐' }
   ];
   function legacyCount(key) {
