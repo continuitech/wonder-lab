@@ -188,6 +188,7 @@
       .replace(/\bGiraffatitan\b/gi, 'Jih-raf-ah-tie-tan')
       .replace(/\bAnkylosaurus\b/gi, 'An-kigh-loh-sore-us')
       .replace(/\bPteranodon\b/gi, 'Ter-an-oh-don')
+      .replace(/\bQuetzalcoatlus\b/gi, 'Kwet-zal-koh-at-lus')
       .replace(/\bPangaea\b/gi, 'Pan-jee-ah')
       .replace(/\bLuangwa\b/gi, 'Loo-ang-wah')
       .replace(/\bTendaguru\b/gi, 'Ten-dah-goo-roo')

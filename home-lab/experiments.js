@@ -41,7 +41,7 @@ window.EXPERIMENTS = [
   job4: 'Scoop the baking soda and do the big pour after the countdown.',
   job6: 'Change one thing each time, more soda or more vinegar, and find out which makes the biggest eruption.',
   talk: ['Where did the bubbles come from?', 'What else fizzes?', 'Why should we change only one thing at a time?'],
-  safety: 'Do it on a tray or outside. Vinegar stings eyes: sunglasses make great lab goggles.',
+  safety: 'Do it on a tray or outside. Never put a lid or cork on the cup or bottle. Vinegar stings eyes: sunglasses make great lab goggles.',
   more: 'Build a mountain around the cup with playdough or wet sand.', hero: null
 },
 {
@@ -55,7 +55,7 @@ window.EXPERIMENTS = [
     ['🍇', 'Drop five raisins into each glass.'],
     ['👀', 'Watch the fizzy glass. What are the raisins doing?'],
     ['🔢', 'Count how many times one raisin goes up!'],
-    ['🍝', 'Try a piece of dry pasta too. Does it dance?']
+    ['🍝', 'Try a few short pieces of dry spaghetti too. Do they dance?']
   ],
   why4: 'Bubbles stick to the raisins like tiny balloons and lift them up. At the top the bubbles pop, and down they go!',
   why6: 'Gas bubbles grab onto the wrinkly raisin. Together they are lighter than the water, so they rise. At the top the bubbles pop and the raisin sinks again, round and round.',
@@ -97,15 +97,15 @@ window.EXPERIMENTS = [
     ['🍋', 'Dip the cotton swab in lemon juice.'],
     ['✍️', 'Draw a secret picture or write your name.'],
     ['⏳', 'Let it dry. It disappears!'],
-    ['🧑', 'Grown-up job: warm the paper with a hair dryer.'],
+    ['🧑', 'Grown-up job: warm the paper. A warm iron or a sunny window works best; a hair dryer held close works too.'],
     ['🕵️', 'Look! Your secret message appears!']
   ],
   why4: 'Lemon juice is invisible when it dries. Heat turns it brown, so your secret shows up!',
-  why6: 'Lemon juice has sugar in it. Heat makes the sugar go brown before the paper does, a bit like toast. Real spies used tricks like this.',
+  why6: 'Lemon juice has sugars and acid in it. Heat turns them brown before the plain paper, a bit like toast. Real spies used tricks like this.',
   job4: 'Draw a treasure map or your name. Watch the reveal.',
   job6: 'Write a secret word, or a number code where A is 1 and B is 2, for your brother to solve.',
   talk: ['Why did it turn brown?', 'How else could you send a secret message?'],
-  safety: 'Grown-ups do the heating with a hair dryer. Never use a flame, candle or stove.',
+  safety: 'Grown-ups do all the heating, and the iron stays with the grown-up. Never use a flame, candle or stove, and never leave paper on something hot.',
   more: 'Make a treasure hunt where each invisible clue leads to the next.', hero: null
 },
 {
@@ -122,7 +122,7 @@ window.EXPERIMENTS = [
     ['👀', 'What colours appeared in the empty cups?']
   ],
   why4: 'Water can climb up through tiny holes in the paper. When two colours meet, they mix!',
-  why6: 'Water creeps through the tiny gaps in paper. This is called capillary action. Plants use it to pull water from their roots all the way up to their leaves.',
+  why6: 'Water creeps through the tiny gaps in paper. This is called capillary action. Plants also pull water up through tiny tubes, from their roots all the way up to their leaves.',
   job4: 'Name the colours and guess the mixes: red and yellow make what?',
   job6: 'Draw the cups at the start, after one hour, and the next morning.',
   talk: ['How do plants drink?', 'Would thick paper be faster or slower?'],
@@ -164,7 +164,7 @@ window.EXPERIMENTS = [
     ['🌊', 'How many stones until it spills over?']
   ],
   why4: 'The stones push the water out of the way, so the water climbs up!',
-  why6: 'Two things can\'t be in the same place at once. Each stone pushes away its own size of water. Archimedes used this idea to test a king\'s crown.',
+  why6: 'Two things can\'t be in the same place at once. Each stone pushes away its own size of water. A famous story says Archimedes used this idea to test a king\'s crown.',
   job4: 'Drop the stones in one by one and count out loud.',
   job6: 'Guess how many stones it takes to overflow, then test. Mark each new level with tape.',
   talk: ['What happens to the bath water when you climb in?', 'Does a big stone push the water up more than a small one?'],
@@ -185,7 +185,7 @@ window.EXPERIMENTS = [
     ['🔢', 'Countdown!', { countdown: 3 }],
     ['👆', 'Touch the middle. Whoosh!']
   ],
-  why4: 'Soap breaks the skin on top of the water, and the pepper zooms away. That is how soap chases germs off your hands!',
+  why4: 'Soap breaks the skin on top of the water, and the pepper zooms away. Soap also grabs the dirt and germs on your hands so water can wash them off!',
   why6: 'Water has a stretchy skin on top called surface tension. Soap breaks it in the middle, so the water at the edges pulls the pepper away, like a trampoline snapping back.',
   job4: 'Be the soap finger. Pretend the pepper is germs running away!',
   job6: 'Explain why we wash hands with soap. Test cinnamon or glitter instead of pepper.',
@@ -248,7 +248,7 @@ window.EXPERIMENTS = [
     ['🌱', 'Now try on grass, on carpet and on the floor.'],
     ['🏆', 'Which ground was the bounciest?']
   ],
-  why4: 'Hard ground pushes the ball back up. Soft grass and carpet squish and keep the bounce.',
+  why4: 'Hard ground pushes the ball back up. Soft grass and carpet squish and soak up the bounce.',
   why6: 'When the ball hits hard ground, most of its energy springs it back up. Soft ground soaks up the energy, so the bounce is lower. That is why soccer fields play differently.',
   job4: 'Drop the ball and shout high, or low!',
   job6: 'Do three drops on each ground and remember the best bounce for each.',
@@ -260,10 +260,10 @@ window.EXPERIMENTS = [
   id: 'reaction-ruler', cat: 'move', emoji: '🧤', title: 'Goalkeeper Reflex Test',
   kid: 'Catch a falling ruler as fast as you can, like a goalkeeper!',
   time: '10 min', mess: 1,
-  mats: [['📏', 'A long ruler'], ['🧑', 'A grown-up to drop it']],
-  predict: { q: 'If you practise, will your catches get faster?', choices: [['⚡', 'Yes, faster'], ['🐢', 'No, slower']], answer: 0 },
+  mats: [['📏', 'A metre ruler, or a long paper strip with numbers'], ['🧑', 'A grown-up to drop it']],
+  predict: { q: 'If you practise, will your catches get faster?', choices: [['⚡', 'Yes, faster'], ['🐢', 'No, the same']], answer: null },
   steps: [
-    ['🧑', 'Grown-up job: hold the ruler at the top, hanging down.'],
+    ['🧑', 'Grown-up job: hold the ruler at the top, hanging down, with the 0 end at the bottom.'],
     ['👌', 'Open your finger and thumb around the bottom. Don\'t touch it!'],
     ['👀', 'Watch the ruler very closely.'],
     ['⚡', 'When it drops, pinch it fast!'],
@@ -272,9 +272,9 @@ window.EXPERIMENTS = [
   why4: 'Your eyes see it fall, your brain shouts catch, and your fingers squeeze. That takes a tiny bit of time!',
   why6: 'Your eyes send a message to your brain, and your brain sends a message to your fingers. That trip takes time, called reaction time. Goalkeepers practise to make it faster.',
   job4: 'Be the catcher. Cheer every catch!',
-  job6: 'Do five tries and see if your numbers get smaller. Then try your other hand.',
+  job6: 'Do five tries and see if your numbers change. Then try your other hand.',
   talk: ['Why do goalkeepers need fast reactions?', 'Is your strong hand faster?'],
-  safety: 'Use a plastic or wooden ruler. A paper strip with numbers works too.',
+  safety: 'Use a plastic or wooden ruler, or a paper strip. Small children react more slowly, so a long ruler (a metre) gives them a fair chance to catch it.',
   more: 'Try while someone counts out loud to distract you. Is it harder?', hero: null
 },
 {
@@ -306,7 +306,7 @@ window.EXPERIMENTS = [
   predict: { q: 'The air rushes out of the back. Which way will the balloon go?', choices: [['⏩', 'Forward, the other way'], ['⏪', 'Backward, with the air'], ['🛑', 'Nowhere']], answer: 0 },
   steps: [
     ['🧵', 'Thread the string through the straw.'],
-    ['🪑', 'Tie the string tight between two chairs.'],
+    ['🪑', 'Tie the string tight between two chairs, at waist height.'],
     ['🧑', 'Grown-up job: blow up the balloon and pinch the end.'],
     ['🩹', 'Tape the balloon to the straw.'],
     ['🔢', 'Countdown!', { countdown: 5 }],
@@ -317,7 +317,7 @@ window.EXPERIMENTS = [
   job4: 'Do the countdown and let go.',
   job6: 'Try a long balloon and a round one. Which goes further? Count the steps.',
   talk: ['Why did it go the opposite way?', 'How do real rockets fly in space?'],
-  safety: 'Grown-ups blow up balloons. Burst balloon pieces can choke children under 8: pick them up straight away.',
+  safety: 'Grown-ups blow up balloons. Burst balloon pieces can choke children under 8: pick them up straight away. Check for latex allergy (latex-free balloons exist). Take the string down afterwards.',
   more: 'Tie the string on a slope. Can your rocket fly uphill?', hero: 'apollo'
 },
 {
@@ -338,7 +338,7 @@ window.EXPERIMENTS = [
   job4: 'Build triangles and squares and do the push test.',
   job6: 'Draw a plan first, then build and measure your tower.',
   talk: ['Why did the square wobble?', 'Where can you see triangles on bridges or cranes?'],
-  safety: 'Broken spaghetti can poke. Straws and playdough work well for younger builders.',
+  safety: 'Mini marshmallows can choke young children and are not for eating here: playdough balls work well instead. Broken spaghetti can poke. Check for wheat allergy.',
   more: 'Build a bridge between two chairs that can hold a toy car.', hero: null
 },
 {
@@ -380,7 +380,7 @@ window.EXPERIMENTS = [
   job4: 'Watch the balloon and tell everyone when it starts to grow.',
   job6: 'Swap between the hot and cold bowls three times. Explain what the air is doing.',
   talk: ['Why does a hot-air balloon need a fire?', 'What might happen to a balloon left in a hot car?'],
-  safety: 'Grown-ups handle the hot water. Use hot tap water, never boiling water. Balloon pieces are a choking risk.',
+  safety: 'Grown-ups handle the water: warm enough to feel hot, but a grown-up can keep a hand in it. Never boiling. Balloon pieces are a choking risk; check for latex allergy.',
   more: 'Put the bottle in the freezer for ten minutes first, then into the warm water.', hero: 'montgolfier'
 },
 {
@@ -393,7 +393,7 @@ window.EXPERIMENTS = [
     ['☀️', 'Find a sunny window.'],
     ['🥛', 'Put the glass of water on the windowsill.'],
     ['📄', 'Put white paper on the floor where the light lands.'],
-    ['↔️', 'Move the paper and the glass until you see colours.'],
+    ['↔️', 'Let the glass stick out a little over the edge of the sill. Move the paper until you see colours.'],
     ['🌈', 'Count the colours you can see!']
   ],
   why4: 'Sunlight has all the colours hiding inside it. Water bends the light and spreads the colours out.',
@@ -401,7 +401,7 @@ window.EXPERIMENTS = [
   job4: 'Find the rainbow and name the colours.',
   job6: 'Draw the rainbow with the colours in order. Is red always on the same side?',
   talk: ['Where do real rainbows come from?', 'Why do we see rainbows after rain?'],
-  safety: 'Never look straight at the Sun.',
+  safety: 'Never look straight at the Sun. Water in sunshine can focus light like a magnifying glass: keep the glass away from curtains and paper, and put it away when you finish.',
   more: 'With the Sun behind you, spray a fine mist from a garden hose. Can you make a rainbow outside?', hero: 'newton'
 },
 {
@@ -443,7 +443,7 @@ window.EXPERIMENTS = [
   job4: 'Do the hair rub in front of a mirror. Count the paper bits it picks up.',
   job6: 'Test which rub is strongest: hair, a sweater, or a sock.',
   talk: ['Have you felt a little zap touching a door?', 'Where else is there electricity?'],
-  safety: 'Grown-ups blow up balloons. Burst balloon pieces can choke children under 8: pick them up straight away.',
+  safety: 'Grown-ups blow up balloons. Burst balloon pieces can choke children under 8: pick them up straight away. Check for latex allergy.',
   more: 'Stick the balloon to a wall. How long does it stay up?', hero: null
 },
 {
@@ -464,7 +464,7 @@ window.EXPERIMENTS = [
   job4: 'Water it each morning and draw a picture.',
   job6: 'Measure the shoot each day with a ruler and make a growth chart.',
   talk: ['What does the bean need to grow?', 'What will happen if we turn the jar on its side?'],
-  safety: 'Raw dried beans are not for eating. Wash hands afterwards.',
+  safety: 'Raw dried beans are not for eating, and they can choke toddlers. Wash hands afterwards. Throw the paper away if it goes mouldy.',
   more: 'Grow one bean in a dark cupboard and one by the window. Compare them!', hero: null
 },
 {
@@ -485,7 +485,7 @@ window.EXPERIMENTS = [
   job4: 'Be the spotter and count the legs.',
   job6: 'Try a sunny square and a shady square. Which has more creatures?',
   talk: ['Why might some bugs like the shade?', 'Is a spider an insect?'],
-  safety: 'Look, don\'t touch: some creatures bite or sting. Put back any stone or log you move.',
+  safety: 'Look, don\'t touch: some creatures bite or sting. Grown-ups lift any stone or log (scorpions and snakes can hide underneath) and put it back. Wear closed shoes. Never look at the Sun through a magnifying glass, or leave the glass lying in the sun.',
   more: 'Sit very still for five minutes, like Jane Goodall, and watch one creature. What does it do?', hero: 'hooke'
 },
 {
@@ -506,7 +506,7 @@ window.EXPERIMENTS = [
   job4: 'Press the toys and guess the prints.',
   job6: 'Bury your dried fossils in a sandpit and dig them out with a brush, like a real fossil hunter.',
   talk: ['How do we know what dinosaurs looked like?', 'Can you make a footprint trail in the dough?'],
-  safety: 'Salt dough: 1 cup flour, half a cup of salt, half a cup of water. Not for eating.',
+  safety: 'Salt dough: 1 cup flour, half a cup of salt, half a cup of water. Not for eating, and keep it away from pets (salt is harmful to dogs). Contains wheat.',
   more: 'Make a dinosaur footprint trail. Was the dinosaur walking or running?', hero: 'anning'
 },
 {
@@ -527,7 +527,7 @@ window.EXPERIMENTS = [
   job4: 'Drop the balls and spot the cocoa splash lines.',
   job6: 'Drop from three heights and compare the crater sizes with a ruler.',
   talk: ['Why don\'t craters on the Moon get washed away?', 'What made the splash lines?'],
-  safety: 'Do it outside or on a big sheet. Small balls and marbles are a choking risk. No throwing at people.',
+  safety: 'Do it outside or on a big sheet, and try not to breathe in flour dust. Small balls and marbles are a choking risk. No throwing at people.',
   more: 'Look at the Moon with binoculars tonight. Can you see craters?', hero: 'apollo'
 }
 ];

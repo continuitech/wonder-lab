@@ -29,7 +29,7 @@ window.DINO_DATA = (function () {
       color: '#d97706',
       4: {
         title: 'Crack! The Very First Tiny Dinosaurs!',
-        text: 'Long ago, all the land was one giant island called Pangaea. The very first dinosaurs hatched there! They were fast, two-legged runners about the size of a dog.',
+        text: 'Long ago, all the land was one giant island called Pangaea. Some of the very first dinosaurs lived there! They were fast, two-legged runners about the size of a dog.',
         geo: 'Scientists found fossils of little Eoraptor in Moon Valley in Argentina. It is one of the oldest dinosaurs ever found!'
       },
       6: {
@@ -57,7 +57,7 @@ window.DINO_DATA = (function () {
         title: 'Jurassic Sauropod Titans (150 MYA)',
         term: 'Sauropod Gigantism',
         text: 'Warm Jurassic climates grew huge conifer and tree-fern forests. Sauropods like Giraffatitan and Brachiosaurus evolved hollow air-filled neck bones and pillar legs to reach over 12 metres tall.',
-        geo: 'Fossils in Tanzania closely match Jurassic fossils in North America, showing that Africa and North America had only recently drifted apart.'
+        geo: 'Fossils in Tanzania closely match Jurassic fossils in North America, showing that animals could still travel between these lands.'
       }
     },
     hell_creek: {
@@ -71,14 +71,14 @@ window.DINO_DATA = (function () {
       color: '#059669',
       4: {
         title: 'Roar! T. rex Meets 3-Horned Triceratops!',
-        text: 'In the Cretaceous time, colourful flowers bloomed for the first time! Mighty T. rex had banana-sized teeth, while brave Triceratops had a giant bony shield and 3 sharp horns.',
+        text: 'In the Cretaceous time, the first flowers bloomed! Mighty T. rex had banana-sized teeth, while brave Triceratops had a giant bony shield and 3 sharp horns.',
         geo: 'T. rex and Triceratops lived at the exact same time, just before the big asteroid arrived 66 million years ago!'
       },
       6: {
         title: 'Late Cretaceous Apex Ecosystem (68 to 66 MYA)',
         term: 'Co-Evolution and Defence',
         text: 'As flowering plants spread across the Cretaceous, plant-eaters evolved heavy armour like Triceratops\'s frill and Ankylosaurus\'s tail club to defend against Tyrannosaurus rex\'s bone-crushing bite.',
-        geo: 'Fun timeline fact: T. rex lived closer in time to us today (66 million years ago) than it did to Jurassic Stegosaurus (over 80 million years earlier)!'
+        geo: 'Fun timeline fact: T. rex lived closer in time to us (66 million years) than to Jurassic Stegosaurus (about 85 million years earlier)!'
       }
     },
     spinosaurus: {
@@ -92,13 +92,13 @@ window.DINO_DATA = (function () {
       color: '#0284c7',
       4: {
         title: 'Splash! Spinosaurus the River Giant!',
-        text: 'Long ago, the sandy Sahara Desert in Africa was full of huge rivers! Spinosaurus had a giant sail on its back and a paddle tail to swim and catch giant fish.',
+        text: 'Long ago, the sandy Sahara Desert in Africa was full of huge rivers! Spinosaurus had a giant sail on its back and hunted giant fish in the rivers, maybe swimming with its paddle tail.',
         geo: 'Spinosaurus was even longer than T. rex and had crocodile-like jaws perfect for snapping up slippery river fish!'
       },
       6: {
         title: 'Spinosaurus: Africa\'s Semi-Aquatic Giant (95 MYA)',
         term: 'Adaptive Radiation',
-        text: 'Dinosaurs evolved to live in every habitat. In Cretaceous North Africa\'s Kem Kem rivers, Spinosaurus evolved dense bones, cone-shaped fish-catching teeth, a huge back sail, and a fin-like swimming tail.',
+        text: 'Dinosaurs evolved to live in every habitat. In Cretaceous North Africa\'s Kem Kem rivers, Spinosaurus had dense bones, cone-shaped fish-catching teeth, a huge back sail and a fin-like tail; scientists still debate how well it swam.',
         geo: 'Because continents had drifted apart by 95 million years ago, Africa, South America, Asia, and North America each evolved their own unique giant dinosaurs.'
       }
     },
@@ -141,7 +141,7 @@ window.DINO_DATA = (function () {
         title: 'Feathered Theropods and the Origin of Birds!',
         term: 'Avian Dinosaurs (Theropoda)',
         text: 'Fine volcanic ash in Liaoning, China preserved exquisite feathers on dinosaurs like Sinosauropteryx and Microraptor. Feathers first evolved for warmth and bright colours before hollow-boned theropods glided and flew.',
-        geo: 'When the 66 million year asteroid struck, small beaked birds survived by eating buried seeds and insects, giving rise to over 10,000 living bird species today!'
+        geo: 'When the 66 million year asteroid struck, scientists think small beaked birds survived by eating buried seeds and insects, giving rise to over 10,000 living bird species today!'
       }
     },
     lusaka: {
@@ -156,12 +156,12 @@ window.DINO_DATA = (function () {
       4: {
         title: 'Zambia! Ancient Pangaea Fossils and Living Eagle Dinos!',
         text: 'In Zambia\'s Luangwa Valley, rocks hold super-old fossils from right when the first dinosaurs began on Pangaea! And right above Lusaka today, the African Fish Eagle is a real living dinosaur.',
-        geo: 'Rewind the Time Machine to 245 million years ago and watch the Lusaka star! Back then, Zambia sat right in the middle of Pangaea next to South America and India.'
+        geo: 'Rewind the Time Machine to 245 million years ago and watch the Lusaka star! Back then, Zambia was part of the southern half of Pangaea, joined to South America.'
       },
       6: {
         title: 'Zambia\'s Luangwa Fossils and Living Avian Dinosaurs!',
-        term: 'Karoo Basin and Living Theropods',
-        text: 'Zambia\'s Luangwa and Zambezi valleys preserve famous Triassic Karoo rock layers with early dinosaur cousins from around 240 million years ago, plus Cretaceous sauropod fossils.',
+        term: 'Karoo Supergroup and Living Theropods',
+        text: 'Zambia\'s Luangwa and Zambezi valleys preserve ancient Permian and Triassic rock layers with early reptiles and relatives of the first dinosaurs, from around 245 million years ago.',
         geo: 'Today, every bird soaring over Lusaka, including Zambia\'s national bird the African Fish Eagle, is a direct descendant of feathered theropod dinosaurs!'
       }
     }
@@ -171,14 +171,14 @@ window.DINO_DATA = (function () {
     emoji: '🦕',
     place: '📍 7 World Fossil Sites',
     4: {
-      title: 'The Amazing 180-Million-Year Dino Story!',
+      title: 'The Amazing 165-Million-Year Dino Story!',
       text: 'Dinosaurs started tiny on giant Pangaea, grew taller than houses, met a huge space asteroid, and their feathered cousins still fly outside your window today!',
       geo: 'Tap one of the 4 big story buttons below, drag the glowing asteroid down from the sky, or tap the rocks underground to dig fossils!'
     },
     6: {
       title: 'Evolution and Extinction of the Dinosaurs!',
-      term: 'Mesozoic Era (245 to 66 MYA)',
-      text: 'For nearly 180 million years across the Triassic, Jurassic, and Cretaceous periods, dinosaurs evolved into giants, armoured tanks, river swimmers, and feathered flyers until the 66 MYA Chicxulub asteroid reshaped life on Earth.',
+      term: 'Mesozoic Era (252 to 66 MYA)',
+      text: 'For about 165 million years across the Triassic, Jurassic, and Cretaceous periods, dinosaurs evolved into giants, armoured tanks, river swimmers, and feathered flyers until the 66 MYA Chicxulub asteroid reshaped life on Earth.',
       geo: 'Watch each animated chapter, drag the asteroid or dinosaurs on stage, and excavate buried fossils in the underground rock strata!'
     }
   };
@@ -187,12 +187,12 @@ window.DINO_DATA = (function () {
     triassic: {
       emoji: '🦎',
       4: {
-        title: 'Triassic (245 to 200M): First Tiny Dinosaurs!',
+        title: 'Triassic (252 to 201M): First Tiny Dinosaurs!',
         text: 'All the continents were glued together into one giant super-island called Pangaea! The very first dinosaurs were small, quick runners the size of dogs.',
-        geo: 'Watch the Lusaka star in the middle of Pangaea. Ancient reptiles and early dino cousins lived in Zambia\'s Luangwa Valley right at this time!'
+        geo: 'Watch the Lusaka star in the southern half of Pangaea. Ancient reptiles and early dino cousins lived in Zambia\'s Luangwa Valley right at this time!'
       },
       6: {
-        title: 'Triassic Period (245 to 201 MYA): Dawn on Pangaea',
+        title: 'Triassic Period (252 to 201 MYA): Dawn on Pangaea',
         term: 'Triassic Radiation',
         text: 'On warm, dry supercontinent Pangaea, early two-legged dinosaurs like Eoraptor evolved upright legs and fast bodies, letting them spread across the whole supercontinent.',
         geo: 'At the end of the Triassic around 201 million years ago, huge volcanic eruptions cracked Pangaea open and cleared space for dinosaurs to become giants.'
@@ -203,7 +203,7 @@ window.DINO_DATA = (function () {
       4: {
         title: 'Jurassic (200 to 145M): Giant Long-Necks Rule!',
         text: 'Pangaea cracked apart and warm rain grew giant fern jungles! Long-neck dinosaurs like Brachiosaurus and Giraffatitan grew taller than a 4-storey building.',
-        geo: 'Spiky Stegosaurus and the very first feathered bird-like dinosaur, Archaeopteryx, also lived during the Jurassic!'
+        geo: 'Spiky Stegosaurus and one of the first birds, Archaeopteryx, with feathers and wings, also lived during the Jurassic!'
       },
       6: {
         title: 'Jurassic Period (201 to 145 MYA): Age of Giants',
@@ -215,14 +215,14 @@ window.DINO_DATA = (function () {
     cretaceous: {
       emoji: '🦖',
       4: {
-        title: 'Cretaceous (145 to 67M): T. rex, Horns and Flowers!',
-        text: 'Earth\'s continents drifted apart, colourful flowers bloomed for the first time, and superstars like T. rex, Triceratops, and swimming Spinosaurus roamed the world!',
+        title: 'Cretaceous (145 to 66M): T. rex, Horns and Flowers!',
+        text: 'Earth\'s continents drifted apart, the first flowers bloomed, and superstars like T. rex, Triceratops, and river-hunting Spinosaurus roamed the world!',
         geo: 'Every continent grew its own special dinosaur family because wide oceans separated them.'
       },
       6: {
         title: 'Cretaceous Period (145 to 66 MYA): Peak Diversity',
         term: 'Flowering Plants and Apex Predators',
-        text: 'Flowering plants and pollinating insects transformed forests. Dinosaurs reached peak variety, from North America\'s T. rex and Triceratops to Africa\'s Spinosaurus and China\'s feathered raptors.',
+        text: 'Flowering plants and pollinating insects transformed forests. Dinosaurs were very varied, from North America\'s T. rex and Triceratops to Africa\'s Spinosaurus and China\'s feathered raptors.',
         geo: 'Get ready! Just ahead at 66 million years ago, a 10-kilometre space rock is heading straight for Mexico!'
       }
     },
@@ -248,7 +248,7 @@ window.DINO_DATA = (function () {
         geo: 'Look on the map as India zooms into Asia and the continents settle into today\'s shapes!'
       },
       6: {
-        title: 'Cenozoic Era (65 to 0 MYA): Age of Mammals and Birds',
+        title: 'Cenozoic Era (66 to 0 MYA): Age of Mammals and Birds',
         term: 'Adaptive Recovery',
         text: 'With giant dinosaurs gone, surviving mammals rapidly evolved into whales, bats, primates, and savanna wildlife, while surviving avian dinosaurs branched into over 10,000 modern bird species.',
         geo: 'Today, paleontologists dig into Mesozoic rock layers on every continent, even Antarctica, to read the fossil story of dinosaurs!'
@@ -271,7 +271,7 @@ window.DINO_DATA = (function () {
     },
     cretaceous: {
       4: [
-        'Step 1 (100M): Colourful flowers bloom for the very first time in Cretaceous forests!',
+        'Step 1 (125M): The first flowers bloom in Cretaceous forests!',
         'Step 2 (68M): Stomp, roar! Giant T. rex shows off its banana-sized teeth!',
         'Step 3: Brave shield! Triceratops lowers its 3 sharp horns to stay safe!'
       ],
@@ -297,7 +297,7 @@ window.DINO_DATA = (function () {
     },
     birds: {
       4: [
-        'Step 1 (160M): Surprise! Small dinosaurs grow cozy, colourful feathers to stay warm!',
+        'Step 1 (160M): Surprise! Small dinosaurs have cozy feathers to stay warm and show off!',
         'Step 2 (150M): Flap, flap! Feathered arms stretch into wings so Archaeopteryx can glide!',
         'Step 3 (Today!): Dinosaurs never totally vanished. Eagles and birds are living dinosaurs!'
       ],
@@ -410,9 +410,9 @@ window.DINO_DATA = (function () {
       id: 'giraffatitan', emoji: '🦕', name: 'Giraffatitan', era: 'Late Jurassic, Tanzania (150M)',
       diet: ['ferns'], heightM: 12.0, lengthM: 22.0,
       clue4: 'Clue: Super-long neck that reaches the highest tree-ferns!',
-      clue6: 'High-browser herbivore: Peg-shaped teeth for stripping treetop conifers and ferns!',
+      clue6: 'High-browser herbivore: Chisel-shaped teeth for stripping treetop conifers and ferns!',
       yum4: 'Munch! Giraffatitan stretches way up high to strip leafy ferns!',
-      yum6: 'Sauropod herbivore! It swallowed tough ferns whole and ground them with stomach stones called gastroliths.',
+      yum6: 'Sauropod herbivore! It stripped leaves with its chisel-shaped teeth and swallowed them without chewing much.',
       yuck4: 'Surprise! Long-necks were gentle plant-eaters. Try tall green ferns!',
       yuck6: 'Surprise! Jurassic sauropods lived before flowers existed and only ate leafy plants. Try ferns!',
       size4: 'Whoa! Giraffatitan was taller than a 4-storey building, about 11 kids stacked up!',
@@ -427,20 +427,20 @@ window.DINO_DATA = (function () {
       yum6: 'Herbivore match! Triceratops used its shearing beak and rows of teeth to slice tough plants.',
       yuck4: 'Surprise! Even with 3 big horns, Triceratops only eats plants!',
       yuck6: 'Surprise! Triceratops was a plant-eater. Its horns were for defence against T. rex, not hunting!',
-      size4: 'Triceratops was as long as a school bus and heavier than a big truck!',
+      size4: 'Triceratops was almost as long as a school bus and heavier than a big truck!',
       size6: 'At 9 metres long and 3 metres tall, Triceratops had one of the largest skulls of any land animal!'
     },
     {
       id: 'spinosaurus', emoji: '🐊', name: 'Spinosaurus', era: 'Cretaceous, Sahara Rivers (95M)',
       diet: ['fish', 'meat'], heightM: 4.5, lengthM: 14.0,
       clue4: 'Clue: Long crocodile snout built for snapping slippery river fish!',
-      clue6: 'Piscivore: Cone-shaped interlocking teeth and paddle tail for river hunting!',
+      clue6: 'Piscivore: Cone-shaped interlocking teeth for catching river fish!',
       yum4: 'Splash and chomp! Spinosaurus dives in African rivers to catch giant fish!',
       yum6: 'Piscivore match! Spinosaurus had cone-shaped teeth ideal for gripping giant Cretaceous sawfish.',
       yuck4: 'Surprise! Spinosaurus loves splashing in rivers for fish!',
       yuck6: 'Surprise! Try river fish! Spinosaurus was adapted to North Africa\'s ancient Kem Kem rivers.',
       size4: 'Spinosaurus was even longer than T. rex, 14 metres from snout to paddle tail!',
-      size6: 'With a 2-metre back sail and swimming tail, Spinosaurus is the longest known theropod dinosaur!'
+      size6: 'With a sail taller than a grown-up and a long paddle tail, Spinosaurus is one of the longest meat-eating dinosaurs ever found!'
     },
     {
       id: 'eoraptor', emoji: '🦎', name: 'Eoraptor', era: 'Late Triassic, Pangaea (231M)',
@@ -473,7 +473,7 @@ window.DINO_DATA = (function () {
       id: 'trex_skull', name: 'T. rex Skull', emoji: '🦖', location: 'Montana Sandstone (68M)',
       rockColor: '#92400e', strataColor: '#78350f',
       fact4: 'Giant T. rex skull with banana-sized teeth!',
-      fact6: 'Late Cretaceous Tyrannosaurus skull, found just below the 66M K-Pg iridium layer!',
+      fact6: 'Late Cretaceous Tyrannosaurus skull, found in rocks from just before the asteroid struck!',
       svg: '<svg viewBox="0 0 220 130" class="dig-svg"><path d="M26,48 Q45,16 112,20 L186,34 Q198,42 192,58 L142,64 L132,54 L118,64 L90,56 L78,74 L178,78 Q182,92 162,98 L68,96 Q36,92 26,48 Z" fill="#fef3c7" stroke="#d97706" stroke-width="3.5" stroke-linejoin="round"/><circle cx="88" cy="40" r="13" fill="#451a03"/><ellipse cx="144" cy="43" rx="14" ry="8" fill="#451a03"/><polygon points="116,64 121,76 127,64 134,77 140,63 148,76 154,62 162,74 168,61" fill="#ffffff" stroke="#b45309" stroke-width="1"/></svg>'
     },
     {
@@ -491,17 +491,17 @@ window.DINO_DATA = (function () {
       svg: '<svg viewBox="0 0 220 130" class="dig-svg"><path d="M30,96 Q68,36 168,24 Q146,56 124,78 Q84,104 30,96 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2.5"/><path d="M46,90 L158,34 M64,92 L152,50 M86,92 L140,66 M106,88 L128,76" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/><path d="M36,92 L84,64 L132,48" fill="none" stroke="#fef3c7" stroke-width="6" stroke-linecap="round"/><path d="M132,48 L148,42 M132,48 L150,52" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/></svg>'
     },
     {
-      id: 'luangwa_fossil', name: 'Luangwa Valley Bone', emoji: '⭐', location: 'Zambia Karoo Strata (240M)',
+      id: 'luangwa_fossil', name: 'Luangwa Valley Bone', emoji: '⭐', location: 'Zambia Karoo Rocks (245M)',
       rockColor: '#b45309', strataColor: '#92400e',
       fact4: 'Super-old Zambian Pangaea bone from right when dinosaurs began!',
-      fact6: 'Triassic Karoo Basin fossil from Zambia\'s Luangwa Valley, from early archosaur dinosaur cousins!',
+      fact6: 'Triassic fossil from Zambia\'s Luangwa Valley, from an early reptile related to the first dinosaurs!',
       svg: '<svg viewBox="0 0 220 130" class="dig-svg"><path d="M34,64 Q76,42 110,60 Q146,78 186,52" fill="none" stroke="#fef3c7" stroke-width="10" stroke-linecap="round"/><path d="M62,54 L54,96 M84,54 L80,100 M106,60 L108,104 M130,66 L136,102 M154,64 L164,96" stroke="#fde68a" stroke-width="5.5" stroke-linecap="round"/><circle cx="34" cy="64" r="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><text x="110" y="122" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#fde047">★ ZAMBIA TRIASSIC KAROO</text></svg>'
     },
     {
       id: 'sauropod_rib', name: 'Giant Sauropod Spine', emoji: '🦕', location: 'Tendaguru East Africa (150M)',
       rockColor: '#065f46', strataColor: '#3f6212',
       fact4: 'Enormous neck bones from a 4-storey Long-Neck dinosaur!',
-      fact6: 'Air-filled Giraffatitan neck bones kept its giant 12-metre neck light!',
+      fact6: 'Air-filled Giraffatitan neck bones kept its giant neck light enough to reach 12 metres high!',
       svg: '<svg viewBox="0 0 220 130" class="dig-svg"><g fill="#fef3c7" stroke="#d97706" stroke-width="2.5"><rect x="26" y="46" width="32" height="36" rx="10"/><rect x="64" y="42" width="36" height="42" rx="11"/><rect x="106" y="38" width="38" height="46" rx="12"/><rect x="150" y="44" width="36" height="40" rx="10"/></g><path d="M42,30 L42,46 M82,24 L82,42 M125,20 L125,38 M168,28 L168,44" stroke="#fde68a" stroke-width="7" stroke-linecap="round"/></svg>'
     }
   ];
@@ -518,8 +518,8 @@ window.DINO_DATA = (function () {
       emoji: '🐦', name: 'Small Beaked Bird', answer: 'survived',
       clue4: 'Tiny feathered dino with a hard beak for eating seeds!',
       clue6: 'Small toothless avian theropod able to fly to shelter and eat dormant seeds.',
-      why4: 'Survived! Small beaked birds ate buried seeds and grew into all 10,000 birds alive today!',
-      why6: 'Survived! Toothless beaks let small birds eat buried seeds and insects while non-avian dinosaurs vanished.'
+      why4: 'Survived! Scientists think small beaked birds ate buried seeds, and grew into all the birds alive today!',
+      why6: 'Survived! Scientists think toothless beaks let small birds eat buried seeds and insects while non-avian dinosaurs vanished.'
     },
     {
       emoji: '🦕', name: 'Giraffatitan Long-Neck', answer: 'extinct',
@@ -557,9 +557,9 @@ window.DINO_DATA = (function () {
       why6: 'Survived! Freshwater turtles had low energy needs and sheltered beneath water and mud.'
     },
     {
-      emoji: '🪽', name: 'Pteranodon', answer: 'extinct',
-      clue4: 'Giant wing-glider cousin of dinosaurs with a 6-metre wingspan!',
-      clue6: 'Giant Cretaceous flying reptile that glided over oceans hunting surface fish.',
+      emoji: '🪽', name: 'Quetzalcoatlus', answer: 'extinct',
+      clue4: 'Giant flying reptile with wings as wide as a small airplane!',
+      clue6: 'Giant Late Cretaceous pterosaur with a 10-metre wingspan that stalked prey on the ground.',
       why4: 'Went extinct! Giant flying reptiles needed open sunny skies and ocean food webs to survive.',
       why6: 'Extinct at 66 MYA: All pterosaurs vanished alongside non-avian dinosaurs and ocean reptiles.'
     }
