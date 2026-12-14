@@ -6,7 +6,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 - [ ] **1. Bring Dino Roar onto the shared kit.** Load `../shared/wonder.css` and `wonder.js`; replace its own header, age switch, voice engine and sticker code with `WL.mountTopbar`, `WL.say`, `WL.award` (keep the `dinoRoarStickers` key working or migrate it); make every child-facing text 20 px or bigger and tappable to hear; one main action per screen; remove the Tailwind CDN (copy the few classes it needs into a page `<style>`). Suggested: Antigravity (big visual refactor).
 - [ ] **2. Same for Solar Zoom.**
-- [ ] **3. Same for Earth Shaker.**
+- [ ] **3. Same for Earth Shaker.** Also fix two small things from the Package B review: on phones the orange melt pocket covers the end of the "Thick Land Piece" label; and hold the Stage 3 callout ("Magma Fills Volcano Pipe!") longer, or read it aloud, before the eruption replaces it.
 - [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
 - [ ] **5. Fact re-read** of `science-heroes/heroes.js` and the Wonder of the Day list in `index.html`. Suggested: Claude Code.
 
