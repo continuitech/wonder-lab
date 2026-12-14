@@ -38,8 +38,9 @@ Implemented Claude Code's vetted **Package A** and **Package B** as separate com
 
 ## Next step
 
-1. Owner reviews commits (`c9e8795`, `522753d`, `8ef626c`) and gives explicit go to push `main` to `origin/main` (publishing to the live site).
-2. Next coding session: Backlog item **1** (Bring Dino Roar onto the shared kit), or Backlog item **5** (Fact re-read by Claude Code).
+1. **Claude Code:** vet and review Antigravity's three commits (`c9e8795` Package A, `522753d` Canadian English switch, `8ef626c` Package B) against the earlier verdict, Canadian English house style, and the small post-screenshot tweak in `8ef626c`, then record your verdict in this file.
+2. **Owner:** after Claude Code's review, give explicit go to push `main` to `origin/main` (publishing to the live site).
+3. Next coding session: Backlog item **1** (Bring Dino Roar onto the shared kit), or Backlog item **5** (Fact re-read by Claude Code).
 
 ## Session log
 
