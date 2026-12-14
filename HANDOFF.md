@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 14 Dec 2026). Antigravity's three commits reviewed and approved; one fix commit added (`c451c4e`). Nothing pushed yet: waiting for the owner's go.
+**Baton:** nobody (released by Claude Code, 14 Dec 2026). Antigravity's three commits reviewed and approved; one fix commit added (`c451c4e`). Pushed and live (14 Dec 2026, `2704125`).
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
