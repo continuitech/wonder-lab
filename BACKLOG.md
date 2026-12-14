@@ -4,10 +4,9 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
-- [ ] **2. Bring Solar Zoom onto the shared kit.** Same pattern as Dino Roar: load `../shared/wonder.css` and `wonder.js`, migrate `solarZoomStickers`, one focused screen per activity, 20 px+ text, 64 px+ targets, remove Tailwind CDN. Suggested: Antigravity.
-- [ ] **3. Same for Earth Shaker.** Also fix two small things from the Package B review: on phones the orange melt pocket covers the end of the "Thick Land Piece" label; and hold the Stage 3 callout ("Magma Fills Volcano Pipe!") longer, or read it aloud, before the eruption replaces it.
+- [ ] **2. Bring Solar Zoom onto the shared kit.** When done, turn `solar-explorer/sw.js` into a retiring worker, copying `dino-explorer/sw.js` (change the cache prefix to `solar-zoom`). Same pattern as Dino Roar: load `../shared/wonder.css` and `wonder.js`, migrate `solarZoomStickers`, one focused screen per activity, 20 px+ text, 64 px+ targets, remove Tailwind CDN. Suggested: Antigravity.
+- [ ] **3. Same for Earth Shaker.** Retire its folder worker the same way, if it has one. Also fix two small things from the Package B review: on phones the orange melt pocket covers the end of the "Thick Land Piece" label; and hold the Stage 3 callout ("Magma Fills Volcano Pipe!") longer, or read it aloud, before the eruption replaces it.
 - [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
-- [ ] **5. Fact re-read** of `science-heroes/heroes.js` and the Wonder of the Day list in `index.html`. Suggested: Claude Code.
 
 ## Next
 
@@ -16,6 +15,10 @@ Most important first. One item per session where possible. Mark done items `[x]`
 - [ ] **8. More Home Lab experiments**, especially outdoor and ball ones: shadow tracing through the day, ice melt race, sound telephone (cups and string), floating ball on a hairdryer stream.
 - [ ] **9. Self-host the fonts** (Fredoka, Nunito; both OFL) so the very first visit works offline too.
 - [ ] **10. One service worker.** The three explorers still register their own `sw.js` in their folders. Once they are on the shared kit, remove those and let the root `sw.js` cover everything.
+
+- [ ] **11. Today's Mission on the hub.** One daily card that pairs the Wonder of the Day with one matching Home Lab experiment or Science Hero ("Today: make a rainbow, like Isaac Newton!"). A daily ritual, and a nudge from screen to real life. Suggested: Claude Code.
+- [ ] **12. Bigger map pins in Dino Roar's Time Machine.** On phones the fossil-site pins are 9 px; the site buttons below the map work, but a tap on the map should too. Give each pin an invisible 44 px tap circle. Small.
+- [ ] **13. Weekly note for grown-ups** in the grown-up corner: what each child did this week (experiments, heroes, stickers), with one suggested conversation starter. Kept on the device only.
 
 ## Later
 
@@ -26,6 +29,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **5. Fact re-read** of heroes, Wonder of the Day, Dino Roar data and Home Lab, checked against published sources; corrections in `7342894` (15 Dec 2026, Claude Code)
 - [x] **1. Bring Dino Roar onto the shared kit** (`dino-explorer/index.html` + `dino-explorer/data.js`, zero Tailwind CDN, one focused screen per activity, `WL.mountTopbar`/`WL.say`/`WL.sayChoices`/`WL.award`, one-time `dinoRoarStickers` migration, Hub Sticker Book grid, removed from `LEGACY` in `tools/check.py`) (14 Dec 2026, Antigravity, `384e4ab`)
 - [x] **B. Package B** (Earth Shaker level ocean + deep trench + diving rocky slab on both Japan and Andes, upper-sky callout pill, cleared volcano/tree/mantle/peak overlaps, unclipped sun and badge) (14 Dec 2026, Antigravity, `8ef626c`)
 - [x] **Canadian English** across `AGENTS.md`, hub, Home Lab, Science Heroes, and `en-CA` voice preference in `shared/wonder.js` (14 Dec 2026, Antigravity, `522753d`)

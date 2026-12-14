@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (since 15 Dec 2026: fact re-read and review of Dino Roar migration 384e4ab).
+**Baton:** nobody (released by Claude Code, 15 Dec 2026). Dino Roar migration reviewed and approved with two fixes; fact re-read done. Nothing pushed yet: waiting for the owner's go.
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
@@ -16,6 +16,20 @@ Completed **Backlog item 1: Bring Dino Roar onto the shared kit** in commit **`3
 - **`index.html`:** Updated Dino Roar's world tile progress counter to read `WL.has('dino:...')` and added a dedicated `🦖 Dino Roar! (X / 5)` grid inside the Hub Sticker Book.
 - **`sw.js`:** Added `./dino-explorer/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v5-2026-12-14`.
 - **`tools/check.py`:** Removed `dino-explorer/index.html` from `LEGACY` so it is now checked for zero em/en dashes alongside all modern Wonder Lab files.
+
+## Claude Code review and fact re-read (15 Dec 2026)
+
+**Dino Roar migration `384e4ab`: approved.** Same look and voice as the rest of the app, a clear picture menu of seven activities, no Tailwind, no console errors, no sideways scroll at 360 px. Sticker migration checked: the old ids (feed, dig, evolve, sort, track) match the new ones, so the children keep their Dino stickers. Pronunciation additions are correct. Two fixes made in `cf4e82c`:
+- **Back button:** activities used `replaceState`, so the phone's Back button left Dino Roar instead of returning to its menu. Now `pushState`, and the in-app "Dino Roar" button steps back in history so both agree. Tested.
+- **Old offline worker:** devices that played the old Dino Roar still had its own worker (scope `/dino-explorer/`), which would keep serving stale copies ahead of the main worker indefinitely. `dino-explorer/sw.js` is now a retiring worker that deletes its cache and unregisters. Tested by installing `f091657` in a Chrome profile and then visiting the new version: only the root worker remains and the old cache is gone. Use the same file for Solar Zoom and Earth Shaker (added to backlog items 2 and 3).
+- Minor, not fixed: the Time Machine map pins are 9 px on phones (backlog 12); Story Stage has a few 12 to 14 px labels ("Drag Me!", "Tap buried fossils to dig!").
+
+**Fact re-read (`7342894`).** Two research passes checked about 350 claims against published sources (NHM, Smithsonian, Britannica, NPS, journals). No outright errors in the heroes or daily facts; real errors in the dinosaur data; missing safety notes in experiments. Fixed:
+- Dino: period dates (Triassic 252 to 201, Cretaceous ends 66, Cenozoic from 66), dinosaurs lasted about 165 (not 180) million years, first flowers about 125 million years ago, Archaeopteryx is "one of the first birds", Giraffatitan had chisel-shaped teeth and did not grind food with stomach stones, Spinosaurus swimming hedged, Zambian fossils are Permian and Triassic (no described Cretaceous sauropods), Pteranodon died out long before the asteroid so the quiz now uses Quetzalcoatlus.
+- Heroes: "The story says" added to the Archimedes crown story, Hooke used (did not build) his microscope, Mary Anning timeline (Joseph found the skull, Mary dug the skeleton a year later), Kitty Hawk, North Carolina, Goodall's chimp used a grass stem throughout.
+- Facts: first sharks "more than 400 million years ago", Argentinosaurus "30 metres or more, heavier than ten elephants".
+- Experiments: latex allergy (balloons), marshmallow choking, never cap the volcano, water and magnifiers focusing sunlight, grown-ups lift stones (scorpions, snakes), warm not hot water, flour dust, salt dough and pets, invisible ink heating that actually works, a metre ruler for the reflex test (a 30 cm ruler is too short for a 4-year-old), plants move water by more than capillary action, soap and germs explained correctly.
+- Left as they are (contested or fine for this age): Apollo footprints "still there", rainbow "Sun behind you", blue whale size, the Time Machine starting at 245 million years ago.
 
 ## Current state (14 Dec 2026)
 
@@ -34,16 +48,17 @@ Completed **Backlog item 1: Bring Dino Roar onto the shared kit** in commit **`3
 - **1-line mobile sun offset tweak in `384e4ab`:** after the second 375 px pass, `#stage-sun` under `@media (max-width: 560px)` was moved to `top: 66px; left: 20px; right: auto;` so it clears the wrapped 2-line location badge on narrow phones. Worth a quick eyeball during Claude Code's review.
 - **Dino Roar legacy folder files:** `dino-explorer/sw.js` and `dino-explorer/manifest.webmanifest` are still in the folder (no longer registered by `dino-explorer/index.html`) until Backlog item 10 removes the legacy per-folder service workers.
 - **Real devices:** voices, install and offline (airplane mode) on the family phone or tablet (iPhone Safari especially).
-- **Fact re-read:** second read of `science-heroes/heroes.js`, Wonder of the Day in `index.html`, and `dino-explorer/data.js`.
+- ~~Fact re-read~~ Done 15 Dec (`7342894`).
 
 ## Next step
 
-1. **Claude Code:** run `/start`, vet and review Antigravity's Dino Roar migration commit (`384e4ab`, including `dino-explorer/data.js` facts/Canadian English, `dino-explorer/index.html` shared-kit layout at 375 px and 1180 px, and `shared/wonder.js` sticker migration and pronunciation helpers), then record your verdict here.
-2. **Owner:** after Claude Code's review, give explicit go to push `main` to `origin/main` to publish Dino Roar live.
-3. Next coding session: Backlog item **2** (Bring Solar Zoom onto the shared kit, Antigravity) or item **5** (Fact re-read, Claude Code).
+1. **Owner:** give the go to push (Dino Roar, the review fixes and the fact corrections), then try Dino Roar on the children's device.
+2. **Antigravity:** backlog item 2 (Solar Zoom onto the shared kit, then retire its folder worker with the `dino-explorer/sw.js` pattern).
+3. **Claude Code:** backlog item 11 (Today's Mission) if the owner wants it.
 
 ## Session log
 
+- 15 Dec 2026, Claude Code: reviewed Dino Roar migration (approved), fixed Back navigation and retired the old Dino worker (`cf4e82c`), fact re-read with corrections (`7342894`), added backlog items 11 to 13, released the baton.
 - 14 Dec 2026, Antigravity: completed Backlog item 1 (`384e4ab`), bringing Dino Roar onto the shared kit with `dino-explorer/data.js`, zero Tailwind CDN, one screen per activity, `WL.award` sticker migration + Hub Sticker Book grid, browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 - 14 Dec 2026, Claude Code: reviewed `c9e8795`, `522753d` and `8ef626c` (all approved), re-tested independently, fixed the narrow-phone sideways scroll and four British leftovers in `c451c4e`, pushed `2704125` live, released the baton.
 - 14 Dec 2026, Antigravity: implemented Package A (`c9e8795`), switched to Canadian English per owner request (`522753d`), implemented Package B Earth Shaker subduction/overlap/sun fixes (`8ef626c`), visually verified at 1180 px and 400 px (0 console errors), updated `BACKLOG.md`, and released baton.
