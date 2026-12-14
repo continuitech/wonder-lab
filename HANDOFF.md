@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Antigravity, 14 Dec 2026).
+**Baton:** Claude Code (since 14 Dec 2026, reviewing c9e8795, 522753d and 8ef626c).
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
