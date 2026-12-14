@@ -184,10 +184,14 @@
       if (step === 'guess') {
         panel.innerHTML = `
           ${WL.sparky('What do you think? Make a guess!', 'g-say')}
-          <h3 style="margin-top:14px" data-say id="g-q">${esc(h.predict.q)}</h3>
-          <div class="choices">${h.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>`;
+          <div class="q-row">
+            <h3 data-say id="g-q">${esc(h.predict.q)}</h3>
+            <button class="btn round white" id="g-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+          </div>
+          <div class="choices">${h.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>`;
         $$('.choice', panel).forEach((b) => b.onclick = () => pick(+b.dataset.i));
-        say($('#g-q'));
+        $('#g-hear', panel).onclick = () => { sfx('tap'); WL.sayChoices([$('#g-q', panel)], $$('.choice', panel)); };
+        WL.sayChoices([$('#g-q', panel)], $$('.choice', panel));
       }
     }
 
@@ -220,6 +224,7 @@
     }
 
     async function reveal(i) {
+      step = 'reveal';
       const h = current, ans = h.predict.answer, big = WL.age() === 6;
       const right = i === ans;
       const panel = $('#panel');
@@ -227,7 +232,7 @@
       const idx = HEROES.indexOf(h), next = HEROES[(idx + 1) % HEROES.length];
       panel.innerHTML = `
         <div class="feedback" data-say id="fb">${right ? '🎉 You guessed it!' : '😮 Surprise! Scientists love surprises.'}</div>
-        <div class="choices" style="margin-bottom:12px">${h.predict.choices.map((c, k) => `<button class="choice ${k === ans ? 'right' : ''} ${k === i ? 'picked' : ''}" disabled><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>
+        <div class="choices" style="margin-bottom:12px">${h.predict.choices.map((c, k) => `<button class="choice ${k === ans ? 'right' : ''} ${k === i ? 'picked' : ''}" disabled><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>
         <p class="reveal" data-say id="rv">${esc(big ? h.reveal6 : h.reveal4)}</p>
         ${ex ? `<a class="home-link" href="../home-lab/index.html#${ex.id}"><span class="e">${ex.emoji}</span><span><small style="font-weight:800">🧪 Try it at home!</small><b>${esc(ex.title)}</b></span></a>` : ''}
         <div class="actions">
@@ -247,6 +252,10 @@
     document.addEventListener('wl:age', () => {
       if (!current) renderTimeline();
       else if (step === 'story') renderStep();
+      else if (step === 'reveal') {
+        const el = $('#rv');
+        if (el) { delete el.dataset.wrapped; el.textContent = WL.age() === 6 ? current.reveal6 : current.reveal4; }
+      }
     });
 
     function route() {

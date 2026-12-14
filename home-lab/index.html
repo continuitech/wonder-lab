@@ -181,8 +181,11 @@
       if (stage === 'guess') {
         body = `
           ${WL.sparky('Scientists always guess first! What do you think will happen?', 'g-say')}
-          <h3 class="display" style="font-size:26px;margin:16px 0 12px" data-say id="g-q">${esc(x.predict.q)}</h3>
-          <div class="choices">${x.predict.choices.map((c, i) => `<button class="choice ${guess === i ? 'picked' : ''}" data-i="${i}"><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>
+          <div class="q-row">
+            <h3 class="display" style="font-size:26px" data-say id="g-q">${esc(x.predict.q)}</h3>
+            <button class="btn round white" id="g-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+          </div>
+          <div class="choices">${x.predict.choices.map((c, i) => `<button class="choice ${guess === i ? 'picked' : ''}" data-i="${i}"><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>
           <div class="actions" id="g-next" ${guess == null ? 'hidden' : ''}><button class="btn big lab pulse" id="start"><span class="emo">🧪</span> Let's test it!</button></div>`;
       }
       if (stage === 'step') {
@@ -202,8 +205,11 @@
       }
       if (stage === 'result') {
         body = `
-          ${WL.sparky('What happened? Tap what you saw!', 'r-say')}
-          <div class="choices" style="margin-top:16px">${x.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>
+          <div class="q-row" style="margin-top:0">
+            ${WL.sparky('What happened? Tap what you saw!', 'r-say')}
+            <button class="btn round white" id="r-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+          </div>
+          <div class="choices" style="margin-top:12px">${x.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>
           <div id="r-out"></div>`;
       }
       app.innerHTML = head(x) + `<div class="card panel">${body}</div>`;
@@ -225,7 +231,8 @@
           say('Great guess! Now let\'s test it.');
         });
         $('#start').onclick = () => { sfx('pop'); WL.state.guesses['lab:' + x.id] = guess; WL.save(); stage = 'step'; stepIdx = 0; renderX(); };
-        say([$('#g-say'), $('#g-q')]);
+        $('#g-hear').onclick = () => { sfx('tap'); WL.sayChoices([$('#g-q')], $$('.choice')); };
+        WL.sayChoices([$('#g-say'), $('#g-q')], $$('.choice'));
       }
       if (stage === 'step') {
         $('#back').onclick = () => { sfx('tap'); if (stepIdx === 0) { stage = 'guess'; } else stepIdx--; renderX(); };
@@ -239,7 +246,8 @@
       }
       if (stage === 'result') {
         $$('.choice').forEach((b) => b.onclick = () => result(+b.dataset.i));
-        say($('#r-say'));
+        $('#r-hear').onclick = () => { sfx('tap'); WL.sayChoices([$('#r-say')], $$('.choice')); };
+        WL.sayChoices([$('#r-say')], $$('.choice'));
       }
     }
 
@@ -336,7 +344,14 @@
       };
     }
 
-    document.addEventListener('wl:age', () => { if (!cur) renderList(); else if (stage === 'intro') renderX(); });
+    document.addEventListener('wl:age', () => {
+      if (!cur) renderList();
+      else if (stage === 'intro') renderX();
+      else if (stage === 'result') {
+        const el = $('#r-why');
+        if (el) { delete el.dataset.wrapped; el.textContent = '💡 ' + (WL.age() === 6 ? cur.why6 : cur.why4); }
+      }
+    });
 
     function route() {
       const id = decodeURIComponent(location.hash.slice(1));

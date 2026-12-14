@@ -157,13 +157,17 @@
     return (state.settings.voice && r.find((v) => (v.voiceURI || v.name) === state.settings.voice)) || r[0] || null;
   }
 
-  // Words a voice should not say, or should say differently
+  // Words a voice should not say, or should say differently (token by token)
   function spoken(w) {
     return String(w || '')
       .replace(/\p{Extended_Pictographic}|[\u{FE0E}\u{FE0F}\u{200D}\u{20E3}☀-➿]/gu, '')
+      .replace(/\bT\.(?=\s|$)/g, 'Tee')
       .replace(/\bLusaka\b/gi, 'Loo-sah-ka')
       .replace(/\bEureka\b/gi, 'You-reeka')
       .replace(/\bal-Haytham\b/gi, 'al Hay-tham')
+      .replace(/\bMosi-oa-Tunya\b/gi, 'Moh-see oh-ah Toon-yah')
+      .replace(/\bArgentinosaurus\b/gi, 'Ar-jen-teen-oh-sore-us')
+      .replace(/\bichthyosaur/gi, 'ick-thee-oh-sore')
       .replace(/\bBC\b/g, 'B.C.')
       .replace(/&/g, 'and')
       .trim();
@@ -181,7 +185,10 @@
     el.dataset.wrapped = '1';
     return $$('.rw', el);
   }
-  function clearMarks() { $$('.rw.on, .rw.past').forEach((s) => s.classList.remove('on', 'past')); }
+  function clearMarks() {
+    $$('.rw.on, .rw.past').forEach((s) => s.classList.remove('on', 'past'));
+    $$('.choice.reading').forEach((c) => c.classList.remove('reading'));
+  }
   function setTalking(on) { $$('.sparky').forEach((s) => s.classList.toggle('talking', on)); }
 
   function stop() {
@@ -201,10 +208,10 @@
     items.forEach((it) => {
       if (!it) return;
       if (typeof it === 'string') {
-        it.split(/(?<=[.!?])\s+/).forEach((sent) => { const t = spoken(sent); if (t) chunks.push({ text: t, map: [] }); });
+        it.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+/).forEach((sent) => { const t = spoken(sent); if (t) chunks.push({ text: t, map: [] }); });
         return;
       }
-      if (it.offsetParent === null && it.tagName !== 'BODY') return;
+      if (it.getClientRects().length === 0) return;
       const spans = wrapWords(it);
       let cur = { text: '', map: [] };
       spans.forEach((sp) => {
@@ -214,7 +221,7 @@
           cur.map.push({ sp, start: cur.text.length, len: w.length, raw: sp.textContent });
           cur.text += w;
         }
-        if (/[.!?]["')”’]*$/.test(sp.textContent) && cur.text) { chunks.push(cur); cur = { text: '', map: [] }; }
+        if (/[.!?]["')”’]*$/.test(sp.textContent) && !/^[A-Z]\.$/.test(sp.textContent) && cur.text) { chunks.push(cur); cur = { text: '', map: [] }; }
       });
       if (cur.text) chunks.push(cur);
     });
@@ -235,11 +242,14 @@
         const ch = chunks[idx];
         const u = new SpeechSynthesisUtterance(ch.text);
         if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
-        u.rate = state.settings.rate || 0.92; u.pitch = 1.05;
+        u.rate = state.settings.rate || 0.92; u.pitch = 1;
         let bounds = 0;
         u.onstart = () => {
           if (myRun !== runId) return;
           setTalking(true);
+          $$('.choice.reading').forEach((c) => c.classList.remove('reading'));
+          const owner = ch.map.length ? ch.map[0].sp.closest('.choice') : null;
+          if (owner) owner.classList.add('reading');
           if (!ch.map.length) return;
           mark(ch.map, 0);
           let ms = 0; const per = 62 / (u.rate || 1);
@@ -270,6 +280,17 @@
         next(0);
       });
     });
+  }
+
+  // Read intro/question elements, then each choice's .lbl span, saying "or" before the last one.
+  function sayChoices(introEls, choiceBtns) {
+    const seq = (Array.isArray(introEls) ? introEls : [introEls]).filter(Boolean);
+    const lbls = Array.from(choiceBtns || []).map((b) => $('.lbl', b)).filter(Boolean);
+    lbls.forEach((lbl, i) => {
+      if (i === lbls.length - 1 && lbls.length > 1) seq.push('or');
+      seq.push(lbl);
+    });
+    return say(seq);
   }
 
   // Speak now if the page has had a tap, otherwise on the first tap.
@@ -476,7 +497,7 @@
 
   window.WL = {
     state, save, $, $$, esc, wait, reducedMotion,
-    age, setAge, sfx, say, sayWhenReady, autoSay, stop, isSpeaking: () => speaking,
+    age, setAge, sfx, say, sayChoices, sayWhenReady, autoSay, stop, isSpeaking: () => speaking,
     rankedVoices, refreshVoices,
     confetti, overlay, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
     sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex

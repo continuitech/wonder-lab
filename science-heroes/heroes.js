@@ -92,8 +92,8 @@ window.HEROES = [
 {
   id: 'wright', name: 'The Wright Brothers', emoji: '✈️', color: '#0891b2',
   year: 1903, when: 'About 120 years ago', place: 'Kitty Hawk, USA',
-  title: 'The First Airplane Flight',
-  story4: ['The Wright brothers built an airplane.', 'Orville lay on the wing to fly it.', 'Brrrm! Off they go!'],
+  title: 'The First Aeroplane Flight',
+  story4: ['The Wright brothers built an aeroplane.', 'Orville lay on the wing to fly it.', 'Brrrm! Off they go!'],
   story6: ['Orville and Wilbur Wright fixed bicycles, but they dreamed of flying.', 'For years they tested kites and gliders, changing them again and again.', 'Then they built a plane with an engine and two propellers.', 'On a cold, windy morning, Orville lay on the wing to fly it, and Wilbur ran alongside.', 'How long do you think the very first flight lasted?'],
   predict: { q: 'How long did the very first flight last?', choices: [['⏱️', '12 seconds'], ['🕐', 'One hour'], ['📅', 'A whole day']], answer: 0 },
   doIt: 'Tap to start the engine!',

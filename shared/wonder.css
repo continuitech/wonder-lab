@@ -174,9 +174,12 @@ img, svg { max-width: 100%; }
 .choice .emo { font-size: 64px; line-height: 1; }
 .choice:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--line); }
 .choice.picked { background: var(--sun); }
+.choice.reading { background: #fef9c3; box-shadow: 0 7px 0 var(--line), 0 0 0 5px var(--sun); transform: translateY(-3px); }
 .choice.right { background: #bbf7d0; animation: wiggle .5s ease 2; }
 .choice:disabled { cursor: default; }
 .choice:disabled:not(.picked):not(.right) { opacity: .45; }
+.q-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 12px; }
+.q-row h3 { margin: 0 !important; flex: 1; }
 
 /* ---------- Overlays ---------- */
 .overlay {
