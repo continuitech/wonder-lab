@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 14 Dec 2026). All work below is committed; not yet pushed to the live site.
+**Baton:** nobody (released by Claude Code, 14 Dec 2026). All work below is committed and live (pushed 14 Dec 2026, commit f810cd6).
 
 ## Current state (14 Dec 2026)
 
