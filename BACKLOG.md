@@ -1,0 +1,30 @@
+# Wonder Lab backlog
+
+Most important first. One item per session where possible. Mark done items `[x]` with the date and the tool, for example `[x] (16 Dec, Antigravity)`.
+
+## Now
+
+- [ ] **1. Bring Dino Roar onto the shared kit.** Load `../shared/wonder.css` and `wonder.js`; replace its own header, age switch, voice engine and sticker code with `WL.mountTopbar`, `WL.say`, `WL.award` (keep the `dinoRoarStickers` key working or migrate it); make every child-facing text 20 px or bigger and tappable to hear; one main action per screen; remove the Tailwind CDN (copy the few classes it needs into a page `<style>`). Suggested: Antigravity (big visual refactor).
+- [ ] **2. Same for Solar Zoom.**
+- [ ] **3. Same for Earth Shaker.**
+- [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
+- [ ] **5. Fact re-read** of `science-heroes/heroes.js` and the Wonder of the Day list in `index.html`. Suggested: Claude Code.
+
+## Next
+
+- [ ] **6. Scientist Journal.** After "What happened?", let the child take a photo or draw their result; keep it on the device (IndexedDB) and show it in the sticker book. Never upload.
+- [ ] **7. More Science Heroes**, each with a safe Home Lab link: Wangari Maathai (planting trees, Kenya), Katherine Johnson (maths for spaceflight), Louis Pasteur (germs and boiling), Benjamin Franklin (explain lightning; never re-enact the kite).
+- [ ] **8. More Home Lab experiments**, especially outdoor and ball ones: shadow tracing through the day, ice melt race, sound telephone (cups and string), floating ball on a hairdryer stream.
+- [ ] **9. Self-host the fonts** (Fredoka, Nunito; both OFL) so the very first visit works offline too.
+- [ ] **10. One service worker.** The three explorers still register their own `sw.js` in their folders. Once they are on the shared kit, remove those and let the root `sw.js` cover everything.
+
+## Later
+
+- [ ] Ocean Deep explorer (coral reefs to the midnight zone).
+- [ ] Body Heroes explorer (heart, lungs, bones, brain).
+- [ ] Weather Makers explorer (clouds, rainbows, lightning, wind).
+- [ ] Record-your-own-voice option for a parent to narrate a story.
+
+## Done
+
+- [x] Shared kit, new hub, Home Lab (24 experiments), Science Heroes (11 scenes), PWA icons and service worker v3, `tools/check.py`, handoff system (14 Dec 2026, Claude Code)

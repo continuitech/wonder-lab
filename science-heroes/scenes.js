@@ -1,0 +1,604 @@
+/* Science Heroes interactive scenes. One function per hero id.
+   Signature: HERO_SCENES[id](stage, api) -> { run: () => Promise, tap: bool }
+     stage: an empty <div>; the scene draws an SVG (viewBox 0 0 400 260) into it.
+     api:   { sfx, say, wait, age }
+     run(): plays the experiment. Resolves when the child has seen the result.
+     tap:   true if the child plays it by tapping inside the scene (no big button).
+   "Play again" rebuilds the scene by calling the function again. */
+(function () {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const FB = 'transform-box:fill-box;transform-origin:center';
+
+  function draw(stage, inner) {
+    stage.innerHTML = `<svg class="scene-svg" viewBox="0 0 400 260" role="img">${inner}</svg>`;
+    return stage.firstElementChild;
+  }
+  const $ = (root, s) => root.querySelector(s);
+  const A = (el, frames, o) => el.animate(frames, Object.assign({ duration: 800, fill: 'forwards', easing: 'ease-in-out' }, o)).finished;
+  function line(el, dur) {
+    const L = el.getTotalLength();
+    el.style.strokeDasharray = L; el.style.strokeDashoffset = L;
+    return A(el, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: dur || 700, easing: 'linear' });
+  }
+  function add(svg, tag, attrs, text) {
+    const el = document.createElementNS(NS, tag);
+    Object.entries(attrs || {}).forEach(([k, v]) => el.setAttribute(k, v));
+    if (text != null) el.textContent = text;
+    svg.appendChild(el);
+    return el;
+  }
+  // Big word that pops up, like "EUREKA!"
+  function shout(svg, text, x, y, color) {
+    const t = add(svg, 'text', { x, y, 'text-anchor': 'middle', 'font-size': 40, 'font-family': 'Fredoka, sans-serif', 'font-weight': 700, fill: color || '#facc15', stroke: '#0f172a', 'stroke-width': 3, 'paint-order': 'stroke', style: FB }, text);
+    return A(t, [{ transform: 'scale(0.2)', opacity: 0 }, { transform: 'scale(1.25)', opacity: 1, offset: 0.6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 700, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+  }
+  // Bouncing hand that shows where to tap
+  function hand(svg, x, y) {
+    const g = add(svg, 'g', { 'pointer-events': 'none' });
+    const ring = add(g, 'circle', { cx: x, cy: y, r: 24, fill: 'none', stroke: '#facc15', 'stroke-width': 5, class: 'ring' });
+    const h = add(g, 'text', { x: x + 6, y: y + 40, 'font-size': 34, 'text-anchor': 'middle', class: 'hand' }, '👆');
+    void ring; void h;
+    return () => g.remove();
+  }
+  function onTap(el, fn) { el.style.cursor = 'pointer'; el.addEventListener('pointerdown', (e) => { e.preventDefault(); fn(e); }); }
+  // Deterministic "random" so scenes look the same each time
+  function rng(seed) { let s = seed; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+
+  const S = {};
+
+  // ------------------------------------------------------------ Archimedes
+  S.archimedes = (stage, api) => {
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#e0f2fe"/>
+      <g fill="#f8fafc" stroke="#0f172a" stroke-width="3">
+        <rect x="14" y="40" width="26" height="182"/><rect x="8" y="30" width="38" height="12"/>
+        <rect x="360" y="40" width="26" height="182"/><rect x="354" y="30" width="38" height="12"/>
+      </g>
+      <rect y="220" width="400" height="40" fill="#e7d3a8"/>
+      <ellipse id="pdL" cx="70" cy="232" rx="34" ry="7" fill="#38bdf8" opacity="0"/>
+      <ellipse id="pdR" cx="330" cy="232" rx="34" ry="7" fill="#38bdf8" opacity="0"/>
+      <path d="M90 138 H310 V190 Q310 216 284 216 H116 Q90 216 90 190 Z" fill="#fff"/>
+      <g id="arch"><rect x="176" y="104" width="48" height="56" rx="16" fill="#fef3c7" stroke="#0f172a" stroke-width="3"/>
+        <text x="200" y="108" font-size="54" text-anchor="middle">🧔</text></g>
+      <clipPath id="tub"><path d="M93 138 H307 V190 Q307 213 284 213 H116 Q93 213 93 190 Z"/></clipPath>
+      <g clip-path="url(#tub)">
+        <rect id="water" x="90" y="166" width="220" height="100" fill="#38bdf8"/>
+        <path id="wave" d="M100 172 q12 -6 24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0 t24 0" stroke="#e0f2fe" stroke-width="3" fill="none"/>
+      </g>
+      <path d="M90 138 H310 V190 Q310 216 284 216 H116 Q90 216 90 190 Z" fill="none" stroke="#0f172a" stroke-width="5"/>
+      <rect id="spL" x="82" y="138" width="9" height="90" rx="4" fill="#38bdf8" style="transform-box:fill-box;transform-origin:top;transform:scaleY(0)"/>
+      <rect id="spR" x="309" y="138" width="9" height="90" rx="4" fill="#38bdf8" style="transform-box:fill-box;transform-origin:top;transform:scaleY(0)"/>`);
+    return {
+      tap: false,
+      run: async () => {
+        api.sfx('whoosh');
+        const climb = A($(svg, '#arch'), [{ transform: 'translateY(-30px)' }, { transform: 'translateY(46px)' }], { duration: 1300 });
+        await api.wait(500);
+        A($(svg, '#wave'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-30px)' }], { duration: 800 });
+        await A($(svg, '#water'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-30px)' }], { duration: 800 });
+        api.sfx('splash');
+        A($(svg, '#spL'), [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 500 });
+        A($(svg, '#spR'), [{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 500 });
+        A($(svg, '#pdL'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 400 });
+        A($(svg, '#pdR'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 400 });
+        await climb;
+        api.sfx('boing');
+        await shout(svg, 'EUREKA!', 200, 60);
+        await api.wait(600);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Ibn al-Haytham
+  S.alhaytham = (stage, api) => {
+    const svg = draw(stage, `
+      <rect width="200" height="260" fill="#bae6fd"/>
+      <circle cx="36" cy="34" r="18" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+      <rect y="208" width="200" height="52" fill="#86efac"/>
+      <rect x="52" y="138" width="16" height="70" fill="#92400e" stroke="#0f172a" stroke-width="3"/>
+      <circle cx="60" cy="100" r="40" fill="#22c55e" stroke="#0f172a" stroke-width="3"/>
+      <rect x="200" width="200" height="260" fill="#0f172a"/>
+      <rect x="296" y="56" width="98" height="148" rx="6" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+      <rect x="194" width="16" height="125" fill="#78350f" stroke="#0f172a" stroke-width="2"/>
+      <rect x="194" y="135" width="16" height="125" fill="#78350f" stroke="#0f172a" stroke-width="2"/>
+      <rect id="shut" x="190" y="118" width="24" height="24" rx="4" fill="#451a03" stroke="#facc15" stroke-width="2"/>
+      <path id="r1" d="M60 62 L300 176" stroke="#fde047" stroke-width="3" fill="none" opacity="0"/>
+      <path id="r2" d="M60 205 L300 79" stroke="#fde047" stroke-width="3" fill="none" opacity="0"/>
+      <g id="img" opacity="0">
+        <rect x="337" y="79" width="14" height="40" fill="#b45309"/>
+        <circle cx="344" cy="146" r="30" fill="#22c55e" opacity=".9"/>
+        <circle cx="318" cy="186" r="9" fill="#facc15"/>
+      </g>
+      <text x="100" y="250" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#14532d">Outside</text>
+      <text x="300" y="250" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#e2e8f0">Dark room</text>`);
+    return {
+      tap: false,
+      run: async () => {
+        api.sfx('whoosh');
+        await A($(svg, '#shut'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-60px)', opacity: 0 }], { duration: 600 });
+        $(svg, '#r1').setAttribute('opacity', '.85'); $(svg, '#r2').setAttribute('opacity', '.85');
+        await Promise.all([line($(svg, '#r1'), 900), line($(svg, '#r2'), 900)]);
+        api.sfx('sparkle');
+        await A($(svg, '#img'), [{ opacity: 0 }, { opacity: 1 }], { duration: 1000 });
+        await shout(svg, 'Upside down!', 200, 44);
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Galileo
+  S.galileo = (stage, api) => {
+    let floors = '';
+    for (let y = 70; y < 225; y += 30) floors += `<line x1="120" y1="${y}" x2="180" y2="${y}" stroke="#0f172a" stroke-width="2"/>` + [128, 144, 160].map((x) => `<rect x="${x}" y="${y - 22}" width="10" height="16" rx="5" fill="#cbd5e1"/>`).join('');
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#dbeafe"/>
+      <ellipse cx="320" cy="236" rx="140" ry="40" fill="#bef264"/>
+      <rect y="228" width="400" height="32" fill="#84cc16"/>
+      <g transform="rotate(-4 150 228)">
+        <rect x="120" y="40" width="60" height="188" fill="#f5f5f4" stroke="#0f172a" stroke-width="3"/>${floors}
+        <rect x="112" y="32" width="76" height="10" fill="#e7e5e4" stroke="#0f172a" stroke-width="3"/>
+      </g>
+      <text x="178" y="32" font-size="22" text-anchor="middle">🧔</text>
+      <circle id="b1" cx="215" cy="40" r="14" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+      <circle id="b2" cx="252" cy="45" r="9" fill="#fbbf24" stroke="#0f172a" stroke-width="3"/>
+      <text x="215" y="20" text-anchor="middle" font-size="13" font-family="Nunito, sans-serif" font-weight="800">heavy</text>
+      <text x="252" y="28" text-anchor="middle" font-size="13" font-family="Nunito, sans-serif" font-weight="800">light</text>
+      <text id="cd" x="320" y="120" text-anchor="middle" font-size="64" font-family="Fredoka, sans-serif" font-weight="700" fill="#ef4444" stroke="#0f172a" stroke-width="3" paint-order="stroke" opacity="0" style="${FB}">3</text>
+      <ellipse id="d1" cx="215" cy="228" rx="10" ry="4" fill="#a16207" opacity="0" style="${FB}"/>
+      <ellipse id="d2" cx="252" cy="228" rx="8" ry="3" fill="#a16207" opacity="0" style="${FB}"/>`);
+    return {
+      tap: false,
+      run: async () => {
+        const cd = $(svg, '#cd');
+        for (const n of [3, 2, 1]) {
+          cd.textContent = n; api.sfx('tick'); api.say(String(n));
+          await A(cd, [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 450 });
+          await api.wait(350);
+        }
+        cd.setAttribute('opacity', '0'); cd.getAnimations().forEach((a) => a.cancel());
+        api.sfx('whoosh');
+        const fall = { duration: 1000, easing: 'cubic-bezier(.55,0,1,.55)' };
+        await Promise.all([
+          A($(svg, '#b1'), [{ transform: 'translateY(0)' }, { transform: 'translateY(174px)' }], fall),
+          A($(svg, '#b2'), [{ transform: 'translateY(0)' }, { transform: 'translateY(174px)' }], fall)
+        ]);
+        api.sfx('boom');
+        [$(svg, '#d1'), $(svg, '#d2')].forEach((d) => A(d, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(4)' }], { duration: 700 }));
+        await shout(svg, 'TOGETHER!', 300, 110, '#22c55e');
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Robert Hooke
+  S.hooke = (stage, api) => {
+    let hairs = '';
+    for (let i = 0; i < 12; i++) { const x = -40 + i * 9; hairs += `<line x1="${x}" y1="${-30 - Math.sin(i) * 6}" x2="${x + 5}" y2="${-46 - Math.sin(i) * 6}" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>`; }
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#fef3c7"/>
+      <rect y="214" width="400" height="46" fill="#b45309"/>
+      <g stroke="#0f172a" stroke-width="3">
+        <ellipse cx="70" cy="214" rx="40" ry="8" fill="#334155"/>
+        <rect x="64" y="120" width="12" height="92" fill="#475569"/>
+        <rect x="50" y="70" width="22" height="80" rx="6" fill="#a16207" transform="rotate(-20 61 110)"/>
+        <rect x="40" y="176" width="70" height="8" fill="#64748b"/>
+      </g>
+      <ellipse cx="205" cy="212" rx="46" ry="12" fill="#4ade80" stroke="#0f172a" stroke-width="3"/>
+      <circle cx="208" cy="207" r="2.6" fill="#0f172a"/>
+      <circle cx="208" cy="207" r="16" fill="none" stroke="#facc15" stroke-width="4" class="ring"/>
+      <clipPath id="lensclip"><circle r="104"/></clipPath>
+      <g id="lens" style="transform:translate(208px,207px) scale(.02)">
+        <circle r="110" fill="#fffbeb" stroke="#0f172a" stroke-width="10"/>
+        <g clip-path="url(#lensclip)">
+          <g id="flea">
+            ${hairs}
+            <ellipse cx="8" cy="6" rx="62" ry="42" fill="#92400e" stroke="#0f172a" stroke-width="4"/>
+            <path d="M-20 -34 Q-14 6 -20 46 M8 -38 Q14 6 8 48 M36 -32 Q42 6 36 44" stroke="#78350f" stroke-width="4" fill="none"/>
+            <circle cx="-58" cy="-4" r="22" fill="#a16207" stroke="#0f172a" stroke-width="4"/>
+            <circle cx="-66" cy="-10" r="6" fill="#0f172a"/><circle cx="-68" cy="-12" r="2" fill="#fff"/>
+            <path d="M-76 4 L-96 22" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+            <path d="M-62 -24 Q-80 -50 -98 -44" stroke="#0f172a" stroke-width="3" fill="none"/>
+            <g stroke="#0f172a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M-30 40 L-40 66 L-56 80"/><path d="M0 46 L-6 72 L-20 88"/>
+              <path id="jump" d="M40 36 L76 40 L66 74 L92 92"/>
+            </g>
+          </g>
+        </g>
+      </g>`);
+    return {
+      tap: false,
+      run: async () => {
+        api.sfx('whoosh');
+        await A($(svg, '#lens'), [{ transform: 'translate(208px,207px) scale(.02)' }, { transform: 'translate(260px,118px) scale(1)' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        api.sfx('sparkle');
+        A($(svg, '#flea'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(2deg)' }, { transform: 'rotate(0deg)' }], { duration: 900, iterations: 2 });
+        await shout(svg, 'WOW!', 90, 60, '#f97316');
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Isaac Newton
+  S.newton = (stage, api) => {
+    const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#4f46e5', '#a855f7'];
+    const beams = cols.map((c, i) => `<path class="rb" d="M212 132 L380 ${84 + i * 15}" stroke="${c}" stroke-width="5" fill="none" opacity="0"/>`).join('');
+    const spots = cols.map((c, i) => `<rect class="sp" x="380" y="${78 + i * 15}" width="12" height="14" fill="${c}" opacity="0"/>`).join('');
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#1e1b4b"/>
+      <rect x="0" y="60" width="24" height="36" fill="#78350f"/><rect x="0" y="106" width="24" height="60" fill="#78350f"/>
+      <rect id="cover" x="0" y="92" width="24" height="18" fill="#451a03"/>
+      <circle cx="-4" cy="100" r="14" fill="#facc15"/>
+      <rect x="380" y="0" width="20" height="260" fill="#334155"/>${spots}
+      <path id="beam" d="M24 101 L186 128" stroke="#fff" stroke-width="7" fill="none" opacity="0"/>
+      ${beams}
+      <polygon id="prism" points="200,86 238,162 162,162" fill="rgba(186,230,253,.3)" stroke="#e0f2fe" stroke-width="4"/>
+      <rect y="200" width="380" height="60" fill="#312e81"/>
+      <text x="200" y="185" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#c7d2fe">prism</text>`);
+    return {
+      tap: false,
+      run: async () => {
+        api.sfx('whoosh');
+        await A($(svg, '#cover'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-30px)' }], { duration: 500 });
+        $(svg, '#beam').setAttribute('opacity', '1');
+        await line($(svg, '#beam'), 700);
+        A($(svg, '#prism'), [{ fill: 'rgba(186,230,253,.3)' }, { fill: 'rgba(255,255,255,.75)' }, { fill: 'rgba(186,230,253,.4)' }], { duration: 600 });
+        api.sfx('sparkle');
+        const rbs = Array.from(svg.querySelectorAll('.rb'));
+        await Promise.all(rbs.map((b, i) => { b.setAttribute('opacity', '1'); return api.wait(i * 90).then(() => line(b, 700)); }));
+        svg.querySelectorAll('.sp').forEach((s) => A(s, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 }));
+        await shout(svg, 'RAINBOW!', 200, 50, '#f472b6');
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Montgolfier brothers
+  S.montgolfier = (stage, api) => {
+    const svg = draw(stage, `
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs>
+      <rect width="400" height="260" fill="url(#sky)"/>
+      <g fill="#fff" opacity=".9"><ellipse cx="70" cy="50" rx="34" ry="12"/><ellipse cx="330" cy="36" rx="42" ry="13"/></g>
+      <g fill="#f5f5f4" stroke="#0f172a" stroke-width="2">
+        <rect x="6" y="176" width="130" height="44"/><polygon points="6,176 71,156 136,176"/>
+        <rect x="20" y="190" width="10" height="16" fill="#93c5fd"/><rect x="50" y="190" width="10" height="16" fill="#93c5fd"/><rect x="80" y="190" width="10" height="16" fill="#93c5fd"/><rect x="110" y="190" width="10" height="16" fill="#93c5fd"/>
+      </g>
+      <rect y="220" width="400" height="40" fill="#86efac"/>
+      <rect x="236" y="214" width="48" height="8" fill="#78350f"/>
+      <text id="fire" x="260" y="216" font-size="22" text-anchor="middle" style="${FB}">🔥</text>
+      <g id="bal">
+        <circle cx="260" cy="108" r="54" fill="#1d4ed8" stroke="#0f172a" stroke-width="4"/>
+        <path d="M212 132 Q260 150 308 132" stroke="#fbbf24" stroke-width="6" fill="none"/>
+        <path d="M222 80 Q260 68 298 80" stroke="#fbbf24" stroke-width="5" fill="none"/>
+        <circle cx="236" cy="104" r="5" fill="#fbbf24"/><circle cx="260" cy="100" r="5" fill="#fbbf24"/><circle cx="284" cy="104" r="5" fill="#fbbf24"/>
+        <path d="M226 146 L294 146 L276 172 L244 172 Z" fill="#1e40af" stroke="#0f172a" stroke-width="4"/>
+        <line x1="246" y1="172" x2="246" y2="186" stroke="#0f172a" stroke-width="2"/><line x1="274" y1="172" x2="274" y2="186" stroke="#0f172a" stroke-width="2"/>
+        <text x="260" y="192" font-size="14" text-anchor="middle">🐑🦆🐓</text>
+        <rect x="240" y="186" width="40" height="18" rx="3" fill="#a16207" stroke="#0f172a" stroke-width="3"/>
+      </g>
+      <g id="btn" style="cursor:pointer;transform-box:fill-box;transform-origin:center">
+        <circle cx="70" cy="120" r="38" fill="#fb923c" stroke="#0f172a" stroke-width="5"/>
+        <text x="70" y="136" font-size="42" text-anchor="middle">🔥</text>
+      </g>
+      <g id="dots" font-size="22">
+        <text x="40" y="250" opacity=".25">🔥</text><text x="64" y="250" opacity=".25">🔥</text><text x="88" y="250" opacity=".25">🔥</text>
+      </g>`);
+    return {
+      tap: true,
+      run: () => new Promise((resolve) => {
+        let n = 0, busy = false;
+        const removeHand = hand(svg, 70, 120);
+        const btn = $(svg, '#btn');
+        onTap(btn, async () => {
+          if (busy || n >= 3) return;
+          busy = true; n++; removeHand();
+          api.sfx('whoosh');
+          svg.querySelectorAll('#dots text')[n - 1].setAttribute('opacity', '1');
+          A(btn, [{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 250 });
+          A($(svg, '#fire'), [{ transform: 'scale(1)' }, { transform: 'scale(2.6)' }, { transform: 'scale(1.3)' }], { duration: 700 });
+          await A($(svg, '#bal'), [{ transform: `translateY(${-(n - 1) * 14}px)` }, { transform: `translateY(${-n * 14}px)` }], { duration: 600 });
+          busy = false;
+          if (n === 3) {
+            api.sfx('fanfare');
+            await A($(svg, '#bal'), [
+              { transform: 'translate(0,-42px)' }, { transform: 'translate(-30px,-120px)', offset: 0.4 },
+              { transform: 'translate(10px,-150px)', offset: 0.65 }, { transform: 'translate(30px,-80px)' }
+            ], { duration: 3200, easing: 'ease-in-out' });
+            await shout(svg, 'Up and away!', 200, 230, '#facc15');
+            await api.wait(400);
+            resolve();
+          }
+        });
+      })
+    };
+  };
+
+  // ------------------------------------------------------------ Mary Anning
+  S.anning = (stage, api) => {
+    const r = rng(7);
+    const COLS = 10, ROWS = 4, W = 32, H = 33, X0 = 40, Y0 = 78;
+    const browns = ['#a8835a', '#b08d63', '#9c7a52', '#b9976b', '#8f6f4a'];
+    let tiles = '';
+    for (let row = 0; row < ROWS; row++) for (let c = 0; c < COLS; c++) {
+      const i = row * COLS + c;
+      tiles += `<rect class="tile" data-i="${i}" x="${X0 + c * W - 1}" y="${Y0 + row * H - 1}" width="${W + 2}" height="${H + 2}" rx="6" fill="${browns[Math.floor(r() * browns.length)]}" stroke="#6b4f30" stroke-width="2" style="${FB}"/>`;
+    }
+    let ribs = '';
+    for (let x = 176; x <= 270; x += 12) ribs += `<path d="M${x} ${128 + Math.sin(x / 20) * 3} Q${x + 8} ${150} ${x + 4} ${168}" stroke="#fef3c7" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#d6b98c"/>
+      <rect y="40" width="400" height="18" fill="#c9a877"/><rect y="215" width="400" height="10" fill="#c9a877"/>
+      <rect y="230" width="400" height="30" fill="#fde68a"/>
+      <path d="M300 250 Q330 240 360 250 T420 250 V260 H300 Z" fill="#38bdf8"/>
+      <g id="skel" stroke="#78350f" stroke-width="2">
+        <path d="M58 140 L120 127 Q152 118 164 138 Q152 158 120 153 Z" fill="#fef3c7" stroke-width="3"/>
+        <circle cx="138" cy="138" r="12" fill="none" stroke="#fef3c7" stroke-width="5"/>
+        <circle cx="138" cy="138" r="12" fill="none" stroke="#78350f" stroke-width="1.5"/>
+        ${ribs}
+        <path d="M162 136 Q220 118 282 130 Q322 138 346 126" stroke="#fef3c7" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M162 136 Q220 118 282 130 Q322 138 346 126" stroke="#78350f" stroke-width="10" fill="none" stroke-dasharray="3 7"/>
+        <ellipse cx="190" cy="172" rx="24" ry="8" fill="#fef3c7" transform="rotate(28 190 172)"/>
+        <ellipse cx="282" cy="162" rx="17" ry="6" fill="#fef3c7" transform="rotate(30 282 162)"/>
+        <path d="M344 126 L372 96 L362 128 L374 160 Z" fill="#fef3c7"/>
+      </g>
+      ${tiles}`);
+    return {
+      tap: true,
+      run: () => new Promise((resolve) => {
+        const left = new Set(Array.from({ length: COLS * ROWS }, (_, i) => i));
+        let removeHand = hand(svg, 200, 130);
+        let done = false;
+        const clear = (i) => {
+          if (!left.has(i)) return;
+          left.delete(i);
+          const t = svg.querySelector(`.tile[data-i="${i}"]`);
+          A(t, [{ opacity: 1, transform: 'scale(1) rotate(0)' }, { opacity: 0, transform: `scale(.3) rotate(${(i % 2 ? 1 : -1) * 40}deg)` }], { duration: 450 }).then(() => t.remove());
+        };
+        svg.querySelectorAll('.tile').forEach((t) => onTap(t, async () => {
+          if (done) return;
+          if (removeHand) { removeHand(); removeHand = null; }
+          const i = +t.dataset.i, c = i % COLS, row = Math.floor(i / COLS);
+          api.sfx('tick'); api.sfx('pop');
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            const rr = row + dr, cc = c + dc;
+            if (rr >= 0 && rr < ROWS && cc >= 0 && cc < COLS) clear(rr * COLS + cc);
+          }
+          if (left.size <= 8) {
+            done = true;
+            Array.from(left).forEach((k, n) => setTimeout(() => clear(k), n * 80));
+            await api.wait(800);
+            api.sfx('sparkle');
+            A($(svg, '#skel'), [{ filter: 'drop-shadow(0 0 0 #fde047)' }, { filter: 'drop-shadow(0 0 12px #fde047)' }], { duration: 800 });
+            await shout(svg, 'A sea dragon!', 200, 40, '#facc15');
+            await api.wait(500);
+            resolve();
+          }
+        }));
+      })
+    };
+  };
+
+  // ------------------------------------------------------------ Wright brothers
+  S.wright = (stage, api) => {
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#bae6fd"/>
+      <g fill="#fff" opacity=".9"><ellipse cx="90" cy="46" rx="36" ry="12"/><ellipse cx="300" cy="70" rx="44" ry="13"/></g>
+      <rect y="178" width="400" height="18" fill="#38bdf8"/>
+      <path d="M0 200 Q80 186 160 200 T320 198 T400 200 V260 H0 Z" fill="#fde68a"/>
+      <line x1="30" y1="206" x2="160" y2="206" stroke="#78350f" stroke-width="4"/>
+      <text id="wil" x="100" y="216" font-size="20" text-anchor="middle">🏃</text>
+      <g id="pl">
+        <rect x="40" y="176" width="92" height="5" rx="2" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/>
+        <rect x="40" y="192" width="92" height="5" rx="2" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/>
+        <g stroke="#0f172a" stroke-width="2"><line x1="50" y1="181" x2="50" y2="192"/><line x1="72" y1="181" x2="72" y2="192"/><line x1="96" y1="181" x2="96" y2="192"/><line x1="120" y1="181" x2="120" y2="192"/>
+          <line x1="132" y1="186" x2="150" y2="186"/><line x1="28" y1="186" x2="40" y2="186"/></g>
+        <rect x="146" y="182" width="22" height="4" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/>
+        <rect x="20" y="176" width="6" height="20" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/>
+        <ellipse cx="84" cy="189" rx="12" ry="4" fill="#78350f"/>
+        <ellipse class="prop" cx="36" cy="181" rx="2.5" ry="9" fill="#78350f" style="${FB}"/>
+        <ellipse class="prop" cx="36" cy="193" rx="2.5" ry="9" fill="#78350f" style="${FB}"/>
+      </g>
+      <text id="ct" x="200" y="70" text-anchor="middle" font-size="60" font-family="Fredoka, sans-serif" font-weight="700" fill="#0f172a" stroke="#fff" stroke-width="4" paint-order="stroke"></text>`);
+    return {
+      tap: false,
+      run: async () => {
+        const props = Array.from(svg.querySelectorAll('.prop'));
+        const spins = props.map((p) => p.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.15)' }], { duration: 90, iterations: Infinity, direction: 'alternate' }));
+        const engine = setInterval(() => api.sfx('tick'), 110);
+        const ct = $(svg, '#ct');
+        A($(svg, '#wil'), [{ transform: 'translateX(0)' }, { transform: 'translateX(70px)' }], { duration: 2600, easing: 'linear' });
+        const flight = A($(svg, '#pl'), [
+          { transform: 'translate(0,0)' }, { transform: 'translate(30px,0)', offset: 0.1 },
+          { transform: 'translate(70px,-36px)', offset: 0.28 }, { transform: 'translate(120px,-26px)', offset: 0.48 },
+          { transform: 'translate(170px,-42px)', offset: 0.68 }, { transform: 'translate(220px,-22px)', offset: 0.88 },
+          { transform: 'translate(240px,0)' }
+        ], { duration: 12000, easing: 'linear' });
+        for (let s = 1; s <= 12; s++) {
+          await api.wait(1000);
+          ct.textContent = s; api.say(String(s));
+          A(ct, [{ transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 300 });
+          ct.style.transformBox = 'fill-box'; ct.style.transformOrigin = 'center';
+        }
+        await flight;
+        clearInterval(engine); spins.forEach((s) => s.cancel());
+        api.sfx('boing');
+        await shout(svg, '12 seconds!', 200, 130, '#facc15');
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Alexander Fleming
+  S.fleming = (stage, api) => {
+    const r = rng(3);
+    const MX = 250, MY = 105;
+    const germs = [];
+    while (germs.length < 20) {
+      const a = r() * Math.PI * 2, d = 20 + r() * 78;
+      const x = 200 + Math.cos(a) * d, y = 132 + Math.sin(a) * d;
+      if (Math.hypot(x - MX, y - MY) < 34) continue;
+      if (germs.some((g) => Math.hypot(g.x - x, g.y - y) < 24)) continue;
+      germs.push({ x, y });
+    }
+    const gsvg = germs.map((g, i) => `<g class="germ" data-i="${i}" style="${FB}">
+      <circle cx="${g.x}" cy="${g.y}" r="10" fill="#a3e635" stroke="#3f6212" stroke-width="3"/>
+      <circle cx="${g.x - 3}" cy="${g.y - 2}" r="2" fill="#0f172a"/><circle cx="${g.x + 3}" cy="${g.y - 2}" r="2" fill="#0f172a"/></g>`).join('');
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#e2e8f0"/>
+      <rect y="236" width="400" height="24" fill="#94a3b8"/>
+      <circle cx="200" cy="132" r="114" fill="#fef9c3" stroke="#94a3b8" stroke-width="6"/>
+      <circle cx="200" cy="132" r="106" fill="none" stroke="#cbd5e1" stroke-width="2"/>
+      <circle id="halo" cx="${MX}" cy="${MY}" r="84" fill="#fff" opacity="0" style="${FB}"/>
+      ${gsvg}
+      <g id="mould" style="${FB}">
+        <circle cx="${MX}" cy="${MY}" r="15" fill="#14b8a6"/><circle cx="${MX - 9}" cy="${MY - 6}" r="9" fill="#5eead4"/>
+        <circle cx="${MX + 9}" cy="${MY + 5}" r="10" fill="#2dd4bf"/><circle cx="${MX + 4}" cy="${MY - 10}" r="7" fill="#ccfbf1"/>
+        <circle cx="${MX - 6}" cy="${MY + 9}" r="6" fill="#f0fdfa"/>
+        <circle cx="${MX}" cy="${MY}" r="30" fill="transparent"/>
+      </g>`);
+    return {
+      tap: true,
+      run: () => new Promise((resolve) => {
+        const removeHand = hand(svg, MX, MY);
+        let used = false;
+        onTap($(svg, '#mould'), async () => {
+          if (used) return; used = true; removeHand();
+          api.sfx('sparkle');
+          A($(svg, '#mould'), [{ transform: 'scale(1)' }, { transform: 'scale(1.7)' }], { duration: 1200 });
+          A($(svg, '#halo'), [{ opacity: 0, transform: 'scale(.2)' }, { opacity: 0.75, transform: 'scale(1)' }], { duration: 1600 });
+          const near = Array.from(svg.querySelectorAll('.germ')).filter((g) => {
+            const p = germs[+g.dataset.i]; return Math.hypot(p.x - MX, p.y - MY) < 84;
+          });
+          await api.wait(500);
+          for (const g of near) {
+            api.sfx('pop');
+            A(g, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(0)', opacity: 0 }], { duration: 350 });
+            await api.wait(160);
+          }
+          await shout(svg, 'Germs gone!', 200, 250, '#22c55e');
+          await api.wait(500);
+          resolve();
+        });
+      })
+    };
+  };
+
+  // ------------------------------------------------------------ Jane Goodall
+  S.goodall = (stage, api) => {
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#d9f99d"/>
+      <g fill="#4d7c0f"><circle cx="30" cy="60" r="50"/><circle cx="110" cy="40" r="44"/><circle cx="380" cy="50" r="54"/></g>
+      <g fill="#65a30d"><circle cx="70" cy="80" r="36"/><circle cx="350" cy="90" r="34"/></g>
+      <rect y="214" width="400" height="46" fill="#a16207"/>
+      <path d="M262 216 L282 120 Q300 96 318 120 L342 216 Z" fill="#b45309" stroke="#0f172a" stroke-width="4"/>
+      <ellipse cx="298" cy="170" rx="6" ry="8" fill="#451a03"/><ellipse cx="312" cy="138" rx="4" ry="6" fill="#451a03"/><ellipse cx="286" cy="196" rx="5" ry="7" fill="#451a03"/>
+      <g id="chimp">
+        <ellipse cx="150" cy="186" rx="40" ry="32" fill="#3f2a1d"/>
+        <circle cx="160" cy="140" r="27" fill="#3f2a1d"/>
+        <circle cx="134" cy="138" r="9" fill="#c4a27c" stroke="#3f2a1d" stroke-width="3"/>
+        <ellipse cx="166" cy="148" rx="17" ry="16" fill="#d6b48c"/>
+        <circle cx="160" cy="141" r="3.4" fill="#0f172a"/><circle cx="173" cy="141" r="3.4" fill="#0f172a"/>
+        <path id="mouth" d="M160 155 Q167 160 174 155" stroke="#3f2a1d" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M176 178 L212 170" stroke="#3f2a1d" stroke-width="12" stroke-linecap="round"/>
+      </g>
+      <g id="stick">
+        <line x1="208" y1="170" x2="278" y2="170" stroke="#65a30d" stroke-width="5" stroke-linecap="round"/>
+        <g id="ter" opacity="0" fill="#7c2d12">
+          <ellipse cx="270" cy="166" rx="4" ry="2.5"/><ellipse cx="262" cy="174" rx="4" ry="2.5"/><ellipse cx="276" cy="174" rx="4" ry="2.5"/><ellipse cx="254" cy="167" rx="4" ry="2.5"/>
+        </g>
+        <rect x="200" y="155" width="90" height="30" fill="transparent"/>
+      </g>`);
+    return {
+      tap: true,
+      run: () => new Promise((resolve) => {
+        const removeHand = hand(svg, 244, 170);
+        let used = false;
+        onTap($(svg, '#stick'), async () => {
+          if (used) return; used = true; removeHand();
+          const st = $(svg, '#stick');
+          api.sfx('whoosh');
+          await A(st, [{ transform: 'translate(0,0)' }, { transform: 'translate(20px,0)' }], { duration: 600 });
+          api.sfx('tick'); await api.wait(300); api.sfx('tick'); await api.wait(300);
+          $(svg, '#ter').setAttribute('opacity', '1');
+          await A(st, [{ transform: 'translate(20px,0)' }, { transform: 'translate(0,0)' }], { duration: 500 });
+          await A(st, [{ transform: 'translate(0,0)' }, { transform: 'translate(-48px,-22px)' }], { duration: 700 });
+          api.sfx('pop'); await api.wait(150); api.sfx('pop');
+          $(svg, '#ter').setAttribute('opacity', '0');
+          $(svg, '#mouth').setAttribute('d', 'M158 153 Q167 166 176 153');
+          await shout(svg, 'Yum!', 110, 100, '#facc15');
+          A(st, [{ transform: 'translate(-48px,-22px)' }, { transform: 'translate(0,0)' }], { duration: 600 });
+          await api.wait(600);
+          resolve();
+        });
+      })
+    };
+  };
+
+  // ------------------------------------------------------------ Apollo 11
+  S.apollo = (stage, api) => {
+    const r = rng(11);
+    let stars = '';
+    for (let i = 0; i < 46; i++) stars += `<circle cx="${(r() * 400).toFixed(1)}" cy="${(r() * 170).toFixed(1)}" r="${(0.6 + r() * 1.4).toFixed(1)}" fill="#fff" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`;
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#020617"/>${stars}
+      <circle cx="340" cy="48" r="22" fill="#3b82f6"/><path d="M326 40 Q334 30 344 38 Q350 48 340 52 Q330 54 326 40 Z" fill="#22c55e"/>
+      <path d="M0 206 Q60 196 120 204 T260 202 T400 206 V260 H0 Z" fill="#94a3b8"/>
+      <ellipse cx="300" cy="236" rx="36" ry="8" fill="#64748b"/><ellipse cx="60" cy="240" rx="22" ry="5" fill="#64748b"/>
+      <g id="prints"></g>
+      <g id="lm" style="transform:translateY(-200px)">
+        <path id="flame" d="M112 200 Q120 232 128 200 Z" fill="#fb923c" opacity="0"/>
+        <g stroke="#0f172a" stroke-width="3"><line x1="98" y1="190" x2="84" y2="212"/><line x1="142" y1="190" x2="156" y2="212"/>
+          <line x1="78" y1="212" x2="90" y2="212"/><line x1="150" y1="212" x2="162" y2="212"/></g>
+        <rect x="94" y="174" width="52" height="24" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+        <path d="M100 174 L104 150 L136 150 L140 174 Z" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/>
+        <rect x="114" y="156" width="12" height="9" fill="#1e293b"/>
+      </g>
+      <g id="dust" opacity="0" fill="#cbd5e1"><ellipse cx="90" cy="210" rx="30" ry="6"/><ellipse cx="150" cy="210" rx="30" ry="6"/></g>
+      <text id="astro" x="0" y="0" font-size="36" text-anchor="middle" opacity="0" style="cursor:pointer">🧑‍🚀</text>`);
+    return {
+      tap: true,
+      run: async () => {
+        const lm = $(svg, '#lm'), fl = $(svg, '#flame');
+        fl.setAttribute('opacity', '1');
+        const flick = fl.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.5)' }], { duration: 120, iterations: Infinity, direction: 'alternate' });
+        fl.style.transformBox = 'fill-box'; fl.style.transformOrigin = 'top';
+        api.sfx('whoosh');
+        await A(lm, [{ transform: 'translateY(-200px)' }, { transform: 'translateY(0)' }], { duration: 3200, easing: 'cubic-bezier(.25,.7,.35,1)' });
+        flick.cancel(); fl.setAttribute('opacity', '0');
+        api.sfx('boom');
+        A($(svg, '#dust'), [{ opacity: 0.9, transform: 'scaleX(.4)' }, { opacity: 0, transform: 'scaleX(1.6)' }], { duration: 1200 });
+        $(svg, '#dust').style.transformBox = 'fill-box'; $(svg, '#dust').style.transformOrigin = 'center';
+        await shout(svg, 'Landed!', 250, 120, '#facc15');
+        await api.wait(700);
+        const landed = svg.lastElementChild;
+        await A(landed, [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
+        landed.remove();
+        // Walking part: the child taps the astronaut four times
+        const astro = $(svg, '#astro');
+        let x = 185; const y = 212;
+        astro.style.transform = `translate(${x}px,${y}px)`;
+        await A(astro, [{ opacity: 0 }, { opacity: 1 }], { duration: 500 });
+        let removeHand = hand(svg, x, y - 40);
+        await new Promise((resolve) => {
+          let steps = 0, busy = false;
+          onTap(astro, async () => {
+            if (busy || steps >= 4) return;
+            busy = true; steps++;
+            if (removeHand) { removeHand(); removeHand = null; }
+            const prints = $(svg, '#prints');
+            add(prints, 'ellipse', { cx: x - 5, cy: y + 2, rx: 5, ry: 2.5, fill: '#475569' });
+            add(prints, 'ellipse', { cx: x + 5, cy: y + 6, rx: 5, ry: 2.5, fill: '#475569' });
+            api.sfx('boing');
+            await A(astro, [{ transform: `translate(${x}px,${y}px)` }, { transform: `translate(${x + 22}px,${y - 34}px)`, offset: 0.5 }, { transform: `translate(${x + 44}px,${y}px)` }], { duration: 800, easing: 'ease-in-out' });
+            x += 44; busy = false;
+            if (steps === 4) resolve();
+          });
+        });
+        await shout(svg, 'Footprints!', 200, 120, '#e2e8f0');
+        await api.wait(500);
+      }
+    };
+  };
+
+  window.HERO_SCENES = S;
+})();

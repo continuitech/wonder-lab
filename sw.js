@@ -1,19 +1,27 @@
-const CACHE_NAME = 'wonder-lab-prod-v2';
+/* Wonder Lab service worker (root scope).
+   BUMP CACHE_NAME ON EVERY RELEASE so families get the new files.
+   Pages: network first (fresh when online, cached when offline).
+   Everything else: cache first, refreshed in the background.
+   Every path in CORE_ASSETS must exist, or install fails: tools/check.py checks this. */
+const CACHE_NAME = 'wonder-lab-v3d-2026-12-14';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
-  './earth-shaker/',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-512.png',
+  './shared/wonder.css',
+  './shared/wonder.js',
+  './home-lab/index.html',
+  './home-lab/experiments.js',
+  './science-heroes/index.html',
+  './science-heroes/heroes.js',
+  './science-heroes/scenes.js',
   './earth-shaker/index.html',
-  './dino-explorer/',
   './dino-explorer/index.html',
-  './dino-explorer/manifest.webmanifest',
-  './dino-explorer/icon.svg',
-  './solar-explorer/',
-  './solar-explorer/index.html',
-  './solar-explorer/manifest.webmanifest',
-  './solar-explorer/icon.svg'
+  './solar-explorer/index.html'
 ];
 
 self.addEventListener('install', (e) => {
@@ -22,23 +30,27 @@ self.addEventListener('install', (e) => {
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('wonder-lab') && k !== CACHE_NAME).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(
-    caches.match(e.request).then((cached) => {
-      const net = fetch(e.request).then((res) => {
-        if (res && (res.status === 200 || res.type === 'opaque')) {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, clone));
-        }
-        return res;
-      }).catch(() => cached);
-      return cached || net;
-    })
-  );
-});
+function stash(req, res) {
+  if (res && (res.status === 200 || res.type === 'opaque')) {
+    const copy = res.clone();
+    caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+  }
+  return res;
+}
 
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then((res) => stash(req, res)).catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
+    return;
+  }
+  e.respondWith(caches.match(req).then((cached) => {
+    const net = fetch(req).then((res) => stash(req, res)).catch(() => cached);
+    return cached || net;
+  }));
+});

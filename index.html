@@ -1,756 +1,369 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Wonder Lab! Kids Science &amp; Time Explorers Hub</title>
-
-  <!-- Progressive Web App (PWA) Metadata -->
-  <meta name="description" content="Table of Contents launcher for interactive kids science PWAs: Earth Shaker! Tectonic Plates, Dino Roar! Dinosaurs, and future explorers." />
-  <meta name="theme-color" content="#0284c7" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Wonder Lab!" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
-
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Wonder Lab! Science for Little Explorers</title>
+  <meta name="description" content="Science play for ages 4 and 6: home experiments, famous discoveries, dinosaurs, space and planet Earth. Every word read aloud.">
+  <meta name="theme-color" content="#0284c7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Wonder Lab">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
-
+  <link rel="stylesheet" href="./shared/wonder.css">
   <style>
-    :root {
-      --font-display: 'Fredoka', system-ui, sans-serif;
-      --font-body: 'Nunito', system-ui, sans-serif;
+    .hello { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 4px 0; }
+    .wotd { display: flex; align-items: center; gap: 16px; padding: 16px 18px; margin: 18px 0 4px; background: linear-gradient(120deg, #fff7ed, #fef9c3); }
+    .wotd .big { font-size: 74px; line-height: 1; flex: none; animation: bob 3s ease-in-out infinite; }
+    .wotd .tag { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: #c2410c; }
+    .wotd p { margin: 2px 0 0; font-size: 22px; font-weight: 800; line-height: 1.35; }
+    .wotd .tools { display: flex; flex-direction: column; gap: 8px; margin-left: auto; }
+    .wotd { flex-wrap: wrap; }
+    .wotd .wtext { flex: 1; min-width: 200px; }
+    .wotd .explain { flex-basis: 100%; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+    .wotd .explain p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.45; }
+    .wotd .explain[hidden] { display: none; }
+    .worlds { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    .tile .art { min-height: 170px; font-size: 96px; }
+    .tile .art .deco { position: absolute; font-size: 38px; opacity: .95; }
+    .tile .art .d1 { bottom: 12px; left: 18px; transform: rotate(-12deg); }
+    .tile .art .d2 { bottom: 12px; right: 74px; transform: rotate(10deg); }
+    .tile .prog { font-weight: 800; font-size: 16px; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; }
+    .foot { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 28px 0 10px; }
+    .splash { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; text-align: center;
+      background: radial-gradient(circle at 50% 35%, #fef9c3 0%, #bae6fd 55%, #7dd3fc 100%); }
+    .splash h1 { font-size: clamp(54px, 13vw, 110px); color: #0c4a6e; text-shadow: 0 6px 0 #fff, 0 10px 0 rgba(15,23,42,.25); }
+    .splash .bot svg { width: 170px; height: 170px; }
+    .splash .orbit { font-size: 44px; letter-spacing: 14px; }
+    @media (max-width: 560px) {
+      .wotd { flex-wrap: wrap; }
+      .wotd .big { font-size: 56px; }
+      .wotd p { font-size: 20px; }
+      .wotd .tools { flex-direction: row; margin-left: 0; width: 100%; justify-content: flex-end; }
+      .splash .orbit { letter-spacing: 4px; font-size: 36px; }
     }
-
-    html, body {
-      overscroll-behavior: none;
-    }
-
-    body {
-      font-family: var(--font-body);
-      background: linear-gradient(160deg, #dbeafe 0%, #d1fae5 50%, #fef9c3 100%);
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    h1, h2, h3, .font-display {
-      font-family: var(--font-display);
-    }
-
-    .btn-3d {
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
-    }
-    .btn-3d:active {
-      transform: translateY(3px);
-    }
-
-    .app-card {
-      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
-    }
-    .app-card:hover {
-      transform: translateY(-4px);
-    }
-
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-    .float-slow {
-      animation: floatSlow 3.4s ease-in-out infinite;
-    }
-
-    .read-word {
-      display: inline;
-      border-radius: 0.38rem;
-      padding: 0 0.1rem;
-      transition: background-color 0.1s ease, color 0.1s ease, box-shadow 0.1s ease;
-    }
-    .spoken-word-active {
-      background-color: #fde047 !important;
-      color: #0f172a !important;
-      box-shadow: 0 0 0 3px #fde047, 0 2px 8px rgba(250, 204, 21, 0.55);
-      font-weight: 800;
-    }
-    .spoken-word-done {
-      background-color: rgba(254, 240, 138, 0.28);
-    }
+    .book h3 { font-family: var(--font-display); font-size: 24px; margin: 18px 0 10px; }
+    .legacy { display: flex; gap: 12px; flex-wrap: wrap; }
+    .legacy div { border: 3px solid var(--line); border-radius: 20px; padding: 8px 14px; font-weight: 800; font-size: 18px; background: #fff; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center p-3 sm:p-5 text-slate-800">
+<body>
+  <main class="wrap" id="app"></main>
 
-  <div class="w-full max-w-5xl flex flex-col gap-4 sm:gap-5">
-
-    <!-- =================================================================== -->
-    <!-- HEADER: WONDER LAB HUB & INSTALL PWA                                -->
-    <!-- =================================================================== -->
-    <header class="bg-white/95 backdrop-blur rounded-3xl shadow-md border-2 border-sky-200 px-4 py-3.5 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500 via-emerald-500 to-amber-400 flex items-center justify-center text-2xl sm:text-3xl shadow-md border-2 border-white float-slow" aria-hidden="true">
-          🧭
-        </div>
-        <div>
-          <h1 id="hub-title" class="text-xl sm:text-2xl md:text-3xl font-bold text-sky-950 leading-tight">Wonder Lab!</h1>
-          <p id="hub-subtitle" class="text-xs sm:text-sm font-bold text-emerald-700 leading-tight">Interactive Science &amp; Time Explorers (Ages 4–6+)</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <div class="flex items-center gap-1 bg-sky-50 border-2 border-sky-200 rounded-2xl px-2.5 py-1.5">
-          <span class="text-sm" aria-hidden="true">🎙️</span>
-          <select id="hub-voice-select" onchange="onHubVoiceChange(this.value)" aria-label="Choose Narrator Voice"
-            class="bg-transparent text-xs sm:text-sm font-bold text-sky-900 focus:outline-none max-w-[130px] sm:max-w-[165px] truncate cursor-pointer">
-            <option value="">Auto Best Voice</option>
-          </select>
-        </div>
-
-        <div class="flex items-center gap-1 bg-amber-50 border-2 border-amber-200 rounded-2xl px-2 py-1.5" title="Reading Speed">
-          <select id="hub-speed-select" onchange="onHubSpeedChange(this.value)" aria-label="Choose Reading Speed"
-            class="bg-transparent text-xs font-extrabold text-amber-950 focus:outline-none cursor-pointer">
-            <option value="0.78">🐢 Slow</option>
-            <option value="0.94" selected>📖 Normal</option>
-            <option value="1.10">🐇 Brisk</option>
-          </select>
-        </div>
-
-        <button id="btn-hub-read" type="button" onclick="readHubWelcome()"
-          class="btn-3d bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-300 px-3 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#065f46] whitespace-nowrap">
-          <span id="hub-read-icon">🗣️</span>
-          <span id="hub-read-label">Read Page</span>
-        </button>
-
-        <button id="btn-install-hub" type="button" onclick="promptInstallHub()"
-          class="hidden btn-3d bg-amber-400 hover:bg-amber-300 text-amber-950 border-2 border-amber-500 px-3.5 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#b45309] whitespace-nowrap">
-          <span>📲</span>
-          <span>Install Wonder Lab</span>
-        </button>
-
-        <button id="btn-parent-guide" type="button" onclick="toggleParentGuide()" aria-expanded="false"
-          class="btn-3d bg-sky-100 hover:bg-sky-200 text-sky-900 border-2 border-sky-300 px-3 py-2 rounded-2xl font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#7dd3fc] whitespace-nowrap">
-          <span>➕</span>
-          <span>Add Future Apps</span>
-        </button>
-      </div>
-    </header>
-
-    <!-- =================================================================== -->
-    <!-- COLLAPSIBLE PARENT GUIDE FOR ADDING FUTURE PWAs                     -->
-    <!-- =================================================================== -->
-    <section id="parent-guide" class="hidden bg-slate-900 text-slate-100 rounded-3xl p-4 sm:p-5 border-2 border-sky-400 shadow-lg flex flex-col gap-2.5">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="font-display text-base sm:text-lg text-amber-300">🛠️ How to Add Future Science PWAs to This Hub</h2>
-        <button type="button" onclick="toggleParentGuide()" class="text-xs font-bold bg-slate-800 hover:bg-slate-700 px-2.5 py-1 rounded-xl border border-slate-600">✖ Close</button>
-      </div>
-      <ol class="text-xs sm:text-sm space-y-1.5 text-slate-200 list-decimal list-inside font-semibold">
-        <li>Put each new explorer in its own subfolder (for example, <code class="bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">solar-system/index.html</code>).</li>
-        <li>Open <code class="bg-slate-800 text-amber-300 px-1.5 py-0.5 rounded">toc.html</code> and add one entry to the <code class="bg-slate-800 text-sky-300 px-1.5 py-0.5 rounded">EXPLORER_APPS</code> list at the top of the script (with <code class="bg-slate-800 px-1 rounded">status: "ready"</code> and its <code class="bg-slate-800 px-1 rounded">url</code>).</li>
-        <li>Optional: add the new file path to <code class="bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">CORE_ASSETS</code> in <code class="bg-slate-800 text-amber-300 px-1.5 py-0.5 rounded">toc-sw.js</code> so it also works 100% offline!</li>
-      </ol>
-      <p class="text-[11px] sm:text-xs text-sky-300 font-bold">
-        💡 Note: Your original Tectonic Plates app stays right at <code class="bg-slate-800 px-1 rounded">./index.html</code> so any existing links or bookmarks keep working without interruption!
-      </p>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- FILTER BAR & LIVE STATUS BANNER                                     -->
-    <!-- =================================================================== -->
-    <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap" role="group" aria-label="Filter Explorers">
-        <button id="filter-all" type="button" onclick="setFilter('all')"
-          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all bg-sky-600 text-white border-sky-700 shadow-sm">
-          ✨ All Explorers
-        </button>
-        <button id="filter-ready" type="button" onclick="setFilter('ready')"
-          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all bg-white hover:bg-emerald-50 text-emerald-900 border-emerald-200">
-          ✅ Ready to Play (<span id="ready-count">3</span>)
-        </button>
-        <button id="filter-soon" type="button" onclick="setFilter('soon')"
-          class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all bg-white hover:bg-amber-50 text-amber-900 border-amber-200">
-          🔮 Coming Soon (<span id="soon-count">3</span>)
-        </button>
-      </div>
-
-      <span id="hub-status-pill" class="text-xs font-extrabold text-amber-950 bg-amber-100 border-2 border-amber-300 px-3 py-1.5 rounded-full shadow-sm">
-        🏆 0 / 15 Wonder Lab Stickers Earned!
-      </span>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- TOAST FEEDBACK FOR "COMING SOON" CARDS                              -->
-    <!-- =================================================================== -->
-    <div id="soon-toast" class="hidden bg-violet-900 text-amber-200 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold shadow-md border-2 border-violet-400 flex items-center justify-between gap-2">
-      <span id="soon-toast-text">🔮 This explorer is waiting to be built next!</span>
-      <button type="button" onclick="document.getElementById('soon-toast').classList.add('hidden')" class="text-white/80 hover:text-white text-xs font-extrabold">✖</button>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- READY-TO-PLAY EXPLORERS GRID                                        -->
-    <!-- =================================================================== -->
-    <section id="ready-section" class="flex flex-col gap-2.5">
-      <div class="flex items-center gap-2 px-1">
-        <span class="text-xl">🚀</span>
-        <h2 class="text-lg sm:text-xl font-bold text-slate-900">Ready to Explore Now!</h2>
-      </div>
-      <div id="ready-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-    </section>
-
-    <!-- =================================================================== -->
-    <!-- FUTURE EXPLORERS (COMING SOON) GRID                                 -->
-    <!-- =================================================================== -->
-    <section id="soon-section" class="flex flex-col gap-2.5 mt-1">
-      <div class="flex items-center justify-between gap-2 px-1 flex-wrap">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">🔮</span>
-          <h2 class="text-lg sm:text-xl font-bold text-slate-800">Future Explorers Shelf</h2>
-        </div>
-        <span class="text-xs font-bold text-slate-600">Tap an idea to vote for what we build next!</span>
-      </div>
-      <div id="soon-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="text-center text-xs font-bold text-slate-600 py-2">
-      🌟 Every Wonder Lab app includes 🐣 4-Year-Old &amp; 🦖 6-Year-Old modes, voice narration, sound effects, and detective missions!
-    </footer>
-
-  </div>
-
+  <script src="./shared/wonder.js"></script>
+  <script src="./home-lab/experiments.js"></script>
+  <script src="./science-heroes/heroes.js"></script>
   <script>
-    // =========================================================================
-    // 1. EXPLORER APPS REGISTRY — ADD FUTURE PWAs RIGHT HERE!
-    // =========================================================================
-    const EXPLORER_APPS = [
-      {
-        id: 'earth-shaker',
-        status: 'ready',
-        title: 'Earth Shaker!',
-        subtitle: 'World Tectonic Plates & 250M-Year Drift',
-        emoji: '🌍',
-        url: './earth-shaker/index.html',
-        badge: 'LIVE • ACTIVE APP',
-        badgeClass: 'bg-sky-100 text-sky-900 border-sky-300',
-        cardBorder: 'border-sky-300',
-        headerGradient: 'from-sky-500 via-cyan-500 to-emerald-500',
-        btnClass: 'bg-sky-600 hover:bg-sky-500 shadow-[0_4px_0_#0369a1]',
-        description: 'Push, slide, dive, and pull real tectonic plates! Watch 250M-year Pangaea drift, test Quake-Proof Houses, erupt volcanoes, slice Earth’s core, and read along with highlighted words!',
-        highlights: ['🏗️ Quake House Lab', '🌋 Volcano Lab', '🌍 Earth Slice', '🗺️ 250M Drift', '🗣️ Word Highlight']
-      },
-      {
-        id: 'dino-roar',
-        status: 'ready',
-        title: 'Dino Roar!',
-        subtitle: 'Evolution & End of the Dinosaurs',
-        emoji: '🦕',
-        url: './dino-explorer/index.html',
-        badge: 'NEW • INSTALLABLE PWA',
-        badgeClass: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-        cardBorder: 'border-emerald-300',
-        headerGradient: 'from-emerald-500 via-teal-500 to-amber-500',
-        btnClass: 'bg-emerald-600 hover:bg-emerald-500 shadow-[0_4px_0_#047857]',
-        description: 'Hatch tiny Pangaea dinos, drag dinos & the 66M asteroid, feed & size-compare dinos, brush away rock in the Fossil Dig Pit, evolve your own dino, and sort 66M survivors!',
-        highlights: ['🍽️ Feed & Size Lab', '⛏️ Brush Fossil Pit', '🧬 Evolve-a-Dino', '☄️ 66M Survival Quiz', '🐾 Roar & Tracks']
-      },
-      {
-        id: 'solar-zoom',
-        status: 'ready',
-        title: 'Solar Zoom!',
-        subtitle: 'Planets, Moons & Rocket Explorer',
-        emoji: '🪐',
-        url: './solar-explorer/index.html',
-        badge: 'NEW • INSTALLABLE PWA',
-        badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-300',
-        cardBorder: 'border-indigo-300',
-        headerGradient: 'from-indigo-600 via-violet-600 to-sky-500',
-        btnClass: 'bg-indigo-600 hover:bg-indigo-500 shadow-[0_4px_0_#312e81]',
-        description: 'Watch 8 planets orbit the glowing Sun, launch rockets to Mars & Saturn’s icy rings, leap 6× higher in the Gravity Jump Lab, spin Moon Phases, and spot stars over ★ Lusaka!',
-        highlights: ['🌌 Live Orbits', '🦘 Gravity Jump', '🚀 Rocket Lab', '🌗 Moon Dial', '🕵️ Space Detective']
-      },
-      // --- FUTURE EXPLORERS (change status to 'ready' & add url when built!) ---
-      {
-        id: 'ocean-deep',
-        status: 'soon',
-        title: 'Ocean Deep!',
-        subtitle: 'Coral Reefs to the Midnight Trench',
-        emoji: '🐙',
-        url: null,
-        accent: 'from-cyan-500 to-blue-700',
-        description: 'Dive a yellow submarine from sunny whales down to glowing deep-sea anglerfish and thermal vents!'
-      },
-      {
-        id: 'body-heroes',
-        status: 'soon',
-        title: 'Body Heroes!',
-        subtitle: 'Heart, Lungs, Bones & Brain',
-        emoji: '🫀',
-        url: null,
-        accent: 'from-rose-500 to-pink-600',
-        description: 'Pump red blood cells, inflate bouncy lungs, and zap brain signals in a kid-friendly body lab!'
-      },
-      {
-        id: 'weather-makers',
-        status: 'soon',
-        title: 'Weather Makers!',
-        subtitle: 'Clouds, Rainbows, Lightning & Wind',
-        emoji: '🌈',
-        url: null,
-        accent: 'from-amber-400 to-orange-500',
-        description: 'Heat up the ocean, build thunderclouds, spark lightning, and bend sunlight into giant rainbows!'
-      }
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const app = $('#app');
+    const X = window.EXPERIMENTS || [], H = window.HEROES || [];
+
+    // Worlds on the home screen. New explorers go here (see AGENTS.md).
+    const WORLDS = [
+      { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e', ribbon: 'NEW',
+        prog: () => `🧪 ${X.filter((x) => WL.has('lab:' + x.id)).length} / ${X.length} done` },
+      { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6', ribbon: 'NEW',
+        prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
+      { id: 'dino', title: 'Dino Roar!', say: 'Dino Roar! Hatch, feed and dig up dinosaurs!', emoji: '🦖', deco: ['🥚', '☄️'], url: './dino-explorer/index.html', color: '#f97316',
+        prog: () => `⭐ ${WL.legacyCount('dinoRoarStickers')} / 5 stickers` },
+      { id: 'solar', title: 'Solar Zoom!', say: 'Solar Zoom! Fly a rocket to the planets!', emoji: '🪐', deco: ['🚀', '🌙'], url: './solar-explorer/index.html', color: '#6366f1',
+        prog: () => `⭐ ${WL.legacyCount('solarZoomStickers')} / 5 stickers` },
+      { id: 'earth', title: 'Earth Shaker!', say: 'Earth Shaker! Volcanoes, earthquakes and moving continents!', emoji: '🌍', deco: ['🌋', '🏔️'], url: './earth-shaker/index.html', color: '#0ea5e9',
+        prog: () => `⭐ ${WL.legacyCount('earthShakerStickers')} / 5 stickers` }
     ];
 
-    let activeFilter = 'all';
-    let deferredInstallPrompt = null;
+    // Wonder of the Day: short, true, surprising. Add more at the end.
+    // [emoji, fact, explanation for age 4, explanation for age 6, optional [button label, link]]
+    // Keep explanations true and child-sized; check numbers before adding.
+    const FACTS = [
+      ['🐙', 'An octopus has three hearts!',
+        'Two small hearts pump blood to its gills, so it can breathe underwater. One big heart pumps blood to the rest of its body.',
+        'Two hearts pump blood through the gills, where the octopus takes oxygen out of the water. The third heart sends that blood all around its body. Octopus blood is blue, because it uses copper to carry oxygen.'],
+      ['🦋', 'Butterflies taste with their feet.',
+        'Butterflies have tiny tasters on their feet. When they land on a leaf, they can taste it!',
+        'A butterfly\'s feet have taste sensors. A mother butterfly tastes leaves with her feet to find the right plant for her caterpillars to eat.',
+        ['🐞 Go on a bug hunt', './home-lab/index.html#bug-hunt']],
+      ['🦈', 'Sharks were swimming in the sea before there were any trees.',
+        'Sharks have been swimming in the sea for a super long time, since before the first trees grew on land.',
+        'The first sharks lived about 450 million years ago. The first trees grew about 385 million years ago. So sharks are older than trees, and much older than the dinosaurs!'],
+      ['❤️', 'Your heart beats more than one hundred thousand times every day.',
+        'Put your hand on your chest. Thump, thump! That is your heart pumping blood, all day and all night.',
+        'A child\'s heart beats about 80 to 110 times every minute. There are 1,440 minutes in a day, so that adds up to more than 100,000 beats. It keeps going even while you sleep.'],
+      ['🍌', 'A banana is a berry, but a strawberry is not!',
+        'To a plant scientist, a berry is a soft fruit with its seeds inside. Bananas do that! Strawberries wear their seeds on the outside.',
+        'Plant scientists call a fruit a berry when it grows from one flower and has its seeds inside the soft flesh. Bananas, grapes and even tomatoes count. A strawberry has its seeds on the outside, so it is not a true berry.'],
+      ['⚡', 'Lightning is hotter than the outside of the Sun.',
+        'Lightning is a giant spark. It makes the air so hot that it glows bright and goes BOOM. That boom is thunder!',
+        'A lightning bolt heats the air to about 30,000 degrees Celsius for a split second. The outside of the Sun is about 5,500 degrees. The hot air spreads out so fast that it makes the boom we call thunder.',
+        ['⚡ Make a tiny spark', './home-lab/index.html#static-balloon']],
+      ['🐘', 'Elephants cannot jump.',
+        'Elephants are super heavy, and their legs are like strong pillars. They always keep at least one foot on the ground.',
+        'An elephant can weigh as much as a small lorry. Its straight, strong legs are built for holding up all that weight, not for springing up. Even when an elephant hurries, one foot is always touching the ground.'],
+      ['🐸', 'Some frogs freeze in winter, then thaw out and hop away in spring.',
+        'In winter the wood frog gets icy and its heart stops. When spring comes, it warms up and hops away!',
+        'The wood frog fills its body with a kind of sugar that protects it from the ice. In winter its heart stops beating and much of its body freezes. In spring it thaws out, its heart starts again, and off it hops.'],
+      ['🦩', 'A group of flamingos is called a flamboyance.',
+        'Flamboyant means bright and showy, just like a big crowd of pink flamingos!',
+        'Groups of animals often have funny names: a flamboyance of flamingos, a tower of giraffes, a parliament of owls. Flamingos are pink because of the pink food they eat, like tiny shrimp.'],
+      ['🐆', 'A cheetah can run as fast as a car on a big road.',
+        'Cheetahs have long legs, a bendy back and a long tail for steering. Zoom!',
+        'A cheetah can sprint at about 100 kilometres an hour, but only for a short dash. Its bendy back stretches like a spring with every stride, and its long tail helps it turn sharply while it chases.'],
+      ['🐦', 'Hummingbirds can fly backwards.',
+        'Hummingbirds flap their wings super fast, like a tiny helicopter, so they can hover in the air and even fly backwards.',
+        'A hummingbird\'s wings can beat about 50 times every second. It twists its wings in a figure of eight, so it can hover in front of a flower to drink, then fly backwards to leave.'],
+      ['🪐', 'Saturn is so light for its size, it would float in a giant bathtub.',
+        'Saturn is huge, but it is mostly made of gas, so it is very light for its size.',
+        'Saturn is made mostly of hydrogen and helium gas. For its size, it is lighter than water, so in a bathtub big enough it would float! No bathtub is that big, of course.',
+        ['🪐 Visit Solar Zoom', './solar-explorer/index.html']],
+      ['🦖', 'T. rex lived closer in time to us than to Stegosaurus.',
+        'Stegosaurus lived a very, very long time before T. rex. They never met!',
+        'Stegosaurus lived about 150 million years ago. T. rex lived about 66 million years ago. That is a gap of more than 80 million years, which is more than the time between T. rex and you!',
+        ['🦖 Visit Dino Roar', './dino-explorer/index.html']],
+      ['🦒', 'A giraffe has seven bones in its neck. So do you!',
+        'A giraffe\'s neck bones are just very, very long. Each one is about as long as a school ruler!',
+        'Almost all mammals, from mice to giraffes to you, have seven neck bones. A giraffe\'s are much bigger: each one can be nearly 30 centimetres long.'],
+      ['🌊', 'Victoria Falls in Zambia is called Mosi-oa-Tunya: the smoke that thunders.',
+        'The Zambezi River falls off a giant cliff. The spray goes up like smoke, and the water roars like thunder!',
+        'At Victoria Falls, the Zambezi River tumbles over a cliff about 100 metres high, on the border between Zambia and Zimbabwe. In the rainy season the spray rises so high you can see it from far away, and it makes rainbows in the sunshine.'],
+      ['🦉', 'Owls cannot move their eyes, so they turn their whole head.',
+        'Owl eyes are shaped like tubes, so they can\'t roll them around. Instead, owls turn their heads a long, long way round!',
+        'An owl\'s big eyes are tube-shaped and fixed in place, which helps it see in the dark. To look around, it can turn its head about three quarters of the way round, much further than you can.'],
+      ['🐝', 'Honeybees dance to tell their friends where the flowers are.',
+        'A bee wiggles and dances to tell the other bees: follow me, there are yummy flowers this way!',
+        'It is called the waggle dance. The direction of the waggle shows which way to fly, compared with the Sun, and how long the bee waggles shows how far away the flowers are.'],
+      ['🧊', 'Ice floats because water gets bigger when it freezes.',
+        'When water freezes, it spreads out and gets bigger. That makes ice lighter for its size, so it floats!',
+        'Most things shrink when they freeze, but water grows by about one tenth. So ice is lighter than the same amount of water, and it floats. That is why ponds freeze on top, and fish stay alive underneath.',
+        ['🛁 Try Sink or Float', './home-lab/index.html#sink-float']],
+      ['🐌', 'A snail has thousands of tiny teeth on its tongue.',
+        'A snail\'s tongue is like a scratchy file covered in tiny teeth. It scrapes up its food!',
+        'A snail\'s tongue is called a radula. It is covered in thousands of tiny teeth, in rows. As the old teeth wear down, new ones grow to replace them.'],
+      ['☀️', 'The Sun is a star. It looks big because it is our closest star.',
+        'The Sun is a star, just like the twinkly stars at night. It looks bigger and brighter because it is much closer to us.',
+        'All the stars you see at night are suns, but they are very, very far away. Light from the next closest star takes more than four years to reach us. Sunlight takes only about eight minutes.',
+        ['🪐 Visit Solar Zoom', './solar-explorer/index.html']],
+      ['🐊', 'A crocodile cannot stick its tongue out.',
+        'A crocodile\'s tongue is joined to the bottom of its mouth, so it can\'t poke it out.',
+        'A crocodile\'s tongue is held down by skin along the bottom of its mouth. At the back of its throat there is a special flap that keeps water out when it opens its mouth underwater.'],
+      ['🐧', 'Penguins have knees, hidden under their feathers.',
+        'Penguins do have knees, but they are hidden inside their round tummies, so their legs look very short.',
+        'A penguin\'s upper leg bones are tucked up inside its body, under the feathers. Only the bottom part of each leg sticks out, which is why penguins waddle.'],
+      ['🌕', 'The footprints astronauts left on the Moon are still there.',
+        'There is no wind and no rain on the Moon, so nothing wipes the footprints away.',
+        'The Moon has no air, so there is no wind and no weather. The footprints from 1969 could last for millions of years. Only tiny space rocks very slowly wear the dust down.',
+        ['🚀 Meet the astronauts', './science-heroes/index.html#apollo']],
+      ['🐜', 'Ants do not have lungs. They breathe through tiny holes in their sides.',
+        'Ants breathe through tiny holes along their sides, like little windows.',
+        'Along an ant\'s sides are tiny holes called spiracles. Air goes in through them and travels down little tubes to every part of its body. Insects don\'t need lungs.',
+        ['🐞 Go on a bug hunt', './home-lab/index.html#bug-hunt']],
+      ['🦎', 'Chameleons change colour to show how they feel and to warm up.',
+        'A chameleon can change colour to say: I\'m cross, or I\'m calm. It can also go dark to soak up sunshine.',
+        'A chameleon\'s skin has tiny crystals in it. When the chameleon relaxes or tightens its skin, the crystals move closer together or further apart, and that changes the colour we see. Darker colours also soak up more warmth from the Sun.'],
+      ['🌋', 'There are volcanoes under the sea, as well as on land.',
+        'Most of the world\'s volcanoes are hidden under the ocean. Some grow so tall that they become islands!',
+        'Most volcanoes on Earth are under the sea, many of them along the cracks between the giant plates of the Earth. Some grow so big that they poke out of the water as islands, like the islands of Hawaii.',
+        ['🌍 Visit Earth Shaker', './earth-shaker/index.html']],
+      ['🦕', 'The biggest dinosaurs were longer than a basketball court.',
+        'The biggest dinosaurs had super long necks and super long tails. Put together, they were longer than a basketball court!',
+        'The biggest dinosaurs were long-necked plant-eaters called sauropods, like Argentinosaurus. Scientists think it was about 30 to 35 metres long, and as heavy as about ten elephants.',
+        ['🦖 Visit Dino Roar', './dino-explorer/index.html']],
+      ['🌈', 'You can only see a rainbow when the Sun is behind you.',
+        'To see a rainbow, stand with the Sun behind you and the rain in front of you.',
+        'Sunlight goes into each raindrop, bends, bounces off the back of the drop and comes back out towards you, split into colours. So the Sun has to be behind you, and the rain in front.',
+        ['🌈 Make a rainbow', './home-lab/index.html#rainbow-glass']],
+      ['🦴', 'A baby has more bones than a grown-up. Some join together as you grow.',
+        'Babies have lots of soft little bones. As you grow, some of them join together to make bigger, stronger bones.',
+        'A newborn baby has about 300 bones and soft bony parts. As children grow, some of them join together, like the bones of the skull. A grown-up has 206 bones.'],
+      ['🐋', 'A blue whale is the biggest animal that has ever lived, even bigger than the dinosaurs.',
+        'A blue whale is as long as two buses in a row. It eats tiny shrimp called krill, millions of them every day!',
+        'A blue whale can be about 30 metres long and weigh more than 150 tonnes, heavier than any dinosaur we know about. It eats by gulping huge mouthfuls of seawater full of krill, then pushing the water out.']
+    ];
+    let factIdx = WL.dayIndex(FACTS.length);
 
-    // =========================================================================
-    // 2. PWA SERVICE WORKER & INSTALL BUTTON
-    // =========================================================================
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+    WL.mountTopbar({ title: 'Wonder Lab!', logo: '🔬', hub: true, root: './', onStars: stickerBook });
+    WL.registerSW('./');
+    WL.startBreakTimer('./');
+
+    let installEvt = null;
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+
+    function greeting() {
+      const h = new Date().getHours();
+      const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      return WL.age() === 6
+        ? `${part}, scientists! I'm Sparky. What shall we explore today?`
+        : `${part}! I'm Sparky. Pick a picture to play!`;
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredInstallPrompt = e;
-      const btn = document.getElementById('btn-install-hub');
-      if (btn) btn.classList.remove('hidden');
-    });
-
-    window.addEventListener('appinstalled', () => {
-      deferredInstallPrompt = null;
-      const btn = document.getElementById('btn-install-hub');
-      if (btn) btn.classList.add('hidden');
-    });
-
-    function promptInstallHub() {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      deferredInstallPrompt.userChoice.then(() => {
-        deferredInstallPrompt = null;
-        const btn = document.getElementById('btn-install-hub');
-        if (btn) btn.classList.add('hidden');
-      });
-    }
-
-    // =========================================================================
-    // 3. RENDER CARDS & INTERACTIONS
-    // =========================================================================
-    function playGentleChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const now = ctx.currentTime;
-        [523.25, 659.25].forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.08);
-          gain.gain.setValueAtTime(0.08, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.24);
-        });
-      } catch (e) {}
-    }
-
-    function toggleParentGuide() {
-      const panel = document.getElementById('parent-guide');
-      const btn = document.getElementById('btn-parent-guide');
-      const isHidden = panel.classList.toggle('hidden');
-      btn.setAttribute('aria-expanded', String(!isHidden));
-    }
-
-    function onSoonClick(title, emoji) {
-      playGentleChime();
-      const toast = document.getElementById('soon-toast');
-      const text = document.getElementById('soon-toast-text');
-      text.textContent = `${emoji} "${title}" is on the Future Explorers Shelf! Ask your helper anytime to build it and add it here.`;
-      toast.classList.remove('hidden');
-      speakHubElements(['soon-toast-text']);
-    }
-
-    function setFilter(filterKey) {
-      activeFilter = filterKey;
-      const styles = {
-        all: 'bg-sky-600 text-white border-sky-700 shadow-sm',
-        ready: 'bg-emerald-600 text-white border-emerald-700 shadow-sm',
-        soon: 'bg-amber-500 text-white border-amber-600 shadow-sm'
+    function render() {
+      const f = FACTS[factIdx];
+      app.innerHTML = `
+        <div class="hello">${WL.sparky(greeting(), 'hi')}</div>
+        <section class="card wotd" aria-label="Wonder of the Day">
+          <div class="big" aria-hidden="true">${f[0]}</div>
+          <div class="wtext"><div class="tag">✨ Wonder of the Day</div><p data-say id="fact">${esc(f[1])}</p>
+            <button class="btn sun" id="fact-why" style="margin-top:10px"><span class="emo">💡</span> Explain</button></div>
+          <div class="tools"><button class="btn round white" id="fact-hear" aria-label="Hear it"><span class="emo">🔊</span></button>
+            <button class="btn round white" id="fact-next" aria-label="Another wonder"><span class="emo">🔁</span></button></div>
+          <div class="explain" id="fact-x" hidden>
+            <p data-say id="fact-xt">${esc(WL.age() === 6 ? f[3] : f[2])}</p>
+            ${f[4] ? `<a class="btn lab" href="${f[4][1]}">${esc(f[4][0])}</a>` : ''}
+          </div>
+        </section>
+        <div class="sec-h"><span class="emo">🚀</span><h2 data-say>Pick a world!</h2></div>
+        <div class="worlds">
+          ${WORLDS.map((w) => `
+            <a class="tile" href="${w.url}" style="--c:${w.color}" data-id="${w.id}">
+              ${w.ribbon ? `<span class="ribbon">${w.ribbon}</span>` : ''}
+              <button class="hear" data-hear="${w.id}" aria-label="Hear ${esc(w.title)}">🔊</button>
+              <div class="art"><span class="deco d1">${w.deco[0]}</span><span class="bob">${w.emoji}</span><span class="deco d2">${w.deco[1]}</span></div>
+              <div class="label"><h2>${esc(w.title)}</h2></div>
+              <div class="prog">${w.prog()}</div>
+            </a>`).join('')}
+        </div>
+        <div class="foot">
+          <button class="btn sun" id="book"><span class="emo">📒</span> My stickers</button>
+          <button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> Grown-ups</button>
+        </div>`;
+      $('#fact-hear').onclick = () => say($('#fact'));
+      $('#fact-why').onclick = () => {
+        sfx('pop');
+        const x = $('#fact-x'), first = x.hidden;
+        x.hidden = false;
+        if (first) x.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
+        say($('#fact-xt'));
       };
-      const offStyle = 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200';
-
-      ['all', 'ready', 'soon'].forEach(k => {
-        const btn = document.getElementById(`filter-${k}`);
-        if (btn) {
-          btn.className = `px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 transition-all ${activeFilter === k ? styles[k] : offStyle}`;
-        }
+      $('#fact-next').onclick = () => { sfx('pop'); factIdx = (factIdx + 1) % FACTS.length; render(); say($('#fact')); };
+      $$('[data-hear]').forEach((b) => b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation(); sfx('tap');
+        say(WORLDS.find((w) => w.id === b.dataset.hear).say);
       });
-
-      document.getElementById('ready-section').classList.toggle('hidden', filterKey === 'soon');
-      document.getElementById('soon-section').classList.toggle('hidden', filterKey === 'ready');
+      $$('.tile').forEach((t) => t.addEventListener('click', () => sfx('whoosh')));
+      $('#book').onclick = stickerBook;
+      $('#grown').onclick = async () => { sfx('tap'); if (await WL.gate()) grownCorner(); };
     }
 
-    function renderApps() {
-      const readyApps = EXPLORER_APPS.filter(a => a.status === 'ready');
-      const soonApps = EXPLORER_APPS.filter(a => a.status !== 'ready');
-
-      document.getElementById('ready-count').textContent = String(readyApps.length);
-      document.getElementById('soon-count').textContent = String(soonApps.length);
-
-      const readyGrid = document.getElementById('ready-grid');
-      readyGrid.innerHTML = readyApps.map(app => `
-        <article class="app-card bg-white rounded-3xl shadow-md border-2 ${app.cardBorder} overflow-hidden flex flex-col">
-          <div class="bg-gradient-to-r ${app.headerGradient} p-4 sm:p-5 text-white flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/20 backdrop-blur border-2 border-white/60 flex items-center justify-center text-3xl sm:text-4xl shadow-inner">
-                ${app.emoji}
-              </div>
-              <div>
-                <h3 id="card-title-${app.id}" class="text-xl sm:text-2xl font-bold leading-tight drop-shadow-sm">${app.title}</h3>
-                <p id="card-sub-${app.id}" class="text-xs sm:text-sm font-bold text-white/95 leading-snug">${app.subtitle}</p>
-              </div>
-            </div>
-            <button type="button" onclick="speakHubElements(['card-title-${app.id}', 'card-sub-${app.id}', 'card-desc-${app.id}'])" title="Read to Me"
-              class="btn-3d shrink-0 bg-white/95 hover:bg-amber-200 text-slate-900 font-display font-bold text-xs px-2.5 py-1.5 rounded-xl shadow flex items-center gap-1">
-              <span>🗣️</span><span>Read</span>
-            </button>
-          </div>
-
-          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
-            <div class="flex flex-col gap-2.5">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${app.badgeClass}">
-                  ${app.badge}
-                </span>
-                <span class="text-[11px] font-extrabold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">🏅 ${getAppStickerCount(app.id)} / 5 Stickers</span>
-              </div>
-
-              <p id="card-desc-${app.id}" class="text-sm text-slate-700 font-semibold leading-snug">
-                ${app.description}
-              </p>
-
-              <div class="flex flex-wrap gap-1.5">
-                ${app.highlights.map(tag => `
-                  <span class="bg-slate-100 text-slate-700 text-[11px] font-extrabold px-2.5 py-1 rounded-xl border border-slate-200">
-                    ${tag}
-                  </span>
-                `).join('')}
-              </div>
-            </div>
-
-            <a href="${app.url}"
-              class="btn-3d w-full ${app.btnClass} text-white font-display font-bold text-base sm:text-lg py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2 text-center border-2 border-white/30">
-              <span>▶️</span>
-              <span>Open ${app.title}</span>
-            </a>
-          </div>
-        </article>
-      `).join('');
-
-      const soonGrid = document.getElementById('soon-grid');
-      soonGrid.innerHTML = soonApps.map(app => `
-        <button type="button" onclick="onSoonClick('${app.title.replace(/'/g, "\\'")}', '${app.emoji}')"
-          class="app-card text-left bg-white/85 hover:bg-white rounded-3xl shadow-sm border-2 border-dashed border-slate-300 hover:border-amber-400 p-4 flex flex-col justify-between gap-3">
-          <div class="flex items-start justify-between gap-2">
-            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${app.accent} text-white flex items-center justify-center text-2xl shadow-sm">
-              ${app.emoji}
-            </div>
-            <span class="bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">
-              Coming Soon
-            </span>
-          </div>
-          <div>
-            <div class="flex items-center justify-between gap-1">
-              <h3 id="soon-title-${app.id}" class="text-base font-bold text-slate-900 leading-tight">${app.title}</h3>
-              <span role="button" tabindex="0" onclick="event.stopPropagation(); speakHubElements(['soon-title-${app.id}', 'soon-desc-${app.id}']);"
-                class="bg-sky-100 hover:bg-sky-200 text-sky-900 text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-sky-200">🗣️</span>
-            </div>
-            <p class="text-[11px] font-extrabold text-slate-500 mt-0.5">${app.subtitle}</p>
-            <p id="soon-desc-${app.id}" class="text-xs text-slate-600 font-semibold mt-1.5 leading-snug">${app.description}</p>
-          </div>
-        </button>
-      `).join('');
-    }
-
-    function getAppStickerCount(appId) {
-      const keyMap = { 'earth-shaker': 'earthShakerStickers', 'dino-roar': 'dinoRoarStickers', 'solar-zoom': 'solarZoomStickers' };
-      try {
-        const obj = JSON.parse(localStorage.getItem(keyMap[appId] || '') || '{}');
-        return Object.values(obj).filter(Boolean).length;
-      } catch (e) { return 0; }
-    }
-
-    function updateMasterPassportPill() {
-      const total = getAppStickerCount('earth-shaker') + getAppStickerCount('dino-roar') + getAppStickerCount('solar-zoom');
-      const pill = document.getElementById('hub-status-pill');
-      if (pill) pill.textContent = `🏆 ${total} / 15 Wonder Lab Stickers Earned!`;
-    }
-
-    renderApps();
-    updateMasterPassportPill();
-    window.addEventListener('focus', () => { renderApps(); updateMasterPassportPill(); });
-
-    // =========================================================================
-    // 4. SHARED NATURAL VOICE + LIVE WORD-BY-WORD HIGHLIGHT ENGINE
-    // =========================================================================
-    let hubVoices = [];
-    let hubVoiceURI = '';
-    let hubSpeechRate = 0.94;
-    let hubQueueId = 0;
-    let hubSpeaking = false;
-    let hubRestoreList = [];
-    let hubTimers = [];
-    let hubTokSeq = 0;
-
-    try { hubVoiceURI = localStorage.getItem('earthShakerVoiceURI') || ''; } catch (e) {}
-    try {
-      const sr = parseFloat(localStorage.getItem('wonderLabSpeechRate') || '');
-      if (sr >= 0.65 && sr <= 1.3) hubSpeechRate = sr;
-    } catch (e) {}
-    (function syncHubSpeed() {
-      const sel = document.getElementById('hub-speed-select');
-      if (sel) sel.value = hubSpeechRate <= 0.84 ? '0.78' : (hubSpeechRate >= 1.04 ? '1.10' : '0.94');
-    })();
-    function onHubSpeedChange(val) {
-      hubSpeechRate = parseFloat(val) || 0.94;
-      try { localStorage.setItem('wonderLabSpeechRate', String(hubSpeechRate)); } catch (e) {}
-    }
-
-    function scoreHubVoice(v) {
-      const name = v.name || '';
-      const lang = (v.lang || '').replace('_', '-').toLowerCase();
-      if (!lang.startsWith('en')) return -1000;
-      let s = 0;
-      if (/natural|neural|premium|enhanced|wavenet/i.test(name)) s += 120;
-      if (/online/i.test(name) && /microsoft/i.test(name)) s += 45;
-      if (/aria|jenny|ana|ava|emma|sonia|libby|maisie|clara|natasha|michelle|stephanie/i.test(name)) s += 35;
-      if (/google us english/i.test(name)) s += 95;
-      if (/google uk english female/i.test(name)) s += 90;
-      if (/samantha|karen|moira|tessa|serena/i.test(name)) s += 75;
-      if (/\b(david|zira|mark|george|hazel|susan|richard)\b/i.test(name) && !/natural|neural|online/i.test(name)) s -= 60;
-      if (lang === 'en-us' || lang === 'en-gb' || lang === 'en-za' || lang === 'en-au') s += 8;
-      return s;
-    }
-
-    function getRankedHubVoices() {
-      return hubVoices.filter(v => /^en([-_]|$)/i.test(v.lang || '')).sort((a, b) => scoreHubVoice(b) - scoreHubVoice(a));
-    }
-
-    function refreshHubVoices() {
-      try {
-        if (!('speechSynthesis' in window)) return;
-        hubVoices = window.speechSynthesis.getVoices() || [];
-        const sel = document.getElementById('hub-voice-select');
-        if (!sel) return;
-        const ranked = getRankedHubVoices().slice(0, 12);
-        sel.innerHTML = '';
-        const autoOpt = document.createElement('option');
-        autoOpt.value = '';
-        autoOpt.textContent = ranked.length ? `Auto (${ranked[0].name.replace(/^Microsoft\s+/i,'').replace(/\s+Online.*$/i,'')})` : 'Auto Best Voice';
-        sel.appendChild(autoOpt);
-        ranked.forEach(v => {
-          const opt = document.createElement('option');
-          opt.value = v.voiceURI || v.name;
-          opt.textContent = v.name.replace(/^Microsoft\s+/i, '').replace(/\s+Online\s*\(Natural\)/i, ' (Natural)').replace(/\s*-\s*English.*$/i, '');
-          sel.appendChild(opt);
-        });
-        sel.value = (hubVoiceURI && ranked.some(v => (v.voiceURI || v.name) === hubVoiceURI)) ? hubVoiceURI : '';
-      } catch (e) {}
-    }
-
-    if ('speechSynthesis' in window) {
-      refreshHubVoices();
-      if (typeof window.speechSynthesis.addEventListener === 'function') {
-        window.speechSynthesis.addEventListener('voiceschanged', refreshHubVoices);
-      }
-    }
-
-    function onHubVoiceChange(val) {
-      hubVoiceURI = val || '';
-      try { localStorage.setItem('earthShakerVoiceURI', hubVoiceURI); } catch (e) {}
-      speakHubElements(['hub-title', 'hub-subtitle']);
-    }
-
-    function restoreHubHighlights() {
-      hubTimers.forEach(id => clearTimeout(id));
-      hubTimers = [];
-      hubRestoreList.forEach(item => {
-        try {
-          if (item.el && item.el.dataset.readToken === String(item.token)) {
-            item.el.innerHTML = item.originalHTML;
-            delete item.el.dataset.readToken;
-          }
-        } catch (e) {}
-      });
-      hubRestoreList = [];
-    }
-
-    function setHubReadBtn(speaking) {
-      hubSpeaking = speaking;
-      const icon = document.getElementById('hub-read-icon');
-      const label = document.getElementById('hub-read-label');
-      const btn = document.getElementById('btn-hub-read');
-      if (!btn) return;
-      if (speaking) {
-        icon.textContent = '⏹️';
-        label.textContent = 'Stop';
-        btn.className = "btn-3d bg-amber-500 hover:bg-amber-400 text-white border-2 border-amber-200 px-3 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#b45309] whitespace-nowrap";
-      } else {
-        icon.textContent = '🗣️';
-        label.textContent = 'Read Page';
-        btn.className = "btn-3d bg-emerald-600 hover:bg-emerald-500 text-white border-2 border-emerald-300 px-3 py-2 rounded-2xl font-display font-bold text-xs sm:text-sm flex items-center gap-1.5 shadow-[0_3px_0_#065f46] whitespace-nowrap";
-      }
-    }
-
-    function stopHubSpeaking() {
-      hubQueueId++;
-      restoreHubHighlights();
-      setHubReadBtn(false);
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-    }
-
-    function cleanHubWord(w) {
-      return String(w || '')
-        .replace(/\p{Extended_Pictographic}|[\u{FE0E}\u{FE0F}\u{200D}★☆●○•]/gu, '')
-        .replace(/\b(\d+)M\b/g, '$1 million')
-        .replace(/\b250M-Year\b/gi, '250 million year')
-        .replace(/\bLusaka\b/gi, 'Loosaka')
-        .replace(/\bLuangwa\b/gi, 'Looangwa')
-        .replace(/&/g, 'and')
-        .replace(/—/g, ',')
-        .trim();
-    }
-
-    function speakHubElements(ids) {
-      if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return;
-      const myId = ++hubQueueId;
-      restoreHubHighlights();
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-
-      const ranked = getRankedHubVoices();
-      const chosen = (hubVoiceURI && ranked.find(v => (v.voiceURI || v.name) === hubVoiceURI)) || ranked[0] || null;
-      const isNatural = chosen ? /natural|neural|online|google|premium|enhanced|samantha/i.test(chosen.name) : false;
-
-      const chunks = [];
-      ids.forEach(id => {
-        const el = document.getElementById(id);
-        if (!el || el.classList.contains('hidden')) return;
-        const orig = el.innerHTML;
-        const text = (el.textContent || '').trim();
-        if (!text) return;
-        const token = ++hubTokSeq;
-        el.dataset.readToken = String(token);
-        hubRestoreList.push({ el, originalHTML: orig, token });
-
-        const parts = text.split(/(\s+)/);
-        const frag = document.createDocumentFragment();
-        let curStr = '';
-        let curMap = [];
-        const flush = () => {
-          if (curStr.trim() && curMap.length) chunks.push({ text: curStr.trim(), map: curMap });
-          curStr = '';
-          curMap = [];
-        };
-
-        parts.forEach(p => {
-          if (!p) return;
-          if (/^\s+$/.test(p)) {
-            frag.appendChild(document.createTextNode(p));
-          } else {
-            const sp = document.createElement('span');
-            sp.className = 'read-word';
-            sp.textContent = p;
-            frag.appendChild(sp);
-            const spoken = cleanHubWord(p);
-            if (spoken) {
-              if (curStr.length) curStr += ' ';
-              const start = curStr.length;
-              curStr += spoken;
-              curMap.push({ span: sp, start, end: curStr.length, len: spoken.length, raw: p });
-            }
-            if (/[.!?]["'”’)]*$/.test(p) && curMap.length) flush();
-          }
-        });
-        flush();
-        el.innerHTML = '';
-        el.appendChild(frag);
-      });
-
-      if (!chunks.length) return;
-      setHubReadBtn(true);
-
-      const hl = (map, activeIdx) => {
-        for (let i = 0; i < map.length; i++) {
-          const sp = map[i].span;
-          sp.classList.toggle('spoken-word-active', i === activeIdx);
-          sp.classList.toggle('spoken-word-done', i < activeIdx);
-        }
+    // ------------------------------------------------------------ splash (once per visit; also unlocks sound)
+    function splash() {
+      let seen = false; try { seen = sessionStorage.getItem('wlSplash') === '1'; } catch (e) {}
+      if (seen) { WL.autoSay([$('#hi')]); return; }
+      const s = document.createElement('div'); s.className = 'splash';
+      s.innerHTML = `<div class="orbit" aria-hidden="true">🦖 🪐 🧪 🌋 🚀</div>
+        <div class="bot">${WL.SPARKY_SVG}</div>
+        <h1>Wonder Lab!</h1>
+        <button class="btn big sun pulse" id="letsgo" style="font-size:34px;min-height:96px;padding:12px 40px"><span class="emo">▶️</span> Let's go!</button>`;
+      document.body.appendChild(s);
+      $('#letsgo').onclick = () => {
+        try { sessionStorage.setItem('wlSplash', '1'); } catch (e) {}
+        sfx('fanfare'); s.remove(); say([$('#hi')]);
       };
+    }
 
-      const runChunk = (idx) => {
-        if (myId !== hubQueueId) return;
-        hubTimers.forEach(id => clearTimeout(id));
-        hubTimers = [];
-        if (idx >= chunks.length) {
-          setHubReadBtn(false);
-          setTimeout(() => { if (myId === hubQueueId) restoreHubHighlights(); }, 350);
-          return;
-        }
-        const ch = chunks[idx];
-        const utt = new SpeechSynthesisUtterance(ch.text);
-        utt.lang = chosen ? chosen.lang : 'en-US';
-        utt.rate = hubSpeechRate;
-        utt.pitch = isNatural ? 1.0 : 1.03;
-        if (chosen) utt.voice = chosen;
-        let boundCount = 0;
+    // ------------------------------------------------------------ sticker book
+    function stickerBook() {
+      sfx('tap');
+      const labGot = X.filter((x) => WL.has('lab:' + x.id)).length, heroGot = H.filter((h) => WL.has('hero:' + h.id)).length;
+      const o = WL.overlay(`<div class="book">
+        <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
+        <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
+        <h3>🧪 Home Lab (${labGot} / ${X.length})</h3>
+        <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
+        <h3>🦸 Science Heroes (${heroGot} / ${H.length})</h3>
+        <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
+        <h3>🌍 Explorer worlds</h3>
+        <div class="legacy">${WL.LEGACY.map((l) => `<div>${l.emoji} ${esc(l.name)}: ⭐ ${WL.legacyCount(l.key)} / 5</div>`).join('')}</div>
+      </div>`);
+      say($('h2', o.el));
+      if (location.hash === '#stickers') history.replaceState(null, '', location.pathname);
+    }
 
-        utt.onstart = () => {
-          if (myId !== hubQueueId) return;
-          hl(ch.map, 0);
-          let ms = 0;
-          for (let i = 0; i < ch.map.length; i++) {
-            const item = ch.map[i];
-            const d = Math.max(150, item.len * 65 + (/,|—/.test(item.raw) ? 150 : 50));
-            if (i > 0) {
-              const ti = i;
-              hubTimers.push(setTimeout(() => { if (myId === hubQueueId && boundCount < 2) hl(ch.map, ti); }, ms));
-            }
-            ms += d;
-          }
-        };
-        utt.onboundary = (ev) => {
-          if (myId !== hubQueueId) return;
-          if (ev && typeof ev.charIndex === 'number' && (!ev.name || ev.name === 'word')) {
-            boundCount++;
-            if (boundCount >= 2) { hubTimers.forEach(id => clearTimeout(id)); hubTimers = []; }
-            let m = 0;
-            for (let i = 0; i < ch.map.length; i++) {
-              if (ev.charIndex >= ch.map[i].start) m = i;
-              if (ev.charIndex >= ch.map[i].start && ev.charIndex <= ch.map[i].end) { m = i; break; }
-            }
-            hl(ch.map, m);
-          }
-        };
-        utt.onend = () => { if (myId === hubQueueId) { hl(ch.map, ch.map.length); runChunk(idx + 1); } };
-        utt.onerror = () => { if (myId === hubQueueId) { setHubReadBtn(false); restoreHubHighlights(); } };
-        window.speechSynthesis.speak(utt);
+    // ------------------------------------------------------------ grown-up corner (behind the gate)
+    function grownCorner() {
+      const st = WL.state.settings;
+      const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const labDone = X.filter((x) => WL.has('lab:' + x.id)).map((x) => x.title);
+      const o = WL.overlay(`<div class="grown">
+        <h2 class="display" style="font-size:30px;margin:0 50px 6px 0">🧑‍🔬 Grown-up corner</h2>
+        <p style="margin:0">Wonder Lab is built for 4 and 6 year olds to use with you nearby. Everything is read aloud, there are no adverts, no links out and no purchases, and progress stays on this device.</p>
+
+        <h3>🔊 Voice and sound</h3>
+        <div class="row"><label for="g-voice">Narrator</label><select id="g-voice"><option value="">Best available</option></select>
+          <button class="btn white" id="g-test" style="font-size:16px;min-height:44px">▶ Test</button></div>
+        <div class="row"><label for="g-rate">Speed</label><select id="g-rate">
+          <option value="0.8">Slow</option><option value="0.92">Normal</option><option value="1.05">Quick</option></select></div>
+        <div class="row"><label><input type="checkbox" id="g-auto"> Read each screen aloud automatically</label></div>
+        <p style="margin:4px 0 0;font-size:14px;color:#475569">Tip: Microsoft Edge on Windows, and Chrome on Android, have the most natural voices.</p>
+
+        <h3>⏰ Screen-time nudge</h3>
+        <div class="row"><label for="g-break">Suggest a break or a real experiment after</label><select id="g-break">
+          <option value="0">Never</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
+
+        <h3>🌱 How to get the most from it</h3>
+        <ul>
+          <li><b>Play alongside.</b> Young children learn most when a grown-up talks with them about what is on screen ("What do you think will happen?").</li>
+          <li><b>Off the screen is the goal.</b> Every Science Hero ends with a Home Lab experiment to do for real. Treat the app as the starting pistol.</li>
+          <li><b>Praise the guess, not the right answer.</b> Scientists are surprised all the time. The app celebrates wrong guesses too.</li>
+          <li><b>Pick the right age.</b> 🐣 4 gives shorter stories and simpler reasons; 🦖 6 gives the longer story, the "why" in more depth and a measuring challenge.</li>
+          <li><b>Short sessions.</b> Ten to twenty minutes, then a break. The nudge above can remind everyone.</li>
+        </ul>
+
+        <h3>🖨️ Printables</h3>
+        <p style="margin:0"><a href="./home-lab/index.html#grownups">Home Lab grown-up guide and printable experiment sheets</a> (materials, steps, safety, a job for each age).</p>
+
+        <h3>⭐ Progress</h3>
+        <p style="margin:0">${WL.stickerTotal()} stickers. Home Lab experiments finished: ${labDone.length ? esc(labDone.join(', ')) : 'none yet'}.</p>
+
+        <h3>📲 Install on this device</h3>
+        <div id="g-install">${isIOS ? '<p style="margin:0">On iPhone or iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>' : '<p style="margin:0">In Chrome or Edge, use the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>'}</div>
+
+        <h3>🔮 Coming next (ideas)</h3>
+        <p style="margin:0">Ocean Deep (coral reefs to the midnight zone), Body Heroes (heart, lungs, bones and brain), Weather Makers (clouds, rainbows, lightning and wind).</p>
+
+        <h3>♻️ Start again</h3>
+        <button class="btn white" id="g-reset" style="font-size:16px;min-height:44px">Clear all stickers on this device</button>
+      </div>`);
+      const vs = $('#g-voice', o.el);
+      const fill = () => {
+        const cur = vs.value || st.voice;
+        vs.innerHTML = '<option value="">Best available</option>' + WL.rankedVoices().slice(0, 15).map((v) => `<option value="${esc(v.voiceURI || v.name)}">${esc(v.name.replace(/^Microsoft\s+/i, ''))}</option>`).join('');
+        vs.value = cur || '';
       };
-      runChunk(0);
+      WL.refreshVoices(); fill();
+      if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { WL.refreshVoices(); fill(); }, { once: true });
+      vs.onchange = () => { st.voice = vs.value; WL.save(); say('Hello! I will read Wonder Lab to you.'); };
+      $('#g-test', o.el).onclick = () => say('Hello scientists! Let us find out together.');
+      const rate = $('#g-rate', o.el); rate.value = st.rate <= 0.85 ? '0.8' : st.rate >= 1.0 ? '1.05' : '0.92';
+      rate.onchange = () => { st.rate = parseFloat(rate.value); WL.save(); say('This is how fast I will read.'); };
+      const auto = $('#g-auto', o.el); auto.checked = !!st.autoRead; auto.onchange = () => { st.autoRead = auto.checked; WL.save(); };
+      const brk = $('#g-break', o.el); brk.value = String(st.breakMins); brk.onchange = () => { st.breakMins = +brk.value; WL.save(); };
+      if (installEvt) {
+        const b = document.createElement('button'); b.className = 'btn lab'; b.innerHTML = '<span class="emo">📲</span> Install Wonder Lab';
+        b.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; b.remove(); };
+        $('#g-install', o.el).prepend(b);
+      }
+      let armed = false;
+      $('#g-reset', o.el).onclick = (e) => {
+        if (!armed) { armed = true; e.target.textContent = 'Tap again to clear everything'; return; }
+        WL.state.stickers = {}; WL.state.guesses = {}; WL.save();
+        WL.LEGACY.forEach((l) => { try { localStorage.removeItem(l.key); } catch (er) {} });
+        WL.refreshStars(); o.close(); render();
+      };
     }
 
-    function readHubWelcome() {
-      if (hubSpeaking) {
-        stopHubSpeaking();
-        return;
-      }
-      const readyIds = EXPLORER_APPS.filter(a => a.status === 'ready').flatMap(a => [`card-title-${a.id}`, `card-desc-${a.id}`]);
-      speakHubElements(['hub-title', 'hub-subtitle', ...readyIds]);
-    }
+    document.addEventListener('wl:age', render);
+    // Coming back with the browser's Back button: refresh the progress numbers
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { render(); WL.refreshStars(); } });
+    render();
+    splash();
+    if (location.hash === '#stickers') setTimeout(stickerBook, 300);
+  })();
   </script>
 </body>
 </html>
-

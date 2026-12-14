@@ -3533,6 +3533,7 @@
     // 7. AGE MODE SWITCHER & UI TEXT UPDATES
     // =========================================================================
     function setAgeMode(age, playClick = true) {
+      try { localStorage.setItem('wonderLabAge', String(age)); } catch (e) {}
       currentAge = age;
       if (playClick) playSound('click');
       stopSpeaking();
@@ -4437,7 +4438,7 @@
     document.getElementById('paleo-live-caption')?.addEventListener('click', () => speakElementsAloud(['paleo-live-caption']));
 
     // Initialize default view consistently
-    setAgeMode(4, false);
+    setAgeMode((function () { try { return parseInt(localStorage.getItem('wonderLabAge') || '4', 10) === 6 ? 6 : 4; } catch (e) { return 4; } })(), false);
     refreshEarthLabs();
   </script>
 </body>

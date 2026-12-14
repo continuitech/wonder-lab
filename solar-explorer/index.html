@@ -1772,6 +1772,7 @@
     // 7. AGE SWITCHER & EXPLANATION CARD
     // =========================================================================
     function setAgeMode(age, click = true) {
+      try { localStorage.setItem('wonderLabAge', String(age)); } catch (e) {}
       currentAge = age;
       if (click) playSound('click');
       stopSpeaking();
@@ -2132,7 +2133,7 @@
     positionOrreryPlanets();
     requestAnimationFrame(orbitTick);
     updatePlanetChipUI();
-    setAgeMode(4, false);
+    setAgeMode((function () { try { return parseInt(localStorage.getItem('wonderLabAge') || '4', 10) === 6 ? 6 : 4; } catch (e) { return 4; } })(), false);
   </script>
 </body>
 </html>

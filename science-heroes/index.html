@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Science Heroes Time Machine | Wonder Lab</title>
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body { background: linear-gradient(170deg, #ede9fe 0%, #e0f2fe 50%, #fef9c3 100%); background-attachment: fixed; }
+    .scene-svg { width: 100%; display: block; border-radius: 22px; border: 4px solid var(--line); background: #fff; box-shadow: 0 7px 0 var(--line); }
+    .ring { transform-box: fill-box; transform-origin: center; animation: ringp 1.3s ease-out infinite; }
+    @keyframes ringp { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.6); opacity: 0; } }
+    .hand { animation: handb .7s ease-in-out infinite alternate; }
+    @keyframes handb { to { transform: translateY(-10px); } }
+
+    /* Timeline */
+    .intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 4px 6px; }
+    .road { position: relative; max-width: 760px; margin: 0 auto; padding: 10px 0 30px; }
+    .road::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 12px; margin-left: -6px; border-radius: 6px;
+      background: repeating-linear-gradient(180deg, #7c3aed 0 22px, #c4b5fd 22px 36px); }
+    .stop { position: relative; display: flex; align-items: center; gap: 14px; width: 50%; padding: 8px 18px 8px 0; flex-direction: row-reverse; text-align: right;
+      background: none; border: 0; cursor: pointer; font: inherit; color: inherit; }
+    .stop:nth-child(even) { margin-left: 50%; flex-direction: row; text-align: left; padding: 8px 0 8px 18px; }
+    .stop .disc { flex: none; width: 104px; height: 104px; border-radius: 50%; border: 5px solid var(--line); box-shadow: 0 7px 0 var(--line);
+      display: flex; align-items: center; justify-content: center; font-size: 54px; position: relative; transition: transform .15s cubic-bezier(.34,1.56,.64,1); }
+    .stop:active .disc { transform: translateY(6px) scale(.97); box-shadow: 0 1px 0 var(--line); }
+    .stop:focus-visible .disc { outline: 6px solid var(--sun); outline-offset: 4px; }
+    .stop .disc .got { position: absolute; bottom: -6px; right: -6px; font-size: 30px; }
+    .stop .when { display: inline-block; background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 14px; }
+    .stop h2 { font-size: 24px; margin: 4px 0 2px; }
+    .stop p { margin: 0; font-weight: 800; color: var(--ink-soft); font-size: 15px; }
+    .road .end { text-align: center; position: relative; font-size: 46px; }
+    .road .end span { background: #fff; border: 4px solid var(--line); border-radius: 999px; padding: 4px 18px; font-family: var(--font-display); font-size: 22px; display: inline-block; box-shadow: 0 5px 0 var(--line); }
+
+    /* Time travel whoosh */
+    .tt { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      background: radial-gradient(circle, #a78bfa 0%, #5b21b6 45%, #1e1b4b 100%); color: #fff; }
+    .tt .spiral { font-size: 120px; animation: spin 1.2s linear infinite; }
+    .tt .yr { font-family: var(--font-display); font-size: clamp(54px, 12vw, 110px); font-weight: 700; text-shadow: 0 6px 0 #0f172a; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Hero screen */
+    .hero-head { display: flex; align-items: center; gap: 14px; margin: 14px 4px 12px; flex-wrap: wrap; }
+    .hero-head .disc { width: 78px; height: 78px; border-radius: 50%; border: 4px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 42px; box-shadow: 0 5px 0 var(--line); }
+    .hero-head h2 { font-size: clamp(26px, 5vw, 40px); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+    .chip { background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: 15px; }
+    .hero-grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
+    @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.15fr 1fr; align-items: start; } .scene-col { position: sticky; top: 96px; } }
+    .panel { padding: 18px; }
+    .panel h3 { font-size: 26px; margin-bottom: 10px; }
+    .story p { font-size: 22px; font-weight: 800; line-height: 1.45; margin: 0 0 8px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+    .feedback { font-family: var(--font-display); font-size: 30px; font-weight: 600; margin: 4px 0 8px; }
+    .reveal { font-size: 21px; font-weight: 800; line-height: 1.45; }
+    .home-link { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); background: var(--lab-lt); border: 4px solid var(--line); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 var(--line); margin-top: 16px; }
+    .home-link .e { font-size: 48px; }
+    .home-link b { font-family: var(--font-display); font-size: 22px; display: block; }
+    .home-link:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
+    @media (max-width: 560px) {
+      .stop { width: 100%; margin-left: 0 !important; flex-direction: row !important; text-align: left !important; padding: 8px 0 8px 0 !important; }
+      .road::before { left: 52px; }
+      .stop .disc { width: 92px; height: 92px; font-size: 46px; }
+      .story p { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="heroes.js"></script>
+  <script src="scenes.js"></script>
+  <script src="../home-lab/experiments.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, wait } = WL;
+    const app = $('#app');
+    let current = null;      // hero object on screen
+    let step = 'story';
+
+    WL.mountTopbar({ title: 'Science Heroes', logo: '⏳', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    const yearText = (y) => (y > 0 ? String(y) : (Math.abs(y) || 1) + ' BC');
+    const exp = (id) => (window.EXPERIMENTS || []).find((e) => e.id === id);
+
+    // ------------------------------------------------------------ timeline
+    function renderTimeline() {
+      current = null;
+      document.title = 'Science Heroes Time Machine | Wonder Lab';
+      const got = HEROES.filter((h) => WL.has('hero:' + h.id)).length;
+      app.innerHTML = `
+        <div class="intro">
+          ${WL.sparky(WL.age() === 6
+            ? 'Hop in the time machine! Pick a hero and travel back in time to see a famous experiment.'
+            : 'Pick a hero! Let\'s go back in time!', 'tl-say')}
+          <span class="star-count" aria-label="Heroes met">🦸 ${got} / ${HEROES.length}</span>
+        </div>
+        <div class="road">
+          ${HEROES.map((h) => `
+            <button class="stop" data-id="${h.id}" aria-label="${esc(h.name)}: ${esc(h.title)}">
+              <span class="disc" style="background:${h.color}">${h.emoji}${WL.has('hero:' + h.id) ? '<span class="got">⭐</span>' : ''}</span>
+              <span><span class="when">🕰️ ${esc(yearText(h.year))}</span><h2>${esc(h.name)}</h2><p>${esc(h.title)}</p></span>
+            </button>`).join('')}
+          <div class="end"><span>🏠 Today!</span></div>
+        </div>`;
+      $$('.stop', app).forEach((b) => b.onclick = () => { sfx('tap'); location.hash = b.dataset.id; });
+      WL.autoSay($('#tl-say'));
+    }
+
+    // ------------------------------------------------------------ time travel whoosh
+    function timeTravel(h) {
+      return new Promise((resolve) => {
+        if (WL.reducedMotion()) return resolve();
+        const tt = document.createElement('div'); tt.className = 'tt';
+        tt.innerHTML = `<div class="spiral">🌀</div><div class="yr">2026</div><div class="display" style="font-size:26px">${esc(h.when)}</div>`;
+        document.body.appendChild(tt);
+        sfx('whoosh');
+        const yr = $('.yr', tt), from = new Date().getFullYear(), to = h.year, t0 = performance.now(), dur = 1500;
+        const tick = (t) => {
+          const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+          yr.textContent = yearText(Math.round(from + (to - from) * e));
+          if (k < 1) requestAnimationFrame(tick);
+          else setTimeout(() => { tt.remove(); sfx('ding'); resolve(); }, 350);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+
+    // ------------------------------------------------------------ hero screen
+    async function openHero(id) {
+      const h = HEROES.find((x) => x.id === id);
+      if (!h) { renderTimeline(); return; }
+      WL.stop();
+      await timeTravel(h);
+      current = h; step = 'story';
+      document.title = h.name + ' | Science Heroes';
+      app.innerHTML = `
+        <div class="hero-head">
+          <span class="disc" style="background:${h.color}">${h.emoji}</span>
+          <div><h2 data-say>${esc(h.name)}</h2>
+            <div class="chips"><span class="chip" data-say>🕰️ ${esc(h.when)}</span><span class="chip" data-say>📍 ${esc(h.place)}</span></div></div>
+        </div>
+        <div class="hero-grid">
+          <div class="scene-col"><div id="stage"></div></div>
+          <div class="card panel" id="panel"></div>
+        </div>`;
+      buildScene();
+      renderStep();
+      window.scrollTo(0, 0);
+    }
+
+    let scene = null;
+    function buildScene() {
+      const api = { sfx, say, wait, age: WL.age };
+      scene = HERO_SCENES[current.id]($('#stage'), api);
+    }
+
+    function renderStep() {
+      const h = current, panel = $('#panel');
+      const big = WL.age() === 6;
+      if (step === 'story') {
+        const lines = big ? h.story6 : h.story4;
+        panel.innerHTML = `
+          <h3>📖 ${esc(h.title)}</h3>
+          <div class="story">${lines.map((l) => `<p data-say>${esc(l)}</p>`).join('')}</div>
+          <div class="actions">
+            <button class="btn white" id="again"><span class="emo">🔊</span> Hear it</button>
+            <button class="btn big hero pulse" id="toGuess"><span class="emo">🤔</span> Let's guess!</button>
+          </div>`;
+        $('#again').onclick = () => say($$('.story p', panel));
+        $('#toGuess').onclick = () => { sfx('pop'); step = 'guess'; renderStep(); };
+        WL.autoSay($$('.story p', panel));
+      }
+      if (step === 'guess') {
+        panel.innerHTML = `
+          ${WL.sparky('What do you think? Make a guess!', 'g-say')}
+          <h3 style="margin-top:14px" data-say id="g-q">${esc(h.predict.q)}</h3>
+          <div class="choices">${h.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>`;
+        $$('.choice', panel).forEach((b) => b.onclick = () => pick(+b.dataset.i));
+        say($('#g-q'));
+      }
+    }
+
+    async function pick(i) {
+      const h = current;
+      WL.state.guesses['hero:' + h.id] = i; WL.save();
+      sfx('pop');
+      $$('.choice').forEach((b) => { b.disabled = true; b.classList.toggle('picked', +b.dataset.i === i); });
+      const panel = $('#panel');
+      const hint = document.createElement('div');
+      hint.style.marginTop = '16px';
+      hint.innerHTML = `${WL.sparky('Good guess! Now let\'s find out. ' + h.doIt, 'do-say')}
+        ${scene.tap ? '<p class="display" style="font-size:24px;margin:12px 0 0">👈 Look at the picture!</p>' : `<div class="actions"><button class="btn big sun pulse" id="doIt"><span class="emo">▶️</span> ${esc(h.doIt)}</button></div>`}`;
+      panel.appendChild(hint);
+      hint.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      say($('#do-say'));
+      if (scene.tap) {
+        if (window.innerWidth < 900) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        await scene.run();
+        reveal(i);
+      } else {
+        $('#doIt').onclick = async () => {
+          $('#doIt').disabled = true; $('#doIt').classList.remove('pulse');
+          WL.stop();
+          if (window.innerWidth < 900) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          await scene.run();
+          reveal(i);
+        };
+      }
+    }
+
+    async function reveal(i) {
+      const h = current, ans = h.predict.answer, big = WL.age() === 6;
+      const right = i === ans;
+      const panel = $('#panel');
+      const ex = exp(h.home);
+      const idx = HEROES.indexOf(h), next = HEROES[(idx + 1) % HEROES.length];
+      panel.innerHTML = `
+        <div class="feedback" data-say id="fb">${right ? '🎉 You guessed it!' : '😮 Surprise! Scientists love surprises.'}</div>
+        <div class="choices" style="margin-bottom:12px">${h.predict.choices.map((c, k) => `<button class="choice ${k === ans ? 'right' : ''} ${k === i ? 'picked' : ''}" disabled><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>
+        <p class="reveal" data-say id="rv">${esc(big ? h.reveal6 : h.reveal4)}</p>
+        ${ex ? `<a class="home-link" href="../home-lab/index.html#${ex.id}"><span class="e">${ex.emoji}</span><span><small style="font-weight:800">🧪 Try it at home!</small><b>${esc(ex.title)}</b></span></a>` : ''}
+        <div class="actions">
+          <button class="btn white" id="replay"><span class="emo">🔁</span> Again</button>
+          <button class="btn hero" id="next"><span class="emo">⏩</span> Next: ${esc(next.name)}</button>
+          <button class="btn white" id="road"><span class="emo">🗺️</span> All heroes</button>
+        </div>`;
+      sfx(right ? 'ding' : 'boing');
+      if (right) WL.confetti(['⭐', '✨', h.emoji]);
+      $('#replay').onclick = () => { sfx('tap'); WL.stop(); buildScene(); step = 'guess'; renderStep(); };
+      $('#next').onclick = () => { sfx('tap'); location.hash = next.id; };
+      $('#road').onclick = () => { sfx('tap'); location.hash = ''; };
+      await say([$('#fb'), $('#rv')]);
+      if (!WL.has('hero:' + h.id)) WL.award('hero:' + h.id, { emoji: h.emoji, name: h.name });
+    }
+
+    document.addEventListener('wl:age', () => {
+      if (!current) renderTimeline();
+      else if (step === 'story') renderStep();
+    });
+
+    function route() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id && HEROES.some((h) => h.id === id)) openHero(id); else renderTimeline();
+    }
+    window.addEventListener('hashchange', route);
+    route();
+  })();
+  </script>
+</body>
+</html>

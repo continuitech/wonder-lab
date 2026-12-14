@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Home Lab | Wonder Lab</title>
+  <meta name="theme-color" content="#16a34a">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body { background: linear-gradient(170deg, #dcfce7 0%, #e0f2fe 55%, #fef9c3 100%); background-attachment: fixed; }
+    .intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 4px 4px; }
+    .cats { display: flex; gap: 10px; overflow-x: auto; padding: 10px 4px 14px; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat { flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 92px; padding: 8px 10px 6px;
+      border: 3px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 5px 0 var(--line); cursor: pointer; font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+    .cat .emo { font-size: 36px; line-height: 1.1; }
+    .cat[aria-pressed="true"] { background: var(--sun); }
+    .cat:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+    .grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+    .tile .art { min-height: 130px; }
+    .tile .meta { padding: 0 16px 14px; display: flex; gap: 10px; font-weight: 800; color: var(--ink-soft); font-size: 15px; }
+    .bar-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: 26px 0 6px; }
+
+    /* Experiment screen */
+    .x-head { display: flex; align-items: center; gap: 14px; margin: 14px 4px 12px; }
+    .x-head .disc { flex: none; width: 86px; height: 86px; border-radius: 50%; border: 4px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 50px; box-shadow: 0 5px 0 var(--line); }
+    .x-head h2 { font-size: clamp(26px, 5vw, 40px); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+    .chip { background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 3px 12px; font-weight: 800; font-size: 15px; }
+    .panel { padding: 20px; max-width: 860px; margin: 0 auto; }
+    .kidline { font-size: 25px; font-weight: 800; line-height: 1.4; margin: 0 0 14px; }
+    .mats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); margin: 8px 0 16px; }
+    .mat { border: 3px solid var(--line); border-radius: 20px; background: #f8fafc; padding: 10px 8px; text-align: center; font-weight: 800; font-size: 15px; line-height: 1.2; cursor: pointer; }
+    .mat .emo { font-size: 40px; display: block; margin-bottom: 4px; }
+    .job { display: flex; gap: 12px; align-items: center; background: #fef9c3; border: 3px solid var(--line); border-radius: 22px; padding: 12px 14px; font-size: 20px; font-weight: 800; }
+    .job .emo { font-size: 44px; }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; justify-content: center; }
+    .dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    .dots i { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--line); background: #fff; }
+    .dots i.on { background: var(--lab); }
+    .dots i.now { background: var(--sun); transform: scale(1.25); }
+    .step-emo { font-size: 130px; text-align: center; line-height: 1.1; animation: pop .4s cubic-bezier(.34,1.56,.64,1); }
+    .step-text { font-size: 28px; font-weight: 800; text-align: center; line-height: 1.35; margin: 10px 0 0; }
+    .grown-tag { display: inline-block; background: #fde68a; border: 3px solid var(--line); border-radius: 999px; padding: 2px 12px; font-family: var(--font-display); font-size: 18px; margin-bottom: 6px; }
+    .count { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.75); }
+    .count span { font-family: var(--font-display); font-weight: 700; font-size: 200px; color: var(--sun); text-shadow: 0 10px 0 #0f172a; }
+    .compare { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+    .compare div { background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 8px 16px; text-align: center; font-weight: 800; }
+    .compare .emo { font-size: 50px; display: block; }
+    .why { font-size: 22px; font-weight: 800; line-height: 1.45; background: var(--lab-lt); border: 3px solid var(--line); border-radius: 22px; padding: 14px 16px; }
+    .hero-link { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); background: var(--hero-lt); border: 4px solid var(--line); border-radius: 24px; padding: 12px 16px; box-shadow: 0 6px 0 var(--line); margin-top: 16px; }
+    .hero-link .e { font-size: 46px; }
+    .hero-link b { font-family: var(--font-display); font-size: 22px; display: block; }
+    #printall { display: none; }
+    @media print {
+      body.print-one > *:not(.overlay) { display: none !important; }
+      body.print-one .overlay { position: static; background: none; padding: 0; }
+      body.print-one .sheet { box-shadow: none; border: 0; max-height: none; overflow: visible; }
+      body.print-all > *:not(#printall) { display: none !important; }
+      body.print-all #printall { display: block; }
+      .guide-sheet { page-break-after: always; }
+      .close, .no-print { display: none !important; }
+    }
+    @media (max-width: 560px) {
+      .step-emo { font-size: 104px; }
+      .step-text { font-size: 23px; }
+      .kidline { font-size: 21px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+  <div id="printall" class="grown"></div>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="experiments.js"></script>
+  <script src="../science-heroes/heroes.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const app = $('#app');
+    const X = window.EXPERIMENTS, CATS = window.LAB_CATS, HEROES = window.HEROES || [];
+    let cat = 'all';
+    let cur = null, stage = 'intro', stepIdx = 0, guess = null;
+
+    WL.mountTopbar({ title: 'Home Lab', logo: '🧪', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    const mess = (n) => '💦'.repeat(n);
+    const heroOf = (id) => HEROES.find((h) => h.id === id);
+    const isGrownStep = (t) => /^Grown-up job:/i.test(t);
+
+    // ------------------------------------------------------------ list
+    function renderList() {
+      cur = null;
+      document.title = 'Home Lab | Wonder Lab';
+      const done = X.filter((x) => WL.has('lab:' + x.id)).length;
+      const items = X.filter((x) => cat === 'all' || x.cat === cat);
+      app.innerHTML = `
+        <div class="intro">
+          ${WL.sparky(WL.age() === 6
+            ? 'Welcome to Home Lab! Pick an experiment, make a guess, then test it for real with a grown-up.'
+            : 'Pick an experiment! Let\'s do science with a grown-up!', 'list-say')}
+          <span class="star-count" aria-label="Experiments done">🧪 ${done} / ${X.length}</span>
+        </div>
+        <div class="cats" role="group" aria-label="Kinds of experiment">
+          <button class="cat" data-cat="all" aria-pressed="${cat === 'all'}" data-label="Everything"><span class="emo">✨</span>All</button>
+          ${Object.entries(CATS).map(([k, c]) => `<button class="cat" data-cat="${k}" aria-pressed="${cat === k}" data-label="${esc(c.label)}"><span class="emo">${c.emoji}</span>${esc(c.label)}</button>`).join('')}
+        </div>
+        <div class="grid">
+          ${items.map((x) => `
+            <a class="tile" href="#${x.id}" style="--c:${CATS[x.cat].color}">
+              ${WL.has('lab:' + x.id) ? '<span class="ribbon">⭐ Done!</span>' : ''}
+              <div class="art"><span class="bob">${x.emoji}</span></div>
+              <div class="label"><h2 style="font-size:23px">${esc(x.title)}</h2></div>
+              <div class="meta"><span>⏱️ ${esc(x.time)}</span><span>${mess(x.mess)}</span></div>
+            </a>`).join('')}
+        </div>
+        <div class="bar-row">
+          <button class="btn big sun" id="surprise"><span class="emo">🎲</span> Surprise me!</button>
+          <button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> Grown-ups</button>
+        </div>`;
+      $$('.cat', app).forEach((b) => b.onclick = () => { sfx('pop'); cat = b.dataset.cat; renderList(); say(b.dataset.label); });
+      $$('.tile', app).forEach((t) => t.addEventListener('click', () => sfx('tap')));
+      $('#surprise').onclick = surprise;
+      $('#grown').onclick = grownupTips;
+      WL.autoSay($('#list-say'));
+    }
+
+    async function surprise() {
+      sfx('boing');
+      const pool = X.filter((x) => !WL.has('lab:' + x.id));
+      const p = (pool.length ? pool : X);
+      const pickX = p[Math.floor(Math.random() * p.length)];
+      const btn = $('#surprise .emo');
+      if (btn) btn.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(720deg)' }], { duration: 700 });
+      await WL.wait(700);
+      location.hash = pickX.id;
+    }
+
+    // ------------------------------------------------------------ experiment
+    function openX(id) {
+      const x = X.find((e) => e.id === id);
+      if (!x) { renderList(); return; }
+      WL.stop();
+      cur = x; stage = 'intro'; stepIdx = 0; guess = null;
+      document.title = x.title + ' | Home Lab';
+      renderX();
+      window.scrollTo(0, 0);
+    }
+
+    function head(x) {
+      return `<div class="x-head">
+        <span class="disc" style="background:${CATS[x.cat].color}">${x.emoji}</span>
+        <div><h2 data-say>${esc(x.title)}</h2>
+          <div class="chips"><span class="chip">⏱️ ${esc(x.time)}</span><span class="chip" title="Mess">${mess(x.mess)}</span>
+          <span class="chip">${CATS[x.cat].emoji} ${esc(CATS[x.cat].label)}</span></div></div></div>`;
+    }
+
+    function renderX() {
+      const x = cur, big = WL.age() === 6;
+      let body = '';
+      if (stage === 'intro') {
+        body = `
+          <p class="kidline" data-say id="k-line">${esc(x.kid)}</p>
+          <h3 class="display" style="font-size:24px">🧺 You need</h3>
+          <div class="mats">${x.mats.map((m) => `<div class="mat" data-say="${esc(m[1])}"><span class="emo">${m[0]}</span>${esc(m[1])}</div>`).join('')}</div>
+          <div class="job"><span class="emo">${big ? '🦖' : '🐣'}</span><span data-say id="k-job">Your job: ${esc(big ? x.job6 : x.job4)}</span></div>
+          <div class="actions">
+            <button class="btn white" id="guide"><span class="emo">🧑‍🔬</span> Grown-up guide</button>
+            <button class="btn big lab pulse" id="go"><span class="emo">▶️</span> Let's go!</button>
+          </div>`;
+      }
+      if (stage === 'guess') {
+        body = `
+          ${WL.sparky('Scientists always guess first! What do you think will happen?', 'g-say')}
+          <h3 class="display" style="font-size:26px;margin:16px 0 12px" data-say id="g-q">${esc(x.predict.q)}</h3>
+          <div class="choices">${x.predict.choices.map((c, i) => `<button class="choice ${guess === i ? 'picked' : ''}" data-i="${i}"><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>
+          <div class="actions" id="g-next" ${guess == null ? 'hidden' : ''}><button class="btn big lab pulse" id="start"><span class="emo">🧪</span> Let's test it!</button></div>`;
+      }
+      if (stage === 'step') {
+        const s = x.steps[stepIdx], last = stepIdx === x.steps.length - 1;
+        const grown = isGrownStep(s[1]);
+        body = `
+          <div class="dots">${x.steps.map((_, i) => `<i class="${i < stepIdx ? 'on' : i === stepIdx ? 'now' : ''}"></i>`).join('')}</div>
+          <div class="step-emo" aria-hidden="true">${s[0]}</div>
+          <div style="text-align:center">${grown ? '<span class="grown-tag">🧑 Grown-up job</span>' : ''}</div>
+          <p class="step-text" data-say id="s-text">${esc(grown ? s[1].replace(/^Grown-up job:\s*/i, '') : s[1])}</p>
+          <div class="actions">
+            <button class="btn round white" id="back" aria-label="Back"><span class="emo">⬅️</span></button>
+            <button class="btn round white" id="hear" aria-label="Hear it again"><span class="emo">🔊</span></button>
+            ${s[2] && s[2].countdown ? `<button class="btn big pink pulse" id="cd"><span class="emo">🚀</span> Countdown!</button>` : ''}
+            <button class="btn big lab ${s[2] && s[2].countdown ? '' : 'pulse'}" id="next"><span class="emo">${last ? '🔍' : '▶️'}</span> ${last ? 'What happened?' : 'Next'}</button>
+          </div>`;
+      }
+      if (stage === 'result') {
+        body = `
+          ${WL.sparky('What happened? Tap what you saw!', 'r-say')}
+          <div class="choices" style="margin-top:16px">${x.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span>${esc(c[1])}</button>`).join('')}</div>
+          <div id="r-out"></div>`;
+      }
+      app.innerHTML = head(x) + `<div class="card panel">${body}</div>`;
+      wire();
+    }
+
+    function wire() {
+      const x = cur;
+      if (stage === 'intro') {
+        $('#guide').onclick = () => guide(x);
+        $('#go').onclick = () => { sfx('pop'); stage = 'guess'; renderX(); };
+        WL.autoSay([$('#k-line'), $('#k-job')]);
+      }
+      if (stage === 'guess') {
+        $$('.choice').forEach((b) => b.onclick = () => {
+          guess = +b.dataset.i; sfx('pop');
+          $$('.choice').forEach((c) => c.classList.toggle('picked', c === b));
+          $('#g-next').hidden = false;
+          say('Great guess! Now let\'s test it.');
+        });
+        $('#start').onclick = () => { sfx('pop'); WL.state.guesses['lab:' + x.id] = guess; WL.save(); stage = 'step'; stepIdx = 0; renderX(); };
+        say([$('#g-say'), $('#g-q')]);
+      }
+      if (stage === 'step') {
+        $('#back').onclick = () => { sfx('tap'); if (stepIdx === 0) { stage = 'guess'; } else stepIdx--; renderX(); };
+        $('#hear').onclick = () => say($('#s-text'));
+        $('#next').onclick = () => {
+          sfx('pop');
+          if (stepIdx < x.steps.length - 1) { stepIdx++; renderX(); } else { stage = 'result'; renderX(); }
+        };
+        const cd = $('#cd'); if (cd) cd.onclick = () => countdown(x.steps[stepIdx][2].countdown);
+        say($('#s-text'));
+      }
+      if (stage === 'result') {
+        $$('.choice').forEach((b) => b.onclick = () => result(+b.dataset.i));
+        say($('#r-say'));
+      }
+    }
+
+    async function countdown(n) {
+      WL.stop();
+      const ov = document.createElement('div'); ov.className = 'count';
+      ov.innerHTML = '<span></span>'; document.body.appendChild(ov);
+      const sp = $('span', ov);
+      for (let k = n; k >= 1; k--) {
+        sp.textContent = k; sfx('tick'); say(String(k));
+        sp.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+        await WL.wait(900);
+      }
+      sp.textContent = 'GO!'; sfx('boom'); say('Go!');
+      WL.confetti(['💥', '🚀', '⭐', '🫧']);
+      await WL.wait(900);
+      ov.remove();
+      const nx = $('#next'); if (nx) nx.classList.add('pulse');
+    }
+
+    async function result(i) {
+      const x = cur, big = WL.age() === 6, ans = x.predict.answer;
+      sfx('pop');
+      $$('.choice').forEach((b) => { b.disabled = true; b.classList.toggle('picked', +b.dataset.i === i); });
+      const g = guess != null ? x.predict.choices[guess] : null, saw = x.predict.choices[i];
+      let line;
+      if (ans == null) line = 'Great observing! Every test teaches us something.';
+      else if (i === ans) line = g && guess === i ? 'You guessed it, and you saw it! Super scientist!' : 'Yes! That is what usually happens. Your test worked!';
+      else line = `Interesting! Usually: ${x.predict.choices[ans][1]}. Scientists try again to check!`;
+      const h = heroOf(x.hero);
+      $('#r-out').innerHTML = `
+        ${g ? `<div class="compare"><div><span class="emo">${g[0]}</span>Your guess</div><div><span class="emo">${saw[0]}</span>What you saw</div></div>` : ''}
+        <p class="feedback display" style="font-size:26px;text-align:center" data-say id="r-line">${esc(line)}</p>
+        <div class="why" data-say id="r-why">💡 ${esc(big ? x.why6 : x.why4)}</div>
+        ${h ? `<a class="hero-link" href="../science-heroes/index.html#${h.id}"><span class="e">${h.emoji}</span><span><small style="font-weight:800">🦸 Meet the scientist!</small><b>${esc(h.name)}: ${esc(h.title)}</b></span></a>` : ''}
+        <div class="actions">
+          <button class="btn white" id="again"><span class="emo">🔁</span> Do it again</button>
+          <button class="btn sun" id="another"><span class="emo">🎲</span> Another one</button>
+          <button class="btn lab" id="all"><span class="emo">🧪</span> All experiments</button>
+        </div>`;
+      $('#again').onclick = () => { sfx('tap'); stage = 'guess'; guess = null; renderX(); };
+      $('#another').onclick = () => { location.hash = ''; setTimeout(surprise, 50); };
+      $('#all').onclick = () => { sfx('tap'); location.hash = ''; };
+      $('#r-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      await say([$('#r-line'), $('#r-why')]);
+      if (!WL.has('lab:' + x.id)) WL.award('lab:' + x.id, { emoji: x.emoji, name: x.title, gold: true });
+    }
+
+    // ------------------------------------------------------------ grown-up guide
+    function guideHTML(x) {
+      const h = heroOf(x.hero);
+      return `<div class="grown guide-sheet">
+        <h2 class="display" style="font-size:28px;margin:0 0 4px">${x.emoji} ${esc(x.title)}</h2>
+        <p style="margin:0 0 6px"><b>Time:</b> ${esc(x.time)} &nbsp; <b>Mess:</b> ${x.mess} of 3 &nbsp; <b>Type:</b> ${esc(CATS[x.cat].label)}</p>
+        <p style="margin:0">${esc(x.kid)}</p>
+        <h3>You will need</h3><ul>${x.mats.map((m) => `<li>${esc(m[1])}</li>`).join('')}</ul>
+        <h3>Guess first</h3><p style="margin:0">${esc(x.predict.q)} (${x.predict.choices.map((c) => esc(c[1])).join(' / ')})</p>
+        <h3>Steps</h3><ol>${x.steps.map((s) => `<li>${esc(s[1])}</li>`).join('')}</ol>
+        <h3>What is happening</h3><div class="box why">${esc(x.why6)}</div>
+        <h3>A job for each child</h3>
+        <ul><li><b>Age 4:</b> ${esc(x.job4)}</li><li><b>Age 6:</b> ${esc(x.job6)}</li></ul>
+        <h3>Talk about it</h3><ul>${x.talk.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        <h3>Safety</h3><div class="box safe">${esc(x.safety)}</div>
+        <h3>Try next</h3><p style="margin:0">${esc(x.more)}</p>
+        ${h ? `<p><b>Science hero link:</b> ${esc(h.name)}, ${esc(h.title)} (${esc(h.when.toLowerCase())}).</p>` : ''}
+      </div>`;
+    }
+    function guide(x) {
+      sfx('tap'); WL.stop();
+      const o = WL.overlay(guideHTML(x) + `<div class="actions no-print"><button class="btn white" id="pr"><span class="emo">🖨️</span> Print</button></div>`);
+      $('#pr', o.el).onclick = () => { document.body.classList.add('print-one'); window.print(); setTimeout(() => document.body.classList.remove('print-one'), 500); };
+    }
+    function grownupTips() {
+      sfx('tap'); WL.stop();
+      const o = WL.overlay(`<div class="grown">
+        <h2 class="display" style="font-size:28px;margin:0 0 8px">🧑‍🔬 Home Lab for grown-ups</h2>
+        <h3>The Scientist Loop</h3>
+        <p style="margin:0"><b>Wonder</b> (ask a question), <b>Guess</b> (predict), <b>Test</b>, <b>Notice</b>, <b>Explain</b>. The app walks the children through each part. A wrong guess is the best part: try "Ooh, surprising! Why do you think that happened?"</p>
+        <h3>Two ages, one team</h3>
+        <p style="margin:0">Switch the age at the top (🐣 4 or 🦖 6). The 4-year-old gets hands-on jobs (pouring, dropping, counting). The 6-year-old gets measuring, comparing and explaining. Ask the older one to teach it back to the younger one.</p>
+        <h3>Screens off for the doing</h3>
+        <p style="margin:0">The phone or tablet is the guide, not the experiment. Read the step, put it down, do it together, then tap Next. Ten to twenty minutes is plenty: stop while it is still fun.</p>
+        <h3>Grown-up rules</h3>
+        <ul><li>An adult stays close for every experiment.</li><li>Nothing goes in mouths.</li><li>Use a tray, a towel or the garden for messy ones; old clothes help.</li>
+          <li>Balloons, marbles, coins and small food items are choking risks: grown-ups blow up balloons and pick up burst pieces straight away.</li><li>Hot water and heat are grown-up jobs.</li><li>Wash hands afterwards.</li></ul>
+        <h3>Stickers</h3>
+        <p style="margin:0">Finishing an experiment (guess, steps, what happened) earns a gold sticker, collected in the sticker book on the Wonder Lab home screen.</p>
+        <div class="actions no-print"><button class="btn white" id="prall"><span class="emo">🖨️</span> Print every guide</button></div>
+      </div>`);
+      $('#prall', o.el).onclick = () => {
+        $('#printall').innerHTML = X.map(guideHTML).join('');
+        document.body.classList.add('print-all'); window.print();
+        setTimeout(() => document.body.classList.remove('print-all'), 500);
+      };
+    }
+
+    document.addEventListener('wl:age', () => { if (!cur) renderList(); else if (stage === 'intro') renderX(); });
+
+    function route() {
+      const id = decodeURIComponent(location.hash.slice(1));
+      if (id === 'grownups') { renderList(); grownupTips(); return; }
+      if (id && X.some((x) => x.id === id)) openX(id); else renderList();
+    }
+    window.addEventListener('hashchange', route);
+    route();
+  })();
+  </script>
+</body>
+</html>

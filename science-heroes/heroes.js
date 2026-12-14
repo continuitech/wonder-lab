@@ -1,0 +1,140 @@
+/* Science Heroes data: famous experiments and discoveries, oldest first.
+   Each hero has a short story for age 4, a longer one for age 6, a picture
+   guess, an interactive scene (see scenes.js, same id), and a link to a
+   Home Lab experiment the children can do for real.
+   Facts were checked when written (December 2026). Where history is a legend,
+   the story says "The story says". Keep it that way when editing. */
+window.HEROES = [
+{
+  id: 'archimedes', name: 'Archimedes', emoji: '🛁', color: '#0ea5e9',
+  year: -250, when: 'About 2,250 years ago', place: 'Syracuse, on the island of Sicily',
+  title: 'The Overflowing Bath',
+  story4: ['Archimedes climbed into a full bath.', 'Splash! The water spilled over!', 'He shouted: Eureka! I found it!'],
+  story6: ['A king asked Archimedes a tricky question.', 'Is my new crown made of pure gold, or did someone cheat?', 'Archimedes was not allowed to melt the crown to check.', 'One day he climbed into a full bath, and the water spilled over the side!', 'The story says he jumped up and shouted: Eureka! That means: I found it!'],
+  predict: { q: 'What will the water do when Archimedes climbs in?', choices: [['⬆️', 'Go up and spill'], ['⬇️', 'Go down'], ['😐', 'Stay the same']], answer: 0 },
+  doIt: 'Tap to climb in!',
+  reveal4: 'The water went up! Archimedes pushed the water out of the way.',
+  reveal6: 'Anything you put in water pushes some water out of the way. Archimedes realised he could test the crown by seeing how much water it pushed away, compared with a lump of pure gold.',
+  home: 'rising-water'
+},
+{
+  id: 'alhaytham', name: 'Ibn al-Haytham', emoji: '👁️', color: '#f59e0b',
+  year: 1015, when: 'About 1,000 years ago', place: 'Cairo, Egypt, in Africa',
+  title: 'The Upside-Down Picture',
+  story4: ['Ibn al-Haytham sat in a dark room.', 'Light came in through a tiny hole.', 'And a picture appeared on the wall!'],
+  story6: ['Ibn al-Haytham wanted to know how our eyes see.', 'He sat in a dark room with one tiny hole in the wall.', 'Light from outside came in through the hole.', 'On the far wall, a picture of the world outside appeared!', 'He tested his ideas again and again, just like scientists do today.'],
+  predict: { q: 'What will the picture of the tree look like?', choices: [['🌳', 'The right way up'], ['🙃', 'Upside down'], ['⬛', 'No picture']], answer: 1 },
+  doIt: 'Tap to open the tiny hole!',
+  reveal4: 'Upside down! Light goes in straight lines and crosses over in the tiny hole.',
+  reveal6: 'Light from the top of the tree travels in a straight line through the hole and lands at the bottom of the wall. Light from the bottom lands at the top. So the picture flips! Your eye works the same way, and your brain turns the picture the right way up.',
+  home: 'pinhole-viewer'
+},
+{
+  id: 'galileo', name: 'Galileo', emoji: '🗼', color: '#ef4444',
+  year: 1590, when: 'More than 400 years ago', place: 'Pisa, Italy',
+  title: 'The Great Ball Drop',
+  story4: ['Galileo climbed a tall tower.', 'He had a heavy ball and a light ball.', 'He let go of both at the same time!'],
+  story6: ['Long ago, people believed heavy things always fall faster than light things.', 'Galileo was not so sure, so he decided to test it.', 'The story says he climbed the Leaning Tower of Pisa with two balls, one heavy and one light.', 'He let go of both at exactly the same time.', 'Everyone watched to see which would land first.'],
+  predict: { q: 'Which ball will land first?', choices: [['🏋️', 'The heavy ball'], ['🪶', 'The light ball'], ['🤝', 'Both together']], answer: 2 },
+  doIt: 'Tap to drop the balls!',
+  reveal4: 'Both together! Heavy and light things fall at the same speed.',
+  reveal6: 'Gravity pulls heavy and light things down at the same speed. Only air slows down light, floaty things like feathers. In 1971 an astronaut dropped a hammer and a feather on the Moon, where there is no air. They landed together!',
+  home: 'ball-drop'
+},
+{
+  id: 'hooke', name: 'Robert Hooke', emoji: '🔬', color: '#64748b',
+  year: 1665, when: 'About 360 years ago', place: 'London, England',
+  title: 'The Giant Flea',
+  story4: ['Robert Hooke made a microscope.', 'It makes tiny things look giant!', 'He looked at a tiny flea.'],
+  story6: ['Robert Hooke built a microscope, a tube with special glass lenses.', 'It made tiny things look huge.', 'He looked at a flea, a little jumping bug smaller than a grain of rice.', 'He drew exactly what he saw, in a big book for everyone to see.', 'He also looked at cork and saw tiny boxes. He called them cells.'],
+  predict: { q: 'What will a tiny flea look like through the microscope?', choices: [['⚫', 'Just a dot'], ['👾', 'A big hairy monster']], answer: 1 },
+  doIt: 'Tap to zoom in!',
+  reveal4: 'A giant hairy bug! Microscopes help us see tiny things.',
+  reveal6: 'Through the microscope the flea had armour, spiky hairs and claws. People were amazed by the drawing. Hooke also gave cells their name. Cells are the tiny building blocks of every living thing, including you!',
+  home: 'bug-hunt'
+},
+{
+  id: 'newton', name: 'Isaac Newton', emoji: '🌈', color: '#8b5cf6',
+  year: 1666, when: 'About 360 years ago', place: 'England',
+  title: 'The Sunlight Rainbow',
+  story4: ['Isaac Newton had a glass triangle called a prism.', 'He shone sunlight through it.', 'What came out?'],
+  story6: ['Isaac Newton made his room dark and let in one beam of sunlight.', 'He put a glass triangle, called a prism, in the beam.', 'People thought white sunlight was just one plain colour.', 'Newton wanted to find out what was hiding inside it.', 'What do you think came out the other side?'],
+  predict: { q: 'What will come out of the prism?', choices: [['⬜', 'White light'], ['🌈', 'A rainbow'], ['🌑', 'Darkness']], answer: 1 },
+  doIt: 'Tap to let the sunlight in!',
+  reveal4: 'A rainbow! Sunlight has all the colours hiding inside it.',
+  reveal6: 'White sunlight is really all the colours mixed together. The prism bends each colour by a different amount, so they spread out. Newton even used a second prism to mix the colours back into white light!',
+  home: 'rainbow-glass'
+},
+{
+  id: 'montgolfier', name: 'The Montgolfier Brothers', emoji: '🎈', color: '#2563eb',
+  year: 1783, when: 'About 240 years ago', place: 'Versailles, France',
+  title: 'The First Balloon Passengers',
+  story4: ['Two brothers made a giant balloon.', 'The passengers were a sheep, a duck and a rooster!', 'They lit a fire underneath.'],
+  story6: ['Two brothers, Joseph and Etienne Montgolfier, made a giant balloon from cloth and paper.', 'Nobody knew if it was safe up in the sky.', 'So the first passengers were a sheep, a duck and a rooster!', 'The King of France came to watch.', 'They lit a fire under the balloon. What do you think happened?'],
+  predict: { q: 'When the air inside gets hot, what will the balloon do?', choices: [['⬆️', 'Float up'], ['⬇️', 'Stay on the ground']], answer: 0 },
+  doIt: 'Tap the fire three times!',
+  reveal4: 'Up, up and away! Hot air is lighter, so the balloon floated.',
+  reveal6: 'Hot air spreads out and becomes lighter than the cool air around it, so it rises and lifts the balloon. The animals flew for about eight minutes and landed safely. Two months later, the first people flew in a Montgolfier balloon!',
+  home: 'balloon-bottle'
+},
+{
+  id: 'anning', name: 'Mary Anning', emoji: '🦴', color: '#a16207',
+  year: 1811, when: 'About 215 years ago', place: 'Lyme Regis, England',
+  title: 'The Sea Dragon in the Cliff',
+  story4: ['Mary Anning loved hunting for fossils.', 'One day she found a giant skeleton in a cliff!', 'Let\'s help Mary dig!'],
+  story6: ['Mary Anning lived by the sea, under tall crumbly cliffs.', 'She and her brother Joseph hunted for fossils to sell.', 'When Mary was about twelve, they found a giant skull, and then Mary dug out the rest of the skeleton.', 'It was longer than a car, with a long snout and enormous eyes!', 'People called it a sea dragon. Can you help Mary dig it out?'],
+  predict: { q: 'Mary\'s skeleton has flippers. Where do you think it lived?', choices: [['🌊', 'In the sea'], ['🌳', 'In a forest'], ['☁️', 'In the sky']], answer: 0 },
+  doIt: 'Tap the rocks to dig!',
+  reveal4: 'In the sea! It was an ichthyosaur, a sea reptile with flippers.',
+  reveal6: 'It was an ichthyosaur, which means fish lizard. It swam in the sea at the same time as the dinosaurs lived on land. Mary found many more fossils and became one of the most famous fossil hunters ever.',
+  home: 'fossil-prints'
+},
+{
+  id: 'wright', name: 'The Wright Brothers', emoji: '✈️', color: '#0891b2',
+  year: 1903, when: 'About 120 years ago', place: 'Kitty Hawk, USA',
+  title: 'The First Airplane Flight',
+  story4: ['The Wright brothers built an airplane.', 'Orville lay on the wing to fly it.', 'Brrrm! Off they go!'],
+  story6: ['Orville and Wilbur Wright fixed bicycles, but they dreamed of flying.', 'For years they tested kites and gliders, changing them again and again.', 'Then they built a plane with an engine and two propellers.', 'On a cold, windy morning, Orville lay on the wing to fly it, and Wilbur ran alongside.', 'How long do you think the very first flight lasted?'],
+  predict: { q: 'How long did the very first flight last?', choices: [['⏱️', '12 seconds'], ['🕐', 'One hour'], ['📅', 'A whole day']], answer: 0 },
+  doIt: 'Tap to start the engine!',
+  reveal4: 'Just 12 seconds! But nobody had ever done it before, and it changed the world.',
+  reveal6: 'The first flight lasted 12 seconds and went about 37 metres, shorter than a football pitch. They flew four times that day, and the longest flight was 59 seconds. Now giant planes fly all around the world.',
+  home: 'paper-planes'
+},
+{
+  id: 'fleming', name: 'Alexander Fleming', emoji: '🧫', color: '#16a34a',
+  year: 1928, when: 'About 100 years ago', place: 'London, England',
+  title: 'The Messy Dish',
+  story4: ['Alexander Fleming grew germs in a dish.', 'He went on holiday and left a mess.', 'Fluffy mould grew in the dish!'],
+  story6: ['Alexander Fleming grew germs in little glass dishes.', 'Before he went on holiday, he left some dishes on his bench.', 'When he came back, fluffy mould was growing in one dish.', 'He looked closely at the germs around the mould.', 'Something surprising had happened!'],
+  predict: { q: 'What happened to the germs next to the mould?', choices: [['😈', 'They grew bigger'], ['✨', 'They went away']], answer: 1 },
+  doIt: 'Tap the mould!',
+  reveal4: 'The germs went away! The mould made a germ-fighting juice.',
+  reveal6: 'The mould made a juice that stopped the germs growing. Fleming called it penicillin. Other scientists later turned it into a medicine, and it has saved millions of lives. Sometimes a messy mistake leads to a great discovery!',
+  home: 'scaredy-pepper'
+},
+{
+  id: 'goodall', name: 'Jane Goodall', emoji: '🌳', color: '#15803d',
+  year: 1960, when: 'About 65 years ago', place: 'Gombe, Tanzania, next door to Zambia',
+  title: 'The Chimp Who Used a Tool',
+  story4: ['Jane Goodall watched chimpanzees in the forest.', 'A chimp picked up a long stick.', 'What will he do with it?'],
+  story6: ['Jane Goodall went to the forests of Tanzania to watch chimpanzees.', 'At first the chimps ran away, but Jane was patient and came back every day.', 'One day she saw a chimp she called David Greybeard, sitting by a termite mound.', 'He picked a long piece of grass and pulled off the leaves.', 'What do you think he did with it?'],
+  predict: { q: 'What will the chimp do with the stick?', choices: [['🐜', 'Catch a termite snack'], ['🎨', 'Paint a picture'], ['⚔️', 'Have a sword fight']], answer: 0 },
+  doIt: 'Tap the stick to go fishing!',
+  reveal4: 'A termite snack! Yum! The chimp used the stick as a tool.',
+  reveal6: 'He poked the stick into the termite mound, the termites grabbed on, and he pulled it out and ate them! People used to think only humans made tools. Jane\'s patient watching changed what scientists knew about animals.',
+  home: 'bug-hunt'
+},
+{
+  id: 'apollo', name: 'Apollo 11 Astronauts', emoji: '🚀', color: '#1e293b',
+  year: 1969, when: 'About 57 years ago', place: 'The Moon!',
+  title: 'Footprints on the Moon',
+  story4: ['Astronauts flew a rocket to the Moon!', 'They landed in a spaceship called the Eagle.', 'Then they went for a walk on the Moon!'],
+  story6: ['In 1969 a giant rocket blasted off with three astronauts inside.', 'Four days later, Neil Armstrong and Buzz Aldrin landed on the Moon in a small spaceship called the Eagle.', 'Michael Collins stayed behind, flying around and around the Moon.', 'Neil climbed down the ladder and took the very first step on the Moon.', 'His boot left a footprint in the grey Moon dust.'],
+  predict: { q: 'What will happen to the footprints on the Moon?', choices: [['💨', 'Blow away soon'], ['👣', 'Stay for a very long time']], answer: 1 },
+  doIt: 'Tap the astronaut to walk!',
+  reveal4: 'They are still there! There is no wind or rain on the Moon to wipe them away.',
+  reveal6: 'The Moon has no air, so there is no wind and no rain. The footprints from 1969 are still there today, and they could last for millions of years. Twelve astronauts have walked on the Moon so far.',
+  home: 'moon-craters'
+}
+];

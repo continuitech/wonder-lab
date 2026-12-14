@@ -1,0 +1,7 @@
+# Original draft of the experiments page (ages 5 and 7), now folded into home-lab/.
+# Kept out of the public repo until the owner decides what to do with it.
+home-experiments-for-kids.html
+
+# Local test output
+__pycache__/
+*.pyc
