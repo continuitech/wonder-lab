@@ -256,6 +256,15 @@ main [id] { scroll-margin-top: 96px; }
   .topbar .title { display: none; }
   .topbar .tools { margin-left: auto; }
 }
+/* Narrow phones (360 to 400 px): the home button, age switch, sound and stars
+   must fit without the page scrolling sideways. Targets stay 52 px or more. */
+@media (max-width: 400px) {
+  .topbar { gap: 6px; padding: 8px; }
+  .topbar .tools { gap: 6px; }
+  .topbar .btn.round { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
+  .age-switch button { min-width: 52px; padding: 4px 6px; gap: 2px; }
+  .star-count { padding: 4px 10px; font-size: 19px; }
+}
 @media (max-width: 560px) {
   .btn { font-size: 19px; padding: 6px 14px; }
   .btn.big { font-size: 23px; }

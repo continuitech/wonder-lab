@@ -233,7 +233,7 @@ window.EXPERIMENTS = [
   job6: 'Measure each distance with your feet or a tape measure, and make a little chart.',
   talk: ['What makes the ball stop in the end?', 'Would it roll further on carpet or on tiles?'],
   safety: 'Keep the books low so they can\'t fall on toes.',
-  more: 'Race a toy car, a ball and a cotton reel. Which goes furthest?', hero: null
+  more: 'Race a toy car, a ball and a spool of thread. Which goes furthest?', hero: null
 },
 {
   id: 'bounce-test', cat: 'move', emoji: '🏀', title: 'Bounciest Ground',
@@ -249,7 +249,7 @@ window.EXPERIMENTS = [
     ['🏆', 'Which ground was the bounciest?']
   ],
   why4: 'Hard ground pushes the ball back up. Soft grass and carpet squish and keep the bounce.',
-  why6: 'When the ball hits hard ground, most of its energy springs it back up. Soft ground soaks up the energy, so the bounce is lower. That is why football pitches play differently.',
+  why6: 'When the ball hits hard ground, most of its energy springs it back up. Soft ground soaks up the energy, so the bounce is lower. That is why soccer fields play differently.',
   job4: 'Drop the ball and shout high, or low!',
   job6: 'Do three drops on each ground and remember the best bounce for each.',
   talk: ['Why do we drop it three times, not once?', 'Does a flat ball bounce well?'],

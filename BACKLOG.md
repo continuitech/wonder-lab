@@ -13,7 +13,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 ## Next
 
 - [ ] **6. Scientist Journal.** After "What happened?", let the child take a photo or draw their result; keep it on the device (IndexedDB) and show it in the sticker book. Never upload.
-- [ ] **7. More Science Heroes**, each with a safe Home Lab link: Wangari Maathai (planting trees, Kenya), Katherine Johnson (maths for spaceflight), Louis Pasteur (germs and boiling), Benjamin Franklin (explain lightning; never re-enact the kite).
+- [ ] **7. More Science Heroes**, each with a safe Home Lab link: Wangari Maathai (planting trees, Kenya), Katherine Johnson (math for spaceflight), Louis Pasteur (germs and boiling), Benjamin Franklin (explain lightning; never re-enact the kite).
 - [ ] **8. More Home Lab experiments**, especially outdoor and ball ones: shadow tracing through the day, ice melt race, sound telephone (cups and string), floating ball on a hairdryer stream.
 - [ ] **9. Self-host the fonts** (Fredoka, Nunito; both OFL) so the very first visit works offline too.
 - [ ] **10. One service worker.** The three explorers still register their own `sw.js` in their folders. Once they are on the shared kit, remove those and let the root `sw.js` cover everything.
