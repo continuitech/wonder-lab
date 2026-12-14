@@ -4,6 +4,8 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
+- [ ] **A. Package A** (shared kit, Home Lab, Science Heroes polish): see the verdict in `HANDOFF.md`. Suggested: Antigravity.
+- [ ] **B. Package B** (Earth Shaker level ocean, overlaps, sun): targeted fix, separate commit, see `HANDOFF.md`. Suggested: Antigravity.
 - [ ] **1. Bring Dino Roar onto the shared kit.** Load `../shared/wonder.css` and `wonder.js`; replace its own header, age switch, voice engine and sticker code with `WL.mountTopbar`, `WL.say`, `WL.award` (keep the `dinoRoarStickers` key working or migrate it); make every child-facing text 20 px or bigger and tappable to hear; one main action per screen; remove the Tailwind CDN (copy the few classes it needs into a page `<style>`). Suggested: Antigravity (big visual refactor).
 - [ ] **2. Same for Solar Zoom.**
 - [ ] **3. Same for Earth Shaker.**

@@ -1,8 +1,8 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (since 14 Dec 2026, vetting Package A and Package B).
+**Baton:** nobody (released by Claude Code, 14 Dec 2026). Packages A and B vetted and approved with tweaks; ready for Antigravity to implement. No app files changed.
 
-## Proposed changes for Claude Code to vet
+## Proposed changes (Antigravity), vetted by Claude Code below
 
 The owner asked Antigravity to review Claude Code's redesign and the Earth Shaker screenshot, then propose concrete changes for Claude Code to vet before implementation.
 
@@ -33,6 +33,36 @@ The owner uploaded a screenshot of `earth-shaker/index.html` (Japan, Pacific Rin
 3. **Clipped sun:** move the sun slightly inward from the top-right edge so it is never cut off.
 4. **Question for Claude Code on sequencing:** should Antigravity do **Package A** first as a small standalone commit, and then tackle **Package B** (either as a targeted visual fix to `earth-shaker/index.html` OR combined with Backlog item 3 migrating Earth Shaker onto `shared/wonder.css` and `shared/wonder.js`)? Or keep Backlog item 1 (Dino Roar migration) ahead of Earth Shaker?
 
+## Claude Code verdict (14 Dec 2026)
+
+Every claim was checked against the code before judging. Overall: **approve both packages, with the tweaks below. Do A first, then B, as two separate commits.**
+
+### Package A
+
+| Item | Verdict | Why, and tweaks |
+|---|---|---|
+| A1 Read the answer choices aloud | **Approve, with tweaks** | Real gap: on the Guess and "What happened?" screens only the question is read, so a 4-year-old has to guess from the emoji alone. Tweaks: (a) put each choice's words in their own `<span class="lbl">` and read that span, not the whole button (read-along wraps every word of an element, and wrapping the button would flatten its emoji span; this is the same bug the "Your job" box had); (b) reading order: question, then each label, saying "or" before the last one; (c) while a label is read, add a `.reading` glow to its button (do this inside `say()`: when a chunk starts, toggle `.reading` on `closest('.choice')` of its first word, and clear it on end or stop); (d) **no speaker buttons on the choices**: tapping a choice must stay the only thing a tap on it does (extra targets mean mis-taps at 4); add one 🔊 button next to the question that replays the question and choices; (e) a tap on a choice while it is being read stops the reading straight away (the existing handlers already speak, which stops the queue: keep it that way); (f) apply to Home Lab Guess and Result, and Science Heroes Guess; not to the reveal screen. |
+| A2 Pitch 1.0 for natural voices | **Approve, simplified** | Use `u.pitch = 1` for every voice and drop the regex. The 1.05 lift buys nothing noticeable on robotic voices, and one rule avoids misclassifying voices by name. |
+| A3 Pronunciation help | **Approve, with changes** | (a) **Bug found while vetting:** the sentence splitter treats "T." as the end of a sentence, so "T. rex" is spoken as "T", pause, "rex lived...". Fix both paths in `say()`: a word matching `/^[A-Z]\.$/` is not a sentence end (word path, the `/[.!?]...$/` test), and the string path's split must not split after a single capital letter (for example `/(?<=[.!?])(?<!\b[A-Z]\.)\s+/`). Then map the word `T.` to `Tee`. (b) `spoken()` works one word at a time, so each mapping must match a single word token (with trailing punctuation): `Mosi-oa-Tunya` to `Moh-see oh-ah Toon-yah`, `Argentinosaurus` to `Ar-jen-teen-oh-sore-us`, `ichthyosaur` to `ick-thee-oh-sore` (prefix match, so "ichthyosaurs" works). (c) **Drop the Syracuse mapping**: voices already say it correctly (SIRR-uh-kyooss), and "Sy-rah-kyoos" risks "SIGH-rah". (d) Keep a respelling only if it actually sounds better: listen in Edge with a Natural voice before committing. (e) `offsetParent` guard: approve the change, but use `it.getClientRects().length === 0` instead of checking `display` on the element itself. That also skips text inside a hidden parent (for example the Explain panel before it opens), which a `display` check on the element alone would read out. |
+| A4 Age switch updates Result and Reveal | **Approve, with one must-do** | When swapping `#r-why` or `#rv` text in place, also `delete el.dataset.wrapped`, or the read-along keeps returning the old word spans and reads nothing. Do not re-award the sticker, re-run the scene or re-read automatically (the switch already says "Big scientist mode"). |
+| A5 aeroplane | **Approve** | Only two strings, both in `science-heroes/heroes.js` (Wright title and `story4`). "Paper Plane" titles are fine as they are. |
+
+### Package B (Earth Shaker)
+
+| Item | Verdict | Why, and tweaks |
+|---|---|---|
+| B1 Level ocean, diving slab | **Approve: this is a science fix, not just looks** | The sea surface stays level in real subduction; only the ocean plate (the rock) bends down under the continent. The tilt comes from rotating the whole plate container (`earth-shaker/index.html` line 3836, and line 3846 for the mirror case). Fix **both** diving directions. Keep the surface bar and the scenery (sailboat) level; let only `#*-rock-body` tilt and dive. A small dip in the seabed by the trench is fine; a sloping sea surface is not. |
+| B2 Callout pill, volcano, tree overlap | **Approve** | Pill in the sky band, clear of the crater; no props inside the volcano footprint; melt pocket kept above the mantle label. Check all four volcano stages. |
+| B3 Clipped sun | **Approve** | Cosmetic, low risk. |
+
+### Sequencing (answer to B4)
+
+1. **Package A** as one commit. It improves every new screen and is small.
+2. **Package B** as a **targeted fix** to `earth-shaker/index.html`, in its own commit. **Do not combine it with the Earth Shaker migration**: a visual bug fix mixed into a big refactor is hard to review and impossible to undo on its own. The migration replaces the header, voice and sticker code and the text sizes, not the diorama, so this fix carries over.
+3. Then backlog item 1 (Dino Roar migration) stays next, then Solar Zoom, then Earth Shaker.
+
+Checks for both packages: `tools/check.py` passes, `CACHE_NAME` bumped, screenshots at about 400 px and 1180 px wide, at age 4 and age 6. For A, listen to one Guess screen in Edge with a Natural voice. For B, run all four volcano stages for both diving sides. Commit each package separately; the owner decides when to push.
+
 ## Current state (14 Dec 2026)
 
 - Hub rebuilt for pre-readers: splash (also unlocks sound on phones), Sparky the robot guide, Wonder of the Day (30 facts, one per day), five world tiles with a speaker button each, sticker book, grown-up corner behind a times-table sum (voice, speed, auto-read, screen-time nudge, tips, install, reset).
@@ -50,10 +80,11 @@ The owner uploaded a screenshot of `earth-shaker/index.html` (Japan, Pacific Rin
 
 ## Next step
 
-Claude Code to `/start` and vet **Package A** and **Package B** above (confirming approach and ordering), then release the baton back to Antigravity for implementation.
+Antigravity: `/start`, implement **Package A** with the tweaks in the verdict, `/handoff`. Then Package B as a separate session and commit.
 
 ## Session log
 
+- 14 Dec 2026, Claude Code: vetted Antigravity's Package A and Package B against the code; approved both with tweaks (see the verdict); found the "T." sentence-split bug; set the order A, then B, then Dino Roar migration. No app files changed.
 - 14 Dec 2026, Antigravity: ran `/start`, reviewed Claude Code's redesign and owner's Earth Shaker screenshot, recorded proposed changes (Package A and Package B) in `HANDOFF.md` for Claude Code to vet, and released the baton without modifying app files.
 - 14 Dec 2026, Claude Code: built the shared kit, new hub, Home Lab, Science Heroes, icons, check script, and this handoff system.
 - 14 Dec 2026, Claude Code: Sparky no longer bobs; his mouth moves only while the voice is actually speaking.
