@@ -4,8 +4,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
-- [ ] **1. Bring Dino Roar onto the shared kit.** Load `../shared/wonder.css` and `wonder.js`; replace its own header, age switch, voice engine and sticker code with `WL.mountTopbar`, `WL.say`, `WL.award` (keep the `dinoRoarStickers` key working or migrate it); make every child-facing text 20 px or bigger and tappable to hear; one main action per screen; remove the Tailwind CDN (copy the few classes it needs into a page `<style>`). Suggested: Antigravity (big visual refactor).
-- [ ] **2. Same for Solar Zoom.**
+- [ ] **2. Bring Solar Zoom onto the shared kit.** Same pattern as Dino Roar: load `../shared/wonder.css` and `wonder.js`, migrate `solarZoomStickers`, one focused screen per activity, 20 px+ text, 64 px+ targets, remove Tailwind CDN. Suggested: Antigravity.
 - [ ] **3. Same for Earth Shaker.** Also fix two small things from the Package B review: on phones the orange melt pocket covers the end of the "Thick Land Piece" label; and hold the Stage 3 callout ("Magma Fills Volcano Pipe!") longer, or read it aloud, before the eruption replaces it.
 - [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
 - [ ] **5. Fact re-read** of `science-heroes/heroes.js` and the Wonder of the Day list in `index.html`. Suggested: Claude Code.
@@ -27,6 +26,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **1. Bring Dino Roar onto the shared kit** (`dino-explorer/index.html` + `dino-explorer/data.js`, zero Tailwind CDN, one focused screen per activity, `WL.mountTopbar`/`WL.say`/`WL.sayChoices`/`WL.award`, one-time `dinoRoarStickers` migration, Hub Sticker Book grid, removed from `LEGACY` in `tools/check.py`) (14 Dec 2026, Antigravity, `384e4ab`)
 - [x] **B. Package B** (Earth Shaker level ocean + deep trench + diving rocky slab on both Japan and Andes, upper-sky callout pill, cleared volcano/tree/mantle/peak overlaps, unclipped sun and badge) (14 Dec 2026, Antigravity, `8ef626c`)
 - [x] **Canadian English** across `AGENTS.md`, hub, Home Lab, Science Heroes, and `en-CA` voice preference in `shared/wonder.js` (14 Dec 2026, Antigravity, `522753d`)
 - [x] **A. Package A** (read `.choice` answers aloud with `.reading` glow and single question replay button, `u.pitch = 1`, `T.` sentence-split fix + pronunciation assists + `getClientRects()` guard, live age-toggle refresh on Result and Reveal) (14 Dec 2026, Antigravity, `c9e8795`)

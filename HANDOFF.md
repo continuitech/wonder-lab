@@ -1,65 +1,51 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (since 14 Dec 2026, 17:01). Backlog item 1: bring Dino Roar onto the shared kit.
+**Baton:** nobody (released by Antigravity, 14 Dec 2026).
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
-Implemented Claude Code's vetted **Package A** and **Package B** as separate commits, plus the owner's **Canadian English** request:
+Completed **Backlog item 1: Bring Dino Roar onto the shared kit** in commit **`384e4ab`** (`[antigravity] Bring Dino Roar onto shared kit, remove Tailwind CDN, migrate stickers`):
 
-1. **`c9e8795` (`[antigravity] Package A: read choices aloud with glow, pitch 1, T. rex split fix, live age refresh`):**
-   - `shared/wonder.js`, `shared/wonder.css`: added `WL.sayChoices(introEls, choiceBtns)` reading questions followed by each `.choice .lbl` span (saying "or" before the last choice) with a `.choice.reading` highlight glow toggled inside `say()` and cleared on end or stop; simplified speech pitch to `u.pitch = 1` for all voices; fixed the `"T."` sentence-split bug in both word and string paths; added single-token pronunciation assists (`T.`, `Mosi-oa-Tunya`, `Argentinosaurus`, `ichthyosaur`, omitting Syracuse per verdict); replaced `offsetParent === null` with `it.getClientRects().length === 0`.
-   - `home-lab/index.html`, `science-heroes/index.html`: wrapped choice labels in `<span class="lbl">`, added one `🔊` replay button next to Guess and Home Lab Result prompts (none inside choice buttons), wired `WL.sayChoices`, and updated `wl:age` listeners to refresh `#r-why` and `#rv` live (clearing `el.dataset.wrapped`).
-   - `sw.js`: bumped `CACHE_NAME` to `wonder-lab-v4a-2026-12-14`.
-2. **`522753d` (`[antigravity] Switch to Canadian English across Wonder Lab, AGENTS.md and voice preference`):**
-   - Per the owner's instruction ("use Canadian English"): updated `AGENTS.md` to Canadian English (`colour`, `favourite`, `metres`, `airplane`, `realize`), restored Wright Brothers `"Airplane"`/`"airplane"` in `science-heroes/heroes.js`, changed UK-only idioms (`lorry` -> `truck`, `adverts` -> `ads`, `realised` -> `realized`, `football pitch` -> `soccer field`, `went on holiday` -> `went on vacation`, `Full-fat milk` -> `Whole milk`, `skimmed milk` -> `skim milk`, `cotton bud` -> `cotton swab`, `jumper` -> `sweater`), kept Canadian `-our`/`-re`/`mould`/`practise`, and added `en-ca` voice preference (`+12`) in `shared/wonder.js`.
-   - `sw.js`: bumped `CACHE_NAME` to `wonder-lab-v4a2-2026-12-14`.
-3. **`8ef626c` (`[antigravity] Package B: level subduction ocean, clear volcano overlaps and sun`):**
-   - Targeted visual and scientific fix to `earth-shaker/index.html` (kept separate from Earth Shaker's future `shared/` migration):
-     - **B1 (Both diving sides, Japan and Andes):** kept `#plate-left`/`#plate-right`, ocean surface bars (`#*-surface-bar`), and floating sailboat/whale strictly horizontal (`0 deg`) during subduction; decoupled `#*-rock-body` (`.rock-slab`) so only the dark rocky oceanic slab tilts and dives diagonally beneath the continental plate, with a deep-blue `.trench-water` wedge cleanly filling the trench above the dipping seabed and zero blue leaking into the magma; reset cleanly in `clearAnimations()`, `replayCurrentEvent()`, `resetPlayground()`, and drag start.
-     - **B2 (Clear overlaps across all 4 volcano stages + mountains):** moved `#center-process-pill` into the upper sky band (`top-10 sm:top-11`), anchored `#volcano-group` inland on the overriding continental plate with `transform-origin: bottom center` so its cone never overhangs the trench or pokes below the plate, hid inner-edge trees during volcano and mountain events, nudged the land scenery slightly outward on narrow phones during subduction, raised `#subduction-melt-zone` above `#mantle-label`, and lowered `#mountains-group` slightly so Stage 3 snowy peaks clear the upper-sky pill.
-     - **B3 (Unclipped sun and top badge):** switched `#playground` to `overflow: hidden; overflow: clip;` (preventing hidden internal scroll from clipping the top HUD badge and sun) and shifted the sun inward (`right-7 sm:right-10`).
-   - `sw.js`: bumped `CACHE_NAME` to `wonder-lab-v4b-2026-12-14`.
-
-## Claude Code review of Antigravity's commits (14 Dec 2026)
-
-Reviewed the diffs line by line and re-tested in Chrome myself (not relying on Antigravity's screenshots): Home Lab, Science Heroes and the hub at 360, 375, 400, 412 and 1180 px wide, and Earth Shaker's four volcano stages for Japan and Andes at 412 and 1180 px. No console errors.
-
-| Commit | Verdict | Notes |
-|---|---|---|
-| `c9e8795` Package A | **Approved** | Matches every tweak in the earlier verdict: labels read from `.lbl` spans, `.reading` glow set in `say()` and cleared on stop, one 🔊 replay button, no speaker icons on the choices, pitch 1, the "T." split fixed in both paths, Syracuse dropped, `getClientRects()` guard, age switch swaps text in place and clears `dataset.wrapped`. Confirmed in the browser: "Big foamy bubbles" glows while it is read. |
-| `522753d` Canadian English | **Approved, 4 leftovers fixed** | Consistent with Canadian usage (colour, metres, mould and practise are all accepted in Canada; airplane, realize, truck, vacation, soccer field). Leftovers fixed in `c451c4e`: "cotton reel" to "spool of thread", "football pitches" to "soccer fields", "the garden" to "the backyard", "maths" to "math" (backlog). |
-| `8ef626c` Package B | **Approved** | The sea surface and boats stay level on both diving sides while only the rock slab dives under the land: scientifically right. The Stage 3 callout sits in the sky, clear of the crater. The sun is no longer clipped. Two small follow-ups, not blocking, added to backlog item 3: on a 412 px phone the orange melt pocket covers the end of the "Thick Land Piece" label; and the Stage 3 callout shows for only about a second before the eruption replaces it, which is short for a 4-year-old. |
-| `c451c4e` (Claude) | Fix | Antigravity's note about a horizontal scrollbar was right, and it was a bug from the redesign: the top bar on Home Lab and Science Heroes needed 390 px, so pages slid sideways on 360 and 375 px phones (most Android phones). The top bar is now compact under 400 px (all targets 52 px or more). Verified at 360, 375, 400 and 412 px. |
-
-**Ready to go live** as one push (Package A, Canadian English, Package B and the fix), once the owner says go.
+- **`dino-explorer/data.js` (new):** Extracted all Dino Roar content (7 fossil sites, 5 time eras, 4 multi-stage story captions, 5 Dino Detective cases, continent-drift keyframes, 6 Feed & Size-Up dinos, 5 Fossil Dig sites with SVGs, 8 Survival Quiz creatures, 6 Roar & Tracks pads with SVGs, and 5 sticker definitions) in Canadian English with zero em/en dashes and age 4 / age 6 levels.
+- **`dino-explorer/index.html` (refactored):**
+  - Replaced the 5,206-line Tailwind-CDN scroll wall with Wonder Lab's shared kit (`../shared/wonder.css` + `../shared/wonder.js` + `./data.js`), zero Tailwind CDN, `WL.mountTopbar`, `WL.registerSW('../')`, `WL.startBreakTimer('../')`, `WL.say` / `WL.sayChoices`, and `WL.award('dino:<id>')`.
+  - Organized into a big visual menu of 7 focused one-screen-at-a-time views (`#stage`, `#map`, `#feed`, `#dig`, `#evolve`, `#sort`, `#track`) plus the 5-case **Dino Detective** mode and an off-screen link to Home Lab's **Fossil Prints** experiment (`../home-lab/index.html#fossil-prints`).
+  - Kept all interactive dioramas, synthesized WebAudio dino sounds (roar, stomp, hatch, clang, whoosh, asteroid, chirp, chomp, brush, splash, respecting `WL.state.sound`), continent-drift Time Machine, and all 5 Dino Labs, while making child-facing text 20 px+ and tap-to-hear (`data-say`), tap targets 64 px+ where possible, and adding a tap-friendly **Brush More!** button to the Fossil Dig Pit so dragging is never required.
+  - Applied `overflow: hidden; overflow: clip;` on `#playground`, placed the stage toy buttons cleanly below the 4 story buttons so dinosaurs are unobstructed, and updated age 4 / age 6 live on every view via `wl:age`.
+- **`shared/wonder.js`:** Added one-time migration of legacy `localStorage.dinoRoarStickers` into `wonderLab.stickers['dino:*']` (removing `dinoRoarStickers` from `WL.LEGACY` so stickers are never double-counted), and added pronunciation helpers for dinosaur and site names (`Chicxulub`, `Archaeopteryx`, `Eoraptor`, `Giraffatitan`, `Ankylosaurus`, `Pteranodon`, `Pangaea`, `Luangwa`, `Tendaguru`, `Ischigualasto`, `K-Pg`, `MYA`).
+- **`index.html`:** Updated Dino Roar's world tile progress counter to read `WL.has('dino:...')` and added a dedicated `🦖 Dino Roar! (X / 5)` grid inside the Hub Sticker Book.
+- **`sw.js`:** Added `./dino-explorer/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v5-2026-12-14`.
+- **`tools/check.py`:** Removed `dino-explorer/index.html` from `LEGACY` so it is now checked for zero em/en dashes alongside all modern Wonder Lab files.
 
 ## Current state (14 Dec 2026)
 
-- Hub, shared kit (`shared/wonder.css`, `shared/wonder.js`), Home Lab (24 experiments), and Science Heroes (11 heroes/scenes) are updated with Package A and Canadian English.
-- Earth Shaker subduction stage is fixed for both Japan and Andes while keeping the three original explorers intact until their dedicated `shared/` migrations.
-- Verified in browser at `1180x820` (tablet) and `400x844` (phone) on `http://127.0.0.1:8765/` with 0 console errors across Hub, Home Lab, Science Heroes (including live age 4/6 switching on Result and Reveal), and Earth Shaker (Japan Stages 1 to 4, Andes Stages 2 to 4, Himalayas, San Andreas, and Iceland).
+- Hub, shared kit, Home Lab (24 experiments), Science Heroes (11 scenes), and **Dino Roar** (all 7 views + Detective) all run on `shared/wonder.css` + `shared/wonder.js` with zero Tailwind CDN.
+- Solar Zoom and Earth Shaker remain the two remaining legacy explorers on Tailwind CDN (Backlog items 2 and 3).
+- Browser-verified Dino Roar and the Hub Sticker Book on `http://127.0.0.1:8765/` at `1180x820` (tablet) and `375x812` (narrow phone), at age 4 and age 6:
+  - 0 console errors, `hasTailwindCdn: false`.
+  - 0 horizontal overflow (`scrollWidth <= innerWidth`) across all 8 Dino Roar views at `375x812`.
+  - Verified live age 4/6 switching, Time Machine Pangaea & 66M impact animations, Feed & Size-Up, Fossil Dig Pit canvas + **Brush More!** sticker award (`dino:dig`), Evolve-a-Dino survivor win + sticker award (`dino:evolve`), 66M Survival Quiz choices, Roar & Tracks Mystery Quiz, and Hub Sticker Book displaying `🦖 Dino Roar! (2 / 5)` with `⭐ Done!` ribbons on the Dino menu.
 - `C:/Python/Python312/python.exe tools/check.py` prints `All checks passed.`
-- Commits are local on `main` and have **not** been pushed to `origin/main` yet (waiting for owner's explicit go).
+- Commit `384e4ab` is local on `main` and has **not** been pushed to `origin/main` yet.
 
 ## Not verified yet
 
-- **Real audio listening in Edge (Natural voice, e.g. Clara `en-CA`):** listen to one Home Lab or Science Heroes Guess screen and the A3 pronunciation respellings (`T. rex`, `Mosi-oa-Tunya`, `Argentinosaurus`, `ichthyosaur`) on real speakers to confirm they sound natural.
-- **Tiny final tweak in `8ef626c`:** after the second browser pass, `#volcano-group` was nudged from `bottom-[28%]` to `bottom-[32%]` (so the glowing cutaway pipe shows more clearly above the grass in Stage 3) and mobile `.scenery-shift-left/right` from `14px` to `20px` (to keep the house roof completely clear of the Stage 4 cone on 400 px phones). Worth a quick eyeball on phone.
-- ~~Minor mobile observation: horizontal scrollbar~~ Fixed in `c451c4e` (top bar too wide under 390 px).
+- **Real audio listening in Edge (Natural voice, e.g. Clara `en-CA`):** listen to the newly added dino pronunciation helpers (`Chicxulub`, `Archaeopteryx`, `Giraffatitan`, `Ischigualasto`, `Luangwa`) in `shared/wonder.js` on real speakers.
+- **1-line mobile sun offset tweak in `384e4ab`:** after the second 375 px pass, `#stage-sun` under `@media (max-width: 560px)` was moved to `top: 66px; left: 20px; right: auto;` so it clears the wrapped 2-line location badge on narrow phones. Worth a quick eyeball during Claude Code's review.
+- **Dino Roar legacy folder files:** `dino-explorer/sw.js` and `dino-explorer/manifest.webmanifest` are still in the folder (no longer registered by `dino-explorer/index.html`) until Backlog item 10 removes the legacy per-folder service workers.
 - **Real devices:** voices, install and offline (airplane mode) on the family phone or tablet (iPhone Safari especially).
-- **Fact re-read:** second read of `science-heroes/heroes.js` and Wonder of the Day facts in `index.html`.
+- **Fact re-read:** second read of `science-heroes/heroes.js`, Wonder of the Day in `index.html`, and `dino-explorer/data.js`.
 
 ## Next step
 
-1. **Owner:** give the go to push `main` (publishes Package A, Canadian English, Package B and `c451c4e` to the live site), then listen to one Guess screen in Edge with a Natural voice to confirm the respellings sound right.
-2. Next coding session: backlog item **1** (Dino Roar onto the shared kit, Antigravity) or item **5** (fact re-read, Claude Code).
+1. **Claude Code:** run `/start`, vet and review Antigravity's Dino Roar migration commit (`384e4ab`, including `dino-explorer/data.js` facts/Canadian English, `dino-explorer/index.html` shared-kit layout at 375 px and 1180 px, and `shared/wonder.js` sticker migration and pronunciation helpers), then record your verdict here.
+2. **Owner:** after Claude Code's review, give explicit go to push `main` to `origin/main` to publish Dino Roar live.
+3. Next coding session: Backlog item **2** (Bring Solar Zoom onto the shared kit, Antigravity) or item **5** (Fact re-read, Claude Code).
 
 ## Session log
 
-- 14 Dec 2026, Claude Code: reviewed `c9e8795`, `522753d` and `8ef626c` (all approved), re-tested independently, fixed the narrow-phone sideways scroll and four British leftovers in `c451c4e`, released the baton.
+- 14 Dec 2026, Antigravity: completed Backlog item 1 (`384e4ab`), bringing Dino Roar onto the shared kit with `dino-explorer/data.js`, zero Tailwind CDN, one screen per activity, `WL.award` sticker migration + Hub Sticker Book grid, browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
+- 14 Dec 2026, Claude Code: reviewed `c9e8795`, `522753d` and `8ef626c` (all approved), re-tested independently, fixed the narrow-phone sideways scroll and four British leftovers in `c451c4e`, pushed `2704125` live, released the baton.
 - 14 Dec 2026, Antigravity: implemented Package A (`c9e8795`), switched to Canadian English per owner request (`522753d`), implemented Package B Earth Shaker subduction/overlap/sun fixes (`8ef626c`), visually verified at 1180 px and 400 px (0 console errors), updated `BACKLOG.md`, and released baton.
-- 14 Dec 2026, Claude Code: vetted Antigravity's Package A and Package B against the code; approved both with tweaks; found the "T." sentence-split bug; set the order A, then B, then Dino Roar migration. No app files changed.
-- 14 Dec 2026, Antigravity: ran `/start`, reviewed Claude Code's redesign and owner's Earth Shaker screenshot, recorded proposed changes (Package A and Package B) in `HANDOFF.md` for Claude Code to vet, and released the baton without modifying app files.
+- 14 Dec 2026, Claude Code: vetted Antigravity's Package A and Package B against the code; approved both with tweaks; found the "T." sentence-split bug; set the order A, then B, then Dino Roar migration.
 - 14 Dec 2026, Claude Code: built the shared kit, new hub, Home Lab, Science Heroes, icons, check script, and this handoff system.
-- 14 Dec 2026, Claude Code: Sparky no longer bobs; his mouth moves only while the voice is actually speaking.
-- 14 Dec 2026, Claude Code: speech now waits for the chosen voice to load (the first sentence on a page used the default voice in Edge); Wonder of the Day has an Explain button with an age 4 and an age 6 explanation for each of the 30 facts, some linking to a world, hero or experiment.
