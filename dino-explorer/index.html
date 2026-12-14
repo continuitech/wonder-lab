@@ -1278,7 +1278,7 @@
 
     function renderMenuSparky() {
       const msg = WL.age() === 6
-        ? 'Welcome to Dino Roar! Pick a world to explore 180 million years of dinosaur science and collect all 5 stickers.'
+        ? 'Welcome to Dino Roar! Pick a world to explore 165 million years of dinosaur science and collect all 5 stickers.'
         : 'Roar! Welcome to Dino Roar! Pick a big picture to play with dinosaurs!';
       $('#menu-sparky').innerHTML = WL.sparky(msg, 'dino-hi');
     }
@@ -1312,7 +1312,11 @@
       currentView = VIEWS[name] ? name : 'menu';
       if (!opts.fromHash) {
         const want = currentView === 'menu' ? '' : '#' + currentView;
-        if (location.hash !== want) history.replaceState(null, '', location.pathname + want);
+        // Opening an activity adds a history entry, so the phone's Back button returns to the Dino menu
+        if (location.hash !== want) {
+          if (currentView === 'menu') history.replaceState(null, '', location.pathname);
+          else history.pushState({ dinoView: currentView }, '', location.pathname + want);
+        }
       }
       $('#view-menu').classList.toggle('hidden', currentView !== 'menu');
       $('#sub-chrome').classList.toggle('hidden', currentView === 'menu');
@@ -1359,7 +1363,11 @@
       window.scrollTo(0, 0);
     }
 
-    $('#btn-back-menu').onclick = () => { sfx('tap'); detectiveActive = false; openView('menu'); };
+    $('#btn-back-menu').onclick = () => {
+      sfx('tap'); detectiveActive = false;
+      // If we got here from the menu, step back in history so Back and this button agree
+      if (history.state && history.state.dinoView) history.back(); else openView('menu');
+    };
     $('#btn-sub-hear').onclick = () => {
       if (currentView === 'stage') say([$('#info-title'), $('#info-text'), $('#geo-fact-text')]);
       else if (currentView === 'map') say([$('#map-info-title'), $('#map-info-text'), $('#map-info-geo')]);
