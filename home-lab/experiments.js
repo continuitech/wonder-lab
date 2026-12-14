@@ -69,12 +69,12 @@ window.EXPERIMENTS = [
   id: 'magic-milk', cat: 'fizz', emoji: '🎆', title: 'Magic Milk Fireworks',
   kid: 'Make colours explode in a plate of milk with one drop of soap!',
   time: '10 min', mess: 2,
-  mats: [['🥛', 'Full-fat milk'], ['🍽️', 'A plate'], ['🎨', 'Food colouring'], ['🧴', 'Dish soap'], ['🖌️', 'A cotton bud or paintbrush']],
+  mats: [['🥛', 'Whole milk'], ['🍽️', 'A plate'], ['🎨', 'Food colouring'], ['🧴', 'Dish soap'], ['🖌️', 'A cotton swab or paintbrush']],
   predict: { q: 'What will the colours do when soap touches the milk?', choices: [['🎆', 'Zoom and swirl'], ['😴', 'Stay still'], ['⬛', 'Turn black']], answer: 0 },
   steps: [
     ['🥛', 'Pour milk into the plate, just enough to cover it.'],
     ['🎨', 'Add drops of different colours near the middle.'],
-    ['🧴', 'Dip the cotton bud in soap.'],
+    ['🧴', 'Dip the cotton swab in soap.'],
     ['🔢', 'Ready? Countdown!', { countdown: 3 }],
     ['👆', 'Touch the middle of the milk and hold it still.'],
     ['🎆', 'Wow! Watch the colour fireworks!']
@@ -82,7 +82,7 @@ window.EXPERIMENTS = [
   why4: 'The soap pushes the milk around and makes the colours dance.',
   why6: 'Milk has fat in it. Soap grabs the fat and breaks the stretchy skin on top of the milk, so the milk rushes away and carries the colours with it.',
   job4: 'Drop in the colours and do the soap touch.',
-  job6: 'Try skimmed milk too. Which milk makes bigger fireworks? Why might that be?',
+  job6: 'Try skim milk too. Which milk makes bigger fireworks? Why might that be?',
   talk: ['Why did the colours move without stirring?', 'What does soap do to greasy plates?'],
   safety: 'Nobody drinks the milk after the test.',
   more: 'Touch with soap again in a new place. Do the fireworks start again?', hero: null
@@ -91,10 +91,10 @@ window.EXPERIMENTS = [
   id: 'invisible-ink', cat: 'fizz', emoji: '🕵️', title: 'Secret Agent Ink',
   kid: 'Write a secret message with lemon juice, then make it appear!',
   time: '20 min', mess: 1,
-  mats: [['🍋', 'Lemon juice'], ['🖌️', 'A cotton bud or paintbrush'], ['📄', 'White paper'], ['💨', 'Hair dryer, for the grown-up']],
+  mats: [['🍋', 'Lemon juice'], ['🖌️', 'A cotton swab or paintbrush'], ['📄', 'White paper'], ['💨', 'Hair dryer, for the grown-up']],
   predict: { q: 'What will happen to the lemon writing when a grown-up warms it?', choices: [['🟫', 'It turns brown and appears'], ['🫥', 'It stays invisible'], ['🌈', 'It turns rainbow']], answer: 0 },
   steps: [
-    ['🍋', 'Dip the cotton bud in lemon juice.'],
+    ['🍋', 'Dip the cotton swab in lemon juice.'],
     ['✍️', 'Draw a secret picture or write your name.'],
     ['⏳', 'Let it dry. It disappears!'],
     ['🧑', 'Grown-up job: warm the paper with a hair dryer.'],
@@ -441,7 +441,7 @@ window.EXPERIMENTS = [
   why4: 'Rubbing gives the balloon invisible zappy power. It pulls on paper, hair and even water!',
   why6: 'Rubbing moves tiny bits called electrons onto the balloon. Now it is charged, and it pulls on things nearby. Lightning is the same kind of energy, but much, much bigger.',
   job4: 'Do the hair rub in front of a mirror. Count the paper bits it picks up.',
-  job6: 'Test which rub is strongest: hair, a jumper, or a sock.',
+  job6: 'Test which rub is strongest: hair, a sweater, or a sock.',
   talk: ['Have you felt a little zap touching a door?', 'Where else is there electricity?'],
   safety: 'Grown-ups blow up balloons. Burst balloon pieces can choke children under 8: pick them up straight away.',
   more: 'Stick the balloon to a wall. How long does it stay up?', hero: null

@@ -17,7 +17,7 @@ A family Progressive Web App of science play for **two boys aged 4 and 6**. A gr
 | `tools/check.py` | Checks to run before every handoff |
 | `tools/render_icons.py` | Rebuilds the PNG icons from `icon.svg` |
 | `HANDOFF.md` | The baton: who is working, current state, next steps |
-| `BACKLOG.md` | Prioritised work list |
+| `BACKLOG.md` | Prioritized work list |
 
 No build step, no framework, no npm. Plain HTML, CSS and JavaScript that runs straight from the folder.
 
@@ -30,7 +30,7 @@ No build step, no framework, no npm. Plain HTML, CSS and JavaScript that runs st
 5. **Praise effort and guessing, never punish.** No fail states, no lives, no timers that pressure. A wrong guess gets "Surprise! Scientists love surprises."
 6. **Two levels.** Age 4 (🐣): shorter story, simpler reason, hands-on job. Age 6 (🦖): longer story, deeper reason, measuring or recording challenge. Read the age with `WL.age()`; it is shared across all apps through `localStorage.wonderLabAge`.
 7. **Off the screen is the goal.** Every Science Hero links to a Home Lab experiment; Home Lab steps are done for real with a grown-up. The break nudge suggests a real experiment.
-8. **Safe and calm.** No adverts, no links out of the app for children, no purchases, no data leaves the device, no personal data collected. Gentle sounds, a mute button, `prefers-reduced-motion` respected.
+8. **Safe and calm.** No ads, no links out of the app for children, no purchases, no data leaves the device, no personal data collected. Gentle sounds, a mute button, `prefers-reduced-motion` respected.
 9. **Grown-up areas sit behind the gate** (`WL.gate()`, a times-table sum). Grown-up text may be smaller and denser; children's text may not.
 10. **Collecting is the reward.** Stickers (`WL.award`) for finishing things; gold stickers for doing a Home Lab experiment for real.
 
@@ -38,7 +38,7 @@ No build step, no framework, no npm. Plain HTML, CSS and JavaScript that runs st
 
 - **Facts must be true.** Check dates, names and numbers before adding them. Where history is a legend (Archimedes' bath, Galileo's tower), say "The story says". Note in your handoff anything you could not verify.
 - **Experiments must be safe for a 4-year-old with a grown-up.** Heat, sharp things and balloons are grown-up jobs (start the step with "Grown-up job:"). Name choking risks in `safety`. Never re-enact dangerous history (for example, Franklin's kite in a storm).
-- **British English** (colour, favourite, metres). Short sentences in children's text.
+- **Canadian English** (colour, favourite, metres, airplane, realize). Short sentences in children's text.
 - **No em dashes or en dashes** anywhere in our own files (house style; `tools/check.py` enforces it). Use a comma, a colon or a full stop.
 - The repository is public: no family names, photos, addresses or personal paths in any file.
 

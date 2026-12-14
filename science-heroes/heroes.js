@@ -14,7 +14,7 @@ window.HEROES = [
   predict: { q: 'What will the water do when Archimedes climbs in?', choices: [['⬆️', 'Go up and spill'], ['⬇️', 'Go down'], ['😐', 'Stay the same']], answer: 0 },
   doIt: 'Tap to climb in!',
   reveal4: 'The water went up! Archimedes pushed the water out of the way.',
-  reveal6: 'Anything you put in water pushes some water out of the way. Archimedes realised he could test the crown by seeing how much water it pushed away, compared with a lump of pure gold.',
+  reveal6: 'Anything you put in water pushes some water out of the way. Archimedes realized he could test the crown by seeing how much water it pushed away, compared with a lump of pure gold.',
   home: 'rising-water'
 },
 {
@@ -92,21 +92,21 @@ window.HEROES = [
 {
   id: 'wright', name: 'The Wright Brothers', emoji: '✈️', color: '#0891b2',
   year: 1903, when: 'About 120 years ago', place: 'Kitty Hawk, USA',
-  title: 'The First Aeroplane Flight',
-  story4: ['The Wright brothers built an aeroplane.', 'Orville lay on the wing to fly it.', 'Brrrm! Off they go!'],
+  title: 'The First Airplane Flight',
+  story4: ['The Wright brothers built an airplane.', 'Orville lay on the wing to fly it.', 'Brrrm! Off they go!'],
   story6: ['Orville and Wilbur Wright fixed bicycles, but they dreamed of flying.', 'For years they tested kites and gliders, changing them again and again.', 'Then they built a plane with an engine and two propellers.', 'On a cold, windy morning, Orville lay on the wing to fly it, and Wilbur ran alongside.', 'How long do you think the very first flight lasted?'],
   predict: { q: 'How long did the very first flight last?', choices: [['⏱️', '12 seconds'], ['🕐', 'One hour'], ['📅', 'A whole day']], answer: 0 },
   doIt: 'Tap to start the engine!',
   reveal4: 'Just 12 seconds! But nobody had ever done it before, and it changed the world.',
-  reveal6: 'The first flight lasted 12 seconds and went about 37 metres, shorter than a football pitch. They flew four times that day, and the longest flight was 59 seconds. Now giant planes fly all around the world.',
+  reveal6: 'The first flight lasted 12 seconds and went about 37 metres, shorter than a soccer field. They flew four times that day, and the longest flight was 59 seconds. Now giant planes fly all around the world.',
   home: 'paper-planes'
 },
 {
   id: 'fleming', name: 'Alexander Fleming', emoji: '🧫', color: '#16a34a',
   year: 1928, when: 'About 100 years ago', place: 'London, England',
   title: 'The Messy Dish',
-  story4: ['Alexander Fleming grew germs in a dish.', 'He went on holiday and left a mess.', 'Fluffy mould grew in the dish!'],
-  story6: ['Alexander Fleming grew germs in little glass dishes.', 'Before he went on holiday, he left some dishes on his bench.', 'When he came back, fluffy mould was growing in one dish.', 'He looked closely at the germs around the mould.', 'Something surprising had happened!'],
+  story4: ['Alexander Fleming grew germs in a dish.', 'He went on vacation and left a mess.', 'Fluffy mould grew in the dish!'],
+  story6: ['Alexander Fleming grew germs in little glass dishes.', 'Before he went on vacation, he left some dishes on his bench.', 'When he came back, fluffy mould was growing in one dish.', 'He looked closely at the germs around the mould.', 'Something surprising had happened!'],
   predict: { q: 'What happened to the germs next to the mould?', choices: [['😈', 'They grew bigger'], ['✨', 'They went away']], answer: 1 },
   doIt: 'Tap the mould!',
   reveal4: 'The germs went away! The mould made a germ-fighting juice.',

@@ -121,7 +121,8 @@
     if (/google uk english female/i.test(n)) s += 90;
     if (/samantha|karen|moira|tessa|serena/i.test(n)) s += 75;
     if (/\b(david|zira|mark|george|hazel|susan|richard)\b/i.test(n) && !/natural|neural|online/i.test(n)) s -= 60;
-    if (/^en-(us|gb|za|au)$/.test(lang)) s += 8;
+    if (lang === 'en-ca') s += 12;
+    else if (/^en-(us|gb|za|au)$/.test(lang)) s += 8;
     return s;
   }
   function rankedVoices() {
