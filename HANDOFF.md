@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 14 Dec 2026). All work below is committed and live (pushed 14 Dec 2026, commit f810cd6).
+**Baton:** Antigravity (since 14 Dec 2026, 11:55). Previous release by Claude Code is live (commit f810cd6; handoff note e62f790 ahead of origin/main by 1 commit).
 
 ## Current state (14 Dec 2026)
 
