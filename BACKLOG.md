@@ -4,8 +4,6 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
-- [ ] **A. Package A** (shared kit, Home Lab, Science Heroes polish): see the verdict in `HANDOFF.md`. Suggested: Antigravity.
-- [ ] **B. Package B** (Earth Shaker level ocean, overlaps, sun): targeted fix, separate commit, see `HANDOFF.md`. Suggested: Antigravity.
 - [ ] **1. Bring Dino Roar onto the shared kit.** Load `../shared/wonder.css` and `wonder.js`; replace its own header, age switch, voice engine and sticker code with `WL.mountTopbar`, `WL.say`, `WL.award` (keep the `dinoRoarStickers` key working or migrate it); make every child-facing text 20 px or bigger and tappable to hear; one main action per screen; remove the Tailwind CDN (copy the few classes it needs into a page `<style>`). Suggested: Antigravity (big visual refactor).
 - [ ] **2. Same for Solar Zoom.**
 - [ ] **3. Same for Earth Shaker.**
@@ -29,4 +27,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **B. Package B** (Earth Shaker level ocean + deep trench + diving rocky slab on both Japan and Andes, upper-sky callout pill, cleared volcano/tree/mantle/peak overlaps, unclipped sun and badge) (14 Dec 2026, Antigravity, `8ef626c`)
+- [x] **Canadian English** across `AGENTS.md`, hub, Home Lab, Science Heroes, and `en-CA` voice preference in `shared/wonder.js` (14 Dec 2026, Antigravity, `522753d`)
+- [x] **A. Package A** (read `.choice` answers aloud with `.reading` glow and single question replay button, `u.pitch = 1`, `T.` sentence-split fix + pronunciation assists + `getClientRects()` guard, live age-toggle refresh on Result and Reveal) (14 Dec 2026, Antigravity, `c9e8795`)
 - [x] Shared kit, new hub, Home Lab (24 experiments), Science Heroes (11 scenes), PWA icons and service worker v3, `tools/check.py`, handoff system (14 Dec 2026, Claude Code)
