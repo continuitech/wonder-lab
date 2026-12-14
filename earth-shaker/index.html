@@ -168,6 +168,7 @@
     #playground {
       position: relative;
       overflow: hidden;
+      overflow: clip;
       background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 56%, #fed7aa 66%, #fb923c 80%, #ea580c 100%);
       touch-action: none;
       overscroll-behavior: contain;
@@ -225,6 +226,82 @@
         radial-gradient(rgba(0, 0, 0, 0.16) 2px, transparent 2px);
       background-size: 22px 22px;
       background-position: 0 0, 11px 11px;
+    }
+
+    /* Subduction slab: ocean water & boats stay level while only the dense rocky slab bends and dives */
+    .rock-slab {
+      transition: transform 1.65s cubic-bezier(0.25, 0.85, 0.35, 1);
+      will-change: transform;
+    }
+
+    .crust-box.is-subducting {
+      overflow: visible !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      background: transparent !important;
+    }
+
+    .crust-box.is-subducting .surface-bar {
+      border-radius: 0.9rem 0.9rem 0 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .crust-box.is-subducting .rock-slab {
+      border-radius: 0 0 1rem 1rem;
+      border: 2px solid rgba(15, 23, 42, 0.55);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.25);
+      position: relative;
+      z-index: 2;
+    }
+
+    .trench-water {
+      opacity: 0;
+      transition: opacity 1.1s ease 0.25s;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .crust-box.is-subducting .trench-water {
+      opacity: 0.92;
+    }
+
+    .rock-slab.subducting-right {
+      transform-origin: 100% 0%;
+      transform: rotate(-11deg) scaleX(1.1);
+    }
+
+    .rock-slab.subducting-left {
+      transform-origin: 0% 0%;
+      transform: rotate(11deg) scaleX(1.1);
+    }
+
+    .rock-slab.subducting-right > span,
+    .rock-slab.subducting-left > span {
+      transform: scaleX(0.91);
+    }
+
+    @media (min-width: 640px) {
+      .rock-slab.subducting-right {
+        transform: rotate(-7.2deg) scaleX(1.1);
+      }
+      .rock-slab.subducting-left {
+        transform: rotate(7.2deg) scaleX(1.1);
+      }
+    }
+
+    /* Keep house clear of volcano flank on narrow phones during subduction */
+    .scenery-shift-left {
+      transform: translateX(-20px);
+    }
+    .scenery-shift-right {
+      transform: translateX(20px);
+    }
+    @media (min-width: 640px) {
+      .scenery-shift-left,
+      .scenery-shift-right {
+        transform: none;
+      }
     }
 
     /* Stage 1 Earthquake Straining Micro-Tremor (before SNAP!) */
@@ -326,13 +403,14 @@
     }
 
     #volcano-group {
-      transform: translate(-50%, 105%) scale(0.45);
+      transform-origin: bottom center;
+      transform: translate(-50%, 60%) scale(0.45);
       opacity: 0;
       transition: transform 1.5s cubic-bezier(0.25, 0.9, 0.35, 1), opacity 0.4s ease, left 0.35s ease;
     }
 
     #volcano-group.stage-building {
-      transform: translate(-50%, 14%) scale(0.86);
+      transform: translate(-50%, 6%) scale(0.86);
       opacity: 1;
     }
 
@@ -1114,7 +1192,7 @@
       <section id="playground" class="w-full h-72 sm:h-80 md:h-[22rem] rounded-3xl shadow-lg border-4 border-white relative select-none">
 
       <!-- Sky Scenery: Sun & Clouds -->
-      <div class="absolute top-3.5 right-4 sm:top-4 sm:right-5 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-yellow-300 shadow-[0_0_25px_#fde047] pointer-events-none z-[1]"></div>
+      <div class="absolute top-3.5 right-7 sm:top-4 sm:right-10 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-yellow-300 shadow-[0_0_25px_#fde047] pointer-events-none z-[1]"></div>
       <svg class="cloud-drift absolute top-14 sm:top-12 left-4 sm:left-8 w-16 sm:w-24 text-white/90 pointer-events-none z-[1]" viewBox="0 0 100 50" fill="currentColor">
         <circle cx="30" cy="30" r="16"/><circle cx="52" cy="22" r="20"/><circle cx="72" cy="32" r="14"/>
         <rect x="28" y="30" width="44" height="16" rx="8"/>
@@ -1146,7 +1224,7 @@
           <span>⬅️</span><span id="arrow-right-text">Push In</span>
         </div>
         <!-- Center Process Callout Pill -->
-        <div id="center-process-pill" class="hidden absolute bottom-[54%] left-1/2 -translate-x-1/2 bg-amber-500 text-amber-950 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-lg border-2 border-white whitespace-nowrap">
+        <div id="center-process-pill" class="hidden absolute top-10 sm:top-11 left-1/2 -translate-x-1/2 bg-amber-500 text-amber-950 font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-lg border-2 border-white whitespace-nowrap">
           🔒 Stuck! Pressure Building...
         </div>
       </div>
@@ -1165,7 +1243,7 @@
       </div>
 
       <!-- 1B. Rising Snowy Mountains (Stages 2 -> 3 of Convergent Event) -->
-      <div id="mountains-group" class="absolute bottom-[33%] left-1/2 w-52 sm:w-64 md:w-72 aspect-[240/150] pointer-events-none z-[9]">
+      <div id="mountains-group" class="absolute bottom-[29%] left-1/2 w-52 sm:w-64 md:w-72 aspect-[240/150] pointer-events-none z-[9]">
         <svg viewBox="0 0 240 150" preserveAspectRatio="xMidYMax meet" class="w-full h-full drop-shadow-md">
           <polygon points="10,150 72,44 134,150" fill="#64748b"/>
           <polygon points="106,150 172,48 232,150" fill="#475569"/>
@@ -1181,20 +1259,20 @@
       </div>
 
       <!-- 2A. Underground Subduction Melting Zone & Rising Magma Blobs (Stage 2 of Subduction) -->
-      <div id="subduction-melt-zone" class="absolute bottom-[10%] left-[53%] -translate-x-1/2 w-28 sm:w-36 h-32 pointer-events-none z-[14]">
+      <div id="subduction-melt-zone" class="absolute bottom-[15%] sm:bottom-[14%] left-[53%] -translate-x-1/2 w-28 sm:w-32 h-28 sm:h-32 pointer-events-none z-[14]">
         <svg viewBox="0 0 120 130" class="w-full h-full overflow-visible">
           <!-- Glowing melting pocket where diving ocean slab hits hot mantle -->
-          <ellipse cx="60" cy="106" rx="34" ry="15" fill="#fef08a" opacity="0.85"/>
-          <ellipse cx="60" cy="106" rx="46" ry="22" fill="#f97316" opacity="0.45"/>
+          <ellipse cx="60" cy="96" rx="30" ry="12" fill="#fef08a" opacity="0.88"/>
+          <ellipse cx="60" cy="96" rx="40" ry="18" fill="#f97316" opacity="0.48"/>
           <!-- Rising melted magma droplets floating up toward volcano -->
-          <circle class="rising-magma-blob" cx="56" cy="92" r="6" fill="#fef08a" stroke="#ea580c" stroke-width="2" style="animation-delay: 0s;"/>
-          <circle class="rising-magma-blob" cx="68" cy="86" r="5" fill="#fde047" stroke="#dc2626" stroke-width="2" style="animation-delay: 0.5s;"/>
-          <circle class="rising-magma-blob" cx="50" cy="78" r="5.5" fill="#fef08a" stroke="#ea580c" stroke-width="2" style="animation-delay: 1.0s;"/>
+          <circle class="rising-magma-blob" cx="56" cy="84" r="6" fill="#fef08a" stroke="#ea580c" stroke-width="2" style="animation-delay: 0s;"/>
+          <circle class="rising-magma-blob" cx="68" cy="78" r="5" fill="#fde047" stroke="#dc2626" stroke-width="2" style="animation-delay: 0.5s;"/>
+          <circle class="rising-magma-blob" cx="50" cy="70" r="5.5" fill="#fef08a" stroke="#ea580c" stroke-width="2" style="animation-delay: 1.0s;"/>
         </svg>
       </div>
 
       <!-- 2B. Rising Cutaway Volcano (Stages 3 -> 4 of Subduction Event) -->
-      <div id="volcano-group" class="absolute bottom-[25%] left-[55%] w-44 sm:w-56 aspect-[200/175] pointer-events-none z-[9]">
+      <div id="volcano-group" class="absolute bottom-[32%] left-[59%] w-32 sm:w-44 aspect-[200/175] pointer-events-none z-[9]">
         <svg viewBox="0 0 200 175" preserveAspectRatio="xMidYMax meet" class="w-full h-full drop-shadow-md">
           <!-- Volcano cone -->
           <polygon points="8,175 78,35 122,35 192,175" fill="#57534e"/>
@@ -1257,7 +1335,7 @@
 
       <!-- LEFT TECTONIC PLATE -->
       <div id="plate-left" class="plate z-10 w-[44%] bottom-[20%] left-[4%] flex flex-col">
-        <div id="left-scenery-land" class="w-full flex justify-around items-end px-3 sm:px-4 -mb-1 pointer-events-none">
+        <div id="left-scenery-land" class="w-full flex justify-around items-end px-3 sm:px-4 -mb-1 pointer-events-none transition-transform duration-500">
           <svg class="prop-item w-7 h-9 sm:w-9 sm:h-11" viewBox="0 0 40 50">
             <rect x="17" y="30" width="6" height="20" rx="2" fill="#78350f"/>
             <circle cx="20" cy="22" r="14" fill="#16a34a"/>
@@ -1270,7 +1348,7 @@
             <rect x="14" y="26" width="6" height="6" rx="1" fill="#38bdf8"/>
             <rect x="30" y="26" width="6" height="6" rx="1" fill="#38bdf8"/>
           </svg>
-          <svg class="prop-item w-6 h-8 sm:w-8 sm:h-10 hidden sm:block" viewBox="0 0 40 50">
+          <svg id="left-inner-tree" class="prop-item w-6 h-8 sm:w-8 sm:h-10 hidden sm:block transition-opacity duration-300" viewBox="0 0 40 50">
             <rect x="17" y="30" width="6" height="20" rx="2" fill="#78350f"/>
             <circle cx="20" cy="22" r="13" fill="#15803d"/>
           </svg>
@@ -1289,9 +1367,12 @@
           </svg>
         </div>
 
-        <div id="left-crust-box" class="w-full h-14 sm:h-20 rounded-2xl overflow-hidden shadow-xl border-2 border-amber-900/40 flex flex-col">
-          <div id="left-surface-bar" class="h-3.5 sm:h-4 bg-emerald-500 border-b-4 border-emerald-600"></div>
-          <div id="left-rock-body" class="flex-1 bg-amber-700 plate-rock flex flex-col items-center justify-center px-1.5 text-center">
+        <div id="left-crust-box" class="crust-box relative w-full h-14 sm:h-20 rounded-2xl overflow-hidden shadow-xl border-2 border-amber-900/40 flex flex-col">
+          <div id="left-surface-bar" class="surface-bar h-3.5 sm:h-4 bg-emerald-500 border-b-4 border-emerald-600"></div>
+          <svg id="left-trench-water" class="trench-water absolute left-0 right-0 top-4 sm:top-5 w-full h-[38px] sm:h-[62px]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="0,0 100,0 100,100" fill="#0369a1"/>
+          </svg>
+          <div id="left-rock-body" class="rock-slab flex-1 bg-amber-700 plate-rock flex flex-col items-center justify-center px-1.5 text-center">
             <span id="left-plate-name" class="bg-black/35 text-white font-display text-[11px] sm:text-sm px-2.5 py-0.5 rounded-full tracking-wide leading-tight">
               🐘 India Land
             </span>
@@ -1304,8 +1385,8 @@
 
       <!-- RIGHT TECTONIC PLATE -->
       <div id="plate-right" class="plate z-10 w-[44%] bottom-[20%] right-[4%] flex flex-col">
-        <div id="right-scenery-land" class="w-full flex justify-around items-end px-3 sm:px-4 -mb-1 pointer-events-none">
-          <svg class="prop-item w-6 h-8 sm:w-8 sm:h-10 hidden sm:block" viewBox="0 0 40 50">
+        <div id="right-scenery-land" class="w-full flex justify-around items-end px-3 sm:px-4 -mb-1 pointer-events-none transition-transform duration-500">
+          <svg id="right-inner-tree" class="prop-item w-6 h-8 sm:w-8 sm:h-10 hidden sm:block transition-opacity duration-300" viewBox="0 0 40 50">
             <rect x="17" y="30" width="6" height="20" rx="2" fill="#78350f"/>
             <circle cx="20" cy="22" r="13" fill="#16a34a"/>
           </svg>
@@ -1331,9 +1412,12 @@
           </svg>
         </div>
 
-        <div id="right-crust-box" class="w-full h-14 sm:h-20 rounded-2xl overflow-hidden shadow-xl border-2 border-stone-800/40 flex flex-col">
-          <div id="right-surface-bar" class="h-3.5 sm:h-4 bg-lime-500 border-b-4 border-lime-600"></div>
-          <div id="right-rock-body" class="flex-1 bg-stone-600 plate-rock flex flex-col items-center justify-center px-1.5 text-center">
+        <div id="right-crust-box" class="crust-box relative w-full h-14 sm:h-20 rounded-2xl overflow-hidden shadow-xl border-2 border-stone-800/40 flex flex-col">
+          <div id="right-surface-bar" class="surface-bar h-3.5 sm:h-4 bg-lime-500 border-b-4 border-lime-600"></div>
+          <svg id="right-trench-water" class="trench-water absolute left-0 right-0 top-4 sm:top-5 w-full h-[38px] sm:h-[62px]" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <polygon points="0,0 100,0 0,100" fill="#0369a1"/>
+          </svg>
+          <div id="right-rock-body" class="rock-slab flex-1 bg-stone-600 plate-rock flex flex-col items-center justify-center px-1.5 text-center">
             <span id="right-plate-name" class="bg-black/35 text-white font-display text-[11px] sm:text-sm px-2.5 py-0.5 rounded-full tracking-wide leading-tight">
               🏔️ Asia Land
             </span>
@@ -2425,6 +2509,14 @@
     const playground = document.getElementById('playground');
     const plateLeft = document.getElementById('plate-left');
     const plateRight = document.getElementById('plate-right');
+    const leftCrustBox = document.getElementById('left-crust-box');
+    const rightCrustBox = document.getElementById('right-crust-box');
+    const leftRockBody = document.getElementById('left-rock-body');
+    const rightRockBody = document.getElementById('right-rock-body');
+    const leftInnerTree = document.getElementById('left-inner-tree');
+    const rightInnerTree = document.getElementById('right-inner-tree');
+    const leftSceneryLand = document.getElementById('left-scenery-land');
+    const rightSceneryLand = document.getElementById('right-scenery-land');
     const mountainsGroup = document.getElementById('mountains-group');
     const crumpleStrata = document.getElementById('crumple-strata');
     const mountainSnowcaps = document.getElementById('mountain-snowcaps');
@@ -2632,21 +2724,21 @@
       if (isOcean) {
         landScenery.classList.add('hidden');
         oceanScenery.classList.remove('hidden');
-        surfaceBar.className = "h-4 sm:h-5 bg-sky-500 border-b-4 border-cyan-300";
-        rockBody.className = "flex-1 bg-slate-700 plate-rock flex flex-col items-center justify-center px-1.5 text-center";
-        crustBox.className = "w-full h-[3.25rem] sm:h-[4.6rem] rounded-2xl overflow-hidden shadow-xl border-2 border-slate-900/50 flex flex-col";
+        surfaceBar.className = "surface-bar h-4 sm:h-5 bg-sky-500 border-b-4 border-cyan-300";
+        rockBody.className = "rock-slab flex-1 bg-slate-700 plate-rock flex flex-col items-center justify-center px-1.5 text-center";
+        crustBox.className = "crust-box relative w-full h-[3.25rem] sm:h-[4.6rem] rounded-2xl overflow-hidden shadow-xl border-2 border-slate-900/50 flex flex-col";
         typeEl.textContent = currentAge === 4 ? "Heavy Ocean Floor" : "Dense Oceanic Crust";
         typeEl.className = "text-[9px] sm:text-[11px] font-extrabold text-sky-200 mt-0.5 leading-none";
       } else {
         oceanScenery.classList.add('hidden');
         landScenery.classList.remove('hidden');
         surfaceBar.className = side === 'left'
-          ? "h-3.5 sm:h-4 bg-emerald-500 border-b-4 border-emerald-600"
-          : "h-3.5 sm:h-4 bg-lime-500 border-b-4 border-lime-600";
+          ? "surface-bar h-3.5 sm:h-4 bg-emerald-500 border-b-4 border-emerald-600"
+          : "surface-bar h-3.5 sm:h-4 bg-lime-500 border-b-4 border-lime-600";
         rockBody.className = side === 'left'
-          ? "flex-1 bg-amber-700 plate-rock flex flex-col items-center justify-center px-1.5 text-center"
-          : "flex-1 bg-stone-600 plate-rock flex flex-col items-center justify-center px-1.5 text-center";
-        crustBox.className = "w-full h-14 sm:h-20 rounded-2xl overflow-hidden shadow-xl border-2 border-amber-950/40 flex flex-col";
+          ? "rock-slab flex-1 bg-amber-700 plate-rock flex flex-col items-center justify-center px-1.5 text-center"
+          : "rock-slab flex-1 bg-stone-600 plate-rock flex flex-col items-center justify-center px-1.5 text-center";
+        crustBox.className = "crust-box relative w-full h-14 sm:h-20 rounded-2xl overflow-hidden shadow-xl border-2 border-amber-950/40 flex flex-col";
         typeEl.textContent = currentAge === 4 ? "Thick Land Piece" : "Continental Crust";
         typeEl.className = "text-[9px] sm:text-[11px] font-extrabold text-amber-100/90 mt-0.5 leading-none";
       }
@@ -2707,12 +2799,16 @@
         clearAnimations();
         plateLeft.style.transition = 'none';
         plateRight.style.transition = 'none';
+        leftRockBody.style.transition = 'none';
+        rightRockBody.style.transition = 'none';
         plateLeft.style.transform = 'translate(0px, 0px)';
         plateRight.style.transform = 'translate(0px, 0px)';
         // Force reflow before restarting multi-stage sequence
         void plateLeft.offsetWidth;
         plateLeft.style.transition = '';
         plateRight.style.transition = '';
+        leftRockBody.style.transition = '';
+        rightRockBody.style.transition = '';
         triggerEvent(currentEvent, lastDivingSide);
       }
     }
@@ -3625,7 +3721,7 @@
       }
 
       if (centerText) {
-        cPill.className = `absolute bottom-[53%] left-1/2 -translate-x-1/2 ${centerColor} font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-lg border-2 border-white whitespace-nowrap arrow-nudge-up`;
+        cPill.className = `absolute top-10 sm:top-11 left-1/2 -translate-x-1/2 ${centerColor} font-display font-bold text-xs sm:text-sm px-3 py-1 rounded-full shadow-lg border-2 border-white whitespace-nowrap arrow-nudge-up`;
         cPill.textContent = centerText;
       } else {
         cPill.className = 'hidden';
@@ -3639,6 +3735,14 @@
       playground.classList.remove('shaking', 'straining', 'aftershock');
       plateLeft.classList.remove('snap-slip');
       plateRight.classList.remove('snap-slip');
+      leftCrustBox.classList.remove('is-subducting');
+      rightCrustBox.classList.remove('is-subducting');
+      leftRockBody.classList.remove('subducting-left', 'subducting-right');
+      rightRockBody.classList.remove('subducting-left', 'subducting-right');
+      if (leftInnerTree) leftInnerTree.classList.remove('opacity-0');
+      if (rightInnerTree) rightInnerTree.classList.remove('opacity-0');
+      if (leftSceneryLand) leftSceneryLand.classList.remove('scenery-shift-left');
+      if (rightSceneryLand) rightSceneryLand.classList.remove('scenery-shift-right');
 
       mountainsGroup.classList.remove('stage-foothills', 'stage-peaks');
       crumpleStrata.classList.remove('active');
@@ -3740,6 +3844,8 @@
           setStepBanner(2, 3, 'mountains');
           plateLeft.style.transform = 'translate(12.5%, 0px)';
           plateRight.style.transform = 'translate(-12.5%, 0px)';
+          if (leftInnerTree) leftInnerTree.classList.add('opacity-0');
+          if (rightInnerTree) rightInnerTree.classList.add('opacity-0');
           crumpleStrata.classList.add('active');
           mountainsGroup.classList.add('stage-foothills');
           showForcePills({
@@ -3833,20 +3939,28 @@
         if (divingSide === 'right') {
           plateRight.style.zIndex = '8';
           plateLeft.style.zIndex = '12';
-          plateRight.style.transform = 'translate(-22%, 23px) rotate(-11deg)';
-          plateLeft.style.transform = 'translate(6%, -5px)';
-          volcanoGroup.style.left = '45%';
-          subductionMeltZone.style.left = '47%';
+          plateRight.style.transform = 'translate(-10%, 0px)';
+          rightCrustBox.classList.add('is-subducting');
+          rightRockBody.classList.add('subducting-right');
+          plateLeft.style.transform = 'translate(5%, -4px)';
+          if (leftInnerTree) leftInnerTree.classList.add('opacity-0');
+          if (leftSceneryLand) leftSceneryLand.classList.add('scenery-shift-left');
+          volcanoGroup.style.left = '41%';
+          subductionMeltZone.style.left = '45%';
           showForcePills({
             rightText: currentAge === 4 ? 'Ocean Dives Down' : 'Subducts', rightArrow: '⬅️', rightColor: 'bg-sky-700/95'
           });
         } else {
           plateLeft.style.zIndex = '8';
           plateRight.style.zIndex = '12';
-          plateLeft.style.transform = 'translate(22%, 23px) rotate(11deg)';
-          plateRight.style.transform = 'translate(-6%, -5px)';
-          volcanoGroup.style.left = '55%';
-          subductionMeltZone.style.left = '53%';
+          plateLeft.style.transform = 'translate(10%, 0px)';
+          leftCrustBox.classList.add('is-subducting');
+          leftRockBody.classList.add('subducting-left');
+          plateRight.style.transform = 'translate(-5%, -4px)';
+          if (rightInnerTree) rightInnerTree.classList.add('opacity-0');
+          if (rightSceneryLand) rightSceneryLand.classList.add('scenery-shift-right');
+          volcanoGroup.style.left = '59%';
+          subductionMeltZone.style.left = '55%';
           showForcePills({
             leftText: currentAge === 4 ? 'Ocean Dives Down' : 'Subducts', leftArrow: '➡️', leftColor: 'bg-sky-700/95'
           });
