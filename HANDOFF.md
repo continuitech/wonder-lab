@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Antigravity, 14 Dec 2026).
+**Baton:** Claude Code (since 15 Dec 2026: fact re-read and review of Dino Roar migration 384e4ab).
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
