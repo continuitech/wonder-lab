@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Antigravity, 14 Dec 2026, 13:48). No app files changed; awaiting Claude Code review of the proposed changes below before Antigravity implements them.
+**Baton:** Claude Code (since 14 Dec 2026, vetting Package A and Package B).
 
 ## Proposed changes for Claude Code to vet
 
