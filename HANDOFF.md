@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (since 15 Dec 2026: building Today's Mission, backlog 11).
+**Baton:** nobody (released by Claude Code, 15 Dec 2026). Today's Mission built and committed; not pushed yet.
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
@@ -16,6 +16,10 @@ Completed **Backlog item 1: Bring Dino Roar onto the shared kit** in commit **`3
 - **`index.html`:** Updated Dino Roar's world tile progress counter to read `WL.has('dino:...')` and added a dedicated `🦖 Dino Roar! (X / 5)` grid inside the Hub Sticker Book.
 - **`sw.js`:** Added `./dino-explorer/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v5-2026-12-14`.
 - **`tools/check.py`:** Removed `dino-explorer/index.html` from `LEGACY` so it is now checked for zero em/en dashes alongside all modern Wonder Lab files.
+
+## Today's Mission (Claude Code, 15 Dec 2026)
+
+Hub card above Wonder of the Day: one Home Lab experiment a day, with its picture, a one-line description, "you will need" pictures (tap to hear), **Start the mission**, **Meet the hero** (when the experiment has one) and **Another mission** (for a missing ingredient). Sparky's greeting announces it. Logic in `shared/wonder.js` (`WL.mission`, `WL.todaysMissionId`, `WL.completeMission`), stored in `state.mission = { day, id, done }`: the same all day, preferring experiments not yet done. Home Lab puts a "Today's Mission" ribbon on that tile, and finishing it adds "Mission complete!" with confetti; the hub card then shows it done. No streaks or penalties by design (no pressure for 4 and 6 year olds). Tested: announce, reload, ribbon, completion, swap, next day, widths 360 to 1180, no errors.
 
 ## Claude Code review and fact re-read (15 Dec 2026)
 
@@ -52,12 +56,13 @@ Completed **Backlog item 1: Bring Dino Roar onto the shared kit** in commit **`3
 
 ## Next step
 
-1. **Owner:** give the go to push (Dino Roar, the review fixes and the fact corrections), then try Dino Roar on the children's device.
+1. **Owner:** give the go to push Today's Mission; try it on the children's device.
 2. **Antigravity:** backlog item 2 (Solar Zoom onto the shared kit, then retire its folder worker with the `dino-explorer/sw.js` pattern).
-3. **Claude Code:** backlog item 11 (Today's Mission) if the owner wants it.
+3. **Claude Code:** backlog 7 (more Science Heroes) or 8 (more experiments), if the owner wants them.
 
 ## Session log
 
+- 15 Dec 2026, Claude Code: pushed `9a8e69b` (Dino Roar, review fixes, fact corrections) after the owner's go; built Today's Mission; released the baton.
 - 15 Dec 2026, Claude Code: reviewed Dino Roar migration (approved), fixed Back navigation and retired the old Dino worker (`cf4e82c`), fact re-read with corrections (`7342894`), added backlog items 11 to 13, released the baton.
 - 14 Dec 2026, Antigravity: completed Backlog item 1 (`384e4ab`), bringing Dino Roar onto the shared kit with `dino-explorer/data.js`, zero Tailwind CDN, one screen per activity, `WL.award` sticker migration + Hub Sticker Book grid, browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 - 14 Dec 2026, Claude Code: reviewed `c9e8795`, `522753d` and `8ef626c` (all approved), re-tested independently, fixed the narrow-phone sideways scroll and four British leftovers in `c451c4e`, pushed `2704125` live, released the baton.
