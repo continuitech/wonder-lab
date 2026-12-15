@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 15 Dec 2026). Today's Mission built and committed; not pushed yet.
+**Baton:** Claude Code (since 15 Dec 2026: new Science Heroes and Home Lab experiments, backlog 7 and 8).
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
