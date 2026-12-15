@@ -66,6 +66,18 @@ window.HEROES = [
   home: 'rainbow-glass'
 },
 {
+  id: 'franklin', name: 'Benjamin Franklin', emoji: '⚡', color: '#475569',
+  year: 1752, when: 'About 275 years ago', place: 'Philadelphia, USA',
+  title: 'Catching Lightning Safely',
+  story4: ['Benjamin Franklin wondered: is lightning a giant spark?', 'He had an idea: a metal rod on the roof!', 'Never fly a kite in a storm. It is very dangerous.'],
+  story6: ['Benjamin Franklin wondered whether lightning was a giant electric spark.', 'The story says he flew a kite in a storm to test it. That was very dangerous: never fly a kite near a storm or power lines!', 'His idea was a lightning rod: a metal rod on top of a building, with a wire down into the ground.', 'Now a storm is coming to the house.', 'Lightning hits the metal rod. Where will the electricity go?'],
+  predict: { q: 'Lightning hits the metal rod. Where will the electricity go?', choices: [['⬇️', 'Down the wire into the ground'], ['🏠', 'Into the house']], answer: 0 },
+  doIt: 'Tap to make lightning!',
+  reveal4: 'Down into the ground! The rod gives lightning a safe path, so the house stays safe.',
+  reveal6: 'Electricity flows easily through metal. The lightning rod gives it a safe path down the wire into the ground, instead of through the house. Lightning rods still protect tall buildings today. If you hear thunder, go indoors!',
+  home: 'static-balloon'
+},
+{
   id: 'montgolfier', name: 'The Montgolfier Brothers', emoji: '🎈', color: '#2563eb',
   year: 1783, when: 'About 240 years ago', place: 'Versailles, France',
   title: 'The First Balloon Passengers',
@@ -88,6 +100,18 @@ window.HEROES = [
   reveal4: 'In the sea! It was an ichthyosaur, a sea reptile with flippers.',
   reveal6: 'It was an ichthyosaur, which means fish lizard. It swam in the sea at the same time as the dinosaurs lived on land. Mary found many more fossils and became one of the most famous fossil hunters ever.',
   home: 'fossil-prints'
+},
+{
+  id: 'pasteur', name: 'Louis Pasteur', emoji: '⚗️', color: '#0d9488',
+  year: 1859, when: 'About 165 years ago', place: 'Paris, France',
+  title: 'The Swan-Neck Soup',
+  story4: ['Louis Pasteur boiled soup in two glass bottles.', 'One had a straight neck. One had a curly neck, like a swan!', 'Which soup will stay fresh?'],
+  story6: ['Long ago, many people thought germs just appeared out of nowhere in old food.', 'Louis Pasteur did not believe it, so he tested it.', 'He boiled soup in two glass flasks to make it clean.', 'One flask had a straight neck. The other had a long curly neck, like a swan.', 'Then he waited. Which soup would go bad?'],
+  predict: { q: 'Which soup will stay clear and fresh?', choices: [['🧪', 'The straight neck'], ['🦢', 'The curly swan neck']], answer: 1 },
+  doIt: 'Tap to wait three days!',
+  reveal4: 'The curly neck! Germs from the air got stuck in the bend, so the soup stayed clean.',
+  reveal6: 'Germs float in the air on specks of dust. In the straight flask they fell into the soup, and it went cloudy. In the swan neck, the dust got trapped in the curve. So germs come from somewhere: they do not just appear. Pasteur also found that gentle heating kills germs in drinks. We still do it to milk, and call it pasteurizing.',
+  home: 'glitter-germs'
 },
 {
   id: 'wright', name: 'The Wright Brothers', emoji: '✈️', color: '#0891b2',
@@ -126,6 +150,18 @@ window.HEROES = [
   home: 'bug-hunt'
 },
 {
+  id: 'johnson', name: 'Katherine Johnson', emoji: '🧮', color: '#db2777',
+  year: 1962, when: 'About 65 years ago', place: 'Hampton, Virginia, USA',
+  title: 'Check the Numbers!',
+  story4: ['Katherine Johnson was brilliant at math.', 'An astronaut called John Glenn was going to fly around the Earth.', 'He asked Katherine to check the numbers first!'],
+  story6: ['Katherine Johnson loved numbers. At NASA, her job was to work out the paths of spaceships.', 'In 1962, John Glenn was going to fly all the way around the Earth.', 'NASA had new electronic computers, but John Glenn asked for Katherine to check the numbers first.', 'Katherine worked through every number with her desk calculator. They were right!', 'So how does a spaceship stay up and go around the Earth?'],
+  predict: { q: 'To go around the Earth, how must the spaceship fly?', choices: [['⬆️', 'Straight up, then back down'], ['🔄', 'Up, then sideways super fast']], answer: 1 },
+  doIt: 'Tap to launch!',
+  reveal4: 'Sideways, super fast! The spaceship keeps falling, but it is so fast that it falls all the way around the Earth.',
+  reveal6: 'A spaceship that only goes straight up falls straight back down. Going sideways very fast, it keeps falling towards the Earth but keeps missing it, so it circles around. That is called an orbit. John Glenn went around the Earth three times and splashed down safely. Katherine also worked out paths for Apollo 11.',
+  home: 'straw-rocket'
+},
+{
   id: 'apollo', name: 'Apollo 11 Astronauts', emoji: '🚀', color: '#1e293b',
   year: 1969, when: 'About 57 years ago', place: 'The Moon!',
   title: 'Footprints on the Moon',
@@ -136,5 +172,17 @@ window.HEROES = [
   reveal4: 'They are still there! There is no wind or rain on the Moon to wipe them away.',
   reveal6: 'The Moon has no air, so there is no wind and no rain. The footprints from 1969 are still there today, and they could last for millions of years. Twelve astronauts have walked on the Moon so far.',
   home: 'moon-craters'
+},
+{
+  id: 'maathai', name: 'Wangari Maathai', emoji: '🌱', color: '#65a30d',
+  year: 1977, when: 'About 50 years ago', place: 'Kenya, in East Africa',
+  title: 'The Tree Planter',
+  story4: ['Wangari Maathai loved the green hills of Kenya.', 'But many trees were cut down, and rain washed the soil away.', 'So she helped people plant trees!'],
+  story6: ['Wangari Maathai grew up in Kenya, among green hills and clear streams.', 'She became a scientist, the first woman in East Africa to earn a doctorate.', 'She saw that many trees had been cut down. Rain washed the soil away, and the streams turned muddy.', 'In 1977 she started helping women plant trees all across Kenya.', 'Rain is coming. Let\'s plant trees on one hill!'],
+  predict: { q: 'Rain is coming! Which hill will lose its soil?', choices: [['⛰️', 'The bare hill'], ['🌳', 'The hill with trees']], answer: 0 },
+  doIt: 'Tap the hill three times to plant trees!',
+  reveal4: 'The bare hill! Tree roots hold the soil like fingers, so the tree hill stays safe.',
+  reveal6: 'Roots grip the soil, and leaves soften the falling rain. Without trees, rain washes soil into the rivers and makes them muddy. Wangari\'s Green Belt Movement has planted more than 51 million trees, and in 2004 she became the first African woman to win the Nobel Peace Prize.',
+  home: 'soil-wash'
 }
 ];

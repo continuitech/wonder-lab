@@ -600,5 +600,175 @@
     };
   };
 
+  // ------------------------------------------------------------ Benjamin Franklin
+  S.franklin = (stage, api) => {
+    let rain = '';
+    for (let i = 0; i < 26; i++) { const x = (i * 37) % 400, y = (i * 53) % 200; rain += `<line class="rain" x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 14}" stroke="#93c5fd" stroke-width="2" opacity=".6"/>`; }
+    const svg = draw(stage, `
+      <rect id="sky" width="400" height="260" fill="#334155"/>
+      <g fill="#1e293b"><ellipse cx="120" cy="34" rx="90" ry="30"/><ellipse cx="230" cy="26" rx="100" ry="30"/><ellipse cx="330" cy="38" rx="80" ry="26"/></g>
+      ${rain}
+      <rect y="214" width="400" height="46" fill="#3f6212"/>
+      <rect x="150" y="140" width="110" height="74" fill="#fde68a" stroke="#0f172a" stroke-width="3"/>
+      <polygon points="140,142 205,96 270,142" fill="#b91c1c" stroke="#0f172a" stroke-width="3"/>
+      <rect x="192" y="172" width="22" height="42" fill="#78350f"/>
+      <rect x="162" y="156" width="20" height="18" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/><rect x="228" y="156" width="20" height="18" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+      <rect x="202" y="60" width="6" height="40" fill="#94a3b8" stroke="#0f172a" stroke-width="2"/>
+      <path id="wire" d="M208 98 L272 140 L272 228 L272 244" stroke="#94a3b8" stroke-width="4" fill="none"/>
+      <path id="glow" d="M205 62 L205 98 L272 140 L272 244" stroke="#fde047" stroke-width="7" fill="none" opacity="0"/>
+      <ellipse id="ground" cx="272" cy="244" rx="26" ry="8" fill="#fde047" opacity="0" style="${FB}"/>
+      <path id="bolt" d="M230 50 L212 22 L226 22 L204 0" stroke="#fef08a" stroke-width="6" fill="none" opacity="0"/>
+      <path id="bolt2" d="M205 60 L222 40 L206 38 L226 6" stroke="#fef08a" stroke-width="6" fill="none" opacity="0"/>`);
+    return {
+      tap: false,
+      run: async () => {
+        Array.from(svg.querySelectorAll('.rain')).forEach((r, i) => r.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-12px,40px)' }], { duration: 700, iterations: Infinity, delay: i * 30 }));
+        await api.wait(400);
+        $(svg, '#sky').animate([{ fill: '#334155' }, { fill: '#f8fafc' }, { fill: '#334155' }], { duration: 300 });
+        $(svg, '#bolt2').setAttribute('opacity', '1');
+        api.sfx('boom');
+        await line($(svg, '#bolt2'), 200);
+        const g = $(svg, '#glow'); g.setAttribute('opacity', '1');
+        await line(g, 1100);
+        api.sfx('sparkle');
+        await A($(svg, '#ground'), [{ opacity: 1, transform: 'scale(.4)' }, { opacity: 0, transform: 'scale(2.4)' }], { duration: 800 });
+        await A($(svg, '#bolt2'), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 });
+        await shout(svg, 'Safe!', 100, 130, '#22c55e');
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Louis Pasteur
+  S.pasteur = (stage, api) => {
+    let dust = '';
+    for (let i = 0; i < 6; i++) dust += `<circle class="dA" cx="${118 + (i % 3) * 4}" cy="${6 + i * 6}" r="3" fill="#64748b" opacity="0"/>`;
+    for (let i = 0; i < 6; i++) dust += `<circle class="dB" cx="${296 + (i % 3) * 4}" cy="${6 + i * 6}" r="3" fill="#64748b" opacity="0"/>`;
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#f1f5f9"/>
+      <rect y="214" width="400" height="46" fill="#b45309"/>
+      <rect x="110" y="40" width="18" height="110" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/>
+      <circle cx="119" cy="176" r="38" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/>
+      <circle id="soupA" cx="119" cy="184" r="28" fill="#fde68a"/>
+      <g id="germsA" opacity="0" fill="#65a30d"><circle cx="108" cy="182" r="5"/><circle cx="126" cy="190" r="6"/><circle cx="118" cy="174" r="4"/><circle cx="132" cy="176" r="4"/></g>
+      <path d="M300 150 Q300 110 270 100 Q240 90 262 66 Q284 44 300 30" stroke="#0f172a" stroke-width="22" fill="none" stroke-linecap="round"/>
+      <path d="M300 150 Q300 110 270 100 Q240 90 262 66 Q284 44 300 30" stroke="#e0f2fe" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <circle cx="300" cy="176" r="38" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/>
+      <circle cx="300" cy="184" r="28" fill="#fde68a"/>
+      ${dust}
+      <text x="119" y="252" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#fff">straight neck</text>
+      <text x="300" y="252" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#fff">swan neck</text>
+      <text id="day" x="210" y="30" text-anchor="middle" font-size="26" font-family="Fredoka, sans-serif" font-weight="700" fill="#0f172a"></text>`);
+    return {
+      tap: false,
+      run: async () => {
+        const day = $(svg, '#day');
+        const dA = Array.from(svg.querySelectorAll('.dA')), dB = Array.from(svg.querySelectorAll('.dB'));
+        for (let d = 1; d <= 3; d++) {
+          day.textContent = 'Day ' + d; api.sfx('tick'); api.say('Day ' + d);
+          dA.slice((d - 1) * 2, d * 2).forEach((c, i) => { c.setAttribute('opacity', '1'); A(c, [{ transform: 'translateY(0)' }, { transform: `translateY(${170 - i * 6}px)` }], { duration: 1100, easing: 'ease-in' }); });
+          dB.slice((d - 1) * 2, d * 2).forEach((c, i) => { c.setAttribute('opacity', '1'); A(c, [{ transform: 'translate(0,0)' }, { transform: `translate(-34px,${88 + i * 4}px)` }], { duration: 1100, easing: 'ease-in' }); });
+          A($(svg, '#soupA'), [{ fill: d === 1 ? '#fde68a' : d === 2 ? '#d9c76e' : '#a3a356' }, { fill: d === 1 ? '#d9c76e' : d === 2 ? '#a3a356' : '#6b7d3a' }], { duration: 1100 });
+          await api.wait(1300);
+        }
+        A($(svg, '#germsA'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600 });
+        api.sfx('oops');
+        await shout(svg, 'Yuck!', 119, 120, '#65a30d');
+        api.sfx('sparkle');
+        await shout(svg, 'Fresh!', 300, 220, '#facc15');
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Katherine Johnson
+  S.johnson = (stage, api) => {
+    const r = rng(5);
+    let stars = '';
+    for (let i = 0; i < 40; i++) stars += `<circle cx="${(r() * 400).toFixed(1)}" cy="${(r() * 260).toFixed(1)}" r="${(0.6 + r()).toFixed(1)}" fill="#fff" opacity=".7"/>`;
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#0b1026"/>${stars}
+      <circle cx="250" cy="136" r="62" fill="#2563eb"/>
+      <path d="M216 108 Q236 92 256 104 Q266 128 246 136 Q226 140 216 108 Z M262 150 Q284 142 292 164 Q280 182 262 172 Z" fill="#22c55e"/>
+      <circle cx="250" cy="136" r="96" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 6"/>
+      <g id="board"><rect x="10" y="12" width="172" height="92" rx="8" fill="#14532d" stroke="#a16207" stroke-width="5"/>
+        <text class="ln" x="20" y="38" font-size="14" font-family="Fredoka, sans-serif" fill="#fff" opacity="0">Speed: 28,000 km/h ✓</text>
+        <text class="ln" x="20" y="62" font-size="14" font-family="Fredoka, sans-serif" fill="#fff" opacity="0">Orbits: 3 ✓</text>
+        <text class="ln" x="20" y="86" font-size="14" font-family="Fredoka, sans-serif" fill="#fff" opacity="0">Splashdown ✓</text></g>
+      <g id="orbit" style="transform-origin:250px 136px">
+        <g id="ship" style="transform:translateY(56px)"><polygon points="250,26 242,44 258,44" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/><rect x="244" y="44" width="12" height="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="2"/></g>
+      </g>
+      <text id="cnt" x="250" y="146" text-anchor="middle" font-size="26" font-family="Fredoka, sans-serif" font-weight="700" fill="#fff"></text>`);
+    return {
+      tap: false,
+      run: async () => {
+        for (const ln of svg.querySelectorAll('.ln')) { api.sfx('tick'); await A(ln, [{ opacity: 0 }, { opacity: 1 }], { duration: 450 }); }
+        api.sfx('whoosh');
+        await A($(svg, '#ship'), [{ transform: 'translateY(56px)' }, { transform: 'translateY(0)' }], { duration: 1200, easing: 'ease-out' });
+        const cnt = $(svg, '#cnt');
+        for (let k = 1; k <= 3; k++) {
+          cnt.textContent = k; api.say(String(k));
+          await A($(svg, '#orbit'), [{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 1700, easing: 'linear' });
+        }
+        cnt.textContent = '';
+        api.sfx('splash');
+        await A($(svg, '#ship'), [{ transform: 'translateY(0)' }, { transform: 'translateY(30px)' }], { duration: 700 });
+        await shout(svg, 'Splashdown!', 250, 238, '#38bdf8');
+        await api.wait(500);
+      }
+    };
+  };
+
+  // ------------------------------------------------------------ Wangari Maathai
+  S.maathai = (stage, api) => {
+    const spots = [[262, 150], [300, 128], [338, 152]];
+    let rain = '';
+    for (let i = 0; i < 30; i++) { const x = (i * 29) % 400, y = (i * 41) % 120; rain += `<line class="rain" x1="${x}" y1="${y}" x2="${x - 4}" y2="${y + 12}" stroke="#60a5fa" stroke-width="2" opacity="0"/>`; }
+    const svg = draw(stage, `
+      <rect width="400" height="260" fill="#bae6fd"/>
+      <g id="clouds" opacity="0" fill="#64748b"><ellipse cx="100" cy="30" rx="80" ry="24"/><ellipse cx="300" cy="28" rx="90" ry="24"/></g>
+      ${rain}
+      <path id="hillA" d="M10 220 Q100 100 190 220 Z" fill="#a16207" stroke="#0f172a" stroke-width="3"/>
+      <path d="M210 220 Q300 100 390 220 Z" fill="#a16207" stroke="#0f172a" stroke-width="3"/>
+      <rect y="218" width="400" height="42" fill="#38bdf8"/>
+      <path id="mud" d="M100 220 Q120 232 160 236 T240 240" stroke="#78350f" stroke-width="10" fill="none" opacity="0"/>
+      ${spots.map((s, i) => `<g class="tree" data-i="${i}" opacity="0" style="${FB}"><rect x="${s[0] - 3}" y="${s[1] - 4}" width="6" height="16" fill="#78350f"/><circle cx="${s[0]}" cy="${s[1] - 12}" r="15" fill="#16a34a" stroke="#0f172a" stroke-width="2"/></g>`).join('')}
+      ${spots.map((s) => `<circle class="spot" cx="${s[0]}" cy="${s[1]}" r="9" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="3 3"/>`).join('')}
+      <path id="hit" d="M210 220 Q300 100 390 220 Z" fill="transparent"/>
+      <text x="100" y="254" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#0f172a">bare hill</text>
+      <text x="300" y="254" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#0f172a">tree hill</text>`);
+    return {
+      tap: true,
+      run: () => new Promise((resolve) => {
+        let n = 0, busy = false;
+        let removeHand = hand(svg, 300, 150);
+        onTap($(svg, '#hit'), async () => {
+          if (busy || n >= 3) return;
+          busy = true;
+          if (removeHand) { removeHand(); removeHand = null; }
+          const t = svg.querySelectorAll('.tree')[n]; const spot = svg.querySelector('.spot'); if (spot) spot.remove();
+          api.sfx('pop');
+          await A(t, [{ opacity: 1, transform: 'scale(0)' }, { opacity: 1, transform: 'scale(1.15)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 600 });
+          n++; busy = false;
+          if (n === 3) {
+            await api.wait(400);
+            api.sfx('whoosh');
+            await A($(svg, '#clouds'), [{ opacity: 0 }, { opacity: 1 }], { duration: 600 });
+            Array.from(svg.querySelectorAll('.rain')).forEach((r, i) => { r.setAttribute('opacity', '.8'); r.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-8px,100px)' }], { duration: 800, iterations: Infinity, delay: i * 25 }); });
+            api.sfx('splash');
+            await api.wait(800);
+            $(svg, '#mud').setAttribute('opacity', '1');
+            $(svg, '#hillA').style.transformBox = 'fill-box'; $(svg, '#hillA').style.transformOrigin = 'bottom';
+            A($(svg, '#hillA'), [{ transform: 'scaleY(1)' }, { transform: 'scaleY(.78)' }], { duration: 1600 });
+            await line($(svg, '#mud'), 1400);
+            await shout(svg, 'Trees hold the soil!', 200, 90, '#22c55e');
+            await api.wait(500);
+            resolve();
+          }
+        });
+      })
+    };
+  };
+
   window.HERO_SCENES = S;
 })();

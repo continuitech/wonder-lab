@@ -194,6 +194,48 @@ window.EXPERIMENTS = [
   more: 'Float a paperclip carefully on water, then add a drop of soap.', hero: 'fleming'
 },
 {
+  id: 'glitter-germs', cat: 'water', emoji: '✨', title: 'Glitter Germs',
+  kid: 'Pretend glitter is germs, then find out what really washes them off!',
+  time: '15 min', mess: 2,
+  mats: [['✨', 'Glitter'], ['🧴', 'Hand lotion or a little cooking oil'], ['🧼', 'Soap'], ['🚰', 'A sink']],
+  predict: { q: 'Will plain water wash all the glitter germs off?', choices: [['💧', 'Yes, all gone'], ['🧼', 'No, we need soap']], answer: 1 },
+  steps: [
+    ['🧴', 'Rub a little lotion on your hands.'],
+    ['✨', 'Sprinkle a pinch of glitter germs on your hands.'],
+    ['🤝', 'Shake hands with a grown-up. Did the germs jump across?'],
+    ['💧', 'Wash with water only. Look closely: are the germs gone?'],
+    ['🧼', 'Now wash with soap, and count to twenty. What happened?']
+  ],
+  why4: 'Water alone slides off. Soap grabs the sticky germs so the water can wash them away. Real germs are too tiny to see, so we wash with soap!',
+  why6: 'Germs stick to the oils on our skin, and water alone cannot lift oil. Soap grabs oil with one end and water with the other, so it pulls the germs off and down the drain. Louis Pasteur helped show that germs cause spoiled food and sickness.',
+  job4: 'Be the germ spreader: shake hands and touch a toy, then look for glitter.',
+  job6: 'Count how many places the glitter germs spread to in one minute.',
+  talk: ['Where did the glitter germs go when you shook hands?', 'Why do we wash hands before eating?'],
+  safety: 'Use a tiny pinch, never blow on it, and keep it away from eyes and mouths. Wipe up spills so nobody slips.',
+  more: 'Sneeze-test: spray a little water from a spray bottle and see how far the drops go. That is why we sneeze into our elbows!', hero: 'pasteur'
+},
+{
+  id: 'ice-melt', cat: 'water', emoji: '🧊', title: 'Ice Melt Race',
+  kid: 'Race two ice cubes. Can salt make ice melt faster?',
+  time: '20 min', mess: 1,
+  mats: [['🧊', 'Ice cubes'], ['🍽️', 'Two plates'], ['🧂', 'Salt'], ['⏱️', 'A clock or timer']],
+  predict: { q: 'Which ice cube will melt faster?', choices: [['🧊', 'The plain one'], ['🧂', 'The salty one']], answer: 1 },
+  steps: [
+    ['🍽️', 'Put one ice cube on each plate.'],
+    ['🧂', 'Sprinkle salt on one ice cube. Leave the other plain.'],
+    ['👀', 'Watch closely. Can you hear any crackles?'],
+    ['⏱️', 'Check every five minutes. Which one is getting smaller?'],
+    ['🏆', 'Which ice cube won the melting race?']
+  ],
+  why4: 'Salt helps ice melt, even when it is cold. That is why trucks put salt on icy roads in winter!',
+  why6: 'Salt mixes into the thin layer of water on the ice and stops it from freezing again, so the ice keeps melting even though it is cold. In Canada, salt trucks spread salt on icy roads to make them safer.',
+  job4: 'Do the salt sprinkle and check the race.',
+  job6: 'Try sugar on a third ice cube. Does it work like salt?',
+  talk: ['Why do roads get salted in winter?', 'What else could make ice melt faster?'],
+  safety: 'Salty ice gets very cold: don\'t hold it for long. Not for eating.',
+  more: 'Float an ice cube in a glass of water, lay a wet string on top, sprinkle salt over it, wait a minute or two, then lift the cube with the string!', hero: null
+},
+{
   id: 'ball-drop', cat: 'move', emoji: '⚖️', title: 'Heavy or Light Drop Race',
   kid: 'Drop a heavy bottle and a light bottle together. Which lands first?',
   time: '10 min', mess: 1,
@@ -384,6 +426,69 @@ window.EXPERIMENTS = [
   more: 'Put the bottle in the freezer for ten minutes first, then into the warm water.', hero: 'montgolfier'
 },
 {
+  id: 'straw-rocket', cat: 'fly', emoji: '🎯', title: 'Straw Rocket Launch',
+  kid: 'Blow paper rockets off a straw. Which way should you aim to go furthest?',
+  time: '25 min', mess: 1,
+  mats: [['🥤', 'Drinking straws'], ['📄', 'Paper'], ['✏️', 'A pencil'], ['🩹', 'Tape']],
+  predict: { q: 'Which way should we aim the rocket to make it fly furthest?', choices: [['⬆️', 'Straight up'], ['↗️', 'Halfway up'], ['➡️', 'Flat']], answer: 1 },
+  steps: [
+    ['📄', 'Roll a strip of paper around a pencil and tape it into a tube.'],
+    ['🩹', 'Fold over and tape one end shut. That is the rocket nose.'],
+    ['🥤', 'Slide the rocket onto a straw.'],
+    ['🔢', 'Aim, then countdown and blow hard!', { countdown: 3 }],
+    ['📐', 'Try aiming straight up, flat, and halfway. Which went furthest?']
+  ],
+  why4: 'Aim too high and the rocket comes straight back down. Aim too low and it hits the ground fast. Halfway up goes furthest!',
+  why6: 'A rocket needs to go up, to stay in the air longer, and forward, to travel far. Aiming about halfway up shares your puff between the two. Katherine Johnson worked out paths like this for real spaceships.',
+  job4: 'Blow the rocket and fetch it. Shout where it lands!',
+  job6: 'Mark each landing spot with a sock and measure which angle wins.',
+  talk: ['Why did the straight-up rocket not go far?', 'Does a bigger puff always win?'],
+  safety: 'Never aim rockets at faces or eyes. Only blow out, never suck in, and everyone uses their own straw. One person launches at a time.',
+  more: 'Add paper fins to the back. Does the rocket fly straighter?', hero: 'johnson'
+},
+{
+  id: 'cup-phone', cat: 'fly', emoji: '📞', title: 'Cup and String Phone',
+  kid: 'Make a telephone from two cups and a string!',
+  time: '20 min', mess: 1,
+  mats: [['🥤', 'Two paper cups'], ['🧵', 'A long piece of string'], ['📎', 'Two paperclips'], ['📌', 'A pencil, for the grown-up']],
+  predict: { q: 'Will you hear better with the string tight, or loose?', choices: [['📏', 'Tight'], ['〰️', 'Loose']], answer: 0 },
+  steps: [
+    ['🧑', 'Grown-up job: poke a small hole in the bottom of each cup with a pencil.'],
+    ['🧵', 'Push the string through each hole and tie it to a paperclip inside the cup.'],
+    ['🚶', 'Walk apart until the string is tight.'],
+    ['🗣️', 'One person whispers into a cup. The other listens!'],
+    ['〰️', 'Now let the string go loose. Can you still hear?']
+  ],
+  why4: 'Your voice makes the cup shake a tiny bit. The tight string carries the shake to the other cup, and it turns back into sound!',
+  why6: 'Sound is a vibration. Your voice makes the cup bottom vibrate, and a tight string carries the vibration better than air does. A loose string wobbles and loses it, so you hear less.',
+  job4: 'Be the listener. Tell everyone what you heard.',
+  job6: 'Try different strings, like wool or fishing line. Which one sounds clearest?',
+  talk: ['How did your voice get through a string?', 'What happens if someone pinches the string?'],
+  safety: 'Grown-ups make the holes. Keep long string away from necks, and put it away afterwards.',
+  more: 'Join three cups to one middle point. Can you make a party line?', hero: null
+},
+{
+  id: 'floating-ball', cat: 'fly', emoji: '🏓', title: 'The Floating Ball',
+  kid: 'Make a ball float in the air with a hair dryer!',
+  time: '10 min', mess: 1,
+  mats: [['💨', 'A hair dryer, for the grown-up'], ['🏓', 'A ping-pong ball']],
+  predict: { q: 'What will the ball do in the stream of air?', choices: [['🎈', 'Float and wobble'], ['🚀', 'Fly away'], ['⬇️', 'Fall down']], answer: 0 },
+  steps: [
+    ['🧑', 'Grown-up job: switch the hair dryer to the cool setting and point it up.'],
+    ['🏓', 'Hold the ball in the air stream and let go.'],
+    ['👀', 'Watch it float and wobble!'],
+    ['↗️', 'Grown-up job: tilt the dryer a little. Does the ball stay?'],
+    ['🤔', 'Can you pull the ball out gently? How does it feel?']
+  ],
+  why4: 'The air pushes the ball up. If the ball wobbles to the side, the moving air pulls it back into the middle!',
+  why6: 'The fast air pushes up on the ball and holds it against gravity. Moving air also has lower pressure than the still air around it, so when the ball drifts to the edge, it gets pulled back into the stream. Airplane wings use moving air too.',
+  job4: 'Let go of the ball and count how long it floats.',
+  job6: 'Try a scrunched-up paper ball or a small foam ball. Which floats best, and why?',
+  talk: ['Why does the ball not fly away?', 'Where else does moving air lift things?'],
+  safety: 'Grown-ups hold the hair dryer, on the cool setting, far from water and sinks. Small balls can choke toddlers.',
+  more: 'Hold a sheet of paper under your lip and blow across the top. Which way does it move?', hero: null
+},
+{
   id: 'rainbow-glass', cat: 'light', emoji: '🌈', title: 'Make a Rainbow',
   kid: 'Use a glass of water and sunshine to make your own rainbow!',
   time: '10 min', mess: 1,
@@ -445,6 +550,27 @@ window.EXPERIMENTS = [
   talk: ['Have you felt a little zap touching a door?', 'Where else is there electricity?'],
   safety: 'Grown-ups blow up balloons. Burst balloon pieces can choke children under 8: pick them up straight away. Check for latex allergy.',
   more: 'Stick the balloon to a wall. How long does it stay up?', hero: null
+},
+{
+  id: 'shadow-tracker', cat: 'light', emoji: '🌞', title: 'Shadow Tracker',
+  kid: 'Trace a toy\'s shadow in the morning and again later. Does it move?',
+  time: '5 min, three times a day', mess: 1,
+  mats: [['🧸', 'A toy that stands up'], ['📄', 'Big paper or the pavement'], ['🖍️', 'Chalk or a crayon'], ['☀️', 'A sunny day']],
+  predict: { q: 'Will the shadow stay still, or move during the day?', choices: [['🛑', 'Stay still'], ['🔄', 'Move']], answer: 1 },
+  steps: [
+    ['🧸', 'In the morning, stand the toy on paper or the pavement in the sun.'],
+    ['🖍️', 'Draw around the toy\'s feet, and trace its shadow.'],
+    ['🕛', 'Come back at lunchtime. Trace the shadow again in a new colour.'],
+    ['🌇', 'Come back in the afternoon and trace it once more.'],
+    ['👀', 'Look at your three shadows. Which one is shortest?']
+  ],
+  why4: 'The Sun seems to move across the sky, so the shadow moves too. At lunchtime the Sun is high, and the shadow is short!',
+  why6: 'The Earth spins round once a day, so the Sun seems to travel across the sky. When the Sun is low, shadows are long; at midday it is highest, and shadows are shortest. In Zambia in December, the midday Sun is very high in the sky, so shadows get tiny!',
+  job4: 'Find the toy\'s shadow each time and colour it in.',
+  job6: 'Measure each shadow with your feet or a ruler and say which is shortest.',
+  talk: ['Where is the Sun when the shadow is longest?', 'Could you tell the time with shadows?'],
+  safety: 'Never look straight at the Sun. Wear a hat and sunscreen.',
+  more: 'Make a sundial: a stick in the ground, with a stone at the tip of the shadow every hour.', hero: null
 },
 {
   id: 'bean-jar', cat: 'nature', emoji: '🌱', title: 'Bean in a Jar',
@@ -529,5 +655,26 @@ window.EXPERIMENTS = [
   talk: ['Why don\'t craters on the Moon get washed away?', 'What made the splash lines?'],
   safety: 'Do it outside or on a big sheet, and try not to breathe in flour dust. Small balls and marbles are a choking risk. No throwing at people.',
   more: 'Look at the Moon with binoculars tonight. Can you see craters?', hero: 'apollo'
+},
+{
+  id: 'soil-wash', cat: 'nature', emoji: '🌳', title: 'Soil Wash-Away',
+  kid: 'Make rain fall on bare soil and on soil with plants. Which one washes away?',
+  time: '20 min', mess: 3,
+  mats: [['🪴', 'Two trays or cut-open plastic bottles'], ['🟫', 'Soil'], ['🌱', 'A patch of grass or plants'], ['🚿', 'A watering can'], ['🥛', 'Two clear cups']],
+  predict: { q: 'Which water will come out muddier?', choices: [['🟫', 'From the bare soil'], ['🌱', 'From the soil with plants']], answer: 0 },
+  steps: [
+    ['🟫', 'Fill one tray with bare soil.'],
+    ['🌱', 'Fill the other with soil and a patch of grass or plants, roots and all.'],
+    ['📐', 'Tilt both trays a little, with a cup at the low end of each.'],
+    ['🚿', 'Make it rain! Pour the same amount of water on each.'],
+    ['🥛', 'Look at the two cups. Which water is muddier?']
+  ],
+  why4: 'Plant roots hold the soil like fingers, so the rain cannot wash it away!',
+  why6: 'Roots grip the soil, and leaves soften the falling rain. Bare soil gets washed away into rivers and makes them muddy. Wangari Maathai helped people plant millions of trees in Kenya to protect their soil and water.',
+  job4: 'Be the rain cloud and pour the water.',
+  job6: 'Compare the two cups and draw how much soil washed away from each.',
+  talk: ['Why do rivers turn brown after a big storm?', 'Where could we plant a tree?'],
+  safety: 'Do it outside. Wash hands after touching soil.',
+  more: 'Plant a seed in a cup and look after it. One day it could be a tree!', hero: 'maathai'
 }
 ];

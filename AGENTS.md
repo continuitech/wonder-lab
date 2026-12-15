@@ -10,8 +10,8 @@ A family Progressive Web App of science play for **two boys aged 4 and 6**. A gr
 |---|---|
 | `index.html` | Hub: splash, Sparky the robot, Wonder of the Day, world tiles, sticker book, grown-up corner (behind a sum) |
 | `shared/wonder.css`, `shared/wonder.js` | The shared kit: look, voice with read-along highlight, sounds, stickers, age switch, top bar, grown-up gate, break nudge |
-| `home-lab/` | 24 real experiments to do at home (`experiments.js` is the data) |
-| `science-heroes/` | Time machine of 11 famous experiments (`heroes.js` data, `scenes.js` interactive SVG scenes) |
+| `home-lab/` | 31 real experiments to do at home (`experiments.js` is the data) |
+| `science-heroes/` | Time machine of 15 famous experiments (`heroes.js` data, `scenes.js` interactive SVG scenes) |
 | `dino-explorer/`, `solar-explorer/`, `earth-shaker/` | The three original explorers (large single files, Tailwind from a CDN). Not yet on the shared kit: see `BACKLOG.md` |
 | `sw.js`, `manifest.webmanifest`, `icon*` | PWA: offline cache, install, icons |
 | `tools/check.py` | Checks to run before every handoff |
