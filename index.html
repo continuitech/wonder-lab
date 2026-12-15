@@ -91,6 +91,14 @@
       { id: 'track', emoji: '🐾', name: 'Track Detective' }
     ];
 
+    const SOLAR_STICKERS = [
+      { id: 'jump', emoji: '🦘', name: 'Gravity Jumper' },
+      { id: 'rocket', emoji: '🚀', name: 'Rocket Builder' },
+      { id: 'moon', emoji: '🌗', name: 'Moon Watcher' },
+      { id: 'temp', emoji: '🌡️', name: 'Planet Weather Pro' },
+      { id: 'size', emoji: '📏', name: 'Space Size Expert' }
+    ];
+
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
     const WORLDS = [
       { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e', ribbon: 'NEW',
@@ -100,7 +108,7 @@
       { id: 'dino', title: 'Dino Roar!', say: 'Dino Roar! Hatch, feed and dig up dinosaurs!', emoji: '🦖', deco: ['🥚', '☄️'], url: './dino-explorer/index.html', color: '#f97316',
         prog: () => `⭐ ${DINO_STICKERS.filter((s) => WL.has('dino:' + s.id)).length} / ${DINO_STICKERS.length} stickers` },
       { id: 'solar', title: 'Solar Zoom!', say: 'Solar Zoom! Fly a rocket to the planets!', emoji: '🪐', deco: ['🚀', '🌙'], url: './solar-explorer/index.html', color: '#6366f1',
-        prog: () => `⭐ ${WL.legacyCount('solarZoomStickers')} / 5 stickers` },
+        prog: () => `⭐ ${SOLAR_STICKERS.filter((s) => WL.has('solar:' + s.id)).length} / ${SOLAR_STICKERS.length} stickers` },
       { id: 'earth', title: 'Earth Shaker!', say: 'Earth Shaker! Volcanoes, earthquakes and moving continents!', emoji: '🌍', deco: ['🌋', '🏔️'], url: './earth-shaker/index.html', color: '#0ea5e9',
         prog: () => `⭐ ${WL.legacyCount('earthShakerStickers')} / 5 stickers` }
     ];
@@ -342,6 +350,7 @@
       const labGot = X.filter((x) => WL.has('lab:' + x.id)).length;
       const heroGot = H.filter((h) => WL.has('hero:' + h.id)).length;
       const dinoGot = DINO_STICKERS.filter((s) => WL.has('dino:' + s.id)).length;
+      const solarGot = SOLAR_STICKERS.filter((s) => WL.has('solar:' + s.id)).length;
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
@@ -351,6 +360,8 @@
         <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
         <h3>🦖 Dino Roar! (${dinoGot} / ${DINO_STICKERS.length})</h3>
         <div class="sticker-grid">${DINO_STICKERS.map((s) => { const got = WL.has('dino:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🪐 Solar Zoom! (${solarGot} / ${SOLAR_STICKERS.length})</h3>
+        <div class="sticker-grid">${SOLAR_STICKERS.map((s) => { const got = WL.has('solar:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🌍 More explorer worlds</h3>
         <div class="legacy">${WL.LEGACY.map((l) => `<div>${l.emoji} ${esc(l.name)}: ⭐ ${WL.legacyCount(l.key)} / 5</div>`).join('')}</div>
       </div>`);

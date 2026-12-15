@@ -28,19 +28,21 @@
       if (!out.settings.voice) out.settings.voice = localStorage.getItem('earthShakerVoiceURI') || '';
       const r = parseFloat(localStorage.getItem('wonderLabSpeechRate') || '');
       if (!(s.settings && s.settings.rate) && r >= 0.6 && r <= 1.3) out.settings.rate = r;
-      // One-time migration of legacy Dino Roar stickers into shared Wonder Lab stickers
-      const oldDino = JSON.parse(localStorage.getItem('dinoRoarStickers') || 'null');
-      if (oldDino && typeof oldDino === 'object') {
-        let migrated = false;
-        Object.keys(oldDino).forEach((k) => {
-          if (oldDino[k] && !out.stickers['dino:' + k]) {
-            out.stickers['dino:' + k] = { t: Date.now(), gold: false };
-            migrated = true;
-          }
-        });
-        localStorage.removeItem('dinoRoarStickers');
-        if (migrated) localStorage.setItem(KEY, JSON.stringify(out));
-      }
+      // One-time migration of legacy explorer stickers into shared Wonder Lab stickers
+      [['dinoRoarStickers', 'dino:'], ['solarZoomStickers', 'solar:']].forEach(([oldKey, prefix]) => {
+        const oldMap = JSON.parse(localStorage.getItem(oldKey) || 'null');
+        if (oldMap && typeof oldMap === 'object') {
+          let migrated = false;
+          Object.keys(oldMap).forEach((k) => {
+            if (oldMap[k] && !out.stickers[prefix + k]) {
+              out.stickers[prefix + k] = { t: Date.now(), gold: false };
+              migrated = true;
+            }
+          });
+          localStorage.removeItem(oldKey);
+          if (migrated) localStorage.setItem(KEY, JSON.stringify(out));
+        }
+      });
     } catch (e) {}
     return out;
   }
@@ -379,8 +381,7 @@
 
   // ---------------------------------------------------------------- stickers
   const LEGACY = [
-    { key: 'earthShakerStickers', name: 'Earth Shaker', emoji: '🌍' },
-    { key: 'solarZoomStickers', name: 'Solar Zoom', emoji: '🪐' }
+    { key: 'earthShakerStickers', name: 'Earth Shaker', emoji: '🌍' }
   ];
   function legacyCount(key) {
     try { return Object.values(JSON.parse(localStorage.getItem(key) || '{}')).filter(Boolean).length; } catch (e) { return 0; }

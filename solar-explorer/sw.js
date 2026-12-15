@@ -1,38 +1,16 @@
-const CACHE_NAME = 'solar-zoom-pwa-v3';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './icon.svg'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
-  self.skipWaiting();
-});
+/* Retired worker. Solar Zoom now runs under the main Wonder Lab service worker
+   (../sw.js). Devices that installed the old Solar Zoom worker download this
+   version on their next visit; it deletes the old Solar Zoom cache, removes itself
+   and reloads the page, so the main worker takes over.
+   Keep this file until mid-2027, then delete it (and solar-explorer/manifest.webmanifest). */
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-  );
-  self.clients.claim();
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k.startsWith('solar-zoom')).map((k) => caches.delete(k)));
+    await self.registration.unregister();
+    const windows = await self.clients.matchAll({ type: 'window' });
+    windows.forEach((w) => w.navigate(w.url));
+  })());
 });
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const net = fetch(event.request)
-        .then((res) => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
-            const clone = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || net;
-    })
-  );
-});
-
