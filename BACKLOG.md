@@ -4,8 +4,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
-- [ ] **2. Bring Solar Zoom onto the shared kit.** When done, turn `solar-explorer/sw.js` into a retiring worker, copying `dino-explorer/sw.js` (change the cache prefix to `solar-zoom`). Same pattern as Dino Roar: load `../shared/wonder.css` and `wonder.js`, migrate `solarZoomStickers`, one focused screen per activity, 20 px+ text, 64 px+ targets, remove Tailwind CDN. Suggested: Antigravity.
-- [ ] **3. Same for Earth Shaker.** Retire its folder worker the same way, if it has one. Also fix two small things from the Package B review: on phones the orange melt pocket covers the end of the "Thick Land Piece" label; and hold the Stage 3 callout ("Magma Fills Volcano Pipe!") longer, or read it aloud, before the eruption replaces it.
+- [ ] **3. Bring Earth Shaker onto the shared kit.** Retire its folder worker the same way (`earth-shaker/sw.js` with `earth-shaker` prefix, if it has one). Same pattern as Dino Roar and Solar Zoom: load `../shared/wonder.css` and `wonder.js`, migrate `earthShakerStickers`, one focused screen per activity, 20 px+ text, 64 px+ targets, remove Tailwind CDN. Also fix two small things from the Package B review: on phones the orange melt pocket covers the end of the "Thick Land Piece" label; and hold the Stage 3 callout ("Magma Fills Volcano Pipe!") longer, or read it aloud, before the eruption replaces it. Suggested: Antigravity.
 - [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
 
 ## Next
@@ -27,6 +26,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **2. Bring Solar Zoom onto the shared kit** (`solar-explorer/index.html` + `solar-explorer/data.js`, zero Tailwind CDN, `pushState` Back navigation, retiring `solar-explorer/sw.js`, one focused screen per activity, `WL.mountTopbar`/`WL.say`/`WL.sayChoices`/`WL.award`, one-time `solarZoomStickers` migration, Hub Sticker Book grid, removed from `LEGACY` in `tools/check.py`) (15 Dec 2026, Antigravity, `128b1a5`)
 - [x] **7. More Science Heroes**: Franklin, Pasteur, Katherine Johnson, Wangari Maathai (15 in all) (15 Dec 2026, Claude Code)
 - [x] **8. More Home Lab experiments**: Glitter Germs, Ice Melt Race, Straw Rocket, Cup Phone, Floating Ball, Shadow Tracker, Soil Wash-Away (31 in all) (15 Dec 2026, Claude Code)
 - [x] **11. Today's Mission** on the hub, with completion in Home Lab (15 Dec 2026, Claude Code)
