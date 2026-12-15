@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (since 15 Dec 2026: reviewing Earth Shaker 8ba8709).
+**Baton:** nobody (released by Claude Code, 15 Dec 2026). Earth Shaker reviewed and approved with corrections (`8ba8709` plus Claude's fixes); not pushed yet.
 
 ## What changed in the latest session (Antigravity, 15 Dec 2026)
 
@@ -19,6 +19,20 @@ Completed **Backlog item 3: Bring Earth Shaker onto the shared kit** in commit *
 - **`index.html`:** Added `EARTH_STICKERS` (`house`, `volcano`, `layers`, `zone`, `puzzle`), updated the Earth Shaker tile progress counter to use `WL.has('earth:...')`, added the `🌍 Earth Shaker! (X / 5)` grid to the Hub Sticker Book, and hid the `"More explorer worlds"` legacy row when `WL.LEGACY.length === 0`.
 - **`sw.js`:** Added `./earth-shaker/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v9-2026-12-15`.
 - **`tools/check.py`:** Set `LEGACY = set()`.
+
+## Claude Code review of Earth Shaker (15 Dec 2026)
+
+**Migration `8ba8709`: approved.** All five worlds now run on the shared kit. Tested at 360 px and 1180 px: every view fits, no errors, no Tailwind, Back returns to the Earth Shaker menu and then to the hub. Stickers migrate (old ids house, volcano, layers, zone and puzzle match). All five stories (Himalayas, San Andreas, Japan, Andes, Iceland) use `WL.storyTimer`: banner number and caption match at every step and each step waits for Sparky (about 6 seconds a step). Package B is intact (level sea, diving slab), and the melt-pocket overlap on phones is fixed.
+
+**Geology and safety corrections (Claude Code), from a fact check against USGS, the Smithsonian Global Volcanism Program, ShakeOut and others:**
+- **Safety:** "Quake-Proof House" promised too much and the app never taught "Drop, Cover and Hold On". Now "Quake-Ready House", a Drop, Cover and Hold On card on the house screen (read aloud), and the win messages repeat it. Zambia does have occasional earthquakes, so this matters.
+- No dinosaurs at 250 million years ago (now early reptiles; 🦎 on the button).
+- India-Asia collision began about 50 million years ago; the 32M era now says India is still pushing, consistent with the Himalayas card. Iceland's age fixed (oldest rocks about 16 million years) and the two cards agree.
+- Central Australia: big quakes are rare (a magnitude 6.1 struck in 2016), not "super calm".
+- Everest grows "a few millimetres" a year (estimates 2 to 4 mm); San Andreas 2 to 3 cm a year.
+- Thick sticky magma example is Mount St. Helens (Fuji's magma is mostly basaltic).
+- Gondwana was starting to split by 150 million years ago; Antarctica had no ice sheets 66 million years ago; the East African Rift "may" become a sea; the rift caption no longer mentions ocean water; "Triassic Period".
+- Minor, not fixed: small labels inside the stage picture (10 to 14 px plate names) and small visible map pins (invisible 22 px tap areas exist).
 
 ## Previous session summary (Solar Zoom + narration fix, 15 Dec 2026)
 
@@ -65,12 +79,12 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Next step
 
-1. **Claude Code:** review Earth Shaker (`8ba8709`) and verify geology facts and UX before anything goes live.
-2. **Owner:** after Claude Code signs off, give the go to push Solar Zoom, the narration fix, and Earth Shaker live to `origin/main`.
-3. **Owner + either tool:** Backlog item 4 (real-device test on the family phone/tablet).
+1. **Owner:** give the go to push (Earth Shaker on the shared kit, with the corrections).
+2. **Then:** backlog 4 (real-device test), and the remaining ideas (12, 13, 14, 15). All five worlds are now on the shared kit.
 
 ## Session log
 
+- 15 Dec 2026, Claude Code: reviewed Earth Shaker (approved), re-tested stories, Back and layout, and made safety and geology corrections; released the baton.
 - 15 Dec 2026, Antigravity: completed Backlog item 3 (`8ba8709`), bringing Earth Shaker onto the shared kit (`earth-shaker/data.js`, `WL.storyTimer()`, Package B subduction preserved on Japan and Andes, phone melt-pocket overlap fixed, `pushState` Back navigation, `earthShakerStickers` migrated, `WL.LEGACY = []`, `LEGACY = set()`), browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 
 - 15 Dec 2026, Claude Code: fixed the owner-reported caption and voice cut-off bug in all story stages (`d3c74ed`); reviewed Solar Zoom (approved) and corrected its facts (`677adff`); released the baton. (The baton was free and Antigravity made no changes during this session; the take-baton commit was skipped.)
