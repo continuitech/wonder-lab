@@ -10,9 +10,8 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Next
 
+- [ ] **14. More heroes and experiments, round 3.** Ideas: Marie Curie (glowing elements, explained without re-enacting), George Washington Carver (peanuts and soil), Ahmed Zewail (very fast cameras), Mae Jemison; experiments: homemade compass, oobleck (cornstarch slime), seed sprouting race, density rainbow in a glass. Suggested: Claude Code (facts and safety).
 - [ ] **6. Scientist Journal.** After "What happened?", let the child take a photo or draw their result; keep it on the device (IndexedDB) and show it in the sticker book. Never upload.
-- [ ] **7. More Science Heroes**, each with a safe Home Lab link: Wangari Maathai (planting trees, Kenya), Katherine Johnson (math for spaceflight), Louis Pasteur (germs and boiling), Benjamin Franklin (explain lightning; never re-enact the kite).
-- [ ] **8. More Home Lab experiments**, especially outdoor and ball ones: shadow tracing through the day, ice melt race, sound telephone (cups and string), floating ball on a hairdryer stream.
 - [ ] **9. Self-host the fonts** (Fredoka, Nunito; both OFL) so the very first visit works offline too.
 - [ ] **10. One service worker.** The three explorers still register their own `sw.js` in their folders. Once they are on the shared kit, remove those and let the root `sw.js` cover everything.
 
@@ -28,6 +27,8 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **7. More Science Heroes**: Franklin, Pasteur, Katherine Johnson, Wangari Maathai (15 in all) (15 Dec 2026, Claude Code)
+- [x] **8. More Home Lab experiments**: Glitter Germs, Ice Melt Race, Straw Rocket, Cup Phone, Floating Ball, Shadow Tracker, Soil Wash-Away (31 in all) (15 Dec 2026, Claude Code)
 - [x] **11. Today's Mission** on the hub, with completion in Home Lab (15 Dec 2026, Claude Code)
 - [x] **5. Fact re-read** of heroes, Wonder of the Day, Dino Roar data and Home Lab, checked against published sources; corrections in `7342894` (15 Dec 2026, Claude Code)
 - [x] **1. Bring Dino Roar onto the shared kit** (`dino-explorer/index.html` + `dino-explorer/data.js`, zero Tailwind CDN, one focused screen per activity, `WL.mountTopbar`/`WL.say`/`WL.sayChoices`/`WL.award`, one-time `dinoRoarStickers` migration, Hub Sticker Book grid, removed from `LEGACY` in `tools/check.py`) (14 Dec 2026, Antigravity, `384e4ab`)

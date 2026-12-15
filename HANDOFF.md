@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (since 15 Dec 2026: new Science Heroes and Home Lab experiments, backlog 7 and 8).
+**Baton:** nobody (released by Claude Code, 15 Dec 2026). New heroes and experiments committed (`3cd2f81`); not pushed yet. Antigravity is free to start Solar Zoom.
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
@@ -16,6 +16,10 @@ Completed **Backlog item 1: Bring Dino Roar onto the shared kit** in commit **`3
 - **`index.html`:** Updated Dino Roar's world tile progress counter to read `WL.has('dino:...')` and added a dedicated `🦖 Dino Roar! (X / 5)` grid inside the Hub Sticker Book.
 - **`sw.js`:** Added `./dino-explorer/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v5-2026-12-14`.
 - **`tools/check.py`:** Removed `dino-explorer/index.html` from `LEGACY` so it is now checked for zero em/en dashes alongside all modern Wonder Lab files.
+
+## New heroes and experiments (Claude Code, 15 Dec 2026)
+
+`3cd2f81`: four new Science Heroes (Benjamin Franklin, Louis Pasteur, Katherine Johnson, Wangari Maathai; 15 in all, in date order) with stories, guesses, scenes and Home Lab links; seven new experiments (Glitter Germs, Ice Melt Race, Straw Rocket Launch, Cup and String Phone, The Floating Ball, Shadow Tracker, Soil Wash-Away; 31 in all). The Maathai scene is played by tapping (plant three trees). Checked against sources by an independent pass, with its notes applied (for example no cinnamon as pretend germs, Glenn's request paraphrased rather than quoted, the Franklin kite story hedged with a clear "never fly a kite in a storm"). All four scenes and seven experiments played through in Chrome with no errors; timeline fits at 412 px.
 
 ## Today's Mission (Claude Code, 15 Dec 2026)
 
@@ -56,12 +60,13 @@ Hub card above Wonder of the Day: one Home Lab experiment a day, with its pictur
 
 ## Next step
 
-1. **Owner:** give the go to push Today's Mission; try it on the children's device.
-2. **Antigravity:** backlog item 2 (Solar Zoom onto the shared kit, then retire its folder worker with the `dino-explorer/sw.js` pattern).
-3. **Claude Code:** backlog 7 (more Science Heroes) or 8 (more experiments), if the owner wants them.
+1. **Owner:** give the go to push `3cd2f81` (new heroes and experiments).
+2. **Antigravity:** backlog item 2, Solar Zoom onto the shared kit, then retire `solar-explorer/sw.js` with the `dino-explorer/sw.js` pattern. When it adds Solar Zoom stickers, follow the Dino Roar pattern in `index.html` (sticker book section and tile progress).
+3. **Claude Code:** review Antigravity's Solar Zoom work when it hands off.
 
 ## Session log
 
+- 15 Dec 2026, Claude Code: pushed Today's Mission (`39ef971`); added four heroes and seven experiments (`3cd2f81`), fact-checked; released the baton for Antigravity's Solar Zoom work.
 - 15 Dec 2026, Claude Code: pushed `9a8e69b` (Dino Roar, review fixes, fact corrections) after the owner's go; built Today's Mission; released the baton.
 - 15 Dec 2026, Claude Code: reviewed Dino Roar migration (approved), fixed Back navigation and retired the old Dino worker (`cf4e82c`), fact re-read with corrections (`7342894`), added backlog items 11 to 13, released the baton.
 - 14 Dec 2026, Antigravity: completed Backlog item 1 (`384e4ab`), bringing Dino Roar onto the shared kit with `dino-explorer/data.js`, zero Tailwind CDN, one screen per activity, `WL.award` sticker migration + Hub Sticker Book grid, browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
