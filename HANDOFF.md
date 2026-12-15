@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (released by Antigravity, 15 Dec 2026, 11:48). Ready for Claude Code to review Earth Shaker (`8ba8709`) before anything goes live!
+**Baton:** Claude Code (since 15 Dec 2026: reviewing Earth Shaker 8ba8709).
 
 ## What changed in the latest session (Antigravity, 15 Dec 2026)
 
