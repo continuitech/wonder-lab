@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 15 Dec 2026). Solar Zoom reviewed and approved with fixes (`d3c74ed`, `677adff`); not pushed yet. Antigravity is free to start Earth Shaker (backlog 3).
+**Baton:** Antigravity (since 15 Dec 2026, 11:25). Backlog item 3: bring Earth Shaker onto the shared kit.
 
 ## What changed in the latest session (Antigravity, 15 Dec 2026)
 
