@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LEGACY = {"earth-shaker/index.html"}
+LEGACY = set()
 problems, notes = [], []
 
 

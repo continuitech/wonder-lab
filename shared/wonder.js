@@ -29,7 +29,7 @@
       const r = parseFloat(localStorage.getItem('wonderLabSpeechRate') || '');
       if (!(s.settings && s.settings.rate) && r >= 0.6 && r <= 1.3) out.settings.rate = r;
       // One-time migration of legacy explorer stickers into shared Wonder Lab stickers
-      [['dinoRoarStickers', 'dino:'], ['solarZoomStickers', 'solar:']].forEach(([oldKey, prefix]) => {
+      [['dinoRoarStickers', 'dino:'], ['solarZoomStickers', 'solar:'], ['earthShakerStickers', 'earth:']].forEach(([oldKey, prefix]) => {
         const oldMap = JSON.parse(localStorage.getItem(oldKey) || 'null');
         if (oldMap && typeof oldMap === 'object') {
           let migrated = false;
@@ -192,6 +192,13 @@
       .replace(/\bPteranodon\b/gi, 'Ter-an-oh-don')
       .replace(/\bQuetzalcoatlus\b/gi, 'Kwet-zal-koh-at-lus')
       .replace(/\bPangaea\b/gi, 'Pan-jee-ah')
+      .replace(/\bPanthalassa\b/gi, 'Pan-thah-lass-ah')
+      .replace(/\bTethys\b/gi, 'Teh-this')
+      .replace(/\bHimalayas\b/gi, 'Him-ah-lay-ahs')
+      .replace(/\bEurasian\b/gi, 'Your-ay-zhun')
+      .replace(/\bNazca\b/gi, 'Naz-kah')
+      .replace(/\bKilimanjaro\b/gi, 'Kil-ee-man-jah-roh')
+      .replace(/\bTanganyika\b/gi, 'Tan-gan-yee-kah')
       .replace(/\bLuangwa\b/gi, 'Loo-ang-wah')
       .replace(/\bTendaguru\b/gi, 'Ten-dah-goo-roo')
       .replace(/\bIschigualasto\b/gi, 'Ees-chee-gwah-lah-stoh')
@@ -380,9 +387,7 @@
   }
 
   // ---------------------------------------------------------------- stickers
-  const LEGACY = [
-    { key: 'earthShakerStickers', name: 'Earth Shaker', emoji: '🌍' }
-  ];
+  const LEGACY = [];
   function legacyCount(key) {
     try { return Object.values(JSON.parse(localStorage.getItem(key) || '{}')).filter(Boolean).length; } catch (e) { return 0; }
   }
