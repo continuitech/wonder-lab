@@ -57,6 +57,7 @@
     .hero-link .e { font-size: 46px; }
     .hero-link b { font-family: var(--font-display); font-size: 22px; display: block; }
     #printall { display: none; }
+    .tile .ribbon.mission-ribbon { background: #86efac; }
     @media print {
       body.print-one > *:not(.overlay) { display: none !important; }
       body.print-one .overlay { position: static; background: none; padding: 0; }
@@ -103,6 +104,8 @@
       document.title = 'Home Lab | Wonder Lab';
       const done = X.filter((x) => WL.has('lab:' + x.id)).length;
       const items = X.filter((x) => cat === 'all' || x.cat === cat);
+      WL.mission(X);
+      const missionId = WL.todaysMissionId();
       app.innerHTML = `
         <div class="intro">
           ${WL.sparky(WL.age() === 6
@@ -117,7 +120,7 @@
         <div class="grid">
           ${items.map((x) => `
             <a class="tile" href="#${x.id}" style="--c:${CATS[x.cat].color}">
-              ${WL.has('lab:' + x.id) ? '<span class="ribbon">⭐ Done!</span>' : ''}
+              ${x.id === missionId ? '<span class="ribbon mission-ribbon">🚀 Today\'s Mission</span>' : (WL.has('lab:' + x.id) ? '<span class="ribbon">⭐ Done!</span>' : '')}
               <div class="art"><span class="bob">${x.emoji}</span></div>
               <div class="label"><h2 style="font-size:23px">${esc(x.title)}</h2></div>
               <div class="meta"><span>⏱️ ${esc(x.time)}</span><span>${mess(x.mess)}</span></div>
@@ -277,6 +280,7 @@
       if (ans == null) line = 'Great observing! Every test teaches us something.';
       else if (i === ans) line = g && guess === i ? 'You guessed it, and you saw it! Super scientist!' : 'Yes! That is what usually happens. Your test worked!';
       else line = `Interesting! Usually: ${x.predict.choices[ans][1]}. Scientists try again to check!`;
+      if (WL.completeMission(x.id)) { line = '🚀 Mission complete! ' + line; WL.confetti(['🚀', '⭐', '✨', x.emoji]); }
       const h = heroOf(x.hero);
       $('#r-out').innerHTML = `
         ${g ? `<div class="compare"><div><span class="emo">${g[0]}</span>Your guess</div><div><span class="emo">${saw[0]}</span>What you saw</div></div>` : ''}

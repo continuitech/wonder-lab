@@ -19,6 +19,19 @@
   <style>
     .hello { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 4px 0; }
     .wotd { display: flex; align-items: center; gap: 16px; padding: 16px 18px; margin: 18px 0 4px; background: linear-gradient(120deg, #fff7ed, #fef9c3); }
+    .mission { position: relative; padding: 18px 18px 16px; margin: 18px 0 4px; background: linear-gradient(120deg, #dcfce7, #e0f2fe); }
+    .mission.done { background: linear-gradient(120deg, #fef9c3, #dcfce7); }
+    .mission .m-tag { position: absolute; top: -16px; left: 16px; background: var(--lab); color: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 3px 14px; font-family: var(--font-display); font-weight: 600; font-size: 18px; }
+    .mission .m-body { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
+    .mission .m-emo { font-size: 76px; line-height: 1; flex: none; }
+    .mission .m-text { flex: 1; min-width: 0; }
+    .mission h2 { font-size: 28px; }
+    .mission p { margin: 4px 0 0; font-size: 20px; font-weight: 800; line-height: 1.35; }
+    .mission .m-mats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mission .m-mats span { font-size: 26px; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 2px 6px; cursor: pointer; }
+    .mission .m-done { font-family: var(--font-display); font-size: 24px; margin: 10px 0 0; }
+    .mission .m-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .mission .m-swap { font-size: 17px; min-height: 56px; margin-left: auto; }
     .wotd .big { font-size: 74px; line-height: 1; flex: none; animation: bob 3s ease-in-out infinite; }
     .wotd .tag { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: #c2410c; }
     .wotd p { margin: 2px 0 0; font-size: 22px; font-weight: 800; line-height: 1.35; }
@@ -45,6 +58,11 @@
       .wotd .big { font-size: 56px; }
       .wotd p { font-size: 20px; }
       .wotd .tools { flex-direction: row; margin-left: 0; width: 100%; justify-content: flex-end; }
+      .mission .m-emo { font-size: 56px; }
+      .mission h2 { font-size: 24px; }
+      .mission p { font-size: 18px; }
+      .mission .m-actions .btn.big { width: 100%; }
+      .mission .m-swap { margin-left: 0; }
       .splash .orbit { letter-spacing: 4px; font-size: 36px; }
     }
     .book h3 { font-family: var(--font-display); font-size: 24px; margin: 18px 0 10px; }
@@ -205,15 +223,54 @@
     function greeting() {
       const h = new Date().getHours();
       const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+      const m = todaysMission();
+      if (m) {
+        const hero = m.hero ? H.find((x) => x.id === m.hero) : null;
+        return WL.age() === 6
+          ? `${part}, scientists! I'm Sparky. Today's mission: ${m.title}${hero ? ', just like ' + hero.name : ''}!`
+          : `${part}! I'm Sparky. Today's mission: ${m.title}!`;
+      }
       return WL.age() === 6
         ? `${part}, scientists! I'm Sparky. What shall we explore today?`
         : `${part}! I'm Sparky. Pick a picture to play!`;
+    }
+
+    // Today's Mission: one Home Lab experiment a day (see WL.mission in shared/wonder.js)
+    function todaysMission() {
+      const m = WL.mission(X);
+      return m ? X.find((x) => x.id === m.id) : null;
+    }
+    function missionCard() {
+      const x = todaysMission();
+      if (!x) return '';
+      const done = !!(WL.state.mission && WL.state.mission.done);
+      const hero = x.hero ? H.find((h) => h.id === x.hero) : null;
+      return `
+        <section class="card mission ${done ? 'done' : ''}" aria-label="Today's Mission">
+          <div class="m-tag">🚀 Today's Mission</div>
+          <div class="m-body">
+            <div class="m-emo" aria-hidden="true">${x.emoji}</div>
+            <div class="m-text">
+              <h2 data-say id="m-title">${esc(x.title)}</h2>
+              <p data-say id="m-kid">${esc(x.kid)}</p>
+              <div class="m-mats" aria-label="You will need">${x.mats.map((mt) => `<span data-say="${esc(mt[1])}" title="${esc(mt[1])}">${mt[0]}</span>`).join('')}</div>
+            </div>
+            <button class="btn round white" id="m-hear" aria-label="Hear the mission"><span class="emo">🔊</span></button>
+          </div>
+          ${done ? '<p class="m-done" data-say id="m-done">✅ Mission complete! Great science!</p>' : ''}
+          <div class="m-actions">
+            <a class="btn big lab ${done ? '' : 'pulse'}" href="./home-lab/index.html#${x.id}"><span class="emo">🧪</span> ${done ? 'Do it again' : 'Start the mission!'}</a>
+            ${hero ? `<a class="btn hero" href="./science-heroes/index.html#${hero.id}"><span class="emo">${hero.emoji}</span> Meet ${esc(hero.name)}</a>` : ''}
+            <button class="btn white m-swap" id="m-swap"><span class="emo">🔀</span> Another mission</button>
+          </div>
+        </section>`;
     }
 
     function render() {
       const f = FACTS[factIdx];
       app.innerHTML = `
         <div class="hello">${WL.sparky(greeting(), 'hi')}</div>
+        ${missionCard()}
         <section class="card wotd" aria-label="Wonder of the Day">
           <div class="big" aria-hidden="true">${f[0]}</div>
           <div class="wtext"><div class="tag">✨ Wonder of the Day</div><p data-say id="fact">${esc(f[1])}</p>
@@ -241,6 +298,11 @@
           <button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> Grown-ups</button>
         </div>`;
       $('#fact-hear').onclick = () => say($('#fact'));
+      if ($('#m-hear')) $('#m-hear').onclick = () => say([$('#m-title'), $('#m-kid')]);
+      if ($('#m-swap')) $('#m-swap').onclick = () => {
+        sfx('boing'); WL.mission(X, true); render();
+        say([$('#m-title'), $('#m-kid')]);
+      };
       $('#fact-why').onclick = () => {
         sfx('pop');
         const x = $('#fact-x'), first = x.hidden;

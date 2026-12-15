@@ -521,11 +521,43 @@
   // Pick n random items, stable for the day (for "Wonder of the Day")
   function dayIndex(n) { const d = new Date(); const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); return (doy + d.getFullYear()) % n; }
 
+  // ---------------------------------------------------------------- Today's Mission
+  // One Home Lab experiment per day, kept in state.mission = { day, id, done }.
+  // It stays the same all day (even after it is done), prefers experiments not
+  // yet done, and a grown-up can swap it (for example when an ingredient is missing).
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function mission(list, swap) {
+    if (!list || !list.length) return null;
+    const day = todayKey();
+    let m = state.mission;
+    const valid = m && m.day === day && list.some((x) => x.id === m.id);
+    if (!valid || swap) {
+      const others = list.filter((x) => !(m && x.id === m.id));
+      const fresh = others.filter((x) => !has('lab:' + x.id));
+      const pool = fresh.length ? fresh : (others.length ? others : list);
+      const pick = swap ? pool[Math.floor(Math.random() * pool.length)] : pool[dayIndex(pool.length)];
+      m = state.mission = { day, id: pick.id, done: false };
+      save();
+    }
+    return m;
+  }
+  function todaysMissionId() { const m = state.mission; return m && m.day === todayKey() ? m.id : null; }
+  // Called when an experiment is finished. Returns true the first time today's mission is completed.
+  function completeMission(id) {
+    const m = state.mission;
+    if (m && m.day === todayKey() && m.id === id && !m.done) { m.done = true; save(); return true; }
+    return false;
+  }
+
   window.WL = {
     state, save, $, $$, esc, wait, reducedMotion,
     age, setAge, sfx, say, sayChoices, sayWhenReady, autoSay, stop, isSpeaking: () => speaking,
     rankedVoices, refreshVoices,
     confetti, overlay, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
-    sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex
+    sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
+    todayKey, mission, todaysMissionId, completeMission
   };
 })();
