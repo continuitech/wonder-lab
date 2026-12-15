@@ -1154,8 +1154,11 @@
         stagePlanetBackdrop.innerHTML = `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><circle cx="100" cy="100" r="78" fill="${p.color}" stroke="#fff" stroke-width="3"/>${extra}</svg>`;
       }
     }
+    // Story steps wait for Sparky to finish each caption (WL.storyTimer)
+    const story = WL.storyTimer();
+    function scheduleStage(ms, fn) { story.at(ms, fn); }
     function clearMissionAnimations() {
-      stageTimeouts.forEach(clearTimeout); stageTimeouts = [];
+      stageTimeouts.forEach(clearTimeout); stageTimeouts = []; story.cancel();
       playground.classList.remove('shaking');
       actorRover.style.opacity = '0';
       stageSaturnRings.style.opacity = '0';
@@ -1198,61 +1201,61 @@
         playground.classList.add('shaking');
         showCenterPill('🚀 3, 2, 1, Blast Off!', 'pill-red');
         spawnStageBurst(playground.clientWidth * 0.25, playground.clientHeight * 0.72, ['🔥', '💨', '✨'], 9);
-        stageTimeouts.push(setTimeout(() => {
+        scheduleStage(2100, () => {
           playground.classList.remove('shaking'); setStepBanner(2, 3, 'launch');
           actorRocket.style.transform = 'translate(68px, -100px) rotate(18deg) scale(0.85)';
           showCenterPill('✨ Zooming Into Starry Space!', 'pill-indigo');
-        }, 2100));
-        stageTimeouts.push(setTimeout(() => {
+        });
+        scheduleStage(4200, () => {
           spaceSound('sparkle'); setStepBanner(3, 3, 'launch');
           actorAstro.style.transform = 'translate(-20px, -60px) rotate(-12deg)';
-          showCenterPill('🧑‍🚀 Floating in Zero Gravity!', 'pill-sky');
-        }, 4200));
+          showCenterPill('🧑‍🚀 Floating! Falling Around Earth!', 'pill-sky');
+        });
       } else if (key === 'mars') {
         activePlanetKey = 'mars'; setStageBackdropForPlanet('mars');
         spaceSound('rocket'); setStepBanner(1, 3, 'mars');
         actorRocket.style.transform = 'translate(36px, -86px)';
         showCenterPill('🔴 Descending to Red Mars!', 'pill-orange');
-        stageTimeouts.push(setTimeout(() => {
+        scheduleStage(2100, () => {
           spaceSound('probe'); setStepBanner(2, 3, 'mars');
           actorRocket.style.transform = 'translate(36px, 8px)';
           spawnStageBurst(playground.clientWidth * 0.34, playground.clientHeight * 0.75, ['💨', '🪨', '✨'], 8);
           showCenterPill('🎉 Safe Martian Touchdown!', 'pill-amber');
-        }, 2100));
-        stageTimeouts.push(setTimeout(() => {
+        });
+        scheduleStage(4200, () => {
           spaceSound('probe'); setStepBanner(3, 3, 'mars');
           actorRover.style.opacity = '1';
           showCenterPill('🤖 Mars Rover Exploring Rocks!', 'pill-orange');
-        }, 4200));
+        });
       } else if (key === 'saturn') {
         activePlanetKey = 'saturn'; setStageBackdropForPlanet('saturn');
         spaceSound('sparkle'); setStepBanner(1, 3, 'saturn');
         stageSaturnRings.style.opacity = '1';
         actorRocket.style.transform = 'translate(-16px, -52px) rotate(32deg)';
         showCenterPill('🪐 Flying Past Saturn\'s Icy Rings!', 'pill-amber');
-        stageTimeouts.push(setTimeout(() => {
+        scheduleStage(2100, () => {
           spaceSound('probe'); setStepBanner(2, 3, 'saturn');
           actorRocket.style.transform = 'translate(110px, -84px) rotate(22deg) scale(0.82)';
           spawnStageBurst(playground.clientWidth * 0.5, playground.clientHeight * 0.45, ['❄️', '✨', '⭐', '💎'], 10);
           showCenterPill('✨ Sparkling Water-Ice Rings!', 'pill-indigo');
-        }, 2100));
-        stageTimeouts.push(setTimeout(() => {
+        });
+        scheduleStage(4200, () => {
           spaceSound('sparkle'); setStepBanner(3, 3, 'saturn');
           spawnStageBurst(playground.clientWidth * 0.6, playground.clientHeight * 0.3, ['☄️', '🌟', '✨'], 8);
-        }, 4200));
+        });
       } else if (key === 'earth') {
         activePlanetKey = 'earth'; setStageBackdropForPlanet('earth');
         spaceSound('sparkle'); setStepBanner(1, 3, 'earth');
         showCenterPill('🌍 Our Blue Marble Home!', 'pill-sky');
-        stageTimeouts.push(setTimeout(() => {
+        scheduleStage(2100, () => {
           setStepBanner(2, 3, 'earth');
           actorAstro.style.transform = 'translate(-28px, -42px)';
           showCenterPill('🛡️ Protected by Earth\'s Shield!', 'pill-green');
-        }, 2100));
-        stageTimeouts.push(setTimeout(() => {
+        });
+        scheduleStage(4200, () => {
           spaceSound('sparkle'); setStepBanner(3, 3, 'earth');
-          showCenterPill('⭐ Look Up From Lusaka Tonight!', 'pill-amber');
-        }, 4200));
+          showCenterPill('⭐ Look Up From Lusaka!', 'pill-amber');
+        });
       }
       updateStageCard();
       if (checkGame) checkDetectiveAttempt(key);
@@ -1407,7 +1410,7 @@
       } else {
         name = '🌘 Shrinking Moon'; maskOffset = -55; phaseKey = 76;
         desc4 = 'The glowing Moon slowly shrinks back into a thin crescent before starting over!';
-        desc6 = 'The sunlit part shrinks each night as the Moon finishes its 29.5-day orbit.';
+        desc6 = 'The sunlit part shrinks each night as the Moon finishes its 29.5-day cycle of phases.';
       }
       $$('[data-mval]').forEach((b) => b.classList.toggle('active', Number(b.dataset.mval) === phaseKey));
       setCopy($('#moon-phase-name'), `${name} (Day ${day})`);

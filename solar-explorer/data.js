@@ -46,12 +46,12 @@ window.SOLAR_DATA = (function () {
     },
     venus: {
       id: 'venus', name: 'Venus', short: 'Venus', emoji: '✨',
-      badge: '📍 Planet 2: Brightest in Sky', color: '#fbbf24',
+      badge: '📍 Planet 2: Brightest Planet', color: '#fbbf24',
       rx: 84, ry: 40, r: 9.5, speed: 1.35, angle: 2.1,
       4: {
-        title: 'Venus: Brightest Evening Star!',
-        text: 'Venus is wrapped in thick glowing clouds that trap heat like a giant oven. That makes Venus the hottest planet of all!',
-        fact: 'Look up after sunset in Lusaka. The super-bright light near the horizon is often planet Venus!'
+        title: 'Venus: The Super-Bright Planet!',
+        text: 'Venus is wrapped in thick bright clouds and heavy air that trap heat like a giant oven. That makes Venus the hottest planet of all!',
+        fact: 'Venus is so bright that from Lusaka you can sometimes see it low in the sky just after sunset, and at other times of the year just before sunrise!'
       },
       6: {
         title: 'Venus: Runaway Greenhouse World',
@@ -67,12 +67,12 @@ window.SOLAR_DATA = (function () {
       4: {
         title: 'Earth: Our Perfect Blue Marble!',
         text: 'Earth sits in the Just Right Goldilocks Zone: not too hot and not too cold! It has blue oceans, fresh air, trees, and Lusaka.',
-        fact: 'From Lusaka on a clear night, you can spot bright Venus, red Mars, giant Jupiter, and the glowing Milky Way!'
+        fact: 'On clear nights from Lusaka you can sometimes spot bright planets like Venus, Mars and Jupiter, and the glowing Milky Way!'
       },
       6: {
         title: 'Earth: The Goldilocks Habitable Zone',
         term: 'Atmosphere and Liquid Water',
-        text: 'Earth is the only known world with liquid surface oceans, oxygen-rich air, plate tectonics, and a magnetic shield protecting life from space radiation.',
+        text: 'Earth is the only known world with oceans of liquid water, oxygen-rich air, plate tectonics, and a magnetic shield protecting life from space radiation.',
         fact: 'Earth takes 365.25 days to orbit the Sun and spins once every 24 hours, giving Zambia sunny days and starry nights!'
       }
     },
@@ -99,7 +99,7 @@ window.SOLAR_DATA = (function () {
       4: {
         title: 'Jupiter: Biggest Planet of All!',
         text: 'Jupiter is a giant swirling ball of colourful clouds with a huge storm called the Great Red Spot that is bigger than Earth!',
-        fact: 'Jupiter is so huge that about 1,300 Earths could fit inside it, and it has more than 90 moons!'
+        fact: 'Jupiter is so huge that about 1,300 Earths could fit inside it, and it has more than 100 moons!'
       },
       6: {
         title: 'Jupiter: King of the Gas Giants',
@@ -121,7 +121,7 @@ window.SOLAR_DATA = (function () {
         title: 'Saturn: Ringed Gas Giant',
         term: 'Planetary Ring System',
         text: 'Saturn\'s wide, thin rings span about 282,000 kilometres across and are made of water-ice chunks and rocky dust orbiting together.',
-        fact: 'Saturn has more than 140 known moons. Its biggest moon, Titan, has a thick hazy sky and lakes of liquid methane!'
+        fact: 'Saturn has more than 250 known moons, more than any other planet. Its biggest moon, Titan, has a thick hazy sky and lakes of liquid methane!'
       }
     },
     uranus: {
@@ -146,7 +146,7 @@ window.SOLAR_DATA = (function () {
       rx: 332, ry: 150, r: 11.2, speed: 0.16, angle: 0.8,
       4: {
         title: 'Neptune: Deep Blue and Super Windy!',
-        text: 'Neptune is the farthest big planet from our Sun! It is freezing cold with roaring winds faster than any airplane.',
+        text: 'Neptune is the farthest big planet from our Sun! It is freezing cold with roaring winds faster than a jet airliner!',
         fact: 'Neptune is so far away that one single year on Neptune takes 165 Earth years!'
       },
       6: {
@@ -163,7 +163,7 @@ window.SOLAR_DATA = (function () {
       4: [
         'Step 1: 3, 2, 1, blast off! Rocket boosters roar with bright orange flames!',
         'Step 2: Whoosh! The rocket zooms past the fluffy clouds into starry space!',
-        'Step 3: Zero gravity! Our astronaut floats happily high above Earth!'
+        'Step 3: Floating in space! The astronaut and the rocket are falling around Earth together, so everything floats!'
       ],
       6: [
         'Step 1: Ignition! Twin boosters push upward to beat Earth\'s gravity!',
@@ -178,7 +178,7 @@ window.SOLAR_DATA = (function () {
         'Step 3: Beep beep! Our Mars Rover rolls out to explore red rocks!'
       ],
       6: [
-        'Step 1: Atmospheric entry! A ceramic heat shield protects the Mars lander!',
+        'Step 1: Atmospheric entry! A special heat shield protects the Mars lander!',
         'Step 2: Powered descent! Thrusters settle safely onto Martian iron-oxide soil!',
         'Step 3: Surface science! The robotic rover scans ancient dry riverbeds!'
       ]
@@ -204,7 +204,7 @@ window.SOLAR_DATA = (function () {
       6: [
         'Step 1: Overview effect! Viewing Earth\'s oceans, continents, and swirling clouds!',
         'Step 2: Earth\'s atmosphere and magnetic field shield our Goldilocks planet!',
-        'Step 3: Southern sky! Spot Venus, Jupiter, and the Milky Way from Lusaka!'
+        'Step 3: Southern sky! On clear nights, spot bright planets and the Milky Way from Lusaka!'
       ]
     }
   };
