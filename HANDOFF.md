@@ -1,10 +1,28 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (since 15 Dec 2026, 11:25). Backlog item 3: bring Earth Shaker onto the shared kit.
+**Baton:** free (released by Antigravity, 15 Dec 2026, 11:48). Ready for Claude Code to review Earth Shaker (`8ba8709`) before anything goes live!
 
 ## What changed in the latest session (Antigravity, 15 Dec 2026)
 
-Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`128b1a5`** (`[antigravity] Bring Solar Zoom onto shared kit, remove Tailwind CDN, retire old SW, migrate stickers`):
+Completed **Backlog item 3: Bring Earth Shaker onto the shared kit** in commit **`8ba8709`** (`[antigravity] Bring Earth Shaker onto shared kit, remove Tailwind CDN, migrate stickers`). Every explorer in Wonder Lab is now on the shared kit (`LEGACY = set()` in `tools/check.py` and `WL.LEGACY = []` in `shared/wonder.js`)!
+
+- **`earth-shaker/data.js` (new):** Extracted all Earth Shaker data (`STICKERS`, `INTRO_CONTENT`, 7 `HOTSPOTS`, `STAGE_CAPTIONS`, 4 `TIME_ERAS`, `CONTINENT_DRIFT` keyframes, 5 `DETECTIVE_CASES`, 4 `EARTH_LAYERS`, 6 `ZONE_PLACES`, 4 `PANGAEA_QUIZ` riddles, and `HOUSE_PARTS`) in Canadian English with zero em/en dashes, age 4 and age 6 levels, and fact-checked geology (mantle described accurately as hot slow-flowing solid rock rather than liquid magma, Mount Everest 8,849 metres rising ~4 millimetres/year, Pacific Ring of Fire 40,000 km / ~75% volcanoes / ~90% earthquakes, Valdivia 1960 magnitude 9.5, India's ~15 to 20 cm/yr sprint, Lusaka on stable African Plate crust near southwestern East African Rift branches).
+- **`earth-shaker/index.html` (refactored):**
+  - Replaced the 4,583-line Tailwind-CDN scroll wall with the Wonder Lab shared kit (`../shared/wonder.css` + `../shared/wonder.js` + `./data.js`), zero Tailwind CDN, `WL.mountTopbar`, `WL.registerSW('../')`, `WL.startBreakTimer('../')`, `WL.say` / `WL.sayChoices`, and `WL.award('earth:<id>')`.
+  - Used **`WL.storyTimer()`** for all 4 multi-stage tectonic animations (`mountains`, `earthquake`, `volcano`, `rift`), so every stage waits for both its minimum animation time AND for Sparky to finish speaking the caption (solving the Backlog 3 note to hold Stage 3 `"Magma Fills Volcano Pipe!"` calmly before eruption).
+  - Preserved all **Package B subduction and layout fixes**: strictly horizontal ocean water bar + floating sailboat/whale on both diving sides (`japan` right and `andes` left), deep-blue `.trench-water` wedge, only `.rock-slab` tilting diagonally, upper-sky callout pill, inland cutaway volcano clear of house/trees, unclipped sun and location badge, and `overflow: hidden; overflow: clip;` on `#playground`.
+  - Fixed the **Backlog 3 narrow-phone melt-pocket overlap**: layered `#subduction-melt-zone` at `z-index: 9` (above the diving ocean slab at `8` and beneath the overriding continental plate at `12`) and tucked it lower at `bottom: 9%` on mobile, so `"Thick Land Piece"` / `"Continental Crust"` is completely uncovered on 375 px phones for both Japan and Andes.
+  - Organized into a big picture menu of 7 focused one-screen-at-a-time views (`#stage`, `#map`, `#house`, `#volcano`, `#layers`, `#zone`, `#puzzle`) with `history.pushState` + `popstate` + `hashchange` Back-button navigation, 5-case **Earth Detective**, invisible `r="22"` tap targets on all 7 World Map pins, auto-read choices with `.choice.reading` highlight on both quizzes (zero speaker buttons inside `.choice`), and off-screen Home Lab links (**Fizzing Volcano** and **Tallest Tower Challenge**).
+  - Kept custom synthesized WebAudio geology sound effects (`glide`, `tension`, `mountains`, `earthquake`, `volcano`, `rift`) gated by `WL.state.sound`.
+  - No folder `earth-shaker/sw.js` existed (`earth-shaker/` only had `index.html`), so no folder worker needed retirement.
+- **`shared/wonder.js`:** Added `['earthShakerStickers', 'earth:']` to the one-time legacy sticker migration loop, emptied `WL.LEGACY = []`, and added geology pronunciation assists in `spoken()` (`Himalayas`, `Eurasian`, `Nazca`, `Panthalassa`, `Tethys`, `Kilimanjaro`, `Tanganyika`).
+- **`index.html`:** Added `EARTH_STICKERS` (`house`, `volcano`, `layers`, `zone`, `puzzle`), updated the Earth Shaker tile progress counter to use `WL.has('earth:...')`, added the `🌍 Earth Shaker! (X / 5)` grid to the Hub Sticker Book, and hid the `"More explorer worlds"` legacy row when `WL.LEGACY.length === 0`.
+- **`sw.js`:** Added `./earth-shaker/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v9-2026-12-15`.
+- **`tools/check.py`:** Set `LEGACY = set()`.
+
+## Previous session summary (Solar Zoom + narration fix, 15 Dec 2026)
+
+Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`128b1a5`** (`[antigravity] Bring Solar Zoom onto shared kit, remove Tailwind CDN, retire old SW, migrate stickers`).
 
 - **`solar-explorer/data.js` (new):** Extracted all Solar Zoom content (Sun + 8 planets, 4 multi-stage mission captions, 5 Space Detective cases, 4 Gravity Jump worlds, 7 Temperature Quiz worlds, 5 Space Size cards, 4 Space Size Riddles, and 5 sticker definitions) in Canadian English with zero em/en dashes, age 4 / age 6 levels, and accuracy fixes (Saturn more than 140 moons, Jupiter more than 90 moons, Jupiter gas-giant no-solid-ground gravity note, hemisphere-neutral Moon phase wording).
 - **`solar-explorer/index.html` (refactored):**
@@ -29,28 +47,31 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Current state (15 Dec 2026)
 
-- Hub, shared kit, Home Lab (31 experiments), Science Heroes (15 heroes/scenes), Dino Roar, and **Solar Zoom** all run on `shared/wonder.css` + `shared/wonder.js` with zero Tailwind CDN.
-- Only **Earth Shaker** remains on Tailwind CDN (Backlog item 3).
-- Browser-verified Solar Zoom and the Hub Sticker Book on `http://127.0.0.1:8765/` at `1180x820` (tablet) and `375x812` (narrow phone), at age 4 and age 6:
-  - 0 console errors, `hasTailwindCdn: false`.
-  - 0 horizontal overflow across all 8 Solar Zoom views at `375x812`.
-  - Verified `history.back()` and in-app Back button returning to Menu, live age 4/6 switching on Menu/Orrery/Stage, Orrery planet selection and orbit controls, Space Mission Stage animations and toys, Gravity Jump sticker (`solar:jump`), Rocket Builder silly wobble + upgrade win sticker (`solar:rocket`), Moon Phases tap buttons + sticker (`solar:moon`), Hot or Freezing? quiz, Space Size Riddles, Menu `⭐ Done!` ribbons (`3 / 5`), and Hub Sticker Book displaying `🪐 Solar Zoom! (3 / 5)`.
+- **All Wonder Lab apps** (Hub, Home Lab 31 experiments, Science Heroes 15 heroes/scenes, Dino Roar, Solar Zoom, and **Earth Shaker**) now run on `shared/wonder.css` + `shared/wonder.js` with zero Tailwind CDN (`LEGACY = set()` in `tools/check.py`, `WL.LEGACY = []` in `shared/wonder.js`).
+- Browser-verified Earth Shaker and the Hub Sticker Book on `http://127.0.0.1:8765/` at `1180x820` (tablet) and `375x812` (narrow phone), at age 4 and age 6:
+  - 0 console/page errors, `hasTailwindCdn: false`.
+  - 0 horizontal overflow across all 8 Earth Shaker views at `375x812`.
+  - Verified Japan (right-diving) and Andes (left-diving) 4-stage subduction at BOTH `1180x820` and `375x812`: horizontal ocean water & boat/whale, diving rock slab, `.trench-water`, upper-sky callout pill (`Magma Fills Volcano Pipe!`), unclipped sun & HUD badge, and `#subduction-melt-zone` sitting cleanly behind `#plate-left` / `#plate-right` with zero overlap over `"Thick Land Piece"` (inspected screenshot directly).
+  - Verified Himalayas, San Andreas, Iceland, age 4/6 toggle, World Map 250M Pangaea & 66M India wake trail, `🎬 Watch on Stage!`, `history.back()` and in-app Back button, all 5 Earth Labs (`#house`, `#volcano`, `#layers`, `#zone`, `#puzzle`, 4 stickers earned, zero inner speaker buttons on `.choice`), and Hub Sticker Book displaying `🌍 Earth Shaker! (4 / 5)` with no legacy row.
+  - Verified one-time `earthShakerStickers` -> `wonderLab.stickers['earth:*']` migration and removal in Node.
 - `C:/Python/Python312/python.exe tools/check.py` prints `All checks passed.`
 - Commits are local on `main` and have **not** been pushed to `origin/main` yet.
 
 ## Not verified yet
 
-- **Old Solar Zoom worker retirement upgrade test:** replacing a live old `solar-zoom-pwa-v3` worker in a real browser profile (same pattern as Claude Code's `dino-explorer/sw.js` test).
-- **Real audio listening in Edge (Natural voice, e.g. Clara `en-CA`):** listening to Solar Zoom quizzes and planet facts on real speakers.
+- **Real audio listening in Edge (Natural voice, e.g. Clara `en-CA`):** listening to Earth Shaker stage captions, `WL.storyTimer()` pacing, and geology pronunciations on real speakers.
+- **Old Solar Zoom worker retirement upgrade test:** replacing a live old `solar-zoom-pwa-v3` worker in a real browser profile.
 - **Real devices:** voices, install and offline (airplane mode) on the family phone or tablet (iPhone Safari especially).
 
 ## Next step
 
-1. **Owner:** give the go to push (Solar Zoom plus the narration fix, which also repairs the live Earth Shaker captions).
-2. **Antigravity:** backlog item 3, Earth Shaker onto the shared kit. Use `WL.storyTimer` for its story steps (replacing the inline `scheduleStage` added in `d3c74ed`), keep the Package B fixes, fix the two small notes in backlog 3, and retire its folder worker if it has one.
-3. **Claude Code:** review Earth Shaker when Antigravity hands off.
+1. **Claude Code:** review Earth Shaker (`8ba8709`) and verify geology facts and UX before anything goes live.
+2. **Owner:** after Claude Code signs off, give the go to push Solar Zoom, the narration fix, and Earth Shaker live to `origin/main`.
+3. **Owner + either tool:** Backlog item 4 (real-device test on the family phone/tablet).
 
 ## Session log
+
+- 15 Dec 2026, Antigravity: completed Backlog item 3 (`8ba8709`), bringing Earth Shaker onto the shared kit (`earth-shaker/data.js`, `WL.storyTimer()`, Package B subduction preserved on Japan and Andes, phone melt-pocket overlap fixed, `pushState` Back navigation, `earthShakerStickers` migrated, `WL.LEGACY = []`, `LEGACY = set()`), browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 
 - 15 Dec 2026, Claude Code: fixed the owner-reported caption and voice cut-off bug in all story stages (`d3c74ed`); reviewed Solar Zoom (approved) and corrected its facts (`677adff`); released the baton. (The baton was free and Antigravity made no changes during this session; the take-baton commit was skipped.)
 - 15 Dec 2026, Antigravity: completed Backlog item 2 (`128b1a5`), bringing Solar Zoom onto the shared kit with `solar-explorer/data.js`, zero Tailwind CDN, `pushState` Back navigation, retiring `solar-explorer/sw.js`, `WL.award` sticker migration + Hub Sticker Book grid, browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
