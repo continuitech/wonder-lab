@@ -4,7 +4,7 @@ window.EARTH_DATA = (function () {
   'use strict';
 
   const STICKERS = [
-    { id: 'house',   emoji: '🏗️', name: 'Quake Engineer',    desc4: 'Build a strong quake-proof house!',  desc6: 'Design an earthquake-safe building!' },
+    { id: 'house',   emoji: '🏗️', name: 'Quake Engineer',    desc4: 'Build a strong quake-ready house!',  desc6: 'Design an earthquake-safe building!' },
     { id: 'volcano', emoji: '🌋', name: 'Volcano Scientist', desc4: 'Mix runny and thick lava!',          desc6: 'Compare shield and stratovolcanoes!' },
     { id: 'layers',  emoji: '🌍', name: 'Earth Explorer',    desc4: 'Tap all 4 layers inside Earth!',     desc6: 'Explore crust, mantle and core!' },
     { id: 'zone',    emoji: '🔥', name: 'Quake Zone Pro',    desc4: 'Spot shaky edges and calm middles!', desc6: 'Sort plate edges and safe interiors!' },
@@ -47,7 +47,7 @@ window.EARTH_DATA = (function () {
         title: 'Himalayas: Continental Collision!',
         term: 'Convergent Collision',
         text: 'Two thick continental plates collide head-on! Because neither light land plate wants to sink, the rock folds skyward into mountain ranges.',
-        geo: 'India slammed into Eurasia around 50 million years ago! Mount Everest is 8,849 metres tall and still rises about 4 millimetres every year!'
+        geo: 'India slammed into Eurasia around 50 million years ago! Mount Everest is 8,849 metres tall and still rises a few millimetres every year!'
       }
     },
     san_andreas: {
@@ -69,7 +69,7 @@ window.EARTH_DATA = (function () {
         title: 'San Andreas: Transform Earthquake!',
         term: 'Transform Fault',
         text: 'The Pacific and North American plates grind sideways past each other. Friction locks the rough edges until pressure snaps, sending seismic waves!',
-        geo: 'The San Andreas Fault stretches about 1,200 kilometres across California! The two sides creep past each other roughly 3 to 5 centimetres a year.'
+        geo: 'The San Andreas Fault stretches about 1,200 kilometres across California! The two sides creep past each other about 2 to 3 centimetres a year, about as fast as fingernails grow.'
       }
     },
     japan: {
@@ -173,7 +173,7 @@ window.EARTH_DATA = (function () {
       4: {
         title: 'Africa Slowly Stretches Apart!',
         text: 'Right next to Zambia, East Africa is slowly pulling away! It makes giant valleys, huge deep lakes, and tall mountains like Kilimanjaro!',
-        geo: 'In millions of years, ocean water will rush into this giant crack and make a brand-new sea!'
+        geo: 'In millions of years, ocean water may rush into this giant crack and make a brand-new sea!'
       },
       6: {
         title: 'East African Rift: A Continent Splitting!',
@@ -194,7 +194,7 @@ window.EARTH_DATA = (function () {
       6: [
         '1. Convergent plates move toward each other over millions of years.',
         '2. Neither thick continental plate sinks, so rock layers buckle and fold upward!',
-        '3. Crustal thickening lifts Mount Everest to 8,849 metres, still growing 4 millimetres a year!'
+        '3. Crustal thickening lifts Mount Everest to 8,849 metres, still growing a few millimetres a year!'
       ]
     },
     earthquake: {
@@ -227,7 +227,7 @@ window.EARTH_DATA = (function () {
       4: [
         '1. PULL APART! Two giant plates slowly drift away from each other!',
         '2. OOZE UP! Hot glowing magma rises from deep below to fill the crack!',
-        '3. COOL DOWN! Cold ocean water turns the lava into brand-new dark rock!'
+        '3. COOL DOWN! The lava cools and hardens into brand-new dark rock!'
       ],
       6: [
         '1. Divergent plates pull apart along a spreading ridge, thinning the crust.',
@@ -242,11 +242,11 @@ window.EARTH_DATA = (function () {
       emoji: '🦕',
       4: {
         title: '250 Million Years Ago: Giant Pangaea!',
-        text: 'Long ago, EVERY continent snuggled together in ONE giant land puzzle! Early dinosaurs could walk from South America straight to Africa!',
-        geo: 'Look how South America\'s nose fits right into Africa\'s belly, and India snuggles way down south near Zambia and Antarctica!'
+        text: 'Long ago, EVERY continent snuggled together in ONE giant land puzzle! Early reptiles could walk from South America straight to Africa!',
+        geo: 'Look how South America\'s nose fits right into Africa\'s belly, and India snuggles way down south near Africa and Antarctica!'
       },
       6: {
-        title: 'Triassic Era: Supercontinent Pangaea!',
+        title: 'Triassic Period: Supercontinent Pangaea!',
         term: '250 MYA',
         text: 'Almost all of Earth\'s land formed one supercontinent called Pangaea, surrounded by the vast Panthalassa Ocean and the warm Tethys Sea.',
         geo: 'Scientists proved Pangaea existed by matching jigsaw coastlines and finding fossils of the same ancient animals in both South America and Africa!'
@@ -263,7 +263,7 @@ window.EARTH_DATA = (function () {
         title: 'Jurassic Breakup: Laurasia & Gondwana!',
         term: '150 MYA',
         text: 'Deep mantle rifting unzipped Pangaea into northern Laurasia and southern Gondwana, giving birth to the young North Atlantic Ocean.',
-        geo: 'Meanwhile, southern Gondwana still linked South America, Africa, India, Antarctica and Australia together!'
+        geo: 'Meanwhile, the southern lands of Gondwana were starting to crack apart too!'
       }
     },
     cretaceous: {
@@ -271,7 +271,7 @@ window.EARTH_DATA = (function () {
       4: {
         title: '66 Million Years Ago: India Races North!',
         text: 'South America and Africa split wide open! And look at India: it broke loose as a giant island and zooms north across the ocean!',
-        geo: 'Australia is just starting to wave goodbye to icy Antarctica and drift north!'
+        geo: 'Australia is just starting to wave goodbye to Antarctica and drift north!'
       },
       6: {
         title: 'Cretaceous Drift: India\'s Fast Sprint!',
@@ -283,15 +283,15 @@ window.EARTH_DATA = (function () {
     collision: {
       emoji: '💥',
       4: {
-        title: '32 Million Years Ago: India Crashes Into Asia!',
-        text: 'BAM! Giant island India slams into Asia! The crash crumples up the giant snowy Himalayas and Mount Everest!',
-        geo: 'Australia drifts north to its modern spot, and brand-new volcanic Iceland pops up in the Atlantic Ocean!'
+        title: '32 Million Years Ago: India Pushes Into Asia!',
+        text: 'BAM! India crashed into Asia about 50 million years ago, and it is still pushing! The crash crumples up the giant snowy Himalayas and Mount Everest!',
+        geo: 'Australia drifts north towards its modern spot. Later, volcanic Iceland will rise out of the Atlantic Ocean!'
       },
       6: {
         title: 'Cenozoic Collision: Birth of the Himalayas!',
         term: '32 MYA',
         text: 'India collided with Eurasia, closing the Tethys Sea and folding up the Himalayan mountain chain and Tibetan Plateau!',
-        geo: 'Watch Iceland emerge along the Mid-Atlantic Ridge around 20 million years ago as Earth reaches its modern map!'
+        geo: 'Later, Iceland emerges along the Mid-Atlantic Ridge (its oldest rocks are about 16 million years old) as Earth reaches its modern map!'
       }
     }
   };
@@ -497,7 +497,7 @@ window.EARTH_DATA = (function () {
     {
       name: '🦘 Central Australia',
       shaky: false,
-      fact4: 'Central Australia is right in the middle of a giant plate, far away from crashing plate edges! Super calm!',
+      fact4: 'Central Australia is right in the middle of a giant plate, far away from crashing plate edges, so big earthquakes are rare!',
       fact6: 'Australia sits in the interior of the Indo-Australian Plate, far from active subduction zones and mid-ocean ridges.'
     },
     {

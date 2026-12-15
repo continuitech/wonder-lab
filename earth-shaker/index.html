@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Earth Shaker! | Wonder Lab</title>
-  <meta name="description" content="Move giant tectonic plates, watch Pangaea drift 250 million years, build a quake-proof house, mix volcanoes, and explore inside Earth!">
+  <meta name="description" content="Move giant tectonic plates, watch Pangaea drift 250 million years, build a quake-ready house, mix volcanoes, and explore inside Earth!">
   <meta name="theme-color" content="#0ea5e9">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -848,7 +848,7 @@
       const tiles = [
         { view: 'stage',   color: '#0ea5e9', emoji: '🏔️', title: 'Tectonic Stage',    sub: age === 4 ? 'Push, slide, dive & pull plates!' : 'Test all 4 real plate boundaries!', say: 'Tectonic Stage! Push, slide, dive, and pull giant Earth plates!' },
         { view: 'map',     color: '#6366f1', emoji: '🗺️', title: 'World Map & Time',  sub: age === 4 ? 'Watch Pangaea drift 250M years!' : '250 million years of continental drift!', say: 'World Map and Time Machine! Watch Pangaea drift across 250 million years!' },
-        { view: 'house',   color: '#10b981', emoji: '🏗️', title: 'Quake-Proof House', sub: age === 4 ? 'Build a super strong house!' : 'Engineer an earthquake-safe house!', sticker: 'house', say: 'Quake-Proof House! Build a house that survives a big earthquake!' },
+        { view: 'house',   color: '#10b981', emoji: '🏗️', title: 'Quake-Ready House', sub: age === 4 ? 'Build a super strong house!' : 'Engineer an earthquake-safe house!', sticker: 'house', say: 'Quake-Ready House! Build a house that can stand up to shaking!' },
         { view: 'volcano', color: '#f97316', emoji: '🌋', title: 'Build-a-Volcano',   sub: age === 4 ? 'Mix lava and fizzy gas!' : 'Compare shield and stratovolcanoes!', sticker: 'volcano', say: 'Build a Volcano! Mix runny or thick lava and erupt!' },
         { view: 'layers',  color: '#eab308', emoji: '🌍', title: 'Inside Earth',      sub: age === 4 ? 'Tap crust, mantle and core!' : 'Explore all 4 layers to the core!', sticker: 'layers', say: 'Inside Earth! Tap the crust, mantle, outer core, and inner core!' },
         { view: 'zone',    color: '#ef4444', emoji: '🔥', title: 'Quake Zone Quiz',   sub: age === 4 ? 'Shaky edge or calm middle?' : 'Sort active edges vs calm plates!', sticker: 'zone', say: 'Quake Zone Quiz! Is it a shaky plate edge or a calm middle?' },
@@ -1454,7 +1454,7 @@
           $('#mountains-group').classList.add('stage-peaks');
           $('#mountain-snowcaps').style.opacity = '1';
           showForcePills({
-            centerText: age === 4 ? '🏔️ Snowy Peaks Still Growing!' : '🏔️ Mt. Everest Rises (+4 mm/yr)!',
+            centerText: age === 4 ? '🏔️ Snowy Peaks Still Growing!' : '🏔️ Mt. Everest Rises (a few mm a year)!',
             centerCls: 'pill-green'
           });
           spawnSnowflakes();
@@ -1708,7 +1708,7 @@
         if (m >= 135) return `${m} million years ago: Crack! North America pulls away from Africa and the baby Atlantic Ocean opens!`;
         if (m >= 85)  return `${m} million years ago: South America and Africa unzip apart! Look south, India breaks loose!`;
         if (m >= 45)  return `${m} million years ago: Zoom! Watch India race north across the ocean toward Asia!`;
-        return `${m} million years ago: Crash! India slams into Asia to push up Mount Everest!`;
+        return `${m} million years ago: India keeps pushing into Asia, pushing up Mount Everest!`;
       }
       if (m >= 200) return `${m} MYA (Triassic): Supercontinent Pangaea, with South America locked tightly into Africa!`;
       if (m >= 135) return `${m} MYA (Jurassic): Rifting splits Laurasia and Gondwana, opening the young North Atlantic!`;
@@ -1900,7 +1900,7 @@
             </div>
 
             <div class="pill-row" role="group" aria-label="Time Machine Eras">
-              <button type="button" class="pill-btn" data-mya="250" id="era-btn-250">🦕 250M Pangaea</button>
+              <button type="button" class="pill-btn" data-mya="250" id="era-btn-250">🦎 250M Pangaea</button>
               <button type="button" class="pill-btn" data-mya="150" id="era-btn-150">🦖 150M Atlantic</button>
               <button type="button" class="pill-btn" data-mya="66"  id="era-btn-66">🚀 66M India Races</button>
               <button type="button" class="pill-btn" data-mya="32"  id="era-btn-32">💥 32M Himalayas</button>
@@ -2173,11 +2173,15 @@
       const roofColor = houseState.roof === 'heavy' ? '#475569' : '#ef4444';
 
       app.innerHTML = `
-        ${subNavHtml('🏗️ Quake-Proof House', got ? '<span class="badge-chip">⭐ Quake Engineer!</span>' : '')}
+        ${subNavHtml('🏗️ Quake-Ready House', got ? '<span class="badge-chip">⭐ Quake Engineer!</span>' : '')}
         <section class="card panel">
           <p class="big-copy" id="house-prompt" data-say>${esc(age === 4
             ? 'Pick a strong base, strong walls, and a light roof, then shake the ground!'
             : 'Engineers design buildings that flex without tumbling! Choose a sturdy base, braced walls, and a light roof, then test an earthquake!')}</p>
+          <div class="sub-card" style="flex-direction:row;align-items:center;gap:12px;margin:10px 0;background:#fef9c3">
+            <span style="font-size:40px" aria-hidden="true">⬇️🛡️✊</span>
+            <p class="big-copy" id="house-dcho" data-say style="margin:0">If the ground shakes: DROP down, COVER under a strong table, and HOLD ON!</p>
+          </div>
 
           <div class="split-2">
             <!-- Live House Stage -->
@@ -2255,8 +2259,8 @@
             res.className = 'result-box win';
             delete res.dataset.wrapped;
             res.textContent = age === 4
-              ? 'Hooray! Your house stood tall through the earthquake! Strong base, bendy walls, and a light roof kept it safe!'
-              : 'Brilliant engineering! Your sturdy base absorbed the seismic waves, the braced walls stayed strong, and the light roof kept weight low!';
+              ? 'Hooray! Your strong house stayed up! Even in a strong house, we still DROP, COVER and HOLD ON when the ground shakes!'
+              : 'Brilliant engineering! A solid base and braced walls helped it ride out the shaking, and the light roof kept weight low. People inside still DROP, COVER and HOLD ON!';
             awardEarth('house');
           } else {
             res.className = 'result-box try';
@@ -2310,7 +2314,7 @@
                 <h3 style="font-size:21px;margin-bottom:8px" data-say>1. Magma Type</h3>
                 <div class="pill-row">
                   <button type="button" class="pill-btn ${!isThick ? 'active' : ''}" data-vmagma="runny">💧 Runny Lava (Hawaii)</button>
-                  <button type="button" class="pill-btn ${isThick ? 'active' : ''}" data-vmagma="thick">🍯 Thick Sticky Magma (Mt. Fuji)</button>
+                  <button type="button" class="pill-btn ${isThick ? 'active' : ''}" data-vmagma="thick">🍯 Thick Sticky Magma (Mt. St. Helens)</button>
                 </div>
               </div>
               <div>
@@ -2356,7 +2360,7 @@
         let msg = '';
         if (bigBoom) {
           msg = age === 4
-            ? 'KABOOM! Thick sticky magma trapped the fizzy gas until it blasted high into the sky like Mount Fuji!'
+            ? 'KABOOM! Thick sticky magma trapped the fizzy gas until it blasted high into the sky like Mount St. Helens!'
             : 'Explosive Stratovolcano eruption! Thick viscous magma trapped pressurized gas until it violently blasted ash and lava!';
         } else if (!isThick && !isFizzy) {
           msg = age === 4
