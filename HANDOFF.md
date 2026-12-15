@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 15 Dec 2026). Dino Roar migration reviewed and approved with two fixes; fact re-read done. Nothing pushed yet: waiting for the owner's go.
+**Baton:** Claude Code (since 15 Dec 2026: building Today's Mission, backlog 11).
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
