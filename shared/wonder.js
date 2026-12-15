@@ -522,6 +522,38 @@
   // Pick n random items, stable for the day (for "Wonder of the Day")
   function dayIndex(n) { const d = new Date(); const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 86400000); return (doy + d.getFullYear()) % n; }
 
+  // ---------------------------------------------------------------- story steps that wait for Sparky
+  // Resolves once the narrator has been quiet for about a third of a second
+  // (or after maxMs, so a stuck voice can never freeze a story).
+  function afterSpeech(maxMs) {
+    const limit = maxMs || 20000, t0 = Date.now();
+    return new Promise((resolve) => {
+      let quiet = 0;
+      const iv = setInterval(() => {
+        const busy = speaking || (synth && (synth.speaking || synth.pending));
+        quiet = busy ? 0 : quiet + 1;
+        if (quiet >= 3 || Date.now() - t0 > limit) { clearInterval(iv); resolve(); }
+      }, 120);
+    });
+  }
+  /* A story timeline whose steps never cut the narrator off. Each step still
+     waits at least its own gap (so animations have time), then also waits for
+     the previous caption to be read to the end.
+       const story = WL.storyTimer();
+       story.at(2100, () => step2());   // ms from the start, as with setTimeout
+       story.cancel();                  // on replay or when leaving the screen */
+  function storyTimer() {
+    let run = 0, chain = Promise.resolve(), last = 0;
+    return {
+      at(ms, fn) {
+        const r = run, gap = Math.max(0, ms - last);
+        last = ms;
+        chain = chain.then(() => wait(gap)).then(() => (r === run ? afterSpeech() : null)).then(() => { if (r === run) fn(); });
+      },
+      cancel() { run++; chain = Promise.resolve(); last = 0; }
+    };
+  }
+
   // ---------------------------------------------------------------- Today's Mission
   // One Home Lab experiment per day, kept in state.mission = { day, id, done }.
   // It stays the same all day (even after it is done), prefers experiments not
@@ -559,6 +591,6 @@
     rankedVoices, refreshVoices,
     confetti, overlay, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
     sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
-    todayKey, mission, todaysMissionId, completeMission
+    todayKey, mission, todaysMissionId, completeMission, afterSpeech, storyTimer
   };
 })();

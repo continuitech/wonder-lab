@@ -3293,7 +3293,8 @@
       activeHighlightEntries.forEach(entry => {
         try {
           if (entry.el && entry.el.dataset && entry.el.dataset.readToken === String(entry.token)) {
-            entry.el.innerHTML = entry.originalHTML;
+            // Only put the old text back if nobody has changed the text since it was read
+            if ((entry.el.textContent || '').trim() === entry.rawText) entry.el.innerHTML = entry.originalHTML;
             delete entry.el.dataset.readToken;
           }
         } catch (e) {}
@@ -3320,7 +3321,7 @@
 
       const token = ++highlightTokenSeq;
       el.dataset.readToken = String(token);
-      activeHighlightEntries.push({ el, originalHTML, token });
+      activeHighlightEntries.push({ el, originalHTML, token, rawText });
 
       const parts = rawText.split(/(\s+)/);
       const frag = document.createDocumentFragment();
@@ -3681,9 +3682,28 @@
     // =========================================================================
     // 8. ELABORATE MULTI-STAGE TECTONIC ANIMATIONS
     // =========================================================================
+    // Story steps wait for the narrator to finish each caption, so the voice is
+    // never cut off and the banner always matches what is being read.
+    let stageRun = 0, stageChain = Promise.resolve(), stageLast = 0;
+    function narrationDone(maxMs) {
+      const limit = maxMs || 20000, t0 = Date.now();
+      return new Promise((resolve) => {
+        let quiet = 0;
+        const iv = setInterval(() => {
+          const ss = window.speechSynthesis;
+          const busy = ss && (ss.speaking || ss.pending);
+          quiet = busy ? 0 : quiet + 1;
+          if (quiet >= 3 || Date.now() - t0 > limit) { clearInterval(iv); resolve(); }
+        }, 120);
+      });
+    }
     function scheduleStage(ms, fn) {
-      const id = setTimeout(fn, ms);
-      stageTimeouts.push(id);
+      const r = stageRun, gap = Math.max(0, ms - stageLast);
+      stageLast = ms;
+      stageChain = stageChain
+        .then(() => new Promise((res) => { const id = setTimeout(res, gap); stageTimeouts.push(id); }))
+        .then(() => (r === stageRun ? narrationDone() : null))
+        .then(() => { if (r === stageRun) fn(); });
     }
 
     function setStepBanner(stepIndex, totalSteps, type) {
@@ -3696,7 +3716,9 @@
       banner.classList.remove('hidden');
       document.getElementById('stage-step-count').textContent = `Step ${stepIndex} of ${totalSteps}`;
       document.getElementById('stage-step-dots').textContent = Array.from({ length: totalSteps }, (_, i) => (i < stepIndex ? '●' : '○')).join(' ');
-      document.getElementById('stage-step-text').textContent = captions[stepIndex - 1] || '';
+      const stepTextEl = document.getElementById('stage-step-text');
+      delete stepTextEl.dataset.readToken;
+      stepTextEl.textContent = captions[stepIndex - 1] || '';
       document.getElementById('stage-step-progress').style.width = `${Math.round((stepIndex / totalSteps) * 100)}%`;
       if (autoReadEnabled && soundEnabled) speakElementsAloud(['stage-step-text'], false);
     }
@@ -3731,6 +3753,7 @@
     function clearAnimations() {
       stageTimeouts.forEach(id => clearTimeout(id));
       stageTimeouts = [];
+      stageRun++; stageChain = Promise.resolve(); stageLast = 0;
 
       playground.classList.remove('shaking', 'straining', 'aftershock');
       plateLeft.classList.remove('snap-slip');

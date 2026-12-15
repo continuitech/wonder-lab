@@ -1497,7 +1497,9 @@
     const actorModernBirds = $('#actor-modern-birds');
     const iridiumAshStripe = $('#iridium-ash-stripe');
 
-    function scheduleStage(ms, fn) { stageTimeouts.push(setTimeout(fn, ms)); }
+    // Story steps wait for Sparky to finish each caption (WL.storyTimer)
+    const story = WL.storyTimer();
+    function scheduleStage(ms, fn) { story.at(ms, fn); }
     function setStageSky(cls) {
       playground.classList.remove('sky-triassic', 'sky-jurassic', 'sky-cretaceous', 'sky-impact-flash', 'sky-impact-winter', 'sky-birds');
       playground.classList.add(cls);
@@ -1537,7 +1539,7 @@
       asteroidDragTag.classList.remove('hidden');
     }
     function clearAnimations() {
-      stageTimeouts.forEach(clearTimeout); stageTimeouts = [];
+      stageTimeouts.forEach(clearTimeout); stageTimeouts = []; story.cancel();
       if (particleInterval) { clearInterval(particleInterval); particleInterval = null; }
       playground.classList.remove('shaking', 'stomping');
       centerProcessPill.className = 'hidden';
