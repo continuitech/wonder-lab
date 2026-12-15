@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 15 Dec 2026). New heroes and experiments committed (`3cd2f81`); not pushed yet. Antigravity is free to start Solar Zoom.
+**Baton:** Antigravity (since 15 Dec 2026, 02:34). Backlog item 2: bring Solar Zoom onto the shared kit.
 
 ## What changed in the latest session (Antigravity, 14 Dec 2026)
 
