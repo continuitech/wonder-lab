@@ -17,6 +17,8 @@ Most important first. One item per session where possible. Mark done items `[x]`
 - [ ] **12. Bigger map pins in Dino Roar's Time Machine.** On phones the fossil-site pins are 9 px; the site buttons below the map work, but a tap on the map should too. Give each pin an invisible 44 px tap circle. Small.
 - [ ] **13. Weekly note for grown-ups** in the grown-up corner: what each child did this week (experiments, heroes, stickers), with one suggested conversation starter. Kept on the device only.
 
+- [ ] **15. Solar Zoom polish.** Add a small "Pictures not to scale" note on the orrery and size cards; bigger tap areas on the orbiting planet dots on phones.
+
 ## Later
 
 - [ ] Ocean Deep explorer (coral reefs to the midnight zone).

@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Antigravity, 15 Dec 2026). Solar Zoom migration committed (`128b1a5`); **not pushed yet**. Ready for Claude Code to review before anything goes live.
+**Baton:** nobody (released by Claude Code, 15 Dec 2026). Solar Zoom reviewed and approved with fixes (`d3c74ed`, `677adff`); not pushed yet. Antigravity is free to start Earth Shaker (backlog 3).
 
 ## What changed in the latest session (Antigravity, 15 Dec 2026)
 
@@ -18,6 +18,14 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 - **`index.html`:** Updated Solar Zoom's world tile progress counter to read `WL.has('solar:...')` and added a dedicated `🪐 Solar Zoom! (X / 5)` grid inside the Hub Sticker Book.
 - **`sw.js`:** Added `./solar-explorer/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v8-2026-12-15`.
 - **`tools/check.py`:** Removed `solar-explorer/index.html` from `LEGACY` (only `earth-shaker/index.html` remains legacy).
+
+## Claude Code review of Solar Zoom, and the narration fix (15 Dec 2026)
+
+**Owner report (Earth Shaker, live):** the banner showed "Step 3 of 3" with Step 1's words, and the voice started and stopped without finishing. Two causes, both fixed in `d3c74ed`:
+- Earth Shaker's own voice engine saved each caption's HTML before reading it and put that back when reading ended or was interrupted, overwriting the newer caption. It now restores only if the text is unchanged, and `setStepBanner` drops the old read.
+- In all three story stages, steps advanced every 1.5 to 2 seconds, so each new caption cut the previous one off. New `WL.storyTimer()` and `WL.afterSpeech()` in `shared/wonder.js`: each step keeps its minimum animation time, then waits for the narrator to finish. Dino Roar and Solar Zoom use it; Earth Shaker has the same logic inline until it moves onto the kit. **Use `WL.storyTimer` for any future timed story** instead of raw `setTimeout` steps.
+
+**Solar Zoom migration `128b1a5`: approved.** Same look and voice as the rest, a clear picture menu, Back returns to the Solar menu, the old folder worker is retired, stickers migrate, no errors, fits 360 px. Fact check against NASA found real issues, fixed in `677adff`: "zero gravity" (astronauts float because they are falling around Earth), Venus presented as tonight's evening star (it is a morning star in December 2026), moon counts out of date (Jupiter more than 100, Saturn more than 250), Neptune's winds "faster than any airplane", the Moon's 29.5 days called an orbit (that is the phase cycle; the orbit is 27.3 days), a "ceramic" Mars heat shield, and Lusaka sky facts that ignored season and cloud. Minor, not fixed: orbiting planet dots are small on phones (big planet buttons below work); planet pictures are not to scale (a small "not to scale" note would help).
 
 ## Current state (15 Dec 2026)
 
@@ -38,12 +46,13 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Next step
 
-1. **Claude Code:** run `/start`, review and vet Antigravity's Solar Zoom migration (`128b1a5`: `solar-explorer/index.html`, `solar-explorer/data.js`, `solar-explorer/sw.js`, `shared/wonder.js`, `index.html`, `sw.js`, `tools/check.py`), test on narrow phone and tablet, and record your verdict here.
-2. **Owner:** after Claude Code's review, give explicit go to push `main` to `origin/main` (publishing Solar Zoom live).
-3. Next coding session: Backlog item **3** (Bring Earth Shaker onto the shared kit, Antigravity) or item **14** (More heroes and experiments, round 3, Claude Code).
+1. **Owner:** give the go to push (Solar Zoom plus the narration fix, which also repairs the live Earth Shaker captions).
+2. **Antigravity:** backlog item 3, Earth Shaker onto the shared kit. Use `WL.storyTimer` for its story steps (replacing the inline `scheduleStage` added in `d3c74ed`), keep the Package B fixes, fix the two small notes in backlog 3, and retire its folder worker if it has one.
+3. **Claude Code:** review Earth Shaker when Antigravity hands off.
 
 ## Session log
 
+- 15 Dec 2026, Claude Code: fixed the owner-reported caption and voice cut-off bug in all story stages (`d3c74ed`); reviewed Solar Zoom (approved) and corrected its facts (`677adff`); released the baton. (The baton was free and Antigravity made no changes during this session; the take-baton commit was skipped.)
 - 15 Dec 2026, Antigravity: completed Backlog item 2 (`128b1a5`), bringing Solar Zoom onto the shared kit with `solar-explorer/data.js`, zero Tailwind CDN, `pushState` Back navigation, retiring `solar-explorer/sw.js`, `WL.award` sticker migration + Hub Sticker Book grid, browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 - 15 Dec 2026, Claude Code: pushed Today's Mission (`39ef971`); added four heroes and seven experiments (`3cd2f81`), fact-checked; released the baton for Antigravity's Solar Zoom work.
 - 15 Dec 2026, Claude Code: pushed `9a8e69b` (Dino Roar, review fixes, fact corrections) after the owner's go; built Today's Mission; released the baton.
