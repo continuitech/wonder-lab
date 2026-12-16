@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One World, Many Lights! | Wonder Lab</title>
+  <meta name="description" content="Explore 7 world religions from a Bahai perspective: Progressive Revelation, shared Golden Rules, 9-door House of Worship, and Science plus Kindness.">
+  <meta name="theme-color" content="#d97706">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #fef3c7 0%, #ede9fe 56%, #fef9c3 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .stage-box { border-radius: 24px; border: 4px solid var(--line); background: radial-gradient(circle at 50% 16%, #312e81 0%, #1e1b4b 64%, #0f172a 100%); overflow: hidden; padding: 10px; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .faith-pin { cursor: pointer; outline: none; }
+    .faith-pin:focus-visible rect { stroke: #fde047; stroke-width: 3; }
+    @media (hover: hover) { .faith-pin:hover { filter: brightness(1.14); } }
+
+    /* Safari-safe animations nested inside static outer translate groups */
+    @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
+    .light-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.8s ease-in-out infinite; }
+    @keyframes sunGlow { 0%,100%{transform:scale(1);opacity:0.86} 50%{transform:scale(1.12);opacity:1} }
+    .sun-rad { transform-box: fill-box; transform-origin: center; animation: sunGlow 2.8s ease-in-out infinite; }
+    @keyframes starRot { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+    .star-spin { transform-box: fill-box; transform-origin: center; animation: starRot 24s linear infinite; }
+    @keyframes wingGlide { 0%,100%{transform:translateY(0) scaleY(1)} 50%{transform:translateY(-4px) scaleY(1.06)} }
+    .dove-glide { transform-box: fill-box; transform-origin: center; animation: wingGlide 2.2s ease-in-out infinite; }
+    @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices } = WL;
+    const { FAITHS, QUIZ } = window.FAITHS_DATA;
+    const app = $('#app');
+
+    WL.mountTopbar({ title: 'One World, Many Lights!', logo: '🕊️', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    let view = 'menu';
+    let faithId = 'bahai';
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let quizScore = 0;
+
+    function faithById(id) { return FAITHS.find((f) => f.id === id) || FAITHS[0]; }
+    function ageCopy(f) { return WL.age() === 6 ? f.age6 : f.age4; }
+
+    function navigate(nextView, nextFaith, fromHistory) {
+      WL.stop();
+      view = nextView;
+      if (nextFaith) faithId = nextFaith;
+      const hash = view === 'menu' ? '' : (view === 'chapter' ? '#chapter-' + faithId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, faithId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'tree' || h === 'temple' || h === 'windows' || h === 'quiz') view = h;
+      else if (h.startsWith('chapter-')) {
+        const id = h.slice(8);
+        if (FAITHS.some((f) => f.id === id)) { view = 'chapter'; faithId = id; }
+        else view = 'menu';
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => render());
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> Many Lights</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    // ------------------------------------------------------------ Menu
+    function renderMenu() {
+      const got = FAITHS.filter((f) => WL.has('faith:' + f.id)).length;
+      const greet = WL.age() === 6
+        ? 'Welcome! From a Baháʼí perspective, the world\'s great religions are chapters of one loving book. Explore the Tree of One Light, the 9-Door Temple, or play Unity Detective!'
+        : 'Welcome to One World, Many Lights! Like colourful flowers in one garden, all great faiths teach love and kindness. Pick a picture to explore!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn big sun" id="go-tree"><span class="emo">☀️</span> Tree of One Light</button>
+          <button class="btn big space" id="go-temple"><span class="emo">🏛️</span> 9-Door Temple</button>
+          <button class="btn big hero" id="go-quiz"><span class="emo">🕵️</span> Unity Detective</button>
+        </div>
+        <div class="sec-h"><span class="emo">🕊️</span><h2 data-say>Pick a chapter of light! (${got} / ${FAITHS.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${FAITHS.map((f) => {
+            const has = WL.has('faith:' + f.id);
+            return `<button class="tile" data-faith="${f.id}" style="--c:${f.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${f.id}" aria-label="Hear ${esc(f.name)}">🔊</span>
+              <div class="art"><span class="bob">${f.emoji}</span></div>
+              <div class="label"><h2>${esc(f.name)}</h2></div>
+              <div class="sub">${esc(f.festival)}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $('#go-tree').onclick = () => { sfx('pop'); navigate('tree'); };
+      $('#go-temple').onclick = () => { sfx('pop'); navigate('temple'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; navigate('quiz'); };
+      $$('[data-faith]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('sparkle'); navigate('chapter', b.dataset.faith); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const f = faithById(sp.dataset.hear); say(`${f.name}. ${ageCopy(f).title}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    // ------------------------------------------------------------ Tree of One Light
+    function renderTree() {
+      const f = faithById(faithId);
+      const c = ageCopy(f);
+      app.innerHTML = `
+        ${backHeader('☀️ One Sun, Many Lanterns')}
+        <section class="card panel">
+          <div class="stage-box">
+            <svg viewBox="0 0 720 302" style="width:100%;height:auto;display:block" role="img" aria-label="One Sun shining light on seven lanterns representing world religions on one tree">
+              <defs><linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#312e81"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+              <rect x="12" y="12" width="356" height="278" rx="18" fill="url(#gNight)" stroke="#fbbf24" stroke-width="2"/>
+              <g stroke="#fde047" stroke-width="2" opacity="0.22" pointer-events="none">
+                <line x1="190" y1="42" x2="77" y2="112"/><line x1="190" y1="42" x2="77" y2="176"/><line x1="190" y1="42" x2="77" y2="240"/>
+                <line x1="190" y1="42" x2="302" y2="112"/><line x1="190" y1="42" x2="302" y2="176"/><line x1="190" y1="42" x2="302" y2="240"/><line x1="190" y1="42" x2="190" y2="162"/>
+              </g>
+              <g transform="translate(190, 44)"><g class="sun-rad"><circle r="30" fill="#f59e0b" opacity="0.28"/><circle r="20" fill="#fde047" stroke="#fff" stroke-width="2"/></g><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="9.5" font-weight="700" fill="#451a03">1 LIGHT</text></g>
+              <path d="M180,288 Q182,230 184,185 L196,185 Q198,230 200,288 Z" fill="#78350f"/>
+              <ellipse cx="190" cy="170" rx="134" ry="86" fill="#065f46" opacity="0.32" pointer-events="none"/>
+              <g transform="translate(${f.haloX}, ${f.haloY})" pointer-events="none"><circle class="light-halo" r="36" fill="none" stroke="#fde047" stroke-width="4"/></g>
+              <g class="faith-pin" role="button" tabindex="0" data-pin="hinduism" aria-label="Hinduism"><rect x="20" y="94" width="114" height="36" rx="18" fill="#ea580c" stroke="#fed7aa" stroke-width="2"/><text x="77" y="117" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">🕉️ Hinduism</text></g>
+              <g class="faith-pin" role="button" tabindex="0" data-pin="judaism" aria-label="Judaism"><rect x="20" y="158" width="114" height="36" rx="18" fill="#2563eb" stroke="#bfdbfe" stroke-width="2"/><text x="77" y="181" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">✡️ Judaism</text></g>
+              <g class="faith-pin" role="button" tabindex="0" data-pin="buddhism" aria-label="Buddhism"><rect x="20" y="222" width="114" height="36" rx="18" fill="#d97706" stroke="#fef08a" stroke-width="2"/><text x="77" y="245" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">☸️ Buddhism</text></g>
+              <g class="faith-pin" role="button" tabindex="0" data-pin="christianity" aria-label="Christianity"><rect x="244" y="94" width="116" height="36" rx="18" fill="#7c3aed" stroke="#e9d5ff" stroke-width="2"/><text x="302" y="117" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">✝️ Christianity</text></g>
+              <g class="faith-pin" role="button" tabindex="0" data-pin="islam" aria-label="Islam"><rect x="244" y="158" width="116" height="36" rx="18" fill="#059669" stroke="#a7f3d0" stroke-width="2"/><text x="302" y="181" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">☪️ Islam</text></g>
+              <g class="faith-pin" role="button" tabindex="0" data-pin="sikhism" aria-label="Sikhism"><rect x="244" y="222" width="116" height="36" rx="18" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/><text x="302" y="245" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">🪯 Sikhism</text></g>
+              <g class="faith-pin" role="button" tabindex="0" data-pin="bahai" aria-label="Baháʼí Faith"><rect x="138" y="146" width="104" height="40" rx="20" fill="#b45309" stroke="#fde047" stroke-width="2.5"/><text x="190" y="171" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#fef9c3">🌟 Baháʼí</text></g>
+              <text x="190" y="280" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" font-weight="800" fill="#fde68a">"Fruits of one tree, leaves of one branch!"</text>
+
+              <g transform="translate(384, 16)" font-family="Fredoka,sans-serif">
+                <text x="160" y="18" text-anchor="middle" font-size="15" font-weight="700" fill="#fef08a">🕊️ SHARED VALUES BOARD</text>
+                <rect y="30" width="320" height="52" rx="14" fill="rgba(245,158,11,0.24)" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="14" y="50" font-size="11.5" fill="#fef08a">📖 UNFOLDING CHAPTER</text><text x="14" y="71" font-size="14" font-weight="700" fill="#fff">${esc(f.chapter)}</text>
+                <rect y="92" width="320" height="52" rx="14" fill="rgba(99,102,241,0.28)" stroke="#a5b4fc" stroke-width="1.5"/>
+                <text x="14" y="112" font-size="11.5" fill="#c7d2fe">🏛️ PLACE OF WORSHIP</text><text x="14" y="133" font-size="14" font-weight="700" fill="#fff">${esc(f.worship)}</text>
+                <rect y="154" width="320" height="52" rx="14" fill="rgba(16,185,129,0.24)" stroke="#6ee7b7" stroke-width="1.5"/>
+                <text x="14" y="174" font-size="11.5" fill="#a7f3d0">🎉 JOYFUL FESTIVAL</text><text x="14" y="195" font-size="14" font-weight="700" fill="#fff">${esc(f.festival)}</text>
+                <rect y="216" width="320" height="56" rx="14" fill="rgba(236,72,153,0.22)" stroke="#f9a8d4" stroke-width="1.5"/>
+                <text x="14" y="236" font-size="11.5" fill="#fbcfe8">💛 SHARED GOLDEN RULE</text><text x="14" y="257" font-size="11.5" font-weight="700" fill="#fff">"${esc(f.golden)}"</text>
+              </g>
+            </svg>
+          </div>
+          <div class="pill-row">
+            ${FAITHS.map((item) => `<button class="btn ${item.id === faithId ? 'sun' : 'white'}" data-fbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
+          </div>
+          <p class="big-copy" id="tree-copy" data-say>${esc(c.text)}</p>
+          <div class="stage-actions">
+            <button class="btn big lab" id="open-ch"><span class="emo">${f.emoji}</span> Open ${esc(f.name)}!</button>
+            <button class="btn white" id="hear-tree"><span class="emo">🔊</span> Hear it</button>
+          </div>
+        </section>`;
+      bindBack();
+      const pick = (id) => { sfx('sparkle'); faithId = id; renderTree(); };
+      $$('[data-pin]').forEach((g) => {
+        g.onclick = () => pick(g.dataset.pin);
+        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.pin); } };
+      });
+      $$('[data-fbtn]').forEach((b) => { b.onclick = () => pick(b.dataset.fbtn); });
+      $('#open-ch').onclick = () => { sfx('whoosh'); navigate('chapter', faithId); };
+      $('#hear-tree').onclick = () => say($('#tree-copy'));
+      WL.autoSay($('#tree-copy'));
+    }
+
+    // ------------------------------------------------------------ 9-Door Bahai House of Worship Lab
+    function renderTemple() {
+      const f = faithById('bahai');
+      const c = ageCopy(f);
+      app.innerHTML = `
+        ${backHeader('🏛️ 9-Door House of Worship')}
+        <section class="card panel">
+          <div class="stage-box">
+            <svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
+              <g transform="translate(182, 134)">
+                <circle r="96" fill="#064e3b" opacity="0.45" stroke="#34d399" stroke-width="2" stroke-dasharray="6 4"/>
+                <text y="-106" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fef08a">🏛️ 9-DOOR HOUSE OF WORSHIP</text>
+                <g id="t-paths" stroke="#fde047" stroke-width="5" stroke-linecap="round" opacity="0.45" style="transition:opacity .5s ease">
+                  <line x1="0" y1="-58" x2="0" y2="-88"/><line x1="37" y1="-44" x2="56" y2="-67"/><line x1="57" y1="-10" x2="86" y2="-15"/>
+                  <line x1="50" y1="29" x2="76" y2="44"/><line x1="20" y1="54" x2="30" y2="82"/><line x1="-20" y1="54" x2="-30" y2="82"/>
+                  <line x1="-50" y1="29" x2="-76" y2="44"/><line x1="-57" y1="-10" x2="-86" y2="-15"/><line x1="-37" y1="-44" x2="-56" y2="-67"/>
+                </g>
+                <g class="star-spin">
+                  <polygon points="0,-62 9.2,-25.4 39.9,-47.5 23.4,-13.5 61.1,-10.8 26.6,4.7 53.7,31 17.4,20.7 21.2,58.3 0,27 -21.2,58.3 -17.4,20.7 -53.7,31 -26.6,4.7 -61.1,-10.8 -23.4,-13.5 -39.9,-47.5 -9.2,-25.4" fill="#fef9c3" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>
+                </g>
+                <circle r="24" fill="#fde047" stroke="#fff" stroke-width="3"/>
+                <text y="6" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#78350f">9 Doors</text>
+                <text y="110" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" font-weight="800" fill="#6ee7b7">Like Delhi's Lotus Temple and Uganda's Kampala Temple!</text>
+              </g>
+              <g transform="translate(504, 132)">
+                <rect x="-152" y="-94" width="304" height="188" rx="22" fill="#172554" stroke="#fbbf24" stroke-width="2.5"/>
+                <text y="-68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#fef08a">🕊️ TWO WINGS OF ONE BIRD!</text>
+                <text id="t-cap" y="-46" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="#bae6fd">A bird needs BOTH wings to soar high!</text>
+                <g transform="translate(0, 14)"><g class="dove-glide">
+                  <path d="M-14,0 C-56,-46 -124,-34 -128,4 C-112,24 -56,22 -14,10 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
+                  <text x="-72" y="2" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#082f49">🔬 Science</text>
+                  <path d="M14,0 C56,-46 124,-34 128,4 C112,24 56,22 14,10 Z" fill="#fbbf24" stroke="#fef9c3" stroke-width="2.5"/>
+                  <text x="72" y="2" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#451a03">💛 Kindness</text>
+                  <ellipse cy="4" rx="18" ry="22" fill="#fff" stroke="#e2e8f0" stroke-width="2"/><circle cy="-22" r="11" fill="#fff"/><polygon points="0,-38 -4,-31 4,-31" fill="#f59e0b"/>
+                </g></g>
+                <text y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fef08a">"The earth is but one country,</text>
+                <text y="80" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fef08a">and mankind its citizens." Baháʼu'lláh</text>
+              </g>
+            </svg>
+          </div>
+          <div class="stage-actions">
+            <button class="btn sun" id="t-doors"><span class="emo">🚪</span> Open All 9 Doors!</button>
+            <button class="btn" id="t-wings"><span class="emo">🕊️</span> Science + Kindness!</button>
+            <button class="btn pink" id="t-roses"><span class="emo">🌹</span> Celebrate Ridván!</button>
+          </div>
+          <p class="big-copy" id="t-copy" data-say>${esc(c.text)}</p>
+          <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="t-fact" data-say>${esc(c.fact)}</p></div>
+          <div class="stage-actions">
+            <button class="btn sun" id="t-earn"><span class="emo">⭐</span> ${WL.has('faith:bahai') ? 'Sticker Earned!' : 'Collect Unity Star!'}</button>
+            <a class="btn lab" href="../home-lab/index.html#rainbow-glass"><span class="emo">🧪</span> Make One Light Into Many Colours!</a>
+          </div>
+        </section>`;
+      bindBack();
+      $('#t-doors').onclick = () => { sfx('fanfare'); $('#t-paths').setAttribute('opacity', '1'); $('#t-cap').textContent = '🚪 All 9 doors open wide to welcome every friend!'; WL.confetti(['🌟','🕊️','✨','💛']); say('All nine doors open wide! People of every religion are welcome inside.'); };
+      $('#t-wings').onclick = () => { sfx('ding'); $('#t-cap').textContent = '🕊️ Science and kindness fly together in harmony!'; say('Science and kindness are like two wings of one bird. Both wings help humanity fly!'); };
+      $('#t-roses').onclick = () => { sfx('sparkle'); $('#t-cap').textContent = '🌹 Happy Naw-Rúz and Festival of Ridván!'; WL.confetti(['🌹','🌷','🌸','✨']); say('Happy Naw-Rúz and Festival of Ridván! Time to celebrate spring and friendship!'); };
+      $('#t-earn').onclick = () => { WL.award('faith:bahai', f.sticker); renderTemple(); };
+      WL.autoSay($('#t-copy'));
+    }
+
+    // ------------------------------------------------------------ Faith Chapter View (One Light Windows + Progressive Book)
+    function renderChapter() {
+      const f = faithById(faithId);
+      const c = ageCopy(f);
+      app.innerHTML = `
+        ${backHeader(`${f.emoji} ${f.name}`)}
+        <section class="card panel">
+          <div class="stage-box">
+            <svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
+              <g transform="translate(340, 42)"><g class="sun-rad"><circle r="28" fill="#fde047" opacity="0.35"/><circle r="19" fill="#fef08a" stroke="#fff" stroke-width="2"/></g><text y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="9" font-weight="700" fill="#78350f">1 SUN</text></g>
+              <g stroke="#fef08a" stroke-width="2.5" opacity="0.45">
+                <line x1="340" y1="62" x2="72" y2="108"/><line x1="340" y1="62" x2="161" y2="108"/><line x1="340" y1="62" x2="250" y2="108"/>
+                <line x1="340" y1="62" x2="340" y2="108"/><line x1="340" y1="62" x2="430" y2="108"/><line x1="340" y1="62" x2="519" y2="108"/><line x1="340" y1="62" x2="608" y2="108"/>
+              </g>
+              ${[
+                ['hinduism',72,'#ea580c','🕉️','Hinduism'],
+                ['judaism',161,'#2563eb','✡️','Judaism'],
+                ['buddhism',250,'#d97706','☸️','Buddhism'],
+                ['christianity',340,'#7c3aed','✝️','Christianity'],
+                ['islam',430,'#059669','☪️','Islam'],
+                ['sikhism',519,'#0284c7','🪯','Sikhism'],
+                ['bahai',608,'#b45309','🌟','Baháʼí']
+              ].map(([id, x, col, emo, lbl]) => `
+                <g class="faith-pin" role="button" tabindex="0" data-win="${id}" transform="translate(${x}, 148)" aria-label="${lbl}">
+                  <path d="M-32,38 L-32,-14 A32,32 0 0,1 32,-14 L32,38 Z" fill="${col}" stroke="${id === faithId ? '#fde047' : '#ffffff'}" stroke-width="${id === faithId ? 4 : 2}"/>
+                  <text y="-2" text-anchor="middle" font-size="22">${emo}</text>
+                  <text y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#fff">${lbl}</text>
+                </g>`).join('')}
+              <g transform="translate(340, 222)">
+                <rect x="-312" y="-18" width="624" height="36" rx="18" fill="rgba(15,23,42,0.92)" stroke="#fde047" stroke-width="1.8"/>
+                <text id="win-bar" y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fef08a">💛 ${esc(f.name)} Golden Rule: "${esc(f.golden)}"</text>
+              </g>
+            </svg>
+          </div>
+          <div class="stage-actions">
+            <button class="btn sun" id="w-shine"><span class="emo">☀️</span> Shine One Light!</button>
+            <button class="btn space" id="w-temple"><span class="emo">🏛️</span> Visit 9-Door Temple</button>
+          </div>
+          <h3 class="display" style="font-size:26px" id="ch-title" data-say>${esc(c.title)}</h3>
+          <p class="big-copy" id="ch-copy" data-say>${esc(c.text)}</p>
+          <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="ch-fact" data-say>${esc(c.fact)}</p></div>
+          <div class="stage-actions">
+            <button class="btn sun" id="ch-earn"><span class="emo">⭐</span> ${WL.has('faith:' + f.id) ? 'Sticker Earned!' : 'Collect Sticker!'}</button>
+            <button class="btn white" id="ch-read"><span class="emo">🔊</span> Read All</button>
+            <a class="btn lab" href="../home-lab/index.html#${f.home.id}"><span class="emo">🧪</span> ${esc(f.home.label)}</a>
+          </div>
+        </section>`;
+      bindBack();
+      $$('[data-win]').forEach((g) => {
+        const pick = () => { sfx('sparkle'); navigate('chapter', g.dataset.win); };
+        g.onclick = pick;
+        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+      });
+      $('#w-shine').onclick = () => { sfx('fanfare'); $('#win-bar').textContent = '☀️ One Golden Sun shines through every colourful stained-glass window!'; WL.confetti(['☀️','✨','🕊️','💛']); say('One golden Sun shines through every colourful window! Every faith teaches love, honesty, and the Golden Rule.'); };
+      $('#w-temple').onclick = () => { sfx('pop'); navigate('temple'); };
+      $('#ch-read').onclick = () => say([$('#ch-title'), $('#ch-copy'), $('#ch-fact')]);
+      $('#ch-earn').onclick = () => { WL.award('faith:' + f.id, f.sticker); renderChapter(); };
+      WL.autoSay([$('#ch-title'), $('#ch-copy')]);
+    }
+
+    // ------------------------------------------------------------ Unity Detective Quiz
+    function renderQuiz() {
+      if (quizIdx >= QUIZ.length) {
+        app.innerHTML = `
+          ${backHeader('🕵️ Unity Detective')}
+          <section class="card panel" style="text-align:center;align-items:center">
+            <div style="font-size:84px">🏆</div>
+            <h3 class="display" style="font-size:32px" id="q-done" data-say>Peacemaker Champion! You solved ${quizScore} of ${QUIZ.length} Unity mysteries!</h3>
+            <div class="stage-actions">
+              <button class="btn big lab" id="q-again"><span class="emo">🔁</span> Play Again</button>
+              <button class="btn big white" id="q-home"><span class="emo">🕊️</span> Explore Faiths</button>
+            </div>
+          </section>`;
+        bindBack();
+        $('#q-again').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; renderQuiz(); };
+        $('#q-home').onclick = () => { sfx('tap'); navigate('menu'); };
+        WL.autoSay($('#q-done'));
+        return;
+      }
+      const q = QUIZ[quizIdx];
+      const qText = WL.age() === 6 ? q.q6 : q.q4;
+      app.innerHTML = `
+        ${backHeader(`🕵️ Unity Detective (${quizIdx + 1} of ${QUIZ.length})`)}
+        <section class="card panel">
+          <div class="q-row">
+            <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
+            <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+          </div>
+          <div class="choices" id="q-choices">
+            ${q.choices.map((cid) => {
+              const f = faithById(cid);
+              return `<button class="choice" data-pick="${f.id}"><span class="emo">${f.emoji}</span><span class="lbl">${esc(f.name)}</span></button>`;
+            }).join('')}
+          </div>
+          <div id="q-res"></div>
+        </section>`;
+      bindBack();
+      const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
+      $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      $$('#q-choices .choice').forEach((btn) => {
+        btn.onclick = () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const right = btn.dataset.pick === q.target;
+          const ans = faithById(q.target);
+          $$('#q-choices .choice').forEach((b) => { b.disabled = true; if (b.dataset.pick === q.target) b.classList.add('right'); });
+          btn.classList.add('picked');
+          if (right) { quizScore++; WL.award('faith:' + ans.id, ans.sticker); }
+          else sfx('boing');
+          const msg = right
+            ? `Wonderful! That is ${ans.name}!`
+            : `Surprise! Scientists and explorers love surprises. The answer is ${ans.name}!`;
+          $('#q-res').innerHTML = `
+            <div class="result-box ${right ? 'win' : 'try'}" id="q-msg" data-say>${esc(msg)}</div>
+            <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">➡️</span> Next Mystery!</button></div>`;
+          $('#q-next').onclick = () => { sfx('pop'); quizIdx++; quizAnswered = false; renderQuiz(); };
+          if (!right) say($('#q-msg'));
+        };
+      });
+      if (WL.state.settings.autoRead) readAll();
+    }
+
+    function render() {
+      if (view === 'tree') renderTree();
+      else if (view === 'temple') renderTemple();
+      else if (view === 'chapter') renderChapter();
+      else if (view === 'quiz') renderQuiz();
+      else renderMenu();
+    }
+
+    syncFromHash();
+    render();
+  })();
+  </script>
+</body>
+</html>

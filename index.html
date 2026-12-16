@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Wonder Lab! Science for Little Explorers</title>
-  <meta name="description" content="Science play for ages 4 and 6: home experiments, famous discoveries, dinosaurs, space and planet Earth. Every word read aloud.">
+  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
   <meta name="theme-color" content="#0284c7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -107,12 +107,57 @@
       { id: 'puzzle', emoji: '🧩', name: 'Pangaea Detective' }
     ];
 
+    const BODY_STICKERS = [
+      { id: 'heart', emoji: '❤️', name: 'Heart Hero' },
+      { id: 'lungs', emoji: '🫁', name: 'Breath Master' },
+      { id: 'brain', emoji: '🧠', name: 'Brain Spark' },
+      { id: 'senses', emoji: '👁️', name: 'Super Senses' },
+      { id: 'immune', emoji: '🛡️', name: 'Germ Fighter' },
+      { id: 'teeth', emoji: '🦷', name: 'Sparkle Smile' },
+      { id: 'stomach', emoji: '🍎', name: 'Tummy Power' },
+      { id: 'bones', emoji: '🦴', name: 'Muscle Flexer' }
+    ];
+
+    const OCEAN_STICKERS = [
+      { id: 'sunlight', emoji: '🐠', name: 'Coral Reef Diver' },
+      { id: 'twilight', emoji: '🦑', name: 'Sonar Navigator' },
+      { id: 'midnight', emoji: '🔦', name: 'Glow Explorer' },
+      { id: 'abyss', emoji: '🌋', name: 'Vent Scientist' },
+      { id: 'trench', emoji: '🕳️', name: 'Trench Champion' }
+    ];
+
+    const WEATHER_STICKERS = [
+      { id: 'watercycle', emoji: '💧', name: 'Water Cycle Wizard' },
+      { id: 'thunder', emoji: '⛈️', name: 'Storm Tracker' },
+      { id: 'rainbow', emoji: '🌈', name: 'Rainbow Maker' },
+      { id: 'wind', emoji: '💨', name: 'Wind Captain' },
+      { id: 'snow', emoji: '❄️', name: 'Snowflake Scientist' }
+    ];
+
+    const FAITH_STICKERS = [
+      { id: 'bahai', emoji: '🌟', name: 'Unity Star' },
+      { id: 'hinduism', emoji: '🕉️', name: 'Diwali Light' },
+      { id: 'judaism', emoji: '✡️', name: 'Shabbat Peace' },
+      { id: 'buddhism', emoji: '☸️', name: 'Lotus Peace' },
+      { id: 'christianity', emoji: '✝️', name: 'Golden Rule Dove' },
+      { id: 'islam', emoji: '☪️', name: 'Crescent Peace' },
+      { id: 'sikhism', emoji: '🪯', name: 'Langar Friend' }
+    ];
+
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
     const WORLDS = [
-      { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e', ribbon: 'NEW',
+      { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e',
         prog: () => `🧪 ${X.filter((x) => WL.has('lab:' + x.id)).length} / ${X.length} done` },
-      { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6', ribbon: 'NEW',
+      { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6',
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
+      { id: 'body', title: 'Body Heroes!', say: 'Body Heroes! Peek inside your heart, lungs, brain, eyes, teeth and muscles!', emoji: '🫀', deco: ['🫁', '🦷'], url: './body-explorer/index.html', color: '#e11d48', ribbon: 'NEW',
+        prog: () => `⭐ ${BODY_STICKERS.filter((s) => WL.has('body:' + s.id)).length} / ${BODY_STICKERS.length} stickers` },
+      { id: 'ocean', title: 'Ocean Deep!', say: 'Ocean Deep! Dive a yellow submarine from coral reefs to the Mariana Trench!', emoji: '🐙', deco: ['🐋', '🔦'], url: './ocean-explorer/index.html', color: '#0284c7', ribbon: 'NEW',
+        prog: () => `⭐ ${OCEAN_STICKERS.filter((s) => WL.has('ocean:' + s.id)).length} / ${OCEAN_STICKERS.length} stickers` },
+      { id: 'weather', title: 'Weather Makers!', say: 'Weather Makers! Make rainclouds, lightning, rainbows, wind and snowflakes!', emoji: '🌈', deco: ['⛈️', '❄️'], url: './weather-explorer/index.html', color: '#f59e0b', ribbon: 'NEW',
+        prog: () => `⭐ ${WEATHER_STICKERS.filter((s) => WL.has('weather:' + s.id)).length} / ${WEATHER_STICKERS.length} stickers` },
+      { id: 'faiths', title: 'Many Lights!', say: 'One World, Many Lights! Explore world religions and the Baháʼí Faith!', emoji: '🕊️', deco: ['🌟', '☀️'], url: './faiths-explorer/index.html', color: '#7c3aed', ribbon: 'NEW',
+        prog: () => `⭐ ${FAITH_STICKERS.filter((s) => WL.has('faith:' + s.id)).length} / ${FAITH_STICKERS.length} stickers` },
       { id: 'dino', title: 'Dino Roar!', say: 'Dino Roar! Hatch, feed and dig up dinosaurs!', emoji: '🦖', deco: ['🥚', '☄️'], url: './dino-explorer/index.html', color: '#f97316',
         prog: () => `⭐ ${DINO_STICKERS.filter((s) => WL.has('dino:' + s.id)).length} / ${DINO_STICKERS.length} stickers` },
       { id: 'solar', title: 'Solar Zoom!', say: 'Solar Zoom! Fly a rocket to the planets!', emoji: '🪐', deco: ['🚀', '🌙'], url: './solar-explorer/index.html', color: '#6366f1',
@@ -360,6 +405,10 @@
       const dinoGot = DINO_STICKERS.filter((s) => WL.has('dino:' + s.id)).length;
       const solarGot = SOLAR_STICKERS.filter((s) => WL.has('solar:' + s.id)).length;
       const earthGot = EARTH_STICKERS.filter((s) => WL.has('earth:' + s.id)).length;
+      const bodyGot = BODY_STICKERS.filter((s) => WL.has('body:' + s.id)).length;
+      const oceanGot = OCEAN_STICKERS.filter((s) => WL.has('ocean:' + s.id)).length;
+      const weatherGot = WEATHER_STICKERS.filter((s) => WL.has('weather:' + s.id)).length;
+      const faithGot = FAITH_STICKERS.filter((s) => WL.has('faith:' + s.id)).length;
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
@@ -367,6 +416,14 @@
         <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
         <h3>🦸 Science Heroes (${heroGot} / ${H.length})</h3>
         <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
+        <h3>🫀 Body Heroes! (${bodyGot} / ${BODY_STICKERS.length})</h3>
+        <div class="sticker-grid">${BODY_STICKERS.map((s) => { const got = WL.has('body:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🐙 Ocean Deep! (${oceanGot} / ${OCEAN_STICKERS.length})</h3>
+        <div class="sticker-grid">${OCEAN_STICKERS.map((s) => { const got = WL.has('ocean:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🌈 Weather Makers! (${weatherGot} / ${WEATHER_STICKERS.length})</h3>
+        <div class="sticker-grid">${WEATHER_STICKERS.map((s) => { const got = WL.has('weather:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🕊️ One World, Many Lights! (${faithGot} / ${FAITH_STICKERS.length})</h3>
+        <div class="sticker-grid">${FAITH_STICKERS.map((s) => { const got = WL.has('faith:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🦖 Dino Roar! (${dinoGot} / ${DINO_STICKERS.length})</h3>
         <div class="sticker-grid">${DINO_STICKERS.map((s) => { const got = WL.has('dino:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🪐 Solar Zoom! (${solarGot} / ${SOLAR_STICKERS.length})</h3>
@@ -420,7 +477,7 @@
         <div id="g-install">${isIOS ? '<p style="margin:0">On iPhone or iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>' : '<p style="margin:0">In Chrome or Edge, use the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>'}</div>
 
         <h3>🔮 Coming next (ideas)</h3>
-        <p style="margin:0">Ocean Deep (coral reefs to the midnight zone), Body Heroes (heart, lungs, bones and brain), Weather Makers (clouds, rainbows, lightning and wind).</p>
+        <p style="margin:0">Scientist Journal (draw or snap your experiments), self-hosted offline fonts, Plant Magic, and Sound and Music Lab.</p>
 
         <h3>♻️ Start again</h3>
         <button class="btn white" id="g-reset" style="font-size:16px;min-height:44px">Clear all stickers on this device</button>

@@ -20,12 +20,13 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Later
 
-- [ ] Ocean Deep explorer (coral reefs to the midnight zone).
-- [ ] Body Heroes explorer (heart, lungs, bones, brain).
-- [ ] Weather Makers explorer (clouds, rainbows, lightning, wind).
+- [ ] Plant Magic explorer (seeds, roots, bees and rainforests).
+- [ ] Sound and Music Lab (vibrations, pitch and waves).
 - [ ] Record-your-own-voice option for a parent to narrate a story.
 
 ## Done
+
+- [x] **New worlds on the shared kit: Body Heroes, Ocean Deep, Weather Makers, and One World, Many Lights (World Religions from a Baháʼí perspective)** (`body-explorer/`, `ocean-explorer/`, `weather-explorer/`, `faiths-explorer/`, each with `index.html` + `data.js`, zero Tailwind CDN, `WL.storyTimer()`, `WL.sayChoices()`, `WL.award()`, `pushState` Back navigation, Home Lab links, Canadian English, zero em/en dashes, Hub tiles + Sticker Book grids, pronunciation helpers in `shared/wonder.js`, and `sw.js` `wonder-lab-v10-2026-12-16`) (16 Dec 2026, Antigravity)
 
 - [x] **3. Bring Earth Shaker onto the shared kit** (`earth-shaker/index.html` + `earth-shaker/data.js`, zero Tailwind CDN, `WL.storyTimer()` pacing on all multi-stage animations, Package B level-ocean subduction preserved on Japan and Andes, phone melt-pocket overlap fixed by layering beneath overriding plate, `pushState` Back navigation, one focused screen per activity, `earthShakerStickers` migrated and `WL.LEGACY` emptied, Hub Sticker Book grid, `LEGACY = set()` in `tools/check.py`; no folder `earth-shaker/sw.js` existed to retire) (15 Dec 2026, Antigravity, `8ba8709`)
 - [x] **2. Bring Solar Zoom onto the shared kit** (`solar-explorer/index.html` + `solar-explorer/data.js`, zero Tailwind CDN, `pushState` Back navigation, retiring `solar-explorer/sw.js`, one focused screen per activity, `WL.mountTopbar`/`WL.say`/`WL.sayChoices`/`WL.award`, one-time `solarZoomStickers` migration, Hub Sticker Book grid, removed from `LEGACY` in `tools/check.py`) (15 Dec 2026, Antigravity, `128b1a5`)

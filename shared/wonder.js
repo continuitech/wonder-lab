@@ -29,7 +29,7 @@
       const r = parseFloat(localStorage.getItem('wonderLabSpeechRate') || '');
       if (!(s.settings && s.settings.rate) && r >= 0.6 && r <= 1.3) out.settings.rate = r;
       // One-time migration of legacy explorer stickers into shared Wonder Lab stickers
-      [['dinoRoarStickers', 'dino:'], ['solarZoomStickers', 'solar:'], ['earthShakerStickers', 'earth:']].forEach(([oldKey, prefix]) => {
+      [['dinoRoarStickers', 'dino:'], ['solarZoomStickers', 'solar:'], ['earthShakerStickers', 'earth:'], ['bodyHeroesStickers', 'body:'], ['oceanDeepStickers', 'ocean:'], ['weatherMakersStickers', 'weather:'], ['worldFaithsStickers', 'faith:']].forEach(([oldKey, prefix]) => {
         const oldMap = JSON.parse(localStorage.getItem(oldKey) || 'null');
         if (oldMap && typeof oldMap === 'object') {
           let migrated = false;
@@ -205,6 +205,27 @@
       .replace(/\bK-Pg\b/g, 'K P G')
       .replace(/\bMYA\b/g, 'million years ago')
       .replace(/\bBC\b/g, 'B.C.')
+      .replace(/Bahá[ʼ'’]?u[ʼ'’]?lláh/gi, 'Bah-hah-oo-lah')
+      .replace(/Bahá[ʼ'’]?ís/gi, 'Bah-highs')
+      .replace(/Bahá[ʼ'’]?í/gi, 'Bah-high')
+      .replace(/\bBáb\b/g, 'Bahb')
+      .replace(/Naw-Rúz/gi, 'No-rooz')
+      .replace(/Ridván/gi, 'Riz-vahn')
+      .replace(/Diwali/gi, 'Dee-wah-lee')
+      .replace(/Shabbat/gi, 'Shah-baht')
+      .replace(/Salám/gi, 'Sah-lahm')
+      .replace(/Zakat/gi, 'Zah-kaht')
+      .replace(/Gurdwara/gi, 'Gurd-wah-rah')
+      .replace(/Langar/gi, 'Lun-gar')
+      .replace(/Ahimsa/gi, 'Ah-him-sah')
+      .replace(/Dharma/gi, 'Dar-mah')
+      .replace(/Qur[ʼ'’]an/gi, 'Koo-rahn')
+      .replace(/Tikkun Olam/gi, 'Tee-koon Oh-lahm')
+      .replace(/\bO2\b/g, 'oxygen')
+      .replace(/\bCO2\b/g, 'carbon dioxide')
+      .replace(/\bBPM\b/g, 'beats per minute')
+      .replace(/km\/h/gi, 'kilometres an hour')
+      .replace(/km\/s/gi, 'kilometres a second')
       .replace(/&/g, 'and')
       .trim();
   }

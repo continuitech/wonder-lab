@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ocean Deep! | Wonder Lab</title>
+  <meta name="description" content="Dive a yellow submarine through 5 real ocean zones from sunny coral reefs and whales to glowing anglerfish, hydrothermal vents, and the Mariana Trench.">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #cffafe 0%, #bae6fd 52%, #dbeafe 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .step-banner { background: #0f172a; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-dots { color: #fde047; font-size: 20px; letter-spacing: 4px; font-weight: 800; }
+    .step-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #bae6fd; margin: 0; line-height: 1.3; }
+    .step-bar { width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .step-bar-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #facc15, #4ade80); border-radius: 999px; transition: width .6s ease; }
+    .stage-box { border-radius: 24px; border: 4px solid var(--line); background: #020617; overflow: hidden; padding: 10px; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .zone-row { cursor: pointer; outline: none; }
+    .zone-row:focus-visible rect { stroke: #fde047; stroke-width: 3; }
+    @media (hover: hover) { .zone-row:hover { filter: brightness(1.15); } }
+
+    /* Safari-safe animations nested inside static outer translate groups */
+    #sub-pos { transition: transform 0.7s cubic-bezier(.34,1.3,.64,1); }
+    @keyframes subBob { 0%,100%{transform:translateY(0) rotate(-1.5deg)} 50%{transform:translateY(-4px) rotate(1.5deg)} }
+    .sub-bob { transform-box: fill-box; transform-origin: center; animation: subBob 2.4s ease-in-out infinite; }
+    @keyframes swimDrift { 0%,100%{transform:translate(0,0)} 50%{transform:translate(10px,-4px)} }
+    .swim-drift { transform-box: fill-box; transform-origin: center; animation: swimDrift 3.2s ease-in-out infinite; }
+    @keyframes sonarPing { 0%{transform:scale(0.35);opacity:0.95} 100%{transform:scale(2.5);opacity:0} }
+    .sonar-ring { transform-box: fill-box; transform-origin: center; opacity: 0; }
+    .sonar-ring.active { animation: sonarPing 1.4s ease-out infinite; }
+    @keyframes bioPulse { 0%,100%{opacity:0.55;transform:scale(0.92)} 50%{opacity:1;transform:scale(1.15)} }
+    .bio-glow { transform-box: fill-box; transform-origin: center; animation: bioPulse 1.8s ease-in-out infinite; }
+    @keyframes ventSmoke { 0%{transform:translateY(0) scale(0.75);opacity:0.9} 100%{transform:translateY(-72px) scale(1.7);opacity:0} }
+    .vent-puff { transform-box: fill-box; transform-origin: center; animation: ventSmoke 2.1s ease-out infinite; }
+    #foam-cup { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.85s cubic-bezier(.34,1.4,.64,1); }
+    @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices } = WL;
+    const { ZONES, QUIZ } = window.OCEAN_DATA;
+    const app = $('#app');
+    const story = WL.storyTimer();
+
+    WL.mountTopbar({ title: 'Ocean Deep!', logo: '🐙', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    let view = 'menu';
+    let zoneId = 'sunlight';
+    let quizIdx = 0;
+    let quizAnswered = false;
+    let quizScore = 0;
+    let spotlightOn = false;
+
+    function zoneById(id) { return ZONES.find((z) => z.id === id) || ZONES[0]; }
+    function ageCopy(z) { return WL.age() === 6 ? z.age6 : z.age4; }
+
+    function navigate(nextView, nextZone, fromHistory) {
+      story.cancel();
+      WL.stop();
+      view = nextView;
+      if (nextZone) zoneId = nextZone;
+      const hash = view === 'menu' ? '' : (view === 'lab' ? '#lab-' + zoneId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, zoneId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'dive' || h === 'quiz') view = h;
+      else if (h.startsWith('lab-')) {
+        const id = h.slice(4);
+        if (ZONES.some((z) => z.id === id)) { view = 'lab'; zoneId = id; }
+        else view = 'menu';
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { story.cancel(); render(); });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> Ocean Deep</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    // ------------------------------------------------------------ Menu
+    function renderMenu() {
+      const got = ZONES.filter((z) => WL.has('ocean:' + z.id)).length;
+      const greet = WL.age() === 6
+        ? 'Climb aboard the yellow submarine! Dive through 5 ocean zones from sunny coral reefs down to the Mariana Trench, or play Ocean Detective!'
+        : 'Splash! Climb into our yellow submarine! Tap a zone to meet whales, giant squids, glowing fish and ocean volcanoes!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn big sun" id="go-dive"><span class="emo">🤿</span> Submarine Depth Dive</button>
+          <button class="btn big space" id="go-quiz"><span class="emo">🕵️</span> Ocean Detective</button>
+        </div>
+        <div class="sec-h"><span class="emo">🌊</span><h2 data-say>Pick an ocean zone! (${got} / ${ZONES.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${ZONES.map((z) => {
+            const has = WL.has('ocean:' + z.id);
+            return `<button class="tile" data-zone="${z.id}" style="--c:${z.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${z.id}" aria-label="Hear ${esc(z.name)}">🔊</span>
+              <div class="art"><span class="bob">${z.emoji}</span></div>
+              <div class="label"><h2>${esc(z.name)}</h2></div>
+              <div class="sub">${esc(z.depthLabel)}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $('#go-dive').onclick = () => { sfx('pop'); navigate('dive'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; navigate('quiz'); };
+      $$('[data-zone]').forEach((b) => {
+        b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('splash'); navigate('lab', b.dataset.zone); };
+      });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const z = zoneById(sp.dataset.hear); say(`${z.name}. ${z.depthLabel}. ${ageCopy(z).title}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    // ------------------------------------------------------------ Depth Dive Dashboard
+    function renderDive() {
+      const z = zoneById(zoneId);
+      const c = ageCopy(z);
+      app.innerHTML = `
+        ${backHeader('🤿 Submarine Depth Dive')}
+        <section class="card panel">
+          <div class="stage-box">
+            <svg viewBox="0 0 720 300" style="width:100%;height:auto;display:block" role="img" aria-label="5 Ocean Zones Submarine Dive Chart">
+              <defs><linearGradient id="seaCol" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="24%" stop-color="#0284c7"/><stop offset="50%" stop-color="#1e3a8a"/><stop offset="76%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs>
+              <rect x="12" y="12" width="352" height="276" rx="18" fill="url(#seaCol)" stroke="#38bdf8" stroke-width="2"/>
+              ${ZONES.map((item, i) => `
+                <g class="zone-row" role="button" tabindex="0" data-zrow="${item.id}" aria-label="Dive to ${esc(item.name)}">
+                  <rect x="14" y="${item.frameY}" width="348" height="${item.frameH}" rx="${i === 0 || i === 4 ? 14 : 0}" fill="rgba(15,23,42,${i * 0.12})" stroke="${item.id === zoneId ? '#fde047' : 'transparent'}" stroke-width="3"/>
+                  <text x="114" y="${item.frameY + 23}" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#ffffff">${i + 1}. ${esc(item.name)}</text>
+                  <text x="114" y="${item.frameY + 40}" font-family="Nunito,sans-serif" font-size="10.2" font-weight="800" fill="#bae6fd">${esc(item.depthLabel)}</text>
+                  <text x="342" y="${item.frameY + 34}" text-anchor="middle" font-size="20">${item.emoji}</text>
+                </g>`).join('')}
+              <line x1="66" y1="26" x2="66" y2="274" stroke="rgba(254,240,138,0.35)" stroke-width="2.5" stroke-dasharray="5 5" pointer-events="none"/>
+              <g id="sub-pos" transform="translate(66, ${z.subY})" pointer-events="none"><g class="sub-bob">
+                <polygon points="28,-4 76,-20 76,20 28,4" fill="#fef08a" opacity="0.45"/>
+                <rect x="-8" y="-17" width="16" height="8" rx="3" fill="#f59e0b"/>
+                <rect x="-28" y="-12" width="56" height="24" rx="12" fill="#facc15" stroke="#fef9c3" stroke-width="2"/>
+                <circle cx="-10" cy="0" r="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>
+                <circle cx="8" cy="0" r="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>
+              </g></g>
+
+              <g transform="translate(382, 16)" font-family="Fredoka,sans-serif">
+                <text x="160" y="18" text-anchor="middle" font-size="15" font-weight="700" fill="#fef08a">🚤 SUBMARINE GAUGES</text>
+                <rect y="30" width="320" height="52" rx="14" fill="rgba(2,132,199,0.28)" stroke="#38bdf8" stroke-width="1.5"/>
+                <text x="14" y="50" font-size="11.5" fill="#7dd3fc">📏 DEPTH</text>
+                <text x="14" y="71" font-size="15" font-weight="700" fill="#fff">${esc(z.depthShort)}</text>
+
+                <rect y="92" width="320" height="52" rx="14" fill="rgba(234,179,8,0.2)" stroke="#facc15" stroke-width="1.5"/>
+                <text x="14" y="112" font-size="11.5" fill="#fef08a">☀️ SUNLIGHT</text>
+                <text x="14" y="133" font-size="15" font-weight="700" fill="#fff">${esc(z.light)}</text>
+
+                <rect y="154" width="320" height="52" rx="14" fill="rgba(6,182,212,0.22)" stroke="#22d3ee" stroke-width="1.5"/>
+                <text x="14" y="174" font-size="11.5" fill="#a5f3fc">🌡️ WATER TEMPERATURE</text>
+                <text x="14" y="195" font-size="15" font-weight="700" fill="#fff">${esc(z.temp)}</text>
+
+                <rect y="216" width="320" height="52" rx="14" fill="rgba(124,58,237,0.24)" stroke="#c084fc" stroke-width="1.5"/>
+                <text x="14" y="236" font-size="11.5" fill="#e9d5ff">🛡️ WATER PRESSURE</text>
+                <text x="14" y="257" font-size="15" font-weight="700" fill="#fff">${esc(z.pressure)}</text>
+              </g>
+            </svg>
+          </div>
+          <div class="pill-row">
+            ${ZONES.map((item) => `<button class="btn ${item.id === zoneId ? 'sun' : 'white'}" data-zbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
+          </div>
+          <p class="big-copy" id="dive-copy" data-say>${esc(c.text)}</p>
+          <div class="stage-actions">
+            <button class="btn big lab" id="open-zlab"><span class="emo">${z.emoji}</span> Explore ${esc(z.name)}!</button>
+            <button class="btn white" id="hear-dive"><span class="emo">🔊</span> Hear it</button>
+          </div>
+        </section>`;
+      bindBack();
+      const pickZone = (id) => { sfx('splash'); zoneId = id; renderDive(); };
+      $$('[data-zrow]').forEach((g) => {
+        g.onclick = () => pickZone(g.dataset.zrow);
+        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickZone(g.dataset.zrow); } };
+      });
+      $$('[data-zbtn]').forEach((b) => { b.onclick = () => pickZone(b.dataset.zbtn); });
+      $('#open-zlab').onclick = () => { sfx('whoosh'); navigate('lab', zoneId); };
+      $('#hear-dive').onclick = () => say($('#dive-copy'));
+      WL.autoSay($('#dive-copy'));
+    }
+
+    // ------------------------------------------------------------ Zone Cutaway Labs
+    function zoneSvg(id) {
+      if (id === 'sunlight') {
+        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
+          <defs><linearGradient id="sunW" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="60%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0c4a6e"/></linearGradient></defs>
+          <rect x="8" y="8" width="664" height="234" rx="22" fill="url(#sunW)"/>
+          <polygon points="80,8 175,8 125,210 35,210" fill="#fef08a" opacity="0.22"/><polygon points="260,8 360,8 310,210 215,210" fill="#fef08a" opacity="0.18"/>
+          <path d="M8,205 Q175,186 340,204 Q510,218 672,196 L672,242 L8,242 Z" fill="#fde68a"/>
+          <path d="M74,212 L74,174 M74,192 L58,176 M74,186 L92,172" stroke="#fb7185" stroke-width="9" stroke-linecap="round"/>
+          <path d="M148,214 L148,180 M148,196 L132,184 M148,192 L166,180" stroke="#a855f7" stroke-width="8" stroke-linecap="round"/>
+          <g transform="translate(260, 92)"><g class="swim-drift">
+            <path d="M-86,6 C-76,-28 24,-34 78,-6 C94,2 108,-14 118,-20 C114,-4 106,8 118,22 C102,16 90,6 76,12 C28,32 -66,30 -86,6 Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/>
+            <circle cx="-54" cy="-2" r="4.5" fill="#0f172a"/><text x="6" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#e0f2fe">🐋 Blue Whale (Breathes Air!)</text>
+          </g></g>
+          <g transform="translate(568, 92)">
+            <circle r="64" fill="#082f49" stroke="#4ade80" stroke-width="3"/>
+            <text y="-38" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10.5" font-weight="700" fill="#fef08a">🔍 PHYTOPLANKTON</text>
+            <circle cx="-20" cy="-6" r="11" fill="#4ade80"/><circle cx="14" cy="-12" r="13" fill="#22c55e"/><circle cx="0" cy="16" r="10" fill="#86efac"/>
+            <text id="o2-lbl" y="42" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#6ee7b7">Makes &gt;50% of O2!</text>
+          </g>
+          <g transform="translate(250, 226)"><rect x="-210" y="-13" width="420" height="24" rx="12" fill="rgba(15,23,42,0.9)" stroke="#38bdf8" stroke-width="1.5"/><text id="sun-badge" y="3" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fef08a">☀️ Bright Sunshine Powers Coral Reefs and Ocean Plants!</text></g>
+        </svg>`;
+      }
+      if (id === 'twilight') {
+        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
+          <defs><linearGradient id="twG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#172554"/></linearGradient></defs>
+          <rect x="8" y="8" width="664" height="234" rx="22" fill="url(#twG)"/>
+          <g transform="translate(132, 134)"><g class="sub-bob">
+            <rect x="-12" y="-32" width="24" height="16" rx="5" fill="#f59e0b"/><rect x="-48" y="-20" width="96" height="40" rx="20" fill="#facc15" stroke="#fef9c3" stroke-width="2.5"/>
+            <circle cx="-14" cy="0" r="9" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/><circle cx="16" cy="0" r="9" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/>
+            <text y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fef08a">Yellow Sub (Sonar!)</text>
+          </g></g>
+          <g transform="translate(222, 134)">
+            <circle id="sr-1" class="sonar-ring" r="34" fill="none" stroke="#67e8f9" stroke-width="4"/>
+            <circle id="sr-2" class="sonar-ring" r="34" fill="none" stroke="#a5f3fc" stroke-width="3" style="animation-delay:.45s"/>
+            <circle id="sr-3" class="sonar-ring" r="34" fill="none" stroke="#fde047" stroke-width="2.5" style="animation-delay:.9s"/>
+          </g>
+          <g id="mig-g" style="transition:transform .9s ease">
+            <g transform="translate(500, 144)"><g class="swim-drift">
+              <path d="M26,-26 L74,0 L26,26 C-8,26 -30,12 -30,0 C-30,-12 -8,-26 26,-26 Z" fill="#e11d48" stroke="#fda4af" stroke-width="2.5"/>
+              <circle cx="-8" cy="-4" r="9" fill="#fef08a" stroke="#0f172a" stroke-width="2"/><circle cx="-10" cy="-4" r="4" fill="#0f172a"/>
+              <path d="M-28,-8 Q-60,-20 -86,-6 M-28,0 Q-66,2 -96,10 M-28,8 Q-58,22 -84,22" fill="none" stroke="#fb7185" stroke-width="4.5" stroke-linecap="round"/>
+              <text x="4" y="46" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fecdd3">🦑 Giant Squid (Huge Eyes!)</text>
+            </g></g>
+          </g>
+          <g transform="translate(340, 26)"><rect x="-235" y="-14" width="470" height="26" rx="13" fill="rgba(15,23,42,0.9)" stroke="#38bdf8" stroke-width="1.5"/><text id="tw-badge" y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fef08a">🌆 Dim Blue Twilight! Animals Grow Huge Eyes and Use Sound!</text></g>
+        </svg>`;
+      }
+      if (id === 'midnight') {
+        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
+          <rect x="8" y="8" width="664" height="234" rx="22" fill="#020617" stroke="#312e81" stroke-width="2"/>
+          <polygon id="sub-beam" points="16,134 520,34 520,234" fill="#fef08a" opacity="0.05" style="transition:opacity .45s ease"/>
+          <g transform="translate(268, 140)"><g class="swim-drift">
+            <path d="M22,-34 Q68,-74 96,-28" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+            <g transform="translate(98, -22)"><g class="bio-glow"><circle r="24" fill="#22d3ee" opacity="0.35"/><circle r="11" fill="#a5f3fc" stroke="#fff" stroke-width="2"/></g></g>
+            <ellipse rx="54" ry="38" fill="#334155" stroke="#64748b" stroke-width="2.5"/><polygon points="-50,0 -84,-24 -84,24" fill="#475569"/>
+            <circle cx="26" cy="-10" r="7" fill="#fef08a"/><circle cx="28" cy="-10" r="3" fill="#0f172a"/>
+            <text x="6" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#67e8f9">🔦 Anglerfish + Glowing Lure!</text>
+          </g></g>
+          <g transform="translate(534, 132)"><g class="bio-glow"><ellipse rx="42" ry="48" fill="#ec4899" opacity="0.22"/></g><ellipse rx="28" ry="36" fill="rgba(56,189,248,0.28)" stroke="#67e8f9" stroke-width="2.5"/><text y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#f9a8d4">✨ Glowing Comb Jelly</text></g>
+          <g transform="translate(340, 26)"><rect x="-240" y="-14" width="480" height="26" rx="13" fill="rgba(15,23,42,0.92)" stroke="#22d3ee" stroke-width="1.5"/><text id="mid-badge" y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#67e8f9">🌑 Pitch Black! Deep Creatures Make Their Own Light!</text></g>
+        </svg>`;
+      }
+      if (id === 'abyss') {
+        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
+          <rect x="8" y="8" width="664" height="234" rx="22" fill="#090d1a" stroke="#f97316" stroke-width="2"/>
+          <path d="M8,196 L672,196 L672,242 L8,242 Z" fill="#1e293b"/>
+          <polygon points="160,214 188,118 228,118 258,214" fill="#475569" stroke="#64748b" stroke-width="2.5"/><ellipse cx="208" cy="118" rx="20" ry="6" fill="#f97316"/>
+          <g transform="translate(208, 108)"><circle class="vent-puff" cx="-8" r="14" fill="#64748b"/><circle class="vent-puff" cx="10" cy="-6" r="16" fill="#94a3b8" style="animation-delay:.65s"/><circle class="vent-puff" cy="-12" r="12" fill="#fb923c" style="animation-delay:1.25s"/></g>
+          <g transform="translate(112, 198)"><rect x="-18" y="-52" width="12" height="52" rx="5" fill="#f8fafc"/><ellipse cx="-12" cy="-54" rx="9" ry="12" fill="#ef4444"/><rect x="4" y="-66" width="13" height="66" rx="5" fill="#f8fafc"/><ellipse cx="10.5" cy="-68" rx="10" ry="13" fill="#dc2626"/><text x="4" y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fca5a5">Giant Tube Worms</text></g>
+          <g transform="translate(504, 134)">
+            <rect x="-142" y="-88" width="284" height="176" rx="20" fill="#172554" stroke="#a78bfa" stroke-width="2.5"/>
+            <text y="-62" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fef08a">🥤 DEEP-SEA PRESSURE LAB</text>
+            <text id="cup-lbl" y="-42" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" font-weight="800" fill="#c4b5fd">Surface Cup: Full Size (1 atm)</text>
+            <g transform="translate(0, 44)"><g id="foam-cup"><polygon points="-28,-58 28,-58 20,0 -20,0" fill="#fff" stroke="#94a3b8" stroke-width="2.5"/><ellipse cy="-58" rx="28" ry="6" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><text y="-24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#0284c7">FOAM</text></g></g>
+            <text y="72" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#bae6fd">Scientists tie cups to subs to see pressure!</text>
+          </g>
+          <g transform="translate(216, 26)"><rect x="-188" y="-14" width="376" height="26" rx="13" fill="rgba(15,23,42,0.92)" stroke="#fb923c" stroke-width="1.5"/><text id="abyss-badge" y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fed7aa">🌋 Hot Earth Chimneys Feed Life Without Sunlight!</text></g>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
+        <rect x="8" y="8" width="664" height="234" rx="22" fill="#020617" stroke="#c084fc" stroke-width="2"/>
+        <rect x="10" y="10" width="660" height="26" rx="12" fill="#0284c7" opacity="0.55"/><text x="115" y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#e0f2fe">🌊 Ocean Surface (0 m)</text>
+        <path d="M10,82 L146,82 L244,232 L384,232 L482,82 L670,82 L670,240 L10,240 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="2.5"/>
+        <polygon points="244,230 314,68 384,230" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><polygon points="314,68 293,114 310,104 320,115 335,114" fill="#f8fafc"/>
+        <line x1="314" y1="36" x2="314" y2="66" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3"/>
+        <text x="394" y="56" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fde047">Still 2+ km of ocean ABOVE Everest!</text>
+        <text x="314" y="176" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fff">Mount Everest</text>
+        <text x="314" y="191" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#e2e8f0">(8,849 m tall)</text>
+        <text x="314" y="226" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#c084fc">Challenger Deep: about 10,935 m!</text>
+        <g transform="translate(566, 154)"><rect x="-82" y="-54" width="164" height="122" rx="18" fill="#0f172a" stroke="#c084fc" stroke-width="2"/><text y="-32" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#e9d5ff">🐟 DEEP SNAILFISH</text><g transform="translate(0,10)"><g class="swim-drift"><path d="M-38,2 C-24,-18 14,-18 32,0 C42,4 50,-4 54,-8 C52,4 46,10 32,12 C10,18 -26,16 -38,2 Z" fill="rgba(244,114,182,0.55)" stroke="#fbcfe8" stroke-width="2"/><circle cx="-22" cy="-2" r="3.5" fill="#0f172a"/></g></g><text y="42" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9.5" font-weight="800" fill="#f9a8d4">Swims past 8,000 metres</text><text y="55" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9.5" font-weight="800" fill="#f9a8d4">with soft flexible body!</text></g>
+        <g transform="translate(106, 152)"><rect x="-82" y="-44" width="164" height="94" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><text y="-22" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fef08a">🛡️ TITANIUM SUB</text><text y="-2" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#bae6fd">Thick round metal</text><text y="13" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#bae6fd">sphere keeps</text><text y="28" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#bae6fd">explorers safe!</text></g>
+      </svg>`;
+    }
+
+    function zoneButtons(id) {
+      if (id === 'sunlight') return `<button class="btn lab" id="za-1"><span class="emo">🌿</span> Make Oxygen Bubbles!</button><button class="btn" id="za-2"><span class="emo">🐋</span> Whale Song!</button>`;
+      if (id === 'twilight') return `<button class="btn" id="za-1"><span class="emo">📡</span> Ping Sonar!</button><button class="btn space" id="za-2"><span class="emo">🌙</span> Night Migration!</button>`;
+      if (id === 'midnight') return `<button class="btn" id="za-1"><span class="emo">✨</span> Glow in Pitch Black!</button><button class="btn sun" id="za-2"><span class="emo">🔦</span> Toggle Headlights!</button>`;
+      if (id === 'abyss') return `<button class="btn dino" id="za-1"><span class="emo">🥤</span> Squish Cup (500 atm)!</button><button class="btn" id="za-2"><span class="emo">⬆️</span> Surface Size (1 atm)</button>`;
+      return `<button class="btn hero" id="za-1"><span class="emo">⛰️</span> Compare Mount Everest!</button><button class="btn pink" id="za-2"><span class="emo">🐟</span> Spot Deep Snailfish!</button>`;
+    }
+
+    function setStep(idx, z) {
+      const steps = ageCopy(z).steps;
+      const n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+
+    function runZoneStory(id) {
+      story.cancel();
+      const z = zoneById(id);
+      setStep(0, z);
+      story.at(1600, () => {
+        setStep(1, z);
+        if (id === 'twilight') ['sr-1','sr-2','sr-3'].forEach((k) => { const el = $('#'+k); if (el) el.classList.add('active'); });
+      });
+      story.at(3200, () => {
+        setStep(2, z);
+        if (id === 'twilight') { const m = $('#mig-g'); if (m) m.style.transform = 'translateY(-22px)'; }
+        if (id === 'abyss') { const fc = $('#foam-cup'); if (fc) fc.style.transform = 'scale(0.42)'; const cl = $('#cup-lbl'); if (cl) cl.textContent = 'At 5,000 m: SQUISHED TINY (500 atm)!'; }
+      });
+    }
+
+    function renderLab() {
+      const z = zoneById(zoneId);
+      const c = ageCopy(z);
+      app.innerHTML = `
+        ${backHeader(`${z.emoji} ${z.name}`)}
+        <section class="card panel">
+          <div class="step-banner">
+            <div class="step-top">
+              <div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div>
+              <button class="btn sun" id="btn-replay" style="min-height:48px;font-size:17px"><span class="emo">🔁</span> Watch Again</button>
+            </div>
+            <p class="step-text" id="step-text" data-say>${esc(c.steps[0])}</p>
+            <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
+          </div>
+
+          <div class="stage-box">${zoneSvg(z.id)}</div>
+          <div class="stage-actions">${zoneButtons(z.id)}</div>
+
+          <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+          <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+          <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+          <div class="stage-actions">
+            <button class="btn sun" id="btn-earn"><span class="emo">⭐</span> ${WL.has('ocean:' + z.id) ? 'Sticker Earned!' : 'Collect Sticker!'}</button>
+            <button class="btn white" id="btn-read"><span class="emo">🔊</span> Read All</button>
+            <a class="btn lab" href="../home-lab/index.html#${z.home.id}"><span class="emo">🧪</span> ${esc(z.home.label)}</a>
+          </div>
+        </section>`;
+      bindBack();
+      $('#btn-replay').onclick = () => { sfx('tap'); runZoneStory(z.id); };
+      $('#btn-read').onclick = () => say([$('#lab-title'), $('#lab-copy'), $('#lab-fact')]);
+      $('#btn-earn').onclick = () => { WL.award('ocean:' + z.id, z.sticker); renderLab(); };
+
+      const b1 = $('#za-1'), b2 = $('#za-2');
+      if (z.id === 'sunlight') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#o2-lbl').textContent = '🫧 Puffing Fresh O2!'; $('#sun-badge').textContent = '🌿 Tiny Phytoplankton Make Over Half of Earth\'s Oxygen!'; say('Whoosh! Tiny phytoplankton puff out fresh oxygen bubbles.'); };
+        b2.onclick = () => { story.cancel(); sfx('boing'); $('#sun-badge').textContent = '🐋 Blue Whales Sing Across Miles of Sunny Ocean!'; say('Listen to the giant blue whale! Whales breathe air just like you.'); };
+      } else if (z.id === 'twilight') {
+        b1.onclick = () => { story.cancel(); sfx('ding'); ['sr-1','sr-2','sr-3'].forEach((k) => $('#'+k).classList.add('active')); $('#tw-badge').textContent = '📡 Ping! Sonar Echoes Found the Giant Squid!'; say('Ping! Sonar sound waves bounced right off a giant squid!'); };
+        b2.onclick = () => { story.cancel(); sfx('splash'); $('#mig-g').style.transform = 'translateY(-26px)'; $('#tw-badge').textContent = '🌙 Up They Swim! Billions Rise at Night to Feed!'; say('Nighttime migration! Millions of twilight creatures swim up towards the surface to eat.'); };
+      } else if (z.id === 'midnight') {
+        b1.onclick = () => { story.cancel(); spotlightOn = false; $('#sub-beam').setAttribute('opacity', '0.04'); sfx('sparkle'); $('#mid-badge').textContent = '✨ Living Bioluminescent Glow Shines in Pitch Black!'; say('Wow! Anglerfish and comb jellies make their own cold glowing light in pitch darkness.'); };
+        b2.onclick = () => { story.cancel(); spotlightOn = !spotlightOn; $('#sub-beam').setAttribute('opacity', spotlightOn ? '0.32' : '0.04'); sfx('tap'); $('#mid-badge').textContent = spotlightOn ? '🔦 Sub Headlights ON in the Freezing Midnight Deep!' : '🌑 Sub Headlights OFF! Watch Glowing Creatures Shine!'; say(spotlightOn ? 'Headlights on!' : 'Headlights off! Look at the glowing fish!'); };
+      } else if (z.id === 'abyss') {
+        b1.onclick = () => { story.cancel(); sfx('boom'); $('#foam-cup').style.transform = 'scale(0.42)'; $('#cup-lbl').textContent = 'At 5,000 m: SQUISHED TINY (500 atm)!'; $('#abyss-badge').textContent = '🥤 Squish! Crushing Deep Pressure Shrunk the Foam Cup!'; say('Squish! Crushing deep-sea pressure squeezed the foam cup tiny!'); };
+        b2.onclick = () => { story.cancel(); sfx('pop'); $('#foam-cup').style.transform = 'scale(1)'; $('#cup-lbl').textContent = 'Surface Cup: Full Size (1 atm)'; say('Back to full size at the ocean surface!'); };
+      } else {
+        b1.onclick = () => { story.cancel(); sfx('ding'); say('Mount Everest is 8,849 metres tall, yet Challenger Deep is more than 2 kilometres deeper still!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); say('Mariana snailfish swim more than 8,000 metres deep with soft, flexible bodies!'); };
+      }
+      runZoneStory(z.id);
+    }
+
+    // ------------------------------------------------------------ Ocean Detective Quiz
+    function renderQuiz() {
+      if (quizIdx >= QUIZ.length) {
+        app.innerHTML = `
+          ${backHeader('🕵️ Ocean Detective')}
+          <section class="card panel" style="text-align:center;align-items:center">
+            <div style="font-size:84px">🏆</div>
+            <h3 class="display" style="font-size:32px" id="q-done" data-say>Master Ocean Explorer! You solved ${quizScore} of ${QUIZ.length} deep-sea mysteries!</h3>
+            <div class="stage-actions">
+              <button class="btn big lab" id="q-again"><span class="emo">🔁</span> Play Again</button>
+              <button class="btn big white" id="q-home"><span class="emo">🐙</span> Explore Zones</button>
+            </div>
+          </section>`;
+        bindBack();
+        $('#q-again').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; renderQuiz(); };
+        $('#q-home').onclick = () => { sfx('tap'); navigate('menu'); };
+        WL.autoSay($('#q-done'));
+        return;
+      }
+      const q = QUIZ[quizIdx];
+      const qText = WL.age() === 6 ? q.q6 : q.q4;
+      app.innerHTML = `
+        ${backHeader(`🕵️ Ocean Detective (${quizIdx + 1} of ${QUIZ.length})`)}
+        <section class="card panel">
+          <div class="q-row">
+            <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
+            <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+          </div>
+          <div class="choices" id="q-choices">
+            ${q.choices.map((cid) => {
+              const z = zoneById(cid);
+              return `<button class="choice" data-pick="${z.id}"><span class="emo">${z.emoji}</span><span class="lbl">${esc(z.name)}</span></button>`;
+            }).join('')}
+          </div>
+          <div id="q-res"></div>
+        </section>`;
+      bindBack();
+      const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
+      $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      $$('#q-choices .choice').forEach((btn) => {
+        btn.onclick = () => {
+          if (quizAnswered) return;
+          quizAnswered = true;
+          const right = btn.dataset.pick === q.target;
+          const ans = zoneById(q.target);
+          $$('#q-choices .choice').forEach((b) => { b.disabled = true; if (b.dataset.pick === q.target) b.classList.add('right'); });
+          btn.classList.add('picked');
+          if (right) { quizScore++; WL.award('ocean:' + ans.id, ans.sticker); }
+          else sfx('boing');
+          const msg = right
+            ? `Spot on! That is the ${ans.name}!`
+            : `Surprise! Scientists love surprises. The answer is the ${ans.name}!`;
+          $('#q-res').innerHTML = `
+            <div class="result-box ${right ? 'win' : 'try'}" id="q-msg" data-say>${esc(msg)}</div>
+            <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">➡️</span> Next Mystery!</button></div>`;
+          $('#q-next').onclick = () => { sfx('pop'); quizIdx++; quizAnswered = false; renderQuiz(); };
+          if (!right) say($('#q-msg'));
+        };
+      });
+      if (WL.state.settings.autoRead) readAll();
+    }
+
+    function render() {
+      if (view === 'dive') renderDive();
+      else if (view === 'lab') renderLab();
+      else if (view === 'quiz') renderQuiz();
+      else renderMenu();
+    }
+
+    syncFromHash();
+    render();
+  })();
+  </script>
+</body>
+</html>
