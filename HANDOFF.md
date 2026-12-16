@@ -1,6 +1,23 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 16 Dec 2026) to review the four new worlds in `75d188c`.
+**Baton:** nobody (released by Claude Code, 16 Dec 2026). The four new worlds are reviewed and corrected (`a8b266f`); not pushed yet.
+
+## Claude Code review of the four new worlds (16 Dec 2026)
+
+**`75d188c`: approved with corrections, in `a8b266f`.** Tested every screen of all four worlds at 360 px and 1180 px, at age 4 and age 6: no console or page errors, no sideways scroll, Back works, all Home Lab links point to real experiments. Fact checks (Sonnet agents with web search, then my review) found real problems, all fixed:
+- **Body Heroes:** tooth brushing now follows the Canadian Dental Association for under-sixes (a grown-up helps, a pea-sized dab, spit it out); gentler germ wording for a 4-year-old ("Uh-oh!" not "Alert! Sneaky germs"); handwashing "helps wash germs away" (it does not "stop" them); diaphragm named (not "belly muscle"); sight goes along the optic nerve, not the spinal cord; "fastest" nerve signals; "five main senses" plus balance; cartilage; intestines absorb food, not "vitamins to power muscles"; no "100 percent energy" from one apple. Home Lab links that did not fit were dropped (heart, stomach) or swapped (lungs now Straw Rocket). **Added big organ buttons under the X-Ray map**: its pins were about 40 by 18 px on a phone, and the other three worlds already had buttons.
+- **Ocean Deep:** the blue whale is the heaviest animal ever, not the longest (some sauropods were longer); phytoplankton make about half of Earth's oxygen (not "more than half of the oxygen in the air"); most black smokers are 2,000 to 3,500 m down; pressure labels (3 atm at 20 m, "over 1,000 atm" in the trench); twilight light "almost none"; the elephant on your thumb is gone; giant squid eyes about 27 cm.
+- **Weather Makers:** lightning safety now says never shelter under a tree and wait 30 minutes after the last thunder (this matters in Zambia); never look at the Sun; snow crystals are six-sided but not all six-armed stars; the "120-degree" molecule claim is gone; "ice pellets" not "sleet"; invisible vapour, not mist.
+- **One World, Many Lights:** the numbered "Chapters 1 to 6" are gone. They put Guru Nanak in the line of Manifestations, which Baháʼís do not teach, and presented a Baháʼí sequence as each faith's own story. Each faith is now described as its own followers would recognise (Muslims believe Muhammad is the last Prophet; Christians believe Jesus is the Son of God; Buddhists do not usually speak of a creator God; Hindus honour the Divine in many forms), with Baháʼí views marked "Baháʼís believe". "Islam means peace" corrected (it means submission to God; same root as Salám). The two wings are science and **religion** again (the picture said "Kindness"). Golden Rule lines are no longer in quotation marks (they are child-friendly wordings), the Baháʼí one is the Aqdas wording, and the Sikh one is a real Sikh teaching. Riḍván spelled with the dot and kept separate from Naw-Rúz; Baháʼuʼlláh spelled one way; Vesak no longer called the Lotus Lantern Festival.
+- `AGENTS.md` table updated: all seven explorers are on the kit, and the faith world's rule ("Baháʼís believe", each faith as its followers describe it).
+
+**Left for Antigravity (visual work, not blocking):**
+1. **Picture labels are 4 to 5 px on a 360 px phone** in every lab picture of the four new worlds (wide 680-unit pictures shrunk to 300 px). Fine on a tablet. The meaning is in the big text below, but the diagrams (tooth layers, ocean zones, water cycle) cannot be read on a phone. Options: a taller, narrower picture on phones, or fewer and bigger labels.
+2. **Stickers are free:** each lab has a "Collect Sticker!" button that awards the sticker before the child does anything. The older worlds award a sticker for finishing an activity (rule 10). Suggest showing the button only after the story has played or a lab button was tapped.
+3. Small taps with no big-button alternative: the seven stained-glass windows on each faith page (25 by 33 px). The Body X-Ray "telemetry" panel shows the same heart, oxygen and immune readouts for every organ.
+4. The Baháʼí lantern sits on the trunk with the six others around it. Fine for a Baháʼí-perspective world; an even ring would read as less ranked. Owner's call.
+5. The 🪯 (khanda) emoji is from 2021 and may show as a blank box on an older tablet: check on the device test.
+6. The four `...Stickers` migration keys added to `shared/wonder.js` never existed in any old app; harmless, could be removed.
 
 ## What changed in the latest session (Antigravity, 16 Dec 2026)
 
@@ -31,8 +48,9 @@ Added **four new Wonder Lab worlds** on the shared kit in commit **`75d188c`** (
 
 ## Next step
 
-1. **Claude Code:** Take the baton and review commit `75d188c` (facts, safety wording, Baháʼí and interfaith accuracy, tap targets, and browser check), apply any corrections, and release the baton.
-2. **Owner:** Give the go to push `main` once Claude Code approves!
+1. **Owner:** read the faith world once yourself (it speaks for your family's faith and describes six others), then give the go to push `main`.
+2. **Antigravity:** the "Left for Antigravity" list above, item 1 and 2 first.
+3. **Owner:** real-device test (backlog 4), including Riḍván, Baháʼuʼlláh and 🪯 on the tablet.
 
 ## Previous session summary (Earth Shaker, 15 Dec 2026)
 
@@ -116,6 +134,7 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Session log
 
+- 16 Dec 2026, Claude Code: reviewed the four new worlds (approved with corrections, `a8b266f`): fact, safety and faith-fairness fixes, big buttons on the X-Ray map, AGENTS.md table; released the baton.
 - 16 Dec 2026, Antigravity: added 4 new shared-kit worlds in `75d188c` (`body-explorer/`, `ocean-explorer/`, `weather-explorer/`, `faiths-explorer/` from a Baháʼí perspective), wired Hub tiles + Sticker Book grids + `shared/wonder.js` pronunciation helpers + `sw.js` (`wonder-lab-v10-2026-12-16`), verified `tools/check.py` and browser QA at `1180x820` and `375x812` (0 console errors, 0 overlaps, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 - 15 Dec 2026, Claude Code: reviewed Earth Shaker (approved), re-tested stories, Back and layout, and made safety and geology corrections; released the baton.
 - 15 Dec 2026, Antigravity: completed Backlog item 3 (`8ba8709`), bringing Earth Shaker onto the shared kit (`earth-shaker/data.js`, `WL.storyTimer()`, Package B subduction preserved on Japan and Andes, phone melt-pocket overlap fixed, `pushState` Back navigation, `earthShakerStickers` migrated, `WL.LEGACY = []`, `LEGACY = set()`), browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
