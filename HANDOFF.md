@@ -1,8 +1,40 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 16 Dec 2026: adding four new shared-kit worlds: Body Heroes, Ocean Deep, Weather Makers, and One World, Many Lights, ready for Claude Code review).
+**Baton:** nobody (released by Antigravity, 16 Dec 2026). Four new shared-kit worlds added (`75d188c`); ready for Claude Code review; not pushed yet.
 
-## What changed in the latest session (Antigravity, 15 Dec 2026)
+## What changed in the latest session (Antigravity, 16 Dec 2026)
+
+Added **four new Wonder Lab worlds** on the shared kit in commit **`75d188c`** (`[antigravity] Add Body Heroes, Ocean Deep, Weather Makers, and One World Many Lights on shared kit`). All nine worlds on the Hub now run on `shared/wonder.css` + `shared/wonder.js` with zero Tailwind CDN, Canadian English, zero em/en dashes, `WL.storyTimer()` pacing, `WL.sayChoices()`, `WL.award()`, `pushState` Back navigation, and off-screen Home Lab links!
+
+- **`body-explorer/` (`data.js` + `index.html`, new):** **Body Heroes!** covering 8 interactive body systems (`heart`, `lungs`, `brain`, `senses`, `immune`, `teeth`, `stomach`, `bones`) with an interactive 8-pin **X-Ray Body Map**, 8 cutaway labs (pediatric 95/155 BPM heart with explicit real-blood-is-always-red map colour key, Safari-safe CSS transform diaphragm and rib lift, brain nerve signal path, bright/dark dynamic pupil and 5 senses, germ-fighting white blood cells + antibodies + soap handwashing, tooth enamel/dentin/pulp/gums cutaway + 6-tooth brushing, anatomically left-shifted stomach digestion, and paired biceps/triceps arm flex), 8-case **Body Detective**, 8 stickers (`body:*`), and Home Lab links (`glitter-germs`, `reaction-ruler`, `pinhole-viewer`, `balloon-bottle`, `raisins`, `spaghetti-tower`).
+- **`ocean-explorer/` (`data.js` + `index.html`, new):** **Ocean Deep!** covering all 5 real ocean zones (`sunlight`, `twilight`, `midnight`, `abyss`, `trench`, 0 to 10,935 metres) with a diving yellow submarine depth dashboard and gauges, 5 interactive cutaway labs (phytoplankton oxygen bubbles and air-breathing blue whale, sonar ping and Great Vertical Migration, bioluminescent anglerfish and headlight toggle, 350 C black smoker hydrothermal vents and 500 atm foam-cup squish, and Mariana Trench Challenger Deep vs. Mount Everest scale comparison with deep snailfish past 8,000 m), 5-case **Ocean Detective**, 5 stickers (`ocean:*`), and Home Lab links (`sink-float`, `cup-phone`, `pinhole-viewer`, `volcano`, `rising-water`).
+- **`weather-explorer/` (`data.js` + `index.html`, new):** **Weather Makers!** covering 5 weather stations (`watercycle`, `thunder`, `rainbow`, `wind`, `snow`) with an interactive Sky Panorama + Weather Instruments dashboard, 5 interactive cutaway labs (evaporation/condensation/precipitation water cycle with Lusaka seasonal rain fact, cumulonimbus charge separation + instant lightning flash vs. delayed thunder boom + "When thunder roars, go indoors!" safety line, raindrop refraction prism + full 7-colour rainbow with Sun behind you, High-to-Low air pressure + spinning wind turbine, and 0 C freezing point + 6-sided hexagonal snowflake crystal), 5-case **Weather Detective**, 5 stickers (`weather:*`), and Home Lab links (`soil-wash`, `static-balloon`, `rainbow-glass`, `floating-ball`, `ice-melt`).
+- **`faiths-explorer/` (`data.js` + `index.html`, new):** **One World, Many Lights!** (World Religions from a Baháʼí perspective), built respectfully with zero depictions of God or Prophets (using radiant light, lanterns, flowers, architecture, and doves). Covers **Progressive Revelation**, the **Three Onenesses**, and the **Harmony of Science and Religion** ("Two Wings of One Bird") across 7 faiths (`bahai`, `hinduism`, `judaism`, `buddhism`, `christianity`, `islam`, `sikhism`). Includes the **One Sun, Many Lanterns** tree + Shared Values and Golden Rule Board, a **9-Door Baháʼí House of Worship** lab (true geometric 9-pointed star aligned with all 9 paths, referencing New Delhi's Lotus Temple and Kampala's Mother Temple), **One Sunlight Through 7 Stained-Glass Windows**, 7-case **Unity Detective**, 7 stickers (`faith:*`), and Home Lab links (`rainbow-glass`, `bean-jar`, `bug-hunt`, `pinhole-viewer`).
+- **`shared/wonder.js`:** Added pronunciation assists in `spoken()` for Baháʼí and world-religion terms (`Baháʼu'lláh`, `Baháʼí`, `Báb`, `Naw-Rúz`, `Ridván`, `Diwali`, `Shabbat`, `Salám`, `Zakat`, `Gurdwara`, `Langar`, `Ahimsa`, `Dharma`, `Qur'an`, `Tikkun Olam`) plus science units (`O2`, `CO2`, `BPM`, `km/h`, `km/s`), and added one-time migration keys for `bodyHeroesStickers`, `oceanDeepStickers`, `weatherMakersStickers`, and `worldFaithsStickers`.
+- **`index.html`:** Added `BODY_STICKERS` (8), `OCEAN_STICKERS` (5), `WEATHER_STICKERS` (5), `FAITH_STICKERS` (7), all 4 new world tiles (`NEW` ribbon) to `WORLDS`, and all 4 new sticker grids to the Hub Sticker Book.
+- **`sw.js`:** Added all 8 new files (`index.html` + `data.js` for all 4 worlds) to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v10-2026-12-16`.
+- **`BACKLOG.md`:** Marked Body Heroes, Ocean Deep, Weather Makers, and One World, Many Lights as done and added fresh Later ideas.
+
+## Browser verification (16 Dec 2026)
+
+- Verified on `http://127.0.0.1:8765/` at Tablet (`1180x820`) and narrow Phone (`375x812`) across the Hub and all 4 new worlds:
+  - 0 console errors, 0 uncaught page errors, 0 Tailwind CDN scripts, 0 SVG text overlaps, and 0 horizontal overflow (`bodyWidth = 360px` on `375x812`, `1165px` on `1180x820`).
+  - Verified Splash -> 9-tile Hub, X-Ray Body Map, Submarine Depth Dive, Sky Weather Station, Tree of One Light, 9-Door Temple, interactive lab controls, `🦖 6` age toggle, all 4 Detective quizzes (`WL.sayChoices`), `history.back()` + in-app Back buttons, and Hub Sticker Book (`#stickers`) showing all 4 new sticker grids lit up with earned stickers (screenshot inspected directly).
+- `C:/Python/Python312/python.exe tools/check.py` prints `All checks passed.`
+- Commits are local on `main` and have **not** been pushed to `origin/main`.
+
+## Not verified yet (for Claude Code review and real devices)
+
+- **Fact and theological review (Claude Code):** Careful scientific fact check of `body-explorer/data.js`, `ocean-explorer/data.js`, and `weather-explorer/data.js`, plus theological accuracy, interfaith warmth, and Baháʼí perspective review of `faiths-explorer/data.js` and `faiths-explorer/index.html`.
+- **Real audio listening in Edge (Natural voice):** Listening to the new pronunciation assists (`Baháʼu'lláh`, `Naw-Rúz`, `Ridván`, `Tikkun Olam`, `alveoli`, `cumulonimbus`, `phytoplankton`) on real speakers.
+- **Real-device test (Backlog 4):** Voices, install, and offline airplane-mode caching on the family phone or tablet.
+
+## Next step
+
+1. **Claude Code:** Take the baton and review commit `75d188c` (facts, safety wording, Baháʼí and interfaith accuracy, tap targets, and browser check), apply any corrections, and release the baton.
+2. **Owner:** Give the go to push `main` once Claude Code approves!
+
+## Previous session summary (Earth Shaker, 15 Dec 2026)
 
 Completed **Backlog item 3: Bring Earth Shaker onto the shared kit** in commit **`8ba8709`** (`[antigravity] Bring Earth Shaker onto shared kit, remove Tailwind CDN, migrate stickers`). Every explorer in Wonder Lab is now on the shared kit (`LEGACY = set()` in `tools/check.py` and `WL.LEGACY = []` in `shared/wonder.js`)!
 
@@ -84,6 +116,7 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Session log
 
+- 16 Dec 2026, Antigravity: added 4 new shared-kit worlds in `75d188c` (`body-explorer/`, `ocean-explorer/`, `weather-explorer/`, `faiths-explorer/` from a Baháʼí perspective), wired Hub tiles + Sticker Book grids + `shared/wonder.js` pronunciation helpers + `sw.js` (`wonder-lab-v10-2026-12-16`), verified `tools/check.py` and browser QA at `1180x820` and `375x812` (0 console errors, 0 overlaps, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 - 15 Dec 2026, Claude Code: reviewed Earth Shaker (approved), re-tested stories, Back and layout, and made safety and geology corrections; released the baton.
 - 15 Dec 2026, Antigravity: completed Backlog item 3 (`8ba8709`), bringing Earth Shaker onto the shared kit (`earth-shaker/data.js`, `WL.storyTimer()`, Package B subduction preserved on Japan and Andes, phone melt-pocket overlap fixed, `pushState` Back navigation, `earthShakerStickers` migrated, `WL.LEGACY = []`, `LEGACY = set()`), browser-verified at `1180x820` and `375x812` (0 console errors, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 
