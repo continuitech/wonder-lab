@@ -134,6 +134,7 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Session log
 
+- 16 Dec 2026, Claude Code: applied a Fable second-pass content vet (faith world, Home Lab safety, Body Heroes; 16 findings, all accepted) in the next commit; released the baton.
 - 16 Dec 2026, Claude Code: reviewed the four new worlds (approved with corrections, `a8b266f`): fact, safety and faith-fairness fixes, big buttons on the X-Ray map, AGENTS.md table; released the baton.
 - 16 Dec 2026, Antigravity: added 4 new shared-kit worlds in `75d188c` (`body-explorer/`, `ocean-explorer/`, `weather-explorer/`, `faiths-explorer/` from a Baháʼí perspective), wired Hub tiles + Sticker Book grids + `shared/wonder.js` pronunciation helpers + `sw.js` (`wonder-lab-v10-2026-12-16`), verified `tools/check.py` and browser QA at `1180x820` and `375x812` (0 console errors, 0 overlaps, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
 - 15 Dec 2026, Claude Code: reviewed Earth Shaker (approved), re-tested stories, Back and layout, and made safety and geology corrections; released the baton.

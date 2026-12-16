@@ -13,9 +13,9 @@
         text: 'Put your hand on your chest. Feel that thump? Your heart is a strong muscle that pumps red blood all around your body, day and night!',
         fact: 'Your heart is about the same size as your closed fist, and it beats more than 100,000 times every single day!',
         steps: [
-          'Step 1: Tired blood visits your lungs to pick up fresh air.',
+          'Step 1: Tired blood visits your lungs to pick up fresh oxygen from the air you breathe.',
           'Step 2: Lub-dub! Your heart squeezes bright red blood out to your whole body.',
-          'Step 3: When you run and play, your heart pumps faster to bring extra energy!'
+          'Step 3: When you run and play, your heart pumps faster to bring your muscles extra oxygen!'
         ]
       },
       age6: {
@@ -141,7 +141,7 @@
       age4: {
         title: 'Super-Hard Shiny Tooth Armour!',
         text: 'The shiny white outside of your teeth is super-hard armour called enamel! Sharp front teeth bite crunchy apples, flat back teeth squish veggies, and brushing morning and night sweeps sticky sugar bugs away!',
-        fact: 'Children grow 20 wiggly baby teeth that fall out to make room for 32 strong grown-up teeth hiding underneath!',
+        fact: 'Children grow 20 wiggly baby teeth. They fall out one by one to make room for bigger grown-up teeth growing underneath. Grown-ups can have up to 32!',
         steps: [
           'Step 1: Strong white enamel covers every tooth, protecting the dentin and soft pink pulp inside.',
           'Step 2: Sticky snacks leave yellow plaque where tiny sugar bugs like to hide.',
@@ -176,7 +176,7 @@
       },
       age6: {
         title: 'Esophagus, Stomach Acid and Nutrient Absorption',
-        text: 'Chewed food travels down your esophagus behind your chest into your stomach on the left side. Muscular walls churn it with digestive juices, then your coiled small intestine absorbs nutrients into your bloodstream to fuel every cell.',
+        text: 'Chewed food travels down your esophagus, through your chest, into your stomach on the left side. Muscular walls churn it with digestive juices, then your coiled small intestine absorbs nutrients into your bloodstream to fuel every cell.',
         fact: 'Unrolled from end to end, a grown-up small intestine is about 3 to 6 metres long, folded neatly inside your belly!',
         steps: [
           'Step 1: Waves of muscle squeeze chewed food down the esophagus into your stomach.',

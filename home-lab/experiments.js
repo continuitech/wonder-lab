@@ -91,13 +91,13 @@ window.EXPERIMENTS = [
   id: 'invisible-ink', cat: 'fizz', emoji: '🕵️', title: 'Secret Agent Ink',
   kid: 'Write a secret message with lemon juice, then make it appear!',
   time: '20 min', mess: 1,
-  mats: [['🍋', 'Lemon juice'], ['🖌️', 'A cotton swab or paintbrush'], ['📄', 'White paper'], ['💨', 'Hair dryer, for the grown-up']],
+  mats: [['🍋', 'Lemon juice'], ['🖌️', 'A cotton swab or paintbrush'], ['📄', 'White paper'], ['♨️', 'An iron (or a hair dryer), for the grown-up']],
   predict: { q: 'What will happen to the lemon writing when a grown-up warms it?', choices: [['🟫', 'It turns brown and appears'], ['🫥', 'It stays invisible'], ['🌈', 'It turns rainbow']], answer: 0 },
   steps: [
     ['🍋', 'Dip the cotton swab in lemon juice.'],
     ['✍️', 'Draw a secret picture or write your name.'],
     ['⏳', 'Let it dry. It disappears!'],
-    ['🧑', 'Grown-up job: warm the paper. A warm iron or a sunny window works best; a hair dryer held close works too.'],
+    ['🧑', 'Grown-up job: warm the paper. A warm iron works best. A hair dryer on hot, held close, is slower and fainter.'],
     ['🕵️', 'Look! Your secret message appears!']
   ],
   why4: 'Lemon juice is invisible when it dries. Heat turns it brown, so your secret shows up!',
@@ -140,7 +140,7 @@ window.EXPERIMENTS = [
     ['🤔', 'Hold up each thing. Sink or float? Everyone guesses!'],
     ['💦', 'Drop it in gently. Were you right?'],
     ['🍎', 'Now test the apple!'],
-    ['⛵', 'Squash foil into a ball. It sinks! Can you make it into a boat that floats?']
+    ['⛵', 'Squeeze foil into a tight, hard ball. Does it sink or float? Now shape a new piece into a boat. Does the boat float?']
   ],
   why4: 'Some things are heavy for their size and sink. A boat shape pushes lots of water away, and the water pushes it back up!',
   why6: 'Floating depends on how heavy something is for its size, and on its shape. A boat spreads out and pushes away lots of water, and the water pushes back up. That is how giant steel ships float.',
@@ -164,7 +164,7 @@ window.EXPERIMENTS = [
     ['🌊', 'How many stones until it spills over?']
   ],
   why4: 'The stones push the water out of the way, so the water climbs up!',
-  why6: 'Two things can\'t be in the same place at once. Each stone pushes away its own size of water. A famous story says Archimedes used this idea to test a king\'s crown.',
+  why6: 'Two things can\'t be in the same place at once. Each stone pushes away its own size of water. The story says Archimedes used this idea to test a king\'s crown.',
   job4: 'Drop the stones in one by one and count out loud.',
   job6: 'Guess how many stones it takes to overflow, then test. Mark each new level with tape.',
   talk: ['What happens to the bath water when you climb in?', 'Does a big stone push the water up more than a small one?'],
@@ -337,7 +337,7 @@ window.EXPERIMENTS = [
   job4: 'Decorate the plane, throw it, and count the steps.',
   job6: 'Change one thing at a time, like a paperclip, bent-up wing tips or wider wings, and remember which flew best.',
   talk: ['What made the best plane better?', 'Why do real planes have tails?'],
-  safety: 'Never throw planes at faces.',
+  safety: 'Never throw planes at faces. Paperclips are small: count them all back at the end.',
   more: 'Put a towel across the room as a landing target.', hero: 'wright'
 },
 {
@@ -408,7 +408,7 @@ window.EXPERIMENTS = [
   id: 'balloon-bottle', cat: 'fly', emoji: '🎈', title: 'Hot-Air Balloon in a Bottle',
   kid: 'Blow up a balloon without blowing! Warm air does it for you.',
   time: '15 min', mess: 1,
-  mats: [['🧴', 'An empty plastic bottle'], ['🎈', 'A balloon'], ['🥣', 'A bowl of hot tap water, for the grown-up'], ['🧊', 'A bowl of cold water']],
+  mats: [['🧴', 'A big empty plastic bottle (2 litres works best)'], ['🎈', 'A balloon'], ['🥣', 'A bowl of hot tap water, for the grown-up'], ['🧊', 'A bowl of cold water']],
   predict: { q: 'When the bottle sits in warm water, what will the balloon do?', choices: [['🎈', 'Puff up'], ['🫥', 'Stay flat']], answer: 0 },
   steps: [
     ['🎈', 'Stretch the balloon over the top of the empty bottle.'],
@@ -498,7 +498,7 @@ window.EXPERIMENTS = [
     ['☀️', 'Find a sunny window.'],
     ['🥛', 'Put the glass of water on the windowsill.'],
     ['📄', 'Put white paper on the floor where the light lands.'],
-    ['↔️', 'Let the glass stick out a little over the edge of the sill. Move the paper until you see colours.'],
+    ['↔️', 'Grown-up job: slide the glass so it sticks out a little over the edge of the sill, and keep a hand on it. Move the paper until you see colours.'],
     ['🌈', 'Count the colours you can see!']
   ],
   why4: 'Sunlight has all the colours hiding inside it. Water bends the light and spreads the colours out.',
@@ -653,7 +653,7 @@ window.EXPERIMENTS = [
   job4: 'Drop the balls and spot the cocoa splash lines.',
   job6: 'Drop from three heights and compare the crater sizes with a ruler.',
   talk: ['Why don\'t craters on the Moon get washed away?', 'What made the splash lines?'],
-  safety: 'Do it outside or on a big sheet, and try not to breathe in flour dust. Small balls and marbles are a choking risk. No throwing at people.',
+  safety: 'Do it outside or on a big sheet, and try not to breathe in flour dust. Flour contains wheat. Small balls and marbles are a choking risk. No throwing at people.',
   more: 'Look at the Moon with binoculars tonight. Can you see craters?', hero: 'apollo'
 },
 {

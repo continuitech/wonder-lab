@@ -8,7 +8,7 @@
       id: 'bahai', emoji: '🌟', name: 'Baháʼí Faith', short: 'Baháʼí', colour: '#b45309',
       chapter: 'The Báb and Baháʼuʼlláh',
       worship: '9-Door House of Worship (All Welcome!)',
-      festival: 'Naw-Rúz (New Year in Spring) and Riḍván (Garden Festival)',
+      festival: 'Naw-Rúz (New Year in March) and Riḍván (Garden Festival)',
       golden: 'Wish not for others what ye wish not for yourselves.',
       haloX: 190, haloY: 166,
       sticker: { id: 'bahai', emoji: '🌟', name: 'Unity Star' },
@@ -35,7 +35,7 @@
       home: { id: 'bean-jar', label: 'Care for Living Plants (Bean Jar)!' },
       age4: {
         title: 'Bright Lamps and Kind Hearts! Hinduism!',
-        text: 'Hinduism is one of the oldest faiths in the world, full of love and wisdom! It teaches us to be gentle to every person, animal, and tree. During Diwali, families light glowing little clay lamps to celebrate kindness shining bright!',
+        text: 'Hinduism is one of the oldest faiths in the world, full of love and wisdom! It teaches us to be gentle to every person, animal, and tree. During Diwali, families light glowing little clay lamps to celebrate light winning over darkness!',
         fact: 'Baháʼís believe Krishna was one of God\'s great early Teachers who brought bright spiritual light to ancient India. Hindus love Krishna very much too!'
       },
       age6: {
@@ -60,7 +60,7 @@
       },
       age6: {
         title: 'Covenant, Justice and Tikkun Olam in Judaism',
-        text: 'Guided by Abraham and Moses and recorded in the Torah, Judaism taught worship of One loving Creator, the Ten Commandments, and Tikkun Olam ("repairing the world" through kindness and justice). In the Baháʼí view of Progressive Revelation, Moses opened a vital chapter in humanity\'s spiritual education.',
+        text: 'Guided by Abraham and Moses, Judaism follows the Torah. It teaches worship of One loving Creator, the Ten Commandments, and Shabbat rest. Many Jews also speak of Tikkun Olam, repairing the world through kindness and justice. In the Baháʼí view of Progressive Revelation, Moses opened a vital chapter in humanity\'s spiritual education.',
         fact: 'The Hebrew greeting Shalom means peace, wholeness, and harmony, closely kin to the Arabic greeting Salám!'
       }
     },
@@ -129,7 +129,7 @@
       chapter: 'Guru Nanak and the Ten Gurus',
       worship: 'Gurdwara (Free Langar Kitchen!)',
       festival: 'Vaisakhi and Guru Nanak Gurpurab',
-      golden: 'Make no one your enemy, for God is within everyone.',
+      golden: 'No one is my enemy, and no one is a stranger. I get along with everyone.',
       haloX: 302, haloY: 240,
       sticker: { id: 'sikhism', emoji: '🪯', name: 'Langar Friend' },
       home: { id: 'bean-jar', label: 'Grow and Share From One Garden!' },
@@ -140,7 +140,7 @@
       },
       age6: {
         title: 'Oneness, Equality and Selfless Service (Seva)',
-        text: 'Founded by Guru Nanak in Punjab, Sikhism teaches Ik Onkar ("There is One Creator"). Sikhs follow the teachings of ten Gurus and the holy book, the Guru Granth Sahib. Sikhism teaches complete equality of all people, honest work, and Seva (selfless service). Every Gurdwara welcomes all visitors to sit together as equals and share a free Langar meal. Baháʼís deeply honour how closely Guru Nanak\'s message of unity and service harmonizes with the oneness of humanity.',
+        text: 'Founded by Guru Nanak in Punjab, Sikhism teaches Ik Onkar ("There is One Creator"). Sikhs follow the teachings of ten Gurus and their holy scripture, the Guru Granth Sahib, which they honour as their living Guru. Sikhism teaches complete equality of all people, honest work, and Seva (selfless service). Every Gurdwara welcomes all visitors to sit together as equals and share a free Langar meal. Baháʼís deeply honour how closely Guru Nanak\'s message of unity and service harmonizes with the oneness of humanity.',
         fact: 'The Golden Temple in Amritsar serves warm, free Langar meals to tens of thousands of visitors of every background every single day!'
       }
     }
@@ -167,7 +167,7 @@
     },
     {
       target: 'buddhism',
-      q4: 'Which gentle teacher showed people how to grow calm minds and kind hearts like a bright lotus flower?',
+      q4: 'In which faith did a gentle teacher, the Buddha, show people how to grow calm minds and kind hearts, like a bright lotus flower?',
       q6: 'Founded by Siddhartha Gautama (the Buddha), which tradition teaches mindfulness and Metta (loving-kindness)?',
       choices: ['islam', 'buddhism', 'bahai']
     },
