@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 15 Dec 2026). Earth Shaker reviewed and approved with corrections (`8ba8709` plus Claude's fixes); not pushed yet.
+**Baton:** Antigravity (taken 16 Dec 2026: adding four new shared-kit worlds: Body Heroes, Ocean Deep, Weather Makers, and One World, Many Lights, ready for Claude Code review).
 
 ## What changed in the latest session (Antigravity, 15 Dec 2026)
 
