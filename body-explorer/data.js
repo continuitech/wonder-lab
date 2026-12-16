@@ -7,7 +7,7 @@
       id: 'heart', emoji: '❤️', name: 'Heart and Blood', short: 'Heart', colour: '#e11d48',
       sticker: { id: 'heart', emoji: '❤️', name: 'Heart Hero' },
       pinX: 162, pinY: 118,
-      home: { id: 'reaction-ruler', label: 'Try Catch a Falling Ruler' },
+      home: null,
       age4: {
         title: 'Lub-dub! Your Super Pump!',
         text: 'Put your hand on your chest. Feel that thump? Your heart is a strong muscle that pumps red blood all around your body, day and night!',
@@ -25,7 +25,7 @@
         steps: [
           'Step 1: The right side of your heart sends dark-red, low-oxygen blood to the lungs.',
           'Step 2: Blood picks up fresh oxygen in the lungs and turns bright cherry red.',
-          'Step 3: The strong left side pumps oxygen-rich blood around your body at 95 beats a minute at rest, or 155 when you run!'
+          'Step 3: The strong left side pumps oxygen-rich blood around your body at about 95 beats a minute at rest, or about 155 when you run!'
         ]
       }
     },
@@ -33,13 +33,13 @@
       id: 'lungs', emoji: '🫁', name: 'Lungs and Air', short: 'Lungs', colour: '#0284c7',
       sticker: { id: 'lungs', emoji: '🫁', name: 'Breath Master' },
       pinX: 120, pinY: 118,
-      home: { id: 'balloon-bottle', label: 'Try Balloon in a Bottle' },
+      home: { id: 'straw-rocket', label: 'Blow a Straw Rocket!' },
       age4: {
         title: 'Breathe In, Breathe Out!',
         text: 'Your two pink lungs sit inside your chest like spongy balloons. When you take a big breath in, fresh air rushes down your windpipe to fill them up!',
-        fact: 'A flat muscle under your lungs pulls down like a trampoline to help pull fresh air inside!',
+        fact: 'A big muscle under your lungs, called the diaphragm, flattens and pulls down to help fresh air rush in!',
         steps: [
-          'Step 1: Your belly muscle pulls down and your ribs lift out to make room.',
+          'Step 1: Your breathing muscle, the diaphragm, pulls down and your ribs lift out to make room.',
           'Step 2: Whoosh! Fresh air rushes down your windpipe into both spongy lungs.',
           'Step 3: Relax and breathe out gently to let old air float back out!'
         ]
@@ -59,11 +59,11 @@
       id: 'brain', emoji: '🧠', name: 'Brain and Nerves', short: 'Brain', colour: '#7c3aed',
       sticker: { id: 'brain', emoji: '🧠', name: 'Brain Spark' },
       pinX: 150, pinY: 42,
-      home: { id: 'reaction-ruler', label: 'Test Your Reflex Speed!' },
+      home: { id: 'reaction-ruler', label: 'Test Your Reaction Speed!' },
       age4: {
         title: 'Zip! Your Thinking Boss!',
         text: 'Inside your hard skull sits your wrinkly brain! It sends super-fast tiny lightning messages along wires called nerves to help you think, laugh, and catch a ball!',
-        fact: 'Even while you are fast asleep dreaming, your brain stays awake sorting all the cool things you learned today!',
+        fact: 'Even while you are fast asleep, your brain stays busy. It helps you remember the cool things you learned today!',
         steps: [
           'Step 1: Your fingers feel cold ice and zip a fast sense message up to your brain!',
           'Step 2: Your brain thinks in a flash and decides what to do.',
@@ -71,34 +71,34 @@
         ]
       },
       age6: {
-        title: 'Billions of Neurons and Lightning Reflexes',
-        text: 'Your brain holds about 86 billion nerve cells called neurons. Sensory nerves carry messages from your skin, eyes, and ears up your spinal cord to your brain, and motor nerves send movement signals back to your muscles in milliseconds.',
-        fact: 'Nerve signals can race through your body faster than a highway car, over 300 kilometres an hour!',
+        title: 'Billions of Neurons and Lightning Messages',
+        text: 'Your brain holds about 86 billion nerve cells called neurons. Sensory nerves carry messages from your skin, eyes, and ears to your brain. Touch messages travel up your spinal cord. Motor nerves send movement signals back to your muscles in a split second.',
+        fact: 'Your fastest nerve signals zoom along at over 300 kilometres an hour, faster than a car on the highway!',
         steps: [
-          'Step 1: Sensory nerves carry touch and sight signals up your spinal cord to your brain.',
+          'Step 1: Touch signals race up your spinal cord, and sight signals zip along your optic nerve, to your brain.',
           'Step 2: Different brain areas handle thinking, balance, and movement at the same time.',
           'Step 3: Motor nerves fire back down to your hand muscles so you can catch or let go!'
         ]
       }
     },
     {
-      id: 'senses', emoji: '👁️', name: 'Eyes and 5 Senses', short: 'Eyes', colour: '#0891b2',
+      id: 'senses', emoji: '👁️', name: 'Eyes and Senses', short: 'Eyes', colour: '#0891b2',
       sticker: { id: 'senses', emoji: '👁️', name: 'Super Senses' },
       pinX: 138, pinY: 54,
       home: { id: 'pinhole-viewer', label: 'Build an Upside-Down Eye Viewer!' },
       age4: {
         title: 'Window to the World!',
-        text: 'The black dot in your eye is a little window called a pupil! In bright sunshine it shrinks tiny to protect your eyes, and in a dark room it opens wide to let more light in!',
-        fact: 'You have five super senses: sight with your eyes, hearing with your ears, smell with your nose, taste with your tongue, and touch with your skin!',
+        text: 'The black dot in your eye is a little window called a pupil! In bright light it shrinks tiny to protect your eyes, and in a dark room it opens wide to let more light in!',
+        fact: 'You have five main senses: sight with your eyes, hearing with your ears, smell with your nose, taste with your tongue, and touch with your skin. You have secret senses too, like balance!',
         steps: [
-          'Step 1: Bright sunlight shines in and your pupil shrinks small to keep your eye safe.',
+          'Step 1: Bright light shines in and your pupil shrinks small to keep your eye safe. Never look straight at the Sun!',
           'Step 2: In a dark room, your pupil opens wide to gather every bit of dim light.',
           'Step 3: Your eye sends a picture to your brain, and your ears catch sound waves too!'
         ]
       },
       age6: {
         title: 'Cornea, Dynamic Pupil, Lens and Retina',
-        text: 'Light enters through your clear cornea and dark pupil opening, then your flexible lens focuses it onto the retina at the back of your eye. Funny surprise: the picture lands upside down on your retina, and your brain flips it right side up!',
+        text: 'Light enters through your clear cornea and dark pupil opening, then your cornea and flexible lens bend it to focus on the retina at the back of your eye. Funny surprise: the picture lands upside down on your retina, and your brain flips it right side up!',
         fact: 'Sound waves travel into your ear canal and make your tiny eardrum vibrate, just like a cup-and-string telephone!',
         steps: [
           'Step 1: Your coloured iris muscles shrink the pupil in bright light and widen it in the dark.',
@@ -114,10 +114,10 @@
       home: { id: 'glitter-germs', label: 'Try the Glitter Germs Lab!' },
       age4: {
         title: 'Superhero White Blood Cells!',
-        text: 'Tiny invisible germs sometimes try to sneak inside your body. Good news: superhero white blood cells patrol your blood to chase and gobble them up! Washing hands with soap stops germs before they even get in!',
-        fact: 'Scrubbing your hands with soap and water for 20 seconds, as long as singing Happy Birthday twice, washes sneaky germs right down the drain!',
+        text: 'Tiny invisible germs sometimes get inside your body. Good news: superhero white blood cells patrol your blood to chase and gobble them up! Washing your hands with soap helps wash germs away before they get in!',
+        fact: 'Scrubbing your hands with soap and water for 20 seconds, as long as singing Happy Birthday twice, washes germs right down the drain!',
         steps: [
-          'Step 1: Alert! Sneaky green germs slip inside and your body sounds the alarm.',
+          'Step 1: Uh-oh! Some green germs get inside. Your body knows just what to do!',
           'Step 2: Tiny tags stick to the germs while white blood cell heroes gobble them up!',
           'Step 3: Germs cleared! Your immune shield remembers them so it is even faster next time.'
         ]
@@ -129,7 +129,7 @@
         steps: [
           'Step 1: Immune scouts spot foreign bacteria or viruses and trigger a defence signal.',
           'Step 2: Y-shaped antibodies lock onto the germs while white blood cells engulf them.',
-          'Step 3: Memory cells stay on guard, and handwashing with soap breaks germ shells before they enter!'
+          'Step 3: Memory cells stay on guard, and washing your hands with soap rinses lots of germs away before they get in!'
         ]
       }
     },
@@ -137,20 +137,20 @@
       id: 'teeth', emoji: '🦷', name: 'Teeth and Brushing', short: 'Teeth', colour: '#0d9488',
       sticker: { id: 'teeth', emoji: '🦷', name: 'Sparkle Smile' },
       pinX: 150, pinY: 66,
-      home: { id: 'glitter-germs', label: 'See How Scrubbing Works!' },
+      home: { id: 'glitter-germs', label: 'Glitter Germs: see why scrubbing works!' },
       age4: {
         title: 'Super-Hard Shiny Tooth Armour!',
         text: 'The shiny white outside of your teeth is super-hard armour called enamel! Sharp front teeth bite crunchy apples, flat back teeth squish veggies, and brushing morning and night sweeps sticky sugar bugs away!',
         fact: 'Children grow 20 wiggly baby teeth that fall out to make room for 32 strong grown-up teeth hiding underneath!',
         steps: [
-          'Step 1: Strong white enamel covers every tooth, protecting warm dentin and soft pink pulp inside.',
+          'Step 1: Strong white enamel covers every tooth, protecting the dentin and soft pink pulp inside.',
           'Step 2: Sticky snacks leave yellow plaque where tiny sugar bugs like to hide.',
-          'Step 3: Swish, swish! Brushing for 2 minutes morning and bedtime sweeps teeth sparkling clean!'
+          'Step 3: Swish, swish! A grown-up helps you brush for 2 minutes, morning and bedtime. Use a pea-sized dab of toothpaste and spit it out!'
         ]
       },
       age6: {
         title: 'Enamel, Dentin, Pulp and Plaque Defence',
-        text: 'Tooth enamel is the hardest substance in the entire human body, even harder than bone! Front incisors slice food while wide back molars grind it. Bacteria feed on leftover sugar to make acid, so brushing twice a day with fluoride toothpaste protects your enamel shield.',
+        text: 'Tooth enamel is the hardest substance in the entire human body, even harder than bone! Front incisors slice food while wide back molars grind it. Bacteria feed on leftover sugar to make acid, so brushing twice a day with a pea-sized dab of fluoride toothpaste protects your enamel shield. Spit it out, and ask a grown-up to help.',
         fact: 'Beneath the white enamel sits yellow dentin, and right in the middle sits living pink pulp with tiny nerves and blood vessels!',
         steps: [
           'Step 1: Every tooth has three layers: outer enamel armour, middle dentin, and living pulp inside.',
@@ -163,23 +163,23 @@
       id: 'stomach', emoji: '🍎', name: 'Stomach and Food', short: 'Tummy', colour: '#ea580c',
       sticker: { id: 'stomach', emoji: '🍎', name: 'Tummy Power' },
       pinX: 164, pinY: 168,
-      home: { id: 'raisins', label: 'Watch Dancing Raisins Fizz!' },
+      home: null,
       age4: {
         title: 'Slosh! Your Tummy Food Mixer!',
         text: 'After you chew a yummy apple, it slides down a food tube into your stretchy tummy! Your tummy mixes it into warm smoothie soup so your body gets energy to jump and play!',
-        fact: 'Your stomach sits slightly on the left side under your ribs, and it stretches bigger like a pouch when you eat lunch!',
+        fact: 'Your stomach sits mostly on the left side under your ribs, and it stretches bigger like a pouch when you eat lunch!',
         steps: [
           'Step 1: Chomp, chomp! Teeth mash food and it slides down your food tube into your tummy.',
           'Step 2: Slosh and churn! Warm tummy juices mix the food into energy soup.',
-          'Step 3: Your long, twisty intestines soak up healthy vitamins to power your muscles!'
+          'Step 3: Your long, twisty intestines soak up the good stuff from your food, so you can grow and play!'
         ]
       },
       age6: {
         title: 'Esophagus, Stomach Acid and Nutrient Absorption',
         text: 'Chewed food travels down your esophagus behind your chest into your stomach on the left side. Muscular walls churn it with digestive juices, then your coiled small intestine absorbs nutrients into your bloodstream to fuel every cell.',
-        fact: 'Unrolled from end to end, a grown-up small intestine is around 6 metres long, folded neatly inside your belly!',
+        fact: 'Unrolled from end to end, a grown-up small intestine is about 3 to 6 metres long, folded neatly inside your belly!',
         steps: [
-          'Step 1: Waves of muscle squeeze chewed food down the esophagus into the left-shifted stomach.',
+          'Step 1: Waves of muscle squeeze chewed food down the esophagus into your stomach.',
           'Step 2: Digestive juices break food down into tiny nutrient pieces.',
           'Step 3: The small intestine absorbs fuel into your blood, filling your body energy tank!'
         ]
@@ -203,7 +203,7 @@
       age6: {
         title: 'Skeleton Framework and Paired Antagonist Muscles',
         text: 'Your skeleton protects soft organs like your brain and heart and gives muscles sturdy levers to pull on. Because muscles only contract (pull) and cannot push, arm muscles work in pairs: biceps pull the forearm up, and triceps pull it straight again.',
-        fact: 'A newborn baby has about 300 bones and soft bony parts! As you grow, many fuse together into 206 strong grown-up bones.',
+        fact: 'A newborn baby has about 300 bones and soft bendy parts called cartilage! As you grow, many join together into 206 strong grown-up bones.',
         steps: [
           'Step 1: Bones act as rigid levers meeting at hinge joints like your elbow and knee.',
           'Step 2: Your biceps contracts shorter and thicker to pull your forearm upwards.',

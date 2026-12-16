@@ -5,7 +5,7 @@
   const ZONES = [
     {
       id: 'sunlight', emoji: '🐠', name: 'Sunlight Zone', short: 'Sunlight', colour: '#0284c7',
-      depthLabel: '0 to 200 metres', depthShort: '20 m (Warm Surface)', light: '100% Bright', temp: '26 C Warm', pressure: '2 atm (Gentle)',
+      depthLabel: '0 to 200 metres', depthShort: '20 m (Warm Surface)', light: 'Bright', temp: '26 C Warm', pressure: '3 atm (Gentle)',
       subY: 41, frameY: 14, frameH: 54,
       sticker: { id: 'sunlight', emoji: '🐠', name: 'Coral Reef Diver' },
       home: { id: 'sink-float', label: 'Try Sink or Float!' },
@@ -21,18 +21,18 @@
       },
       age6: {
         title: 'Epipelagic Sunlight and Ocean Oxygen Makers',
-        text: 'Sunlight reaches down to about 200 metres, powering photosynthesis in microscopic green algae called phytoplankton. They feed the ocean food web and produce more than half of the oxygen in Earth\'s air!',
-        fact: 'A blue whale can grow about 30 metres long, making it the biggest animal ever known to live on Earth, even bigger than the largest dinosaurs!',
+        text: 'Sunlight reaches down to about 200 metres, powering photosynthesis in microscopic floating ocean plants and algae called phytoplankton. They feed the ocean food web and make about half of the oxygen produced on Earth!',
+        fact: 'A blue whale can grow about 30 metres long. It is the heaviest animal known to have ever lived on Earth, even heavier than the biggest dinosaurs!',
         steps: [
           'Step 1: Sunlight penetrates 0 to 200 metres, warming surface water and fuelling photosynthesis.',
-          'Step 2: Microscopic phytoplankton release over 50 percent of Earth\'s atmospheric oxygen.',
+          'Step 2: Microscopic phytoplankton make about half of the oxygen produced on Earth.',
           'Step 3: Most known ocean life, including coral reefs and air-breathing whales, lives in this sunlit zone.'
         ]
       }
     },
     {
       id: 'twilight', emoji: '🦑', name: 'Twilight Zone', short: 'Twilight', colour: '#1d4ed8',
-      depthLabel: '200 to 1,000 metres', depthShort: '600 m (Dim Blue)', light: '5% Faint Blue', temp: '8 C Chilly', pressure: '60 atm (Heavy)',
+      depthLabel: '200 to 1,000 metres', depthShort: '600 m (Dim Blue)', light: 'Almost None, Faint Blue', temp: '8 C Chilly', pressure: '60 atm (Heavy)',
       subY: 95, frameY: 68, frameH: 54,
       sticker: { id: 'twilight', emoji: '🦑', name: 'Sonar Navigator' },
       home: { id: 'cup-phone', label: 'Explore Sound Waves (Cup Phone)!' },
@@ -48,7 +48,7 @@
       },
       age6: {
         title: 'Mesopelagic Sonar and the Great Vertical Migration',
-        text: 'Between 200 and 1,000 metres, faint blue light is too weak for photosynthesis. Submarines map this dim world using sonar (bouncing sound pulses), while giant squids use eyes up to 25 centimetres wide to spot shadows.',
+        text: 'Between 200 and 1,000 metres, faint blue light is too weak for photosynthesis. Submarines map this dim world using sonar (bouncing sound pulses), while giant squids have eyes about 27 centimetres wide, as big as a dinner plate, to spot faint glows in the dark.',
         fact: 'The nightly upward swim of twilight sea creatures to feed near the surface is the largest daily animal migration on planet Earth!',
         steps: [
           'Step 1: Only faint blue wavelengths reach 200 to 1,000 metres; red light fades near the surface.',
@@ -76,7 +76,7 @@
       age6: {
         title: 'Bathypelagic Darkness and Bioluminescence',
         text: 'Below 1,000 metres, zero sunlight penetrates and seawater stays near 4 degrees Celsius. Most animals here use bioluminescence, a chemical light reaction or glowing bacteria inside an anglerfish lure, to hunt or signal.',
-        fact: 'Bioluminescent light is cold light: almost all its energy becomes glow instead of heat, and deep-sea animals mostly glow blue-green because blue travels furthest underwater!',
+        fact: 'Bioluminescent light is cold light: it gives off very little heat, and deep-sea animals mostly glow blue-green because blue travels furthest underwater!',
         steps: [
           'Step 1: Zero sunlight reaches the Bathypelagic Zone (1,000 to 4,000 metres), and water stays cold.',
           'Step 2: Bioluminescence uses special chemistry or glowing bacteria to shine in total darkness.',
@@ -86,23 +86,23 @@
     },
     {
       id: 'abyss', emoji: '🌋', name: 'Abyssal Vents', short: 'Abyss', colour: '#ea580c',
-      depthLabel: '4,000 to 6,000 metres', depthShort: '4,800 m (Seafloor)', light: '0% Vent Glow Only', temp: '2 C (350 C at Vents!)', pressure: '480 atm (Crushing!)',
+      depthLabel: '4,000 to 6,000 metres', depthShort: '4,800 m (Seafloor)', light: '0% Vent Glow Only', temp: '2 C (350 C at Vents!)', pressure: '480 atm (Super Strong!)',
       subY: 203, frameY: 176, frameH: 54,
       sticker: { id: 'abyss', emoji: '🌋', name: 'Vent Scientist' },
-      home: { id: 'volcano', label: 'Make a Fizzing Volcano at Home!' },
+      home: { id: 'volcano', label: 'Fizz and Foam Like a Volcano!' },
       age4: {
         title: 'Hot Chimneys on the Dark Ocean Floor!',
-        text: 'The deep ocean floor is freezing cold and heavy enough to squish a foam cup tiny! Yet hot volcanic chimneys bubble up warm mineral soup that feeds giant red tube worms.',
+        text: 'The deep ocean floor is very cold, and the water is heavy enough to squish a foam cup tiny! Yet hot chimneys on the seafloor bubble up mineral soup that feeds giant red tube worms.',
         fact: 'Ocean scientists tie decorated foam cups to deep-sea submarines. When the sub comes back up, crushing water pressure has shrunk them into cute mini cups!',
         steps: [
-          'Step 1: At 4,800 metres deep, tall black smoker chimneys gush hot mineral-rich water!',
+          'Step 1: On the dark ocean floor, tall black smoker chimneys gush hot mineral-rich water!',
           'Step 2: Giant red tube worms live happily beside the vents without needing any sunlight.',
           'Step 3: Watch the Pressure Lab! Crushing deep-sea water squeezes a foam cup tiny.'
         ]
       },
       age6: {
         title: 'Hydrothermal Vents, Chemosynthesis and Pressure',
-        text: 'Where tectonic plates pull apart on the abyssal seafloor, seawater heated by rock above magma shoots out of hydrothermal vents at around 350 degrees Celsius. Special bacteria turn vent minerals into food through chemosynthesis, feeding giant tube worms without sunlight.',
+        text: 'Where tectonic plates pull apart on the seafloor, seawater heated by rock above magma shoots out of hydrothermal vents at around 350 degrees Celsius. Most black smokers are 2,000 to 3,500 metres down, and a few are deeper than 4,000 metres. Special bacteria turn vent chemicals into food through chemosynthesis, feeding giant tube worms without sunlight.',
         fact: 'At 480 atmospheres of pressure, air bubbles trapped inside a polystyrene foam cup collapse, shrinking the cup to less than half its original size!',
         steps: [
           'Step 1: Magma beneath spreading seafloor plates heats water inside black smoker chimneys.',
@@ -113,14 +113,14 @@
     },
     {
       id: 'trench', emoji: '🕳️', name: 'Mariana Trench', short: 'Trench', colour: '#7c3aed',
-      depthLabel: '6,000 to 10,935 metres', depthShort: '10,935 m (Challenger Deep)', light: '0% Deepest Dark', temp: '2 C Near Freezing', pressure: '1,080 atm (Extreme!)',
+      depthLabel: '6,000 to 10,935 metres', depthShort: '10,935 m (Challenger Deep)', light: '0% Deepest Dark', temp: '2 C Near Freezing', pressure: 'Over 1,000 atm (Extreme!)',
       subY: 258, frameY: 230, frameH: 56,
       sticker: { id: 'trench', emoji: '🕳️', name: 'Trench Champion' },
-      home: { id: 'rising-water', label: 'Test Water Pressure and Volume!' },
+      home: { id: 'rising-water', label: 'Make the Water Rise with Stones!' },
       age4: {
         title: 'Deepest Place on Earth! Mariana Trench!',
         text: 'Whoa! If you dropped Mount Everest, the tallest mountain on Earth, into the Mariana Trench, its snowy top would still be more than two kilometres underwater! Only super-strong metal submarines visit the bottom.',
-        fact: 'At the bottom of Challenger Deep, the weight of the water pushing down feels like an elephant standing right on your thumb!',
+        fact: 'At the bottom of Challenger Deep, the water gives a giant squeeze to everything. That is why brave explorers ride in extra-thick, super-strong submarines!',
         steps: [
           'Step 1: Dive all the way down to Challenger Deep, nearly 11 kilometres below the waves!',
           'Step 2: Even Mount Everest (8,849 metres tall) fits inside with over 2 kilometres of ocean above it.',
@@ -130,7 +130,7 @@
       age6: {
         title: 'Hadal Zone: Challenger Deep and Extreme Survival',
         text: 'Carved where the Pacific tectonic plate dives under the Mariana plate, Challenger Deep plunges about 10,935 metres, over 2,000 metres deeper than Mount Everest is tall! Snailfish live deeper than 8,000 metres using soft cartilage and no air-filled swim bladder, while tough amphipods and microbes thrive at the very bottom.',
-        fact: 'Explorers ride inside thick round titanium spheres because a sphere spreads 1,080 atmospheres of crushing pressure evenly all around!',
+        fact: 'Explorers ride inside thick round titanium spheres because a sphere spreads more than 1,000 atmospheres of pressure evenly all around!',
         steps: [
           'Step 1: Tectonic plate subduction carves the Hadal Trench down to roughly 10,935 metres.',
           'Step 2: Mount Everest (8,849 metres) disappears completely with over 2,000 metres of dark ocean above it.',
@@ -144,7 +144,7 @@
     {
       target: 'sunlight',
       q4: 'Where do tiny green ocean plants soak up warm sunshine to make fresh oxygen for us?',
-      q6: 'In which 0 to 200 metre zone do phytoplankton produce more than half of Earth\'s oxygen?',
+      q6: 'In which 0 to 200 metre zone do phytoplankton make about half of Earth\'s oxygen?',
       choices: ['sunlight', 'midnight', 'trench']
     },
     {
@@ -168,7 +168,7 @@
     {
       target: 'trench',
       q4: 'Which giant underwater canyon is even deeper than Mount Everest is tall?',
-      q6: 'Which Hadal trench reaches Challenger Deep at roughly 10,935 metres with over 1,080 atmospheres of pressure?',
+      q6: 'Which Hadal trench reaches Challenger Deep at roughly 10,935 metres with more than 1,000 atmospheres of pressure?',
       choices: ['sunlight', 'midnight', 'trench']
     }
   ];

@@ -11,7 +11,7 @@
       home: { id: 'soil-wash', label: 'Test Rain and Soil Wash-Away!' },
       age4: {
         title: 'Up, Up and Rain! The Giant Water Cycle!',
-        text: 'The warm Sun heats ocean water so invisible water mist floats up into the sky! High up, it cools into fluffy clouds. When clouds get heavy, fresh rain falls back down!',
+        text: 'The warm Sun heats ocean water so invisible water vapour floats up into the sky! High up, it cools into fluffy clouds. When clouds get heavy, fresh rain falls back down!',
         fact: 'Earth recycles the same water over and over, so raindrops on your window could once have been splashed by a dinosaur!',
         steps: [
           'Step 1: Warm sunshine heats ocean water so invisible water vapour floats up into the sky.',
@@ -35,11 +35,11 @@
       temp: '24 C Humid Storm Air', rain: '95% Heavy Rain!', wind: '52 km/h Storm Gusts', cloud: 'Cumulonimbus (Anvil)',
       haloX: 209, haloY: 53,
       sticker: { id: 'thunder', emoji: '⛈️', name: 'Storm Tracker' },
-      home: { id: 'static-balloon', label: 'Make Safe Static Sparks at Home!' },
+      home: { id: 'static-balloon', label: 'Make Static Zaps with a Balloon!' },
       age4: {
         title: 'Flash First, Boom Second!',
         text: 'Inside giant dark storm clouds, tiny icy bits bump together like socks rubbing on a carpet! Zap goes a bright spark of lightning, and fast hot air makes a booming thunder sound!',
-        fact: 'Light travels way faster than sound, so you see the lightning flash first and hear the boom later. Remember: when thunder roars, go indoors!',
+        fact: 'Light travels way faster than sound, so you see the lightning flash first and hear the boom later. Thunder is just a loud noise. Remember: when thunder roars, go indoors, and never stand under a tree!',
         steps: [
           'Step 1: Inside tall storm clouds, swirling ice bits bump and build up electric charges.',
           'Step 2: Zap! A bright lightning spark flashes, and you see the light right away!',
@@ -49,7 +49,7 @@
       age6: {
         title: 'Static Charge, Lightning and the Speed of Sound',
         text: 'Updrafts inside towering cumulonimbus clouds slam ice crystals and hail together, separating positive charges near the top and negative charges near the bottom. Lightning balances that charge, heating air to about 30,000 degrees Celsius so it expands with a sonic boom: thunder!',
-        fact: 'Light travels at 300,000 kilometres a second, while sound travels about 0.34 kilometres a second. Count seconds between flash and boom, then divide by 3 for rough kilometres away. Always stay indoors during storms!',
+        fact: 'Light travels at 300,000 kilometres a second, while sound travels about 0.34 kilometres a second. Count the seconds between flash and boom, then divide by 3 for roughly how many kilometres away the storm is. When you hear thunder, go inside a building or a car. Never shelter under a tree. Wait 30 minutes after the last thunder before going back outside.',
         steps: [
           'Step 1: Ice collisions build positive charges at the cloud top and negative charges at the base.',
           'Step 2: Static discharge! Lightning flashes instantly at the speed of light.',
@@ -66,7 +66,7 @@
       age4: {
         title: 'Seven Secret Colours in Sunlight!',
         text: 'White sunlight is secretly all seven rainbow colours mixed together! When sunshine passes through falling raindrops, each drop bends the light into a glowing rainbow arc!',
-        fact: 'To spot a rainbow outside, stand with the bright Sun behind your back and look towards the falling rain in front of you!',
+        fact: 'To spot a rainbow outside, stand with the Sun behind your back and look towards the falling rain in front of you. Never look straight at the Sun!',
         steps: [
           'Step 1: White sunlight shines into a falling raindrop with all seven colours hidden inside.',
           'Step 2: The round raindrop acts like a mini glass prism, bending and splitting every colour!',
@@ -75,7 +75,7 @@
       },
       age6: {
         title: 'Refraction, Reflection and the Light Spectrum',
-        text: 'Sunlight blends every colour of the visible spectrum. When light enters a round raindrop, it slows down and bends (refraction), bounces off the back wall (internal reflection), and bends again as it leaves, spreading red on top down to violet on the bottom.',
+        text: 'Sunlight blends every colour of the visible spectrum. When light enters a round raindrop, it slows down and bends (refraction), bounces off the back wall (internal reflection), and bends again as it leaves, spreading red on top down to violet on the bottom. The colours really blend smoothly, and rainbows are easiest to see when the Sun is low, in the morning or late afternoon.',
         fact: 'A rainbow is really a full circle! The ground hides the bottom half, yet pilots in airplanes can sometimes spot a complete 360-degree circular rainbow.',
         steps: [
           'Step 1: White sunlight enters the water drop and refracts into spectral colours.',
@@ -102,7 +102,7 @@
       },
       age6: {
         title: 'Air Pressure Gradients and Clean Wind Energy',
-        text: 'Because the Sun heats land, oceans, and Earth\'s equator unevenly, warm air expands and rises to leave Low Pressure (L), while denser cool air sinks to form High Pressure (H). Air always flows from High to Low pressure, creating gentle breezes and strong gusts.',
+        text: 'Because the Sun heats land, oceans, and Earth\'s equator unevenly, warm air expands and rises to leave Low Pressure (L), while denser cool air sinks to form High Pressure (H). Air moves from High towards Low pressure, creating gentle breezes and strong gusts.',
         fact: 'Cool southeast trade winds blow gently across southern Africa and Lusaka during the dry cool months from May to August!',
         steps: [
           'Step 1: Uneven solar heating creates warm rising Low-Pressure zones and cool High-Pressure zones.',
@@ -119,22 +119,22 @@
       home: { id: 'ice-melt', label: 'Try the Ice Melt Race at Home!' },
       age4: {
         title: 'Freezing Sparkle! Six-Sided Snowflakes!',
-        text: 'When a cloud gets freezing cold, at 0 degrees Celsius or colder, water vapour freezes into icy crystals instead of rain! Every single snowflake grows six matching arms like a tiny star!',
+        text: 'When a cloud gets very, very cold, well below 0 degrees Celsius, water vapour freezes into icy crystals instead of rain! Snow crystals grow six sides, and many grow six lacy arms like a tiny star!',
         fact: 'Each tiny ice crystal is actually clear like glass. Bouncing sunlight in every direction is what makes a pile of snow look bright white!',
         steps: [
-          'Step 1: Cool the cloud down below 0 degrees Celsius, the freezing point of water.',
-          'Step 2: Water vapour freezes straight into a tiny six-sided hexagon ice crystal!',
-          'Step 3: As it tumbles through the cloud, six lacy arms grow into a one-of-a-kind snowflake!'
+          'Step 1: In a very cold cloud, below 0 degrees Celsius, a tiny ice crystal starts to grow.',
+          'Step 2: Water vapour freezes straight into a tiny six-sided ice crystal!',
+          'Step 3: As it tumbles through the cloud, its six sides can grow lacy arms into a one-of-a-kind snowflake!'
         ]
       },
       age6: {
         title: 'Zero Degrees Celsius and Hexagonal Ice Crystals',
-        text: 'Real snow is not frozen raindrops (those make sleet!). Snowflakes form by deposition when water vapour turns directly into solid ice around a speck of dust below 0 degrees Celsius. Because water molecules link at 120-degree angles, ice crystals always grow six-sided hexagonal symmetry.',
+        text: 'Real snow is not frozen raindrops (those are called ice pellets!). Snowflakes form by deposition, when water vapour turns directly into solid ice around a tiny speck, such as dust, in air below 0 degrees Celsius. Water molecules lock together in a six-sided pattern when they freeze, so snow crystals have six-sided symmetry.',
         fact: 'Each falling snowflake passes through its own slightly different path of temperature and humidity, so practically no two lacy snowflakes are identical!',
         steps: [
           'Step 1: Cloud temperature drops to 0 degrees Celsius or colder, the freezing threshold.',
           'Step 2: Water molecules bond into a microscopic six-sided hexagonal crystal.',
-          'Step 3: Six symmetrical branching arms grow; if air warms above 0 degrees, snow melts to rain!'
+          'Step 3: Six sides grow, often with six branching arms; if air warms above 0 degrees, snow melts to rain!'
         ]
       }
     }
@@ -143,7 +143,7 @@
   const QUIZ = [
     {
       target: 'watercycle',
-      q4: 'Which weather maker heats ocean water into rising mist to build rainclouds?',
+      q4: 'Which weather maker heats ocean water into rising invisible vapour to build rainclouds?',
       q6: 'Which process links evaporation, condensation into clouds, and precipitation back to rivers?',
       choices: ['watercycle', 'wind', 'snow']
     },
@@ -167,7 +167,7 @@
     },
     {
       target: 'snow',
-      q4: 'Which icy six-armed sky stars grow when a cloud drops below 0 degrees freezing?',
+      q4: 'Which icy six-sided sky stars grow when a cloud gets very, very cold?',
       q6: 'Which weather phenomenon forms by deposition into six-sided hexagonal crystals below 0 degrees Celsius?',
       choices: ['rainbow', 'snow', 'wind']
     }

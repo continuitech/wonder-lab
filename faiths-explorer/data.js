@@ -6,47 +6,47 @@
   const FAITHS = [
     {
       id: 'bahai', emoji: '🌟', name: 'Baháʼí Faith', short: 'Baháʼí', colour: '#b45309',
-      chapter: 'Today\'s Chapter: The Báb and Baháʼu\'lláh',
+      chapter: 'The Báb and Baháʼuʼlláh',
       worship: '9-Door House of Worship (All Welcome!)',
-      festival: 'Naw-Rúz (Spring) and Ridván (Roses!)',
-      golden: 'Wish not for others what you wish not for yourself.',
+      festival: 'Naw-Rúz (New Year in Spring) and Riḍván (Garden Festival)',
+      golden: 'Wish not for others what ye wish not for yourselves.',
       haloX: 190, haloY: 166,
       sticker: { id: 'bahai', emoji: '🌟', name: 'Unity Star' },
       home: { id: 'rainbow-glass', label: 'Make One Sunlight Into Many Colours!' },
       age4: {
         title: 'One Big Loving Family! The Baháʼí Faith!',
-        text: 'The Baháʼí Faith teaches that everyone on Earth belongs to one big loving family, like colourful flowers growing together in one garden! All the world\'s great religions are like chapters in one loving book from God.',
+        text: 'The Baháʼí Faith teaches that everyone on Earth belongs to one big loving family, like colourful flowers growing together in one garden! Baháʼís believe God sent loving Teachers, like Moses, Jesus, Muhammad and the Buddha, to help everyone learn to be kind.',
         fact: 'Baháʼí Houses of Worship have 9 doors facing every direction so friends from every religion can walk right inside together to pray and sing!'
       },
       age6: {
         title: 'Progressive Revelation and the Oneness of Humanity',
-        text: 'Founded by Baháʼu\'lláh (heralded by the Báb) in the 1800s, the Baháʼí Faith teaches three core unities: the Oneness of God, the Oneness of Religion (Progressive Revelation: one unfolding school of guidance across history), and the Oneness of Humanity. It also teaches the equality of women and men, universal education, and the harmony of science and religion.',
+        text: 'Founded by Baháʼuʼlláh (heralded by the Báb) in the 1800s, the Baháʼí Faith teaches three core unities: the Oneness of God, the Oneness of Religion (Progressive Revelation: one unfolding school of guidance across history), and the Oneness of Humanity. It also teaches the equality of women and men, universal education, and the harmony of science and religion.',
         fact: 'Baháʼís teach that science and religion are the two wings of one bird, and Baháʼí Houses of Worship include the Lotus Temple in New Delhi and Africa\'s Mother Temple in Kampala, Uganda!'
       }
     },
     {
       id: 'hinduism', emoji: '🕉️', name: 'Hinduism', short: 'Hinduism', colour: '#ea580c',
-      chapter: 'Chapter 1: Ancient India (Krishna)',
+      chapter: 'Ancient India',
       worship: 'Mandir (Hindu Temple)',
       festival: 'Diwali (Festival of Lights!)',
-      golden: 'Do not do to others what would cause you pain.',
+      golden: 'Do not do to others what would cause you pain if done to you.',
       haloX: 77, haloY: 112,
       sticker: { id: 'hinduism', emoji: '🕉️', name: 'Diwali Light' },
       home: { id: 'bean-jar', label: 'Care for Living Plants (Bean Jar)!' },
       age4: {
         title: 'Bright Lamps and Kind Hearts! Hinduism!',
-        text: 'Hinduism is one of the oldest chapters of love and wisdom in the world! It teaches us to be gentle to every person, animal, and tree. During Diwali, families light glowing little clay lamps to celebrate kindness shining bright!',
-        fact: 'From a Baháʼí perspective, Krishna was one of God\'s great early Teachers who brought bright spiritual light to ancient India!'
+        text: 'Hinduism is one of the oldest faiths in the world, full of love and wisdom! It teaches us to be gentle to every person, animal, and tree. During Diwali, families light glowing little clay lamps to celebrate kindness shining bright!',
+        fact: 'Baháʼís believe Krishna was one of God\'s great early Teachers who brought bright spiritual light to ancient India. Hindus love Krishna very much too!'
       },
       age6: {
         title: 'Ancient Wisdom, Dharma and Ahimsa in Hinduism',
-        text: 'Rooted in ancient India thousands of years ago, Hinduism honours timeless virtues such as Dharma (truthfulness and doing what is right) and Ahimsa (non-violence and gentle care for all living creatures). Baháʼís honour Krishna as a Manifestation of God bringing divine light in an early chapter of humanity\'s story.',
-        fact: 'During Diwali, the Festival of Lights, families create colourful doorway patterns called rangoli and light clay lamps (diyas) to welcome wisdom and joy!'
+        text: 'Rooted in ancient India thousands of years ago, Hinduism honours timeless virtues such as Dharma (doing what is right) and Ahimsa (non-violence and gentle care for all living creatures). Hindus honour the Divine in many forms, and many love Krishna deeply. Baháʼís believe Krishna was one of God\'s great Teachers, bringing divine light in an early chapter of humanity\'s story.',
+        fact: 'During Diwali, the Festival of Lights, families create colourful doorway patterns called rangoli and light clay lamps (diyas) to celebrate light winning over darkness!'
       }
     },
     {
       id: 'judaism', emoji: '✡️', name: 'Judaism', short: 'Judaism', colour: '#2563eb',
-      chapter: 'Chapter 2: Abraham and Moses',
+      chapter: 'Abraham and Moses',
       worship: 'Synagogue',
       festival: 'Shabbat (Weekly Peace) and Hanukkah',
       golden: 'Love your neighbour as yourself.',
@@ -55,7 +55,7 @@
       home: { id: 'rainbow-glass', label: 'Explore Light and Colours!' },
       age4: {
         title: 'Love Your Neighbour! Judaism!',
-        text: 'Judaism taught the world to love one caring God, tell the truth, and look after our neighbours! Every Friday evening, Jewish families light warm Shabbat candles, share sweet bread, and rest together in peace.',
+        text: 'Judaism teaches love of one caring God, telling the truth, and looking after our neighbours! On Friday evenings, many Jewish families light warm Shabbat candles, share sweet bread, and rest together in peace.',
         fact: 'Baháʼís deeply honour Abraham and Moses as great Messengers of God whose lessons of justice and caring still shine brightly today!'
       },
       age6: {
@@ -66,9 +66,9 @@
     },
     {
       id: 'buddhism', emoji: '☸️', name: 'Buddhism', short: 'Buddhism', colour: '#d97706',
-      chapter: 'Chapter 3: The Buddha (Siddhartha)',
+      chapter: 'The Buddha (Siddhartha)',
       worship: 'Buddhist Temple or Pagoda',
-      festival: 'Vesak (Lotus Lantern Festival)',
+      festival: 'Vesak (Lights and Lanterns for the Buddha)',
       golden: 'Hurt not others in ways you would find hurtful.',
       haloX: 77, haloY: 240,
       sticker: { id: 'buddhism', emoji: '☸️', name: 'Lotus Peace' },
@@ -76,17 +76,17 @@
       age4: {
         title: 'Calm Minds and Gentle Hands! Buddhism!',
         text: 'The Buddha taught people how to grow a calm, peaceful heart and be kind to every single creature, even tiny ants and birds! Like a clean lotus flower rising from muddy water, our hearts can stay bright and gentle.',
-        fact: 'In the Baháʼí Faith, the Buddha is revered as a great Messenger of God who brought deep compassion and peace across Asia!'
+        fact: 'Buddhists remember the Buddha as the Awakened One, a wise teacher who showed the way to peace. Baháʼís honour him as a great Teacher sent by God.'
       },
       age6: {
         title: 'Compassion, Mindfulness and Loving-Kindness',
-        text: 'Founded by Siddhartha Gautama, the Buddha ("The Awakened One"), Buddhism teaches mindfulness, letting go of greed and anger, and practising Metta (loving-kindness) towards all living beings. Baháʼí writings honour the Buddha as a Manifestation of God who established a great chapter of spiritual wisdom.',
+        text: 'Founded by Siddhartha Gautama, the Buddha ("The Awakened One"), Buddhism teaches mindfulness, letting go of greed and anger, and practising Metta (loving-kindness) towards all living beings. Buddhists honour the Buddha as an awakened teacher and do not usually speak of a creator God. Baháʼís believe the Buddha was a Manifestation of God who brought a great chapter of spiritual wisdom.',
         fact: 'The lotus blossom is a treasured symbol of purity and peace across Asia, and inspired the famous Baháʼí Lotus Temple in New Delhi!'
       }
     },
     {
       id: 'christianity', emoji: '✝️', name: 'Christianity', short: 'Christianity', colour: '#7c3aed',
-      chapter: 'Chapter 4: Jesus Christ',
+      chapter: 'Jesus Christ',
       worship: 'Church',
       festival: 'Christmas and Easter (Love and Hope!)',
       golden: 'Treat others the way you want to be treated.',
@@ -100,36 +100,36 @@
       },
       age6: {
         title: 'Unconditional Love, Forgiveness and Service',
-        text: 'Centred on the life and teachings of Jesus Christ in the Gospels, Christianity highlights unconditional love, humility, forgiveness, and serving the poor and sick. In Baháʼí belief, Jesus is revered as a Manifestation of God whose message of love transformed hearts and prepared humanity for wider unity.',
-        fact: 'The Golden Rule taught by Jesus echoes the exact same loving spirit found in Hinduism, Judaism, Buddhism, Islam, Sikhism, and the Baháʼí Faith!'
+        text: 'Christians follow Jesus Christ, who they believe is the Son of God, and read about his life in the Gospels. Christianity highlights unconditional love, humility, forgiveness, and serving the poor and sick. Baháʼís revere Jesus as a Manifestation of God whose message of love transformed hearts and prepared humanity for wider unity.',
+        fact: 'The Golden Rule taught by Jesus echoes a very similar loving spirit found in Hinduism, Judaism, Buddhism, Islam, Sikhism, and the Baháʼí Faith!'
       }
     },
     {
       id: 'islam', emoji: '☪️', name: 'Islam', short: 'Islam', colour: '#059669',
-      chapter: 'Chapter 5: Prophet Muhammad',
+      chapter: 'Prophet Muhammad',
       worship: 'Mosque (Masjid)',
       festival: 'Eid al-Fitr (Joyful Sharing!)',
-      golden: 'Wish for your neighbour what you wish for yourself.',
+      golden: 'Wish for others what you wish for yourself.',
       haloX: 302, haloY: 176,
       sticker: { id: 'islam', emoji: '☪️', name: 'Crescent Peace' },
       home: { id: 'pinhole-viewer', label: 'Try Ibn al-Haytham\'s Light Viewer!' },
       age4: {
         title: 'Peace and Sharing! Islam!',
-        text: 'Islam means peace! Muslim friends greet each other with "Peace be with you!" Prophet Muhammad taught people to thank God every day, care for neighbours, and share warm meals and gifts during happy Eid celebrations.',
-        fact: 'From a Baháʼí perspective, Prophet Muhammad is deeply honoured as a true Messenger of God, and the Baháʼí Faith grew in the very next chapter!'
+        text: 'Islam means giving your heart to God. It comes from the same family of Arabic words as Salám, which means peace! Muslim friends greet each other with "Peace be with you!" Prophet Muhammad taught people to thank God every day, care for neighbours, and share warm meals and gifts during happy Eid celebrations.',
+        fact: 'Baháʼís honour Prophet Muhammad as a Messenger of God. Muslims believe he is the last Prophet. Friends can hold different beliefs and still be good friends!'
       },
       age6: {
         title: 'Peace (Salám), Generosity (Zakat) and Learning',
-        text: 'Revealed through Prophet Muhammad in the Qur\'an, Islam teaches devotion to One compassionate God, daily prayer, generosity to people in need (Zakat), and seeking knowledge. In the Baháʼí view of Progressive Revelation, Islam united diverse peoples into a great civilization of learning and brotherhood.',
+        text: 'Muslims believe God revealed the Qur\'an to Prophet Muhammad. Islam teaches devotion to One compassionate God, daily prayer, generosity to people in need (Zakat), and seeking knowledge. Baháʼís believe Prophet Muhammad was a Messenger of God, as part of Progressive Revelation; Muslims believe he was the final Prophet. Islam brought many peoples together in a great civilization of learning and friendship.',
         fact: 'During the Islamic Golden Age, scholars like Ibn al-Haytham (featured in Science Heroes!) studied light and optics, showing faith and science flourishing together!'
       }
     },
     {
       id: 'sikhism', emoji: '🪯', name: 'Sikhism', short: 'Sikhism', colour: '#0284c7',
-      chapter: 'Chapter 6: Guru Nanak (Equality)',
+      chapter: 'Guru Nanak and the Ten Gurus',
       worship: 'Gurdwara (Free Langar Kitchen!)',
       festival: 'Vaisakhi and Guru Nanak Gurpurab',
-      golden: 'See the same divine light shining in every person.',
+      golden: 'Make no one your enemy, for God is within everyone.',
       haloX: 302, haloY: 240,
       sticker: { id: 'sikhism', emoji: '🪯', name: 'Langar Friend' },
       home: { id: 'bean-jar', label: 'Grow and Share From One Garden!' },
@@ -140,7 +140,7 @@
       },
       age6: {
         title: 'Oneness, Equality and Selfless Service (Seva)',
-        text: 'Founded by Guru Nanak in Punjab, Sikhism teaches Ik Onkar ("There is One Creator"), complete equality of all people, honest work, and Seva (selfless service). Every Gurdwara welcomes all visitors to sit together as equals and share a free Langar meal. Baháʼís deeply honour how closely Guru Nanak\'s message of unity and service harmonizes with the oneness of humanity.',
+        text: 'Founded by Guru Nanak in Punjab, Sikhism teaches Ik Onkar ("There is One Creator"). Sikhs follow the teachings of ten Gurus and the holy book, the Guru Granth Sahib. Sikhism teaches complete equality of all people, honest work, and Seva (selfless service). Every Gurdwara welcomes all visitors to sit together as equals and share a free Langar meal. Baháʼís deeply honour how closely Guru Nanak\'s message of unity and service harmonizes with the oneness of humanity.',
         fact: 'The Golden Temple in Amritsar serves warm, free Langar meals to tens of thousands of visitors of every background every single day!'
       }
     }
@@ -174,13 +174,13 @@
     {
       target: 'christianity',
       q4: 'In which faith did Jesus teach everyone to forgive friends, help the hungry, and live the Golden Rule?',
-      q6: 'Centred on Jesus Christ and the Gospels, which chapter shines with unconditional love and forgiveness?',
+      q6: 'Centred on Jesus Christ and the Gospels, which faith shines with unconditional love and forgiveness?',
       choices: ['christianity', 'sikhism', 'hinduism']
     },
     {
       target: 'islam',
       q4: 'In which faith do friends greet with "Peace be with you" (Salám) and share joyful Eid feasts?',
-      q6: 'Revealed through Prophet Muhammad in the Qur\'an, which chapter teaches Salám (peace) and Zakat (generosity)?',
+      q6: 'With the Qur\'an and Prophet Muhammad, which faith teaches Salám (peace) and Zakat (generosity)?',
       choices: ['judaism', 'islam', 'buddhism']
     },
     {

@@ -210,7 +210,7 @@
       .replace(/Bahá[ʼ'’]?í/gi, 'Bah-high')
       .replace(/\bBáb\b/g, 'Bahb')
       .replace(/Naw-Rúz/gi, 'No-rooz')
-      .replace(/Ridván/gi, 'Riz-vahn')
+      .replace(/Ri[dḍ]ván/gi, 'Riz-vahn')
       .replace(/Diwali/gi, 'Dee-wah-lee')
       .replace(/Shabbat/gi, 'Shah-baht')
       .replace(/Salám/gi, 'Sah-lahm')

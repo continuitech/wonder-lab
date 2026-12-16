@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Body Heroes! | Wonder Lab</title>
-  <meta name="description" content="Explore 8 amazing body systems: Heart, Lungs, Brain, Eyes and 5 Senses, Germ Fighters, Teeth, Stomach, and Bones and Muscles.">
+  <meta name="description" content="Explore 8 body heroes: Heart, Lungs, Brain, Eyes and Senses, Germ Fighters, Teeth, Stomach, and Bones and Muscles.">
   <meta name="theme-color" content="#e11d48">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -145,7 +145,7 @@
     function renderMenu() {
       const gotCount = ORGANS.filter((o) => WL.has('body:' + o.id)).length;
       const greet = WL.age() === 6
-        ? 'Welcome inside your amazing body! Pick any of the 8 body systems, try the X-Ray Map, or play Body Detective!'
+        ? 'Welcome inside your amazing body! Pick any of the 8 body heroes, try the X-Ray Map, or play Body Detective!'
         : 'Welcome to Body Heroes! Tap a picture to peek inside your heart, lungs, eyes, teeth, tummy and more!';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
@@ -196,7 +196,7 @@
         ${backHeader('🩻 X-Ray Body Map')}
         <section class="card panel">
           <div class="stage-box">
-            <svg viewBox="0 0 680 300" class="w-full" style="width:100%;height:auto;display:block" role="img" aria-label="Interactive X-Ray map of 8 body systems">
+            <svg viewBox="0 0 680 300" class="w-full" style="width:100%;height:auto;display:block" role="img" aria-label="Interactive X-Ray map of 8 body heroes">
               <!-- Body Silhouette -->
               <g fill="#1e293b" stroke="#38bdf8" stroke-width="3">
                 <circle cx="150" cy="54" r="30"/>
@@ -233,7 +233,7 @@
                 <text x="168" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#fef08a">${o.emoji} ${esc(o.name)}</text>
                 <rect x="18" y="52" width="300" height="54" rx="14" fill="rgba(225,29,72,0.22)" stroke="#fb7185" stroke-width="1.5"/>
                 <text x="32" y="74" font-size="12" fill="#fda4af">❤️ KID HEARTBEAT</text>
-                <text x="32" y="96" font-size="16" font-weight="700" fill="#ffffff">95 beats/min (155 running!)</text>
+                <text x="32" y="96" font-size="16" font-weight="700" fill="#ffffff">About 95 beats/min (155 running!)</text>
 
                 <rect x="18" y="118" width="300" height="54" rx="14" fill="rgba(2,132,199,0.24)" stroke="#38bdf8" stroke-width="1.5"/>
                 <text x="32" y="140" font-size="12" fill="#7dd3fc">🫁 FRESH OXYGEN</text>
@@ -244,6 +244,9 @@
                 <text x="32" y="228" font-size="16" font-weight="700" fill="#ffffff">Ready to Explore Inside!</text>
               </g>
             </svg>
+          </div>
+          <div class="pill-row">
+            ${ORGANS.map((item) => `<button class="btn ${item.id === organId ? 'sun' : 'white'}" data-obtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
           </div>
           <p class="big-copy" id="map-copy" data-say>${esc(c.text)}</p>
           <div class="stage-actions">
@@ -257,6 +260,7 @@
         g.onclick = pick;
         g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
       });
+      $$('[data-obtn]').forEach((b) => { b.onclick = () => { sfx('pop'); organId = b.dataset.obtn; renderMap(); }; });
       $('#open-this-lab').onclick = () => { sfx('whoosh'); navigate('lab', organId); };
       $('#hear-map').onclick = () => say($('#map-copy'));
       WL.autoSay($('#map-copy'));
@@ -362,7 +366,7 @@
           </g>
           <g transform="translate(534, 126)">
             <rect x="-118" y="-96" width="236" height="192" rx="22" fill="#1e1b4b" stroke="#22d3ee" stroke-width="2.5"/>
-            <text x="0" y="-68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#fef08a">🌟 YOUR 5 SUPER SENSES</text>
+            <text x="0" y="-68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#fef08a">🌟 YOUR 5 MAIN SENSES</text>
             <text id="senses-banner" x="0" y="-44" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="#67e8f9">👁️ Sight: Brain flips 🌻 upright!</text>
             <g font-family="Fredoka,sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#fff">
               <rect x="-102" y="-24" width="96" height="32" rx="12" fill="#0891b2" stroke="#fff" stroke-width="1.4"/><text x="-54" y="-4">👁️ Sight</text>
@@ -380,7 +384,7 @@
           <path class="blood-stream" d="M40,94 L640,94 M40,158 L640,158" stroke="#dc2626" stroke-width="4" opacity="0.45"/>
           <g fill="#ef4444" stroke="#fca5a5" stroke-width="2" opacity="0.65"><ellipse cx="110" cy="86" rx="18" ry="12"/><ellipse cx="290" cy="176" rx="18" ry="12"/><ellipse cx="540" cy="84" rx="18" ry="12"/></g>
           <g id="germs-g" style="transition:opacity .6s ease">
-            <g transform="translate(490, 128)"><g class="germ-bob"><circle r="26" fill="#4ade80" stroke="#166534" stroke-width="3"/><circle cx="-9" cy="-4" r="3.5" fill="#0f172a"/><circle cx="9" cy="-4" r="3.5" fill="#0f172a"/><path d="M-10,10 Q0,4 10,10" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><text x="0" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#86efac">Sneaky Germ!</text></g></g>
+            <g transform="translate(490, 128)"><g class="germ-bob"><circle r="26" fill="#4ade80" stroke="#166534" stroke-width="3"/><circle cx="-9" cy="-4" r="3.5" fill="#0f172a"/><circle cx="9" cy="-4" r="3.5" fill="#0f172a"/><path d="M-10,10 Q0,4 10,10" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><text x="0" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#86efac">Germ!</text></g></g>
             <g transform="translate(585, 146)"><g class="germ-bob" style="animation-delay:.4s"><circle r="20" fill="#a3e635" stroke="#3f6212" stroke-width="2.5"/><circle cx="-6" cy="-3" r="3" fill="#0f172a"/><circle cx="6" cy="-3" r="3" fill="#0f172a"/><path d="M-7,8 Q0,3 7,8" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></g></g>
           </g>
           <g id="antibodies-g" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" opacity="0" style="transition:opacity .5s ease">
@@ -437,7 +441,7 @@
           <path d="M312,166 C355,166 355,120 398,120 C442,120 442,184 486,184 C526,184 526,124 554,124" fill="none" stroke="#4ade80" stroke-width="18" stroke-linecap="round"/>
           <text x="434" y="216" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" fill="#86efac">3. Small Intestine (Soaks Up Fuel!)</text>
           <circle id="bolus-dot" cx="114" cy="62" r="11" fill="#ef4444" stroke="#fff" stroke-width="2.5" opacity="0" style="transition:cx .4s ease, cy .4s ease"/>
-          <g transform="translate(610, 126)"><rect x="-42" y="-76" width="84" height="152" rx="18" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/><text x="0" y="-52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" fill="#fef08a">⚡ FUEL</text><rect x="-20" y="-36" width="40" height="84" rx="10" fill="#334155"/><rect id="fuel-fill" x="-16" y="10" width="32" height="34" rx="7" fill="#4ade80" style="transition:all .5s ease"/><text id="fuel-pct" x="0" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#fde047">50%</text></g>
+          <g transform="translate(610, 126)"><rect x="-42" y="-76" width="84" height="152" rx="18" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/><text x="0" y="-52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" fill="#fef08a">⚡ FUEL</text><rect x="-20" y="-36" width="40" height="84" rx="10" fill="#334155"/><rect id="fuel-fill" x="-16" y="10" width="32" height="34" rx="7" fill="#4ade80" style="transition:all .5s ease"/><text id="fuel-pct" x="0" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#fde047"></text></g>
         </svg>`;
       }
       return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
@@ -527,7 +531,7 @@
           <div class="stage-actions">
             <button class="btn sun" id="btn-earn"><span class="emo">⭐</span> ${WL.has('body:' + o.id) ? 'Sticker Earned!' : 'Collect Sticker!'}</button>
             <button class="btn white" id="btn-read"><span class="emo">🔊</span> Read All</button>
-            <a class="btn lab" href="../home-lab/index.html#${o.home.id}"><span class="emo">🧪</span> ${esc(o.home.label)}</a>
+            ${o.home ? `<a class="btn lab" href="../home-lab/index.html#${o.home.id}"><span class="emo">🧪</span> ${esc(o.home.label)}</a>` : ''}
           </div>
         </section>`;
       bindBack();
@@ -564,13 +568,13 @@
         b2.onclick = () => { story.cancel(); sfx('pop'); $('#eye-pupil').style.transform = 'scale(1.15, 1.48)'; $('#eye-emo').textContent = '🌙'; $('#eye-lbl').textContent = 'Dark Room!'; $('#senses-banner').textContent = '🌙 Dark Room: Pupil Opens WIDE!'; say('Dark room! Your pupil opens wide to catch every bit of light.'); };
         b3.onclick = () => { story.cancel(); sfx('ding'); $('#senses-banner').textContent = '👂 Sound Waves Shake Your Tiny Eardrum!'; say('Ding! Sound waves travel into your ear and wiggle your tiny eardrum.'); };
       } else if (id === 'immune') {
-        b1.onclick = () => { story.cancel(); sfx('boing'); $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(175px, 128px)'; $('#immune-badge').textContent = '🚨 Alert! Sneaky Green Germs Spotted!'; say('Alert! Sneaky germs snuck in. Tap Send White Blood Cells!'); };
+        b1.onclick = () => { story.cancel(); sfx('boing'); $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(175px, 128px)'; $('#immune-badge').textContent = '🦠 Uh-oh! Some Green Germs Came In!'; say('Uh-oh! Some germs came in. Tap Send White Blood Cells!'); };
         b2.onclick = () => {
           story.cancel(); sfx('sparkle');
           $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '1'); $('#wbc-hero').style.transform = 'translate(445px, 128px)'; $('#immune-badge').textContent = '🛡️ Y-Antibodies Tag Germs and White Blood Cell Gobbles Them!';
           story.at(1500, () => { $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(340px, 128px)'; $('#immune-badge').textContent = '⭐ Germs Cleared! Memory Shield Ready!'; sfx('fanfare'); say('Hooray! Your white blood cells cleared the germs and remembered them!'); });
         };
-        b3.onclick = () => { story.cancel(); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds stops germs before they get inside!'); };
+        b3.onclick = () => { story.cancel(); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
       } else if (id === 'teeth') {
         b1.onclick = () => { story.cancel(); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky Sugar Plaque! Time to Brush!'; say('Oh! Sticky snack left yellow plaque. Tap Brush Clean!'); };
         b2.onclick = () => {
@@ -584,7 +588,7 @@
           const d = $('#bolus-dot'); $('#food-emo').textContent = emo; d.setAttribute('fill', col); d.setAttribute('opacity', '1'); d.setAttribute('cx', '114'); d.setAttribute('cy', '62');
           story.at(500, () => { d.setAttribute('cx', '246'); d.setAttribute('cy', '156'); sfx('splash'); });
           story.at(1200, () => { d.setAttribute('cx', '434'); d.setAttribute('cy', '144'); sfx('sparkle'); });
-          story.at(1900, () => { d.setAttribute('opacity', '0'); $('#fuel-fill').setAttribute('y', '-32'); $('#fuel-fill').setAttribute('height', '76'); $('#fuel-pct').textContent = '100%'; sfx('fanfare'); say(`Yum! Your tummy turned that crunchy ${name} into 100 percent play energy!`); });
+          story.at(1900, () => { d.setAttribute('opacity', '0'); $('#fuel-fill').setAttribute('y', '-32'); $('#fuel-fill').setAttribute('height', '76'); $('#fuel-pct').textContent = '⚡'; sfx('fanfare'); say(`Yum! Your tummy is turning that crunchy ${name} into energy for playing!`); });
         };
         b1.onclick = () => feed('🍎', '#ef4444', 'apple');
         b2.onclick = () => feed('🥦', '#22c55e', 'broccoli');
