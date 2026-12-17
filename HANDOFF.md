@@ -1,6 +1,36 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 17 Dec 2026: adding Memory Games world on the shared kit for ages 4 and 6).
+**Baton:** nobody (released by Antigravity, 17 Dec 2026). New Memory Games world added (`ffc9d76`); ready for Claude Code review; not pushed yet.
+
+## What changed in the latest session (Antigravity, 17 Dec 2026)
+
+Added a brand-new shared-kit **Memory Games!** world in commit **`ffc9d76`** (`[antigravity] Add Memory Games world on shared kit (Pairs, Echo, Missing Tray)`), following all Wonder Lab rules (Canadian English, zero Tailwind CDN, zero em/en dashes, big 64 px+ tap targets, calm zero-fail / zero-timer gameplay, stickers earned only by finishing a game, `WL.say` / `WL.sayChoices`, `WL.award`, and `pushState` Back navigation).
+
+- **`memory-games/data.js` (new):** Data for 5 collectible stickers (`pairs-dino`, `pairs-ocean`, `pairs-body`, `echo`, `tray`), 3 science-themed flip-card decks (6 true fact cards per deck: Dinos and Space, Ocean and Weather, Body and Nature, aligned with Claude Code's earlier fact checks such as Saturn >250 moons, blue whale heaviest animal, octopus 3 hearts, six-sided snow crystals), 4 Colour and Sound Echo musical pads (`C5`, `E5`, `G5`, `C6` with distinct colours and shapes), and 10 everyday science/nature treasures for the Missing Tray game.
+- **`memory-games/index.html` (new):** Big picture menu plus 3 focused memory games scaled by `WL.age()`:
+  1. **Picture Pair Flip (`#pairs-<deck>`):** Age 4 plays 3 pairs (6 big cards, 3x2 grid); Age 6 plays 6 pairs (12 cards, 4x3 on tablet / 3x4 on phone). Every flip speaks the card name; matches speak a short true science fact; mismatches encourage ("Good peek! Remember where they hide!") and flip back calmly. Completing a deck awards its sticker (`memory:pairs-dino`, `memory:pairs-ocean`, `memory:pairs-body`).
+  2. **Colour and Sound Echo (`#echo`):** Calm musical pattern memory across 4 giant shape-and-colour pads (`Red Bell`, `Yellow Star`, `Green Frog`, `Blue Wave`). Age 4 plays 3 rounds (lengths 2, 3, 4); Age 6 plays 4 rounds (lengths 2, 3, 4, 5). Includes a `Show Again` button at any time, gentle replay on a surprise tap without losing round progress, and awards `memory:echo` on completion.
+  3. **What's Missing? Tray (`#tray`):** Self-paced visual memory (Kim's Game). Age 4 sees 3 treasures; Age 6 sees 5 treasures. Child taps treasures to hear names, taps `Cover the Tray!` whenever ready (no countdown timer), watches Sparky slide a striped cloth over the tray and hide one treasure, then guesses via big `WL.sayChoices` buttons (wrong guess gives "Surprise! Scientists love surprises. Try another guess!"). Finishing 3 rounds awards `memory:tray` and suggests playing the real-life tea-towel tray game at home, with Home Lab links (`bug-hunt`, `cup-phone`, `reaction-ruler`).
+- **`index.html`:** Added `MEMORY_STICKERS` (5), `🧠 Memory Games!` tile (`NEW` ribbon) to `WORLDS`, and the `🧠 Memory Games! (X / 5)` grid in the Hub Sticker Book.
+- **`sw.js`:** Added `./memory-games/index.html` and `./memory-games/data.js` to `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v11-2026-12-17`.
+- **`AGENTS.md` & `BACKLOG.md`:** Added `memory-games/` to the worlds table in `AGENTS.md` and recorded the completed item in `BACKLOG.md`.
+
+### Verification (17 Dec 2026)
+
+- `C:/Python/Python312/python.exe tools/check.py` printed `All checks passed.`
+- Browser-verified on `http://127.0.0.1:8765/` at Tablet (`1180x820`) and Phone (`375x812`) widths:
+  - 0 console errors, 0 Tailwind CDN scripts, 0 horizontal overflow on Menu, Pair Flip (Age 4: 6 cards 91x106 px; Age 6: 12 cards), Echo (4 pads 142x118 px), Missing Tray (3/5 items + 3 choice buttons 299x124 px), and Hub Sticker Book.
+  - Played a full Age 4 Pair Flip round to earn `Dino and Space Matcher`, verified the celebration overlay and `🧠 Memory Games! (1 / 5)` in the Hub Sticker Book, verified Back navigation, and inspected the final tablet screenshot directly.
+
+### Not verified yet
+
+- **Claude Code review:** Fact/copy check of `memory-games/data.js`, audio/timing feel on Colour and Sound Echo, and real-device test (Backlog 4).
+- **Previous "Left for Antigravity" visual polish items** (listed below in Claude's 16 Dec review) remain queued for a dedicated polish pass.
+
+### Next step
+
+1. **Claude Code:** Take the baton, review `ffc9d76` (`memory-games/`), apply any fixes, and release the baton.
+2. **Owner:** Give the go to push `main` once ready!
 
 ## Claude Code review of the four new worlds (16 Dec 2026)
 
@@ -134,6 +164,7 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Session log
 
+- 17 Dec 2026, Antigravity: added shared-kit **Memory Games!** world in `ffc9d76` (`memory-games/index.html` + `data.js`: Picture Pair Flip, Colour and Sound Echo, What's Missing Tray; 5 earned stickers; Hub tile + Sticker Book grid; `sw.js` `wonder-lab-v11-2026-12-17`; `AGENTS.md` & `BACKLOG.md` updated), passed `tools/check.py` and browser QA at `1180x820` and `375x812`, and released baton for Claude Code review.
 - 16 Dec 2026, Claude Code: applied a Fable second-pass content vet (faith world, Home Lab safety, Body Heroes; 16 findings, all accepted) in the next commit; released the baton.
 - 16 Dec 2026, Claude Code: reviewed the four new worlds (approved with corrections, `a8b266f`): fact, safety and faith-fairness fixes, big buttons on the X-Ray map, AGENTS.md table; released the baton.
 - 16 Dec 2026, Antigravity: added 4 new shared-kit worlds in `75d188c` (`body-explorer/`, `ocean-explorer/`, `weather-explorer/`, `faiths-explorer/` from a Baháʼí perspective), wired Hub tiles + Sticker Book grids + `shared/wonder.js` pronunciation helpers + `sw.js` (`wonder-lab-v10-2026-12-16`), verified `tools/check.py` and browser QA at `1180x820` and `375x812` (0 console errors, 0 overlaps, 0 sideways scroll), updated `BACKLOG.md`, and released baton for Claude Code review.
