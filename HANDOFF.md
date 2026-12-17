@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Antigravity, 17 Dec 2026). New Memory Games world added (`ffc9d76`); ready for Claude Code review; not pushed yet.
+**Baton:** Claude Code (taken 17 Dec 2026) to review Memory Games (`ffc9d76`) and fix the Android voice tip.
 
 ## What changed in the latest session (Antigravity, 17 Dec 2026)
 
