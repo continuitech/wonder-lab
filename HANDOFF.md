@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). "One Sun, Many Mornings" and the Zoroastrian chapter committed; not pushed yet.
+**Baton:** Claude Code (taken 17 Dec 2026) to add difficulty levels to Memory Games. (One Sun, Many Mornings and the Zoroastrian chapter are live, `f23d0cf`.)
 
 ## One Sun, Many Mornings and the Zoroastrian chapter (Claude Code, 17 Dec 2026)
 
