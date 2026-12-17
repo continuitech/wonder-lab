@@ -3,7 +3,7 @@
    Pages: network first (fresh when online, cached when offline).
    Everything else: cache first, refreshed in the background.
    Every path in CORE_ASSETS must exist, or install fails: tools/check.py checks this. */
-const CACHE_NAME = 'wonder-lab-v12d-2026-12-17';
+const CACHE_NAME = 'wonder-lab-v13-2026-12-17';
 const CORE_ASSETS = [
   './',
   './index.html',

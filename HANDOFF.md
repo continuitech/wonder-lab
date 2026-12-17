@@ -1,6 +1,14 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 17 Dec 2026) to add difficulty levels to Memory Games. (One Sun, Many Mornings and the Zoroastrian chapter are live, `f23d0cf`.)
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). Memory Games difficulty levels committed; not pushed yet.
+
+## Memory Games difficulty levels (Claude Code, 17 Dec 2026)
+
+Owner asked for harder Memory Games with a choice of difficulty. A "How tricky?" row (🐣 Easy, 🦊 Medium, 🦁 Hard) sits on the Memory menu and on every game screen (`LEVELS`, `levelRow()`, `bindLevels()` in `memory-games/index.html`). Until someone picks, it follows the age switch (age 4 Easy, age 6 Medium); a pick is remembered in `localStorage.wonderLabMemoryLevel`. Changing level restarts the current game. No timers at any level; the sticker is the same at every level.
+- Pair Flip: Easy 3 pairs, Medium 6, Hard 8 (16 cards, 4 columns, cards about 66 px wide on a 360 px phone). Each deck gained two true cards (Fossil, Comet; Shark, Ocean Wave; Eye, Caterpillar), and the cards are now picked at random from the deck so Easy is not always the same three.
+- Echo: Easy 3 rounds (2 to 4 lights), Medium 4 (2 to 5), Hard 5 rounds (3 to 7 lights) with a slightly quicker flash.
+- What's Missing: Easy 3 treasures, Medium 5, Hard 7 with 4 answer choices.
+- Tested at 360 and 1180 px: all three games played to the end on Hard, stickers awarded, defaults by age and level switching checked, no errors, no sideways scroll.
 
 ## One Sun, Many Mornings and the Zoroastrian chapter (Claude Code, 17 Dec 2026)
 

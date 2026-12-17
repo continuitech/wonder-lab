@@ -10,7 +10,7 @@
     { id: 'tray', emoji: '🧺', name: 'Sharp Eyes Explorer' }
   ];
 
-  // Picture Pair Flip decks (age 4 uses first 3 cards = 6 tiles; age 6 uses all 6 cards = 12 tiles)
+  // Picture Pair Flip decks: Easy uses the first 3 cards (6 tiles), Medium 6 (12 tiles), Hard all 8 (16 tiles)
   const DECKS = [
     {
       id: 'pairs-dino',
@@ -24,7 +24,9 @@
         { id: 'saturn', emoji: '🪐', name: 'Saturn', fact: 'Saturn has icy rings and more than 250 moons!' },
         { id: 'stego', emoji: '🦕', name: 'Long-Neck', fact: 'Long-necked dinosaurs lived millions of years ago!' },
         { id: 'moon', emoji: '🌕', name: 'Moon', fact: 'The Moon has no wind, so astronaut footprints stay!' },
-        { id: 'volcano', emoji: '🌋', name: 'Volcano', fact: 'Hot melted rock bursts out of volcanoes as lava!' }
+        { id: 'volcano', emoji: '🌋', name: 'Volcano', fact: 'Hot melted rock bursts out of volcanoes as lava!' },
+        { id: 'fossil', emoji: '🦴', name: 'Fossil', fact: 'Fossils are the stony remains of plants and animals from long, long ago!' },
+        { id: 'comet', emoji: '☄️', name: 'Comet', fact: 'Comets are balls of ice and dust that grow long glowing tails near the Sun!' }
       ]
     },
     {
@@ -39,7 +41,9 @@
         { id: 'octopus', emoji: '🐙', name: 'Octopus', fact: 'An octopus has three hearts and blue blood!' },
         { id: 'snow', emoji: '❄️', name: 'Snowflake', fact: 'Snow crystals grow with six sides!' },
         { id: 'turtle', emoji: '🐢', name: 'Sea Turtle', fact: 'Sea turtles breathe air, so they swim up to the surface to take a breath!' },
-        { id: 'cloud', emoji: '⛈️', name: 'Storm Cloud', fact: 'Lightning heats the air so fast that it makes thunder!' }
+        { id: 'cloud', emoji: '⛈️', name: 'Storm Cloud', fact: 'Lightning heats the air so fast that it makes thunder!' },
+        { id: 'shark', emoji: '🦈', name: 'Shark', fact: 'A shark has no bones: its skeleton is made of bendy cartilage, like the tip of your nose!' },
+        { id: 'wave', emoji: '🌊', name: 'Ocean Wave', fact: 'Most ocean waves are made by wind blowing across the water!' }
       ]
     },
     {
@@ -54,7 +58,9 @@
         { id: 'tooth', emoji: '🦷', name: 'Tooth', fact: 'Tooth enamel is the hardest part of your whole body!' },
         { id: 'lungs', emoji: '🫁', name: 'Lungs', fact: 'Your two spongy lungs pull fresh oxygen into your body!' },
         { id: 'brain', emoji: '🧠', name: 'Brain', fact: 'Your brain helps you think, imagine, and remember!' },
-        { id: 'sunflower', emoji: '🌻', name: 'Sunflower', fact: 'Plants use sunshine, water, and air to make their own food!' }
+        { id: 'sunflower', emoji: '🌻', name: 'Sunflower', fact: 'Plants use sunshine, water, and air to make their own food!' },
+        { id: 'eye', emoji: '👁️', name: 'Eye', fact: 'The picture inside your eye is upside down, and your brain flips it the right way up!' },
+        { id: 'caterpillar', emoji: '🐛', name: 'Caterpillar', fact: 'A caterpillar changes into a butterfly inside a chrysalis!' }
       ]
     }
   ];

@@ -39,6 +39,9 @@
     /* ---------- Game 1: Picture Pair Flip ---------- */
     .pair-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .pair-grid.age6 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pair-grid.hard { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .level-row { align-items: center; margin: 4px 0 2px; }
+    .level-q { font-family: var(--font-display); font-size: 20px; font-weight: 700; }
     .mem-card {
       min-height: 128px; padding: 8px 6px; border: 4px solid var(--line); border-radius: 24px;
       background: linear-gradient(145deg, #6366f1, #8b5cf6); color: #fff;
@@ -102,6 +105,11 @@
       .big-copy { font-size: 19px; }
       .pair-grid.age6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .mem-card { min-height: 106px; }
+      .pair-grid.hard { gap: 8px; }
+      .pair-grid.hard .mem-card { min-height: 84px; border-width: 3px; border-radius: 18px; padding: 6px 2px; }
+      .pair-grid.hard .mem-card .face-emo { font-size: 34px; }
+      .pair-grid.hard .mem-card .face-lbl { font-size: 12px; }
+      .pair-grid.hard .mem-card .back-star { font-size: 32px; }
       .mem-card .face-emo { font-size: 46px; }
       .mem-card .face-lbl { font-size: 15px; }
       .echo-pad { min-height: 118px; font-size: 19px; }
@@ -158,6 +166,44 @@
 
     let view = 'menu';
     let deckId = DECKS[0].id;
+
+    // Difficulty. Easy suits age 4, Medium age 6; Hard is the stretch level. Until a grown-up
+    // or child picks one, the level follows the age switch. No timers at any level.
+    const LEVELS = {
+      easy: { label: 'Easy', emoji: '🐣', pairs: 3, echo: [2, 3, 4], flash: 580, gap: 240, tray: 3, choices: 3 },
+      medium: { label: 'Medium', emoji: '🦊', pairs: 6, echo: [2, 3, 4, 5], flash: 580, gap: 240, tray: 5, choices: 3 },
+      hard: { label: 'Hard', emoji: '🦁', pairs: 8, echo: [3, 4, 5, 6, 7], flash: 460, gap: 200, tray: 7, choices: 4 }
+    };
+    const LEVEL_KEY = 'wonderLabMemoryLevel';
+    function levelId() {
+      const saved = localStorage.getItem(LEVEL_KEY);
+      if (saved && LEVELS[saved]) return saved;
+      return WL.age() === 6 ? 'medium' : 'easy';
+    }
+    function lv() { return LEVELS[levelId()]; }
+    function levelRow() {
+      const cur = levelId();
+      return `<div class="pill-row level-row" role="group" aria-label="How tricky?">
+        <span class="level-q" data-say>How tricky?</span>
+        ${Object.entries(LEVELS).map(([id, L]) => `<button class="btn ${id === cur ? 'sun' : 'white'}" data-level="${id}" aria-pressed="${id === cur}"><span class="emo">${L.emoji}</span> ${L.label}</button>`).join('')}
+      </div>`;
+    }
+    function bindLevels() {
+      $$('[data-level]').forEach((b) => {
+        b.onclick = () => {
+          if (b.dataset.level === levelId()) return;
+          localStorage.setItem(LEVEL_KEY, b.dataset.level);
+          sfx('pop');
+          echoRun++;
+          WL.stop();
+          if (view === 'pairs') startPairs(deckId);
+          if (view === 'echo') startEcho();
+          if (view === 'tray') startTray(true);
+          render();
+          say(`${LEVELS[b.dataset.level].label}!`);
+        };
+      });
+    }
 
     // Pair Flip state
     let pairTiles = [];
@@ -231,12 +277,11 @@
     // ------------------------------------------------------------ Menu
     function renderMenu() {
       const got = STICKERS.filter((s) => WL.has('memory:' + s.id)).length;
-      const is6 = WL.age() === 6;
-      const greet = is6
-        ? 'Welcome to Memory Games! Match 6 pairs of science cards, copy Sparky\'s musical pattern, or spot what is missing from the tray!'
-        : 'Welcome to Memory Games! Flip matching pictures, copy musical lights, or guess what is hiding under the cloth!';
+      const L = lv();
+      const greet = 'Welcome to Memory Games! Flip matching pictures, copy musical lights, or guess what is hiding under the cloth! Pick Easy, Medium or Hard.';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        ${levelRow()}
         <div class="sec-h"><span class="emo">🧠</span><h2 data-say>Pick a memory game! (${got} / ${STICKERS.length} stickers)</h2></div>
         <div class="menu-grid">
           <button class="tile" id="go-pairs" style="--c:#ea580c">
@@ -244,7 +289,7 @@
             <span class="hear" role="button" tabindex="0" data-hear="Picture Pair Flip! Flip two cards to find matching science pictures." aria-label="Hear Picture Pair Flip">🔊</span>
             <div class="art"><span class="bob">🃏</span></div>
             <div class="label"><h2>Picture Pair Flip</h2></div>
-            <div class="sub">${is6 ? '6 pairs (12 cards) across 3 decks!' : '3 cosy pairs (6 big cards) across 3 decks!'}</div>
+            <div class="sub">${L.pairs} pairs (${L.pairs * 2} cards) across 3 decks!</div>
           </button>
 
           <button class="tile" id="go-echo" style="--c:#7c3aed">
@@ -252,7 +297,7 @@
             <span class="hear" role="button" tabindex="0" data-hear="Sparky's Colour and Sound Echo! Watch and listen, then tap the musical pads in order." aria-label="Hear Colour and Sound Echo">🔊</span>
             <div class="art"><span class="bob">🎵</span></div>
             <div class="label"><h2>Colour &amp; Sound Echo</h2></div>
-            <div class="sub">${is6 ? 'Copy 4 growing musical patterns!' : 'Copy 3 fun musical light patterns!'}</div>
+            <div class="sub">Copy ${L.echo.length} growing patterns, up to ${L.echo[L.echo.length - 1]} lights long!</div>
           </button>
 
           <button class="tile" id="go-tray" style="--c:#0284c7">
@@ -260,7 +305,7 @@
             <span class="hear" role="button" tabindex="0" data-hear="What's Missing Tray! Look closely, cover the tray, and guess which treasure is hiding!" aria-label="Hear What's Missing Tray">🔊</span>
             <div class="art"><span class="bob">🧺</span></div>
             <div class="label"><h2>What's Missing? Tray</h2></div>
-            <div class="sub">${is6 ? 'Remember 5 treasures under the cloth!' : 'Remember 3 treasures under the cloth!'}</div>
+            <div class="sub">Remember ${L.tray} treasures under the cloth!</div>
           </button>
         </div>
         <div class="secret-box" style="margin-top:18px">
@@ -268,6 +313,7 @@
           <p data-say>Off-screen idea: put 5 big kitchen objects on a tray, cover them with a tea towel, hide one, and take turns guessing what is missing!</p>
         </div>`;
 
+      bindLevels();
       $('#go-pairs').onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('pairs', deckId); };
       $('#go-echo').onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('echo'); };
       $('#go-tray').onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('tray'); };
@@ -283,8 +329,7 @@
     function startPairs(id) {
       deckId = id;
       const deck = DECKS.find((d) => d.id === deckId) || DECKS[0];
-      const count = WL.age() === 6 ? 6 : 3;
-      const picked = deck.cards.slice(0, count);
+      const picked = shuffle(deck.cards).slice(0, lv().pairs);
       pairTiles = shuffle(picked.concat(picked)).map((card, idx) => ({
         uid: idx, card, open: false, matched: false
       }));
@@ -298,11 +343,12 @@
       const totalPairs = pairTiles.length / 2;
       const matchedPairs = pairTiles.filter((t) => t.matched).length / 2;
       const allDone = matchedPairs === totalPairs;
-      const is6 = WL.age() === 6;
+      const gridClass = { easy: '', medium: 'age6', hard: 'hard' }[levelId()];
 
       app.innerHTML = `
         ${backHeader('🃏 Picture Pair Flip')}
         <section class="card panel">
+          ${levelRow()}
           <div class="pill-row" role="group" aria-label="Choose card deck">
             ${DECKS.map((d) => `<button class="btn ${d.id === deckId ? 'sun' : 'white'}" data-deck="${d.id}">
               <span class="emo">${d.emoji}</span> ${esc(d.title)}${WL.has('memory:' + d.id) ? ' ⭐' : ''}
@@ -316,7 +362,7 @@
 
           <div class="result-box ${allDone ? 'win' : ''}" id="pair-note" data-say>${esc(pairNote)}</div>
 
-          <div class="pair-grid ${is6 ? 'age6' : ''}" id="pair-grid">
+          <div class="pair-grid ${gridClass}" id="pair-grid">
             ${pairTiles.map((t, i) => {
               const show = t.open || t.matched;
               return `<button class="mem-card ${show ? 'open' : ''} ${t.matched ? 'matched' : ''}" data-idx="${i}"
@@ -334,7 +380,7 @@
           </div>` : ''}
         </section>`;
 
-      bindBack();
+      bindBack(); bindLevels();
       $$('[data-deck]').forEach((b) => {
         b.onclick = () => { sfx('pop'); navigate('pairs', b.dataset.deck); };
       });
@@ -389,7 +435,7 @@
     }
 
     // ------------------------------------------------------------ Game 2: Sparky's Colour and Sound Echo
-    function echoTargetLengths() { return WL.age() === 6 ? [2, 3, 4, 5] : [2, 3, 4]; }
+    function echoTargetLengths() { return lv().echo; }
 
     function startEcho() {
       echoRun++;
@@ -427,9 +473,9 @@
         const padEl = $(`[data-pad="${padIdx}"]`);
         if (padEl) padEl.classList.add('lit');
         playNote(ECHO_PADS[padIdx].freq);
-        await wait(580);
+        await wait(lv().flash);
         if (padEl) padEl.classList.remove('lit');
-        await wait(240);
+        await wait(lv().gap);
       }
       if (myRun !== echoRun || view !== 'echo') return;
       echoShowing = false;
@@ -448,6 +494,7 @@
       app.innerHTML = `
         ${backHeader('🎵 Colour and Sound Echo')}
         <section class="card panel">
+          ${levelRow()}
           <div class="progress-bar-row">
             <span data-say>🌟 Round ${Math.min(echoRound + 1, rounds.length)} of ${rounds.length} (${echoSeq.length} notes)</span>
             <button class="btn sun" id="echo-replay" style="min-height:52px;font-size:18px"><span class="emo">🔁</span> Show Again</button>
@@ -472,7 +519,7 @@
           </div>
         </section>`;
 
-      bindBack();
+      bindBack(); bindLevels();
       const rep = $('#echo-replay');
       if (rep) rep.onclick = () => { if (!echoShowing && !echoDone) playEchoSequence(); };
       if ($('#echo-start')) $('#echo-start').onclick = () => { if (!echoShowing) playEchoSequence(); };
@@ -519,11 +566,11 @@
     // ------------------------------------------------------------ Game 3: What's Missing? Tray
     function startTray(resetScore) {
       if (resetScore) trayRound = 0;
-      const count = WL.age() === 6 ? 5 : 3;
+      const count = lv().tray;
       const pool = shuffle(TRAY_ITEMS);
       trayShown = pool.slice(0, count);
       trayHidden = trayShown[Math.floor(Math.random() * trayShown.length)];
-      const distractors = pool.slice(count, count + 2);
+      const distractors = pool.slice(count, count + lv().choices - 1);
       trayChoices = shuffle([trayHidden].concat(distractors));
       trayPhase = 'look';
       trayMsg = `Look closely at all ${count} treasures on the tray! Tap any treasure to hear its name, then tap Cover the Tray!`;
@@ -546,7 +593,7 @@
               <a class="btn big white" href="../home-lab/index.html#reaction-ruler"><span class="emo">🧪</span> Try Reaction Ruler!</a>
             </div>
           </section>`;
-        bindBack();
+        bindBack(); bindLevels();
         $('#t-again').onclick = () => { sfx('pop'); startTray(true); renderTray(); };
         WL.autoSay($('#t-done'));
         return;
@@ -557,6 +604,7 @@
       app.innerHTML = `
         ${backHeader(`🧺 What's Missing? (${trayRound + 1} of ${totalRounds})`)}
         <section class="card panel">
+          ${trayPhase === 'look' ? levelRow() : ''}
           <div class="result-box ${trayPhase === 'reveal' ? 'win' : ''}" id="tray-msg" data-say>${esc(trayMsg)}</div>
 
           <div class="tray-board">
@@ -601,7 +649,7 @@
             </div>` : ''}
         </section>`;
 
-      bindBack();
+      bindBack(); bindLevels();
       if (trayPhase === 'look') {
         WL.autoSay($('#tray-msg'));
         $('#tray-cover').onclick = async () => {
