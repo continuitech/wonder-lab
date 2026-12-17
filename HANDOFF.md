@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). Memory Games difficulty levels committed; not pushed yet.
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). Memory Games difficulty levels live (`3911e0b`).
 
 ## Memory Games difficulty levels (Claude Code, 17 Dec 2026)
 
