@@ -1,6 +1,20 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 17 Dec 2026) to make Memory Games substantially harder.
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). Harder Memory Games committed; not pushed yet.
+
+## Memory Games made substantially harder (Claude Code, 17 Dec 2026)
+
+Owner: "make the memory games substantially harder, esp for the 6 yo". Medium (the age 6 default) took the biggest step up.
+
+| | Easy (age 4) | Medium (age 6) | Hard |
+|---|---|---|---|
+| Pair Flip | 4 pairs | 8 pairs | 12 pairs (24 cards) |
+| Echo | 3 rounds, 2 to 4 lights, 4 pads | 5 rounds, 3 to 7 lights, 4 pads, quicker | 6 rounds, 4 to 9 lights, 6 pads, quickest |
+| What's Missing? | 4 treasures, 3 choices | 6 treasures, 4 choices, they swap places under the cloth | 9 treasures, 5 choices, swap places |
+
+- Each deck now has 12 true cards (added Earth, Telescope, Dino Egg, Star; Crab, Dolphin, Raindrop, Sun; Ear, Muscle, Tree, Ant). Two Echo pads added for Hard (Purple Moon D5, Orange Fish A5, same gentle scale). Tray pool now 19 everyday objects.
+- Still no timers, no fail states, Show Again always available, same sticker at every level.
+- Tested: all three games played to the end on Hard at 360 and 1180 px, default levels by age and switching checked, no errors. On a landscape tablet the 24-card grid needs a small scroll; portrait fits.
 
 ## Memory Games difficulty levels (Claude Code, 17 Dec 2026)
 
