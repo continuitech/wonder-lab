@@ -62,6 +62,25 @@
       }
     },
     {
+      id: 'zoroastrianism', emoji: '🔥', name: 'Zoroastrian Faith', short: 'Zoroastrian', colour: '#be123c',
+      chapter: 'Zoroaster in Ancient Persia',
+      worship: 'Fire Temple',
+      festival: 'Nowruz (New Year in March)',
+      golden: 'Do not do to others what is not good for yourself.',
+      sticker: { id: 'zoroastrianism', emoji: '🔥', name: 'Good Deeds Flame' },
+      home: { id: 'shadow-tracker', label: 'Watch the Sun Move Across the Sky!' },
+      age4: {
+        title: 'Good Thoughts, Good Words, Good Deeds! The Zoroastrian Faith!',
+        text: 'Long, long ago in Persia, the land now called Iran, a teacher named Zoroaster taught people to choose what is good: good thoughts, good words, and good deeds! Zoroastrians pray near a clean, bright flame, a sign of God\'s pure light.',
+        fact: 'Baháʼís believe Zoroaster was one of God\'s great Teachers. Zoroastrians and Baháʼís both celebrate the New Year, Nowruz, in March!'
+      },
+      age6: {
+        title: 'Truth, the Wise Lord and Good Deeds',
+        text: 'Zoroaster, also called Zarathustra, taught in ancient Persia, perhaps 3,000 years ago or more; nobody knows the exact date. Zoroastrians worship one God, Ahura Mazda, the Wise Lord, and follow Asha, which means truth and what is right. Their holy book is the Avesta, and their motto is good thoughts, good words, good deeds. Baháʼís believe Zoroaster was a Manifestation of God.',
+        fact: 'Zoroastrians do not worship fire: a flame kept burning in a fire temple is a sign of purity and of God\'s light. Shoghi Effendi wrote that Baháʼuʼlláh descended from Zoroaster, and Baháʼís believe He is the World Saviour, Sháh Bahrám, promised in Zoroastrian tradition.'
+      }
+    },
+    {
       id: 'buddhism', emoji: '☸️', name: 'Buddhism', short: 'Buddhism', colour: '#d97706',
       chapter: 'The Buddha (Siddhartha)',
       worship: 'Buddhist Temple or Pagoda',
@@ -157,6 +176,12 @@
       q4: 'In which faith do families light warm Shabbat candles on Friday evening to rest and share bread in peace?',
       q6: 'Guided by Abraham and Moses in the Torah, which faith teaches Tikkun Olam (repairing the world) and Shabbat?',
       choices: ['judaism', 'buddhism', 'islam']
+    },
+    {
+      target: 'zoroastrianism',
+      q4: 'In which faith do people choose good thoughts, good words, and good deeds, and pray near a bright, clean flame?',
+      q6: 'Which faith from ancient Persia worships Ahura Mazda, the Wise Lord, and follows Asha, truth and what is right?',
+      choices: ['buddhism', 'zoroastrianism', 'islam']
     },
     {
       target: 'buddhism',

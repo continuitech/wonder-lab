@@ -1,16 +1,17 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). "Steps of Light" committed; not pushed yet.
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). "One Sun, Many Mornings" and the Zoroastrian chapter committed; not pushed yet.
 
-## Steps of Light (Claude Code, 17 Dec 2026)
+## One Sun, Many Mornings and the Zoroastrian chapter (Claude Code, 17 Dec 2026)
 
-At the owner's request, the faith world's "Tree of One Light" (Baháʼí lantern on the trunk, six around it) is now **Steps of Light**, a picture of Progressive Revelation (`faiths-explorer/index.html`, `STEPS`, `stepsSvg()`, `stepsNote()`):
-- One Light (top left) sends an equal ray to every lantern. Lanterns are the same size and the steps are the same brightness: the rising steps show humanity growing, like classes at school, not a ranking of the Teachers.
-- In time order on the steps: Krishna, Abraham and Moses, Buddha, Jesus, Muhammad, the Báb and Baháʼuʼlláh, then a dashed next step labelled "More to come" (Baháʼuʼlláh taught that another Manifestation will come after at least a thousand years). Names only; nobody is depicted.
-- Sikhism has its own lantern in the garden beside the steps, lit by the same Light, because Baháʼís do not count Guru Nanak as a Manifestation. Its note says Baháʼís honour Guru Nanak as a holy, saintly teacher.
-- A note under the picture, read aloud, says "Baháʼís believe..." (short for age 4; age 6 names Progressive Revelation and the school analogy). "Long ago ➜ Today" runs along the ground.
-- Zoroaster, also a Manifestation in Baháʼí belief, is not shown because the world has no Zoroastrian chapter. Owner's call whether to add one.
-- Tested at 360, 412 and 1180 px: no errors, no sideways scroll, every lantern taps, the Sikh note changes with the age. On a 360 px phone the names in the picture are about 8 px; the big faith buttons and the read-aloud note carry the meaning. Unused `haloX`/`haloY` removed from `data.js`.
+The owner asked for a picture true to Progressive Revelation. The old "Tree of One Light" (and a first "Steps of Light" draft, never pushed) is replaced by **One Sun, Many Mornings** (`faiths-explorer/index.html`: `DAWNS`, `dawnSvg()`, `dawnNote()`):
+- One Sun in the sky; along the horizon, the same Sun's dawning points, one per Teacher, each with a dotted arc back to the one Sun: Krishna, Abraham and Moses, Zoroaster, Buddha, Jesus, Muhammad, the Báb and Baháʼuʼlláh. Same size, loosely long ago to today ("Nobody knows the exact dates of the earliest Teachers"), and "More mornings to come". Names only; nobody is depicted.
+- Why not a ladder or a tree: the owner asked whether the Abrahamic line is the foundation and others are on "another alignment". In Baháʼí teaching it is one process that came to different peoples in different lands (Shoghi Effendi, God Passes By, ch. VI: Baháʼuʼlláh is to Zoroastrians the promised Sháh Bahrám, to Hindus the return of Krishna, and so on). A single ladder implied one line of descent and a firm order; dawning points across one horizon do not.
+- Sikhism has a lantern in the sky lit by the same Sun, not a dawning point (Baháʼís do not count Guru Nanak as a Manifestation); its note says Baháʼís honour him as a holy, saintly teacher.
+- The read-aloud note says Baháʼís compare God's great Teachers to the Sun, without quoting ʻAbduʼl-Bahá: the exact "same Sun, different dawning points" wording was not found in a check of Some Answered Questions. Do not add it as a quotation without a verified source.
+- **"Ye are the fruits of one tree, and the leaves of one branch"** (Gleanings CXXXII, verified) moved off the faiths picture (it is about the oneness of humanity, not of religions) to the temple page, beside "The earth is but one country, and mankind its citizens" (Gleanings CXVII, verified), both labelled One Humanity.
+- **New Zoroastrian chapter** (8th faith, `faiths-explorer/data.js`): Zoroaster in ancient Persia, Ahura Mazda, Asha, the Avesta, good thoughts, good words, good deeds; fire is a sign of purity, not worshipped; Nowruz shared with Baháʼís; Baháʼuʼlláh's descent from Zoroaster and Sháh Bahrám (God Passes By, verified). Its Golden Rule line is a child-friendly wording (the Dadestan-i Denig wording could not be verified). Quiz question, sticker "Good Deeds Flame" (`faith:zoroastrianism`, also on the hub), Home Lab link to Shadow Tracker. The stained-glass windows are now built from one list of 8.
+- Tested at 360, 412 and 1180 px, both ages: no errors, no sideways scroll, all 8 picture taps work, notes change with the age.
 
 ## Claude Code review of the four-world polish (17 Dec 2026)
 
