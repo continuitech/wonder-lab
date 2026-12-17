@@ -10,7 +10,6 @@
       worship: '9-Door House of Worship (All Welcome!)',
       festival: 'Naw-Rúz (New Year in March) and Riḍván (Garden Festival)',
       golden: 'Wish not for others what ye wish not for yourselves.',
-      haloX: 190, haloY: 166,
       sticker: { id: 'bahai', emoji: '🌟', name: 'Unity Star' },
       home: { id: 'rainbow-glass', label: 'Make One Sunlight Into Many Colours!' },
       age4: {
@@ -30,7 +29,6 @@
       worship: 'Mandir (Hindu Temple)',
       festival: 'Diwali (Festival of Lights!)',
       golden: 'Do not do to others what would cause you pain if done to you.',
-      haloX: 77, haloY: 112,
       sticker: { id: 'hinduism', emoji: '🕉️', name: 'Diwali Light' },
       home: { id: 'bean-jar', label: 'Care for Living Plants (Bean Jar)!' },
       age4: {
@@ -50,7 +48,6 @@
       worship: 'Synagogue',
       festival: 'Shabbat (Weekly Peace) and Hanukkah',
       golden: 'Love your neighbour as yourself.',
-      haloX: 77, haloY: 176,
       sticker: { id: 'judaism', emoji: '✡️', name: 'Shabbat Peace' },
       home: { id: 'rainbow-glass', label: 'Explore Light and Colours!' },
       age4: {
@@ -70,7 +67,6 @@
       worship: 'Buddhist Temple or Pagoda',
       festival: 'Vesak (Lights and Lanterns for the Buddha)',
       golden: 'Hurt not others in ways you would find hurtful.',
-      haloX: 77, haloY: 240,
       sticker: { id: 'buddhism', emoji: '☸️', name: 'Lotus Peace' },
       home: { id: 'bug-hunt', label: 'Observe Tiny Creatures Gently!' },
       age4: {
@@ -90,7 +86,6 @@
       worship: 'Church',
       festival: 'Christmas and Easter (Love and Hope!)',
       golden: 'Treat others the way you want to be treated.',
-      haloX: 302, haloY: 112,
       sticker: { id: 'christianity', emoji: '✝️', name: 'Golden Rule Dove' },
       home: { id: 'rainbow-glass', label: 'See One Sunlight Become Many Colours!' },
       age4: {
@@ -110,7 +105,6 @@
       worship: 'Mosque (Masjid)',
       festival: 'Eid al-Fitr (Joyful Sharing!)',
       golden: 'Wish for others what you wish for yourself.',
-      haloX: 302, haloY: 176,
       sticker: { id: 'islam', emoji: '☪️', name: 'Crescent Peace' },
       home: { id: 'pinhole-viewer', label: 'Try Ibn al-Haytham\'s Light Viewer!' },
       age4: {
@@ -130,7 +124,6 @@
       worship: 'Gurdwara (Free Langar Kitchen!)',
       festival: 'Vaisakhi and Guru Nanak Gurpurab',
       golden: 'No one is my enemy, and no one is a stranger. I get along with everyone.',
-      haloX: 302, haloY: 240,
       sticker: { id: 'sikhism', emoji: '🪯', name: 'Langar Friend' },
       home: { id: 'bean-jar', label: 'Grow and Share From One Garden!' },
       age4: {

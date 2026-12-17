@@ -1,6 +1,16 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 17 Dec 2026) to redraw the faith tree as a Progressive Revelation picture.
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). "Steps of Light" committed; not pushed yet.
+
+## Steps of Light (Claude Code, 17 Dec 2026)
+
+At the owner's request, the faith world's "Tree of One Light" (Baháʼí lantern on the trunk, six around it) is now **Steps of Light**, a picture of Progressive Revelation (`faiths-explorer/index.html`, `STEPS`, `stepsSvg()`, `stepsNote()`):
+- One Light (top left) sends an equal ray to every lantern. Lanterns are the same size and the steps are the same brightness: the rising steps show humanity growing, like classes at school, not a ranking of the Teachers.
+- In time order on the steps: Krishna, Abraham and Moses, Buddha, Jesus, Muhammad, the Báb and Baháʼuʼlláh, then a dashed next step labelled "More to come" (Baháʼuʼlláh taught that another Manifestation will come after at least a thousand years). Names only; nobody is depicted.
+- Sikhism has its own lantern in the garden beside the steps, lit by the same Light, because Baháʼís do not count Guru Nanak as a Manifestation. Its note says Baháʼís honour Guru Nanak as a holy, saintly teacher.
+- A note under the picture, read aloud, says "Baháʼís believe..." (short for age 4; age 6 names Progressive Revelation and the school analogy). "Long ago ➜ Today" runs along the ground.
+- Zoroaster, also a Manifestation in Baháʼí belief, is not shown because the world has no Zoroastrian chapter. Owner's call whether to add one.
+- Tested at 360, 412 and 1180 px: no errors, no sideways scroll, every lantern taps, the Sikh note changes with the age. On a 360 px phone the names in the picture are about 8 px; the big faith buttons and the read-aloud note carry the meaning. Unused `haloX`/`haloY` removed from `data.js`.
 
 ## Claude Code review of the four-world polish (17 Dec 2026)
 
