@@ -1,6 +1,11 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 17 Dec 2026) to review the four-world polish (`94e7aae`).
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). Four-world polish reviewed and pushed.
+
+## Claude Code review of the four-world polish (17 Dec 2026)
+
+**`94e7aae`: approved, pushed with three wording fixes.** None of the earlier fact, safety or faith corrections were lost (checked by searching for every old wrong string). Re-ran the full phone tour at 360 px, both ages: no errors, no sideways scroll. Sticker gating tested in all four worlds: no sticker button until the child taps a lab button (or the story finishes), then it awards correctly. Picture labels went from about 4 to 5 px to about 6.5 to 7.5 px on a 360 px phone: still small on a narrow phone, fine on a tablet, and the meaning is now in the big HTML caption bars. SVG pins under 64 px all have big-button alternatives.
+Fixes: whale caption said "Miles" (now "Blue Whale Songs Travel Hundreds of Kilometres!"); the teeth telemetry said "32 grown-up" (now "up to 32", matching the Fable correction); the temple caption mixed the two-wings teaching with the temple locations (now "Like the Lotus Temple in Delhi and the Mother Temple in Kampala, every Baháʼí House of Worship has 9 doors!").
 
 ## What changed in the latest session (Antigravity, 17 Dec 2026)
 

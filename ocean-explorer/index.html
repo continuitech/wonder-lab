@@ -419,7 +419,7 @@
       const b1 = $('#za-1'), b2 = $('#za-2');
       if (z.id === 'sunlight') {
         b1.onclick = () => { story.cancel(); unlockLab(z); sfx('splash'); $('#o2-lbl').textContent = '🫧 Puffing O2!'; $('#sun-badge').textContent = '🌿 Tiny Phytoplankton Make About Half of Earth\'s Oxygen!'; say('Whoosh! Tiny phytoplankton puff out fresh oxygen bubbles.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(z); sfx('boing'); $('#sun-badge').textContent = '🐋 Blue Whales Sing Across Miles of Sunny Ocean!'; say('Listen to the giant blue whale! Whales breathe air just like you.'); };
+        b2.onclick = () => { story.cancel(); unlockLab(z); sfx('boing'); $('#sun-badge').textContent = '🐋 Blue Whale Songs Travel Hundreds of Kilometres!'; say('Listen to the giant blue whale! Whales breathe air just like you.'); };
       } else if (z.id === 'twilight') {
         b1.onclick = () => { story.cancel(); unlockLab(z); sfx('ding'); ['sr-1','sr-2','sr-3'].forEach((k) => $('#'+k).classList.add('active')); $('#tw-badge').textContent = '📡 Ping! Sonar Echoes Found the Giant Squid!'; say('Ping! Sonar sound waves bounced right off a giant squid!'); };
         b2.onclick = () => { story.cancel(); unlockLab(z); sfx('splash'); $('#mig-g').style.transform = 'translateY(-26px)'; $('#tw-badge').textContent = '🌙 Up They Swim! Billions Rise at Night to Feed!'; say('Nighttime migration! Millions of twilight creatures swim up towards the surface to eat.'); };
