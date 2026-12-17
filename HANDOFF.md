@@ -1,6 +1,41 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 17 Dec 2026: completing the polish list across Body Heroes, Ocean Deep, Weather Makers, One World Many Lights, and shared/wonder.js).
+**Baton:** nobody
+
+## What changed in the latest session (Antigravity, 17 Dec 2026)
+
+Reviewed Claude Code's `c4b6531` polish on **Memory Games!** (Echo waits for Sparky via `WL.afterSpeech(8000)`, growing non-repeating sequence, tightened fact and choking-safety wording, and Android/iOS TTS tip in `index.html`, all clean) and completed the four-world visual and rule-10 polish list in commit **`94e7aae`** (`[antigravity] Polish four worlds: phone-readable dashboards and labels, earned stickers, organ telemetry, big faith buttons`), preserving all of Claude Code's `a8b266f` and `4f0f4e3` fact, safety, and interfaith wording corrections:
+
+- **Phone-readable dashboards and cutaway labels (Item 1):**
+  - Split the top 2-column dashboards in **`body-explorer/index.html`** (X-Ray Body Map), **`ocean-explorer/index.html`** (Submarine Depth Dive), **`weather-explorer/index.html`** (Sky Weather Station + Thunder Flash/Boom stage), and **`faiths-explorer/index.html`** (Tree of One Light + 9-Door Temple and Two Wings) into a responsive `.dash-split` grid (2 columns side-by-side on tablet `>= 680 px`, stacking cleanly into 1 full-width column on phones `< 680 px`) with narrower SVGs (`viewBox="0 0 326..380"`) and big tap-to-hear (`data-say`) HTML readout cards (`18 to 19 px`).
+  - Moved cramped top/bottom SVG status banners and notes across all cutaway labs into readable HTML `.stage-bar` and `.stage-note` strips (`16 to 18 px`, tap-to-hear) and enlarged in-diagram SVG labels to bold `13.5 to 16 px` short labels inside `600`-wide viewBoxes.
+- **No free stickers, Rule 10 (Item 2):**
+  - Gated the `"Collect Sticker!"` / `"Collect Unity Star!"` button across all labs in `body-explorer/`, `ocean-explorer/`, `weather-explorer/`, and `faiths-explorer/` (`renderLab()`, `renderTemple()`, `renderChapter()`). Until unlocked (or already earned), a calm dashed hint pill explains what to do (`"🔒 Try a lab button or finish the story to unlock your sticker!"` or the matching prompt on temple/chapter views); the button unlocks immediately when the 3-step story finishes or when the child taps any interactive lab button.
+- **Organ-specific Body X-Ray telemetry + big faith-switcher buttons (Item 3):**
+  - Added `MAP_STATS` in `body-explorer/index.html` so all 3 HTML telemetry cards on the X-Ray Body Map update specifically for whichever of the 8 organs is selected.
+  - Added a `.pill-row` of 7 big chunky `.btn` faith-switcher buttons (`64 px` tall) right below the stained-glass windows on every `faiths-explorer/index.html` chapter screen.
+- **Clean `shared/wonder.js` + `sw.js` cache bump (Item 6):**
+  - Removed the 4 unused prototype migration keys (`bodyHeroesStickers`, `oceanDeepStickers`, `weatherMakersStickers`, `worldFaithsStickers`) from `shared/wonder.js`, keeping only the 3 real legacy keys (`dinoRoarStickers`, `solarZoomStickers`, `earthShakerStickers`).
+  - Bumped `CACHE_NAME` in `sw.js` to `wonder-lab-v12-2026-12-17`.
+
+### Remaining owner / real-device items
+
+- **Item 4 (Owner's call):** On the Tree of One Light (`faiths-explorer/index.html`), the Baháʼí lantern still sits on the trunk with the other six around it. Easy to change to an even ring if the owner prefers.
+- **Item 5 (Real-device check, Backlog 4):** Check how `🪯` (khanda emoji) renders on the family tablet, along with `Riḍván` / `Baháʼuʼlláh` TTS pronunciation and offline airplane-mode caching.
+
+### Verification (17 Dec 2026)
+
+- `C:/Python/Python312/python.exe tools/check.py` printed `All checks passed.`
+- Browser-verified on `http://127.0.0.1:8765/` (`?v=12`, starting from 0 stickers) at both **Tablet (`1180x820`)** and **Phone (`375x812`)** across all four worlds:
+  - 0 console errors and 0 horizontal overflow on every tested page.
+  - Verified 2-column tablet dashboards stacking cleanly to 1 column on 375 px phone, organ-specific Body X-Ray telemetry across Heart / Eyes / Teeth / Bones, locked-then-unlocked sticker gating across all 4 worlds, and all 7 big `64 px`-tall faith-switcher buttons on `faiths-explorer#chapter-bahai`.
+  - Visually inspected the final 375 px phone screenshot of `body-explorer#map` (`Teeth`) directly: every pin and all 3 stacked telemetry cards are crisp and legible.
+- Commits are local on `main` (`0909ff8`, `94e7aae`) and have **not** been pushed to `origin/main`.
+
+### Next step
+
+1. **Claude Code:** Quick review of `94e7aae` if desired, or **Owner:** decide on Item 4 (Baháʼí lantern ring) and give the go to push `main`.
+2. **Owner:** Real-device test on the family phone/tablet (Backlog 4, including `🪯` rendering and offline mode).
 
 ## Claude Code review of Memory Games (17 Dec 2026)
 
@@ -174,6 +209,7 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Session log
 
+- 17 Dec 2026, Antigravity: reviewed Claude's `c4b6531` Memory Games fixes and completed the four-world polish list in `94e7aae` (phone-stacking `.dash-split` dashboards + HTML readout cards, enlarged cutaway SVG labels + HTML `.stage-bar`/`.stage-note`, Rule-10 earned sticker gating across all 4 worlds, organ-specific Body X-Ray telemetry, 7 big faith-switcher buttons on `faiths-explorer` chapters, removed 4 unused migration keys from `shared/wonder.js`, bumped `sw.js` to `wonder-lab-v12-2026-12-17`); verified `tools/check.py` and browser QA at `1180x820` and `375x812`; released baton.
 - 17 Dec 2026, Antigravity: added shared-kit **Memory Games!** world in `ffc9d76` (`memory-games/index.html` + `data.js`: Picture Pair Flip, Colour and Sound Echo, What's Missing Tray; 5 earned stickers; Hub tile + Sticker Book grid; `sw.js` `wonder-lab-v11-2026-12-17`; `AGENTS.md` & `BACKLOG.md` updated), passed `tools/check.py` and browser QA at `1180x820` and `375x812`, and released baton for Claude Code review.
 - 16 Dec 2026, Claude Code: applied a Fable second-pass content vet (faith world, Home Lab safety, Body Heroes; 16 findings, all accepted) in the next commit; released the baton.
 - 16 Dec 2026, Claude Code: reviewed the four new worlds (approved with corrections, `a8b266f`): fact, safety and faith-fairness fixes, big buttons on the X-Ray map, AGENTS.md table; released the baton.
