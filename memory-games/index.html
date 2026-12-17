@@ -265,7 +265,7 @@
         </div>
         <div class="secret-box" style="margin-top:18px">
           <span style="font-size:34px" aria-hidden="true">🏠</span>
-          <p data-say>Off-screen idea: put 5 real kitchen objects on a tray, cover them with a tea towel, hide one, and take turns guessing what is missing!</p>
+          <p data-say>Off-screen idea: put 5 big kitchen objects on a tray, cover them with a tea towel, hide one, and take turns guessing what is missing!</p>
         </div>`;
 
       $('#go-pairs').onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('pairs', deckId); };
@@ -399,8 +399,17 @@
     }
 
     function buildEchoRound() {
+      // The pattern grows by one pad each round (easier to remember), and never
+      // repeats the same pad twice in a row (a repeat is hard for a 4-year-old to see).
       const len = echoTargetLengths()[echoRound];
-      echoSeq = Array.from({ length: len }, () => Math.floor(Math.random() * ECHO_PADS.length));
+      if (echoRound === 0) echoSeq = [];
+      while (echoSeq.length < len) {
+        const last = echoSeq[echoSeq.length - 1];
+        let next;
+        do { next = Math.floor(Math.random() * ECHO_PADS.length); } while (next === last);
+        echoSeq.push(next);
+      }
+      echoSeq = echoSeq.slice(0, len);
       echoStep = 0;
       echoShowing = false;
     }
@@ -410,7 +419,8 @@
       echoShowing = true;
       echoStep = 0;
       updateEchoUI('Watch and listen closely!');
-      await wait(450);
+      await WL.afterSpeech(8000);
+      await wait(350);
       for (let i = 0; i < echoSeq.length; i++) {
         if (myRun !== echoRun || view !== 'echo') return;
         const padIdx = echoSeq[i];
@@ -529,7 +539,7 @@
             <h3 class="display" style="font-size:32px" id="t-done" data-say>Sharp eyes! You spotted every hidden treasure!</h3>
             <div class="secret-box" style="text-align:left">
               <span style="font-size:34px" aria-hidden="true">🧣</span>
-              <p data-say>Try this off screen! Put 5 real objects on a kitchen tray, cover them with a tea towel, hide one, and let a grown-up guess!</p>
+              <p data-say>Try this off screen! Put 5 big objects on a kitchen tray, cover them with a tea towel, hide one, and let a grown-up guess!</p>
             </div>
             <div class="stage-actions">
               <button class="btn big lab" id="t-again"><span class="emo">🔁</span> Play Again!</button>

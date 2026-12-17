@@ -19,7 +19,7 @@
       colour: '#ea580c',
       sticker: STICKERS[0],
       cards: [
-        { id: 'trex', emoji: '🦖', name: 'T. rex', fact: 'T. rex had teeth as long as bananas!' },
+        { id: 'trex', emoji: '🦖', name: 'T. rex', fact: 'T. rex had teeth as big as bananas!' },
         { id: 'rocket', emoji: '🚀', name: 'Rocket', fact: 'Rockets push hot gas down to blast up into space!' },
         { id: 'saturn', emoji: '🪐', name: 'Saturn', fact: 'Saturn has icy rings and more than 250 moons!' },
         { id: 'stego', emoji: '🦕', name: 'Long-Neck', fact: 'Long-necked dinosaurs lived millions of years ago!' },
@@ -37,8 +37,8 @@
         { id: 'whale', emoji: '🐋', name: 'Blue Whale', fact: 'A blue whale is the heaviest animal that has ever lived!' },
         { id: 'rainbow', emoji: '🌈', name: 'Rainbow', fact: 'Stand with the Sun behind you and rain in front to spot a rainbow!' },
         { id: 'octopus', emoji: '🐙', name: 'Octopus', fact: 'An octopus has three hearts and blue blood!' },
-        { id: 'snow', emoji: '❄️', name: 'Snowflake', fact: 'Every ice crystal in snow grows with six sides!' },
-        { id: 'turtle', emoji: '🐢', name: 'Sea Turtle', fact: 'Sea turtles swim in the sunny top layer of the ocean!' },
+        { id: 'snow', emoji: '❄️', name: 'Snowflake', fact: 'Snow crystals grow with six sides!' },
+        { id: 'turtle', emoji: '🐢', name: 'Sea Turtle', fact: 'Sea turtles breathe air, so they swim up to the surface to take a breath!' },
         { id: 'cloud', emoji: '⛈️', name: 'Storm Cloud', fact: 'Lightning heats the air so fast that it makes thunder!' }
       ]
     },
@@ -75,7 +75,7 @@
     { id: 'shell', emoji: '🐚', name: 'Seashell' },
     { id: 'leaf', emoji: '🍃', name: 'Green Leaf' },
     { id: 'feather', emoji: '🪶', name: 'Feather' },
-    { id: 'acorn', emoji: '🌰', name: 'Acorn' },
+    { id: 'nut', emoji: '🌰', name: 'Nut' },
     { id: 'spoon', emoji: '🥄', name: 'Metal Spoon' },
     { id: 'apple', emoji: '🍎', name: 'Red Apple' },
     { id: 'rock', emoji: '🪨', name: 'Smooth Rock' }
