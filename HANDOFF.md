@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). Harder Memory Games committed; not pushed yet.
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). Harder Memory Games live (`56ce3ca`).
 
 ## Memory Games made substantially harder (Claude Code, 17 Dec 2026)
 
