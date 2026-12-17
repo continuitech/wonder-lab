@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). Four-world polish reviewed and pushed.
+**Baton:** Claude Code (taken 17 Dec 2026) to redraw the faith tree as a Progressive Revelation picture.
 
 ## Claude Code review of the four-world polish (17 Dec 2026)
 
