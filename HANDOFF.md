@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 16 Dec 2026). The four new worlds are reviewed and corrected (`a8b266f`); not pushed yet.
+**Baton:** Antigravity (taken 17 Dec 2026: adding Memory Games world on the shared kit for ages 4 and 6).
 
 ## Claude Code review of the four new worlds (16 Dec 2026)
 
