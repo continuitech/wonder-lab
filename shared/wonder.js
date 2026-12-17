@@ -29,7 +29,7 @@
       const r = parseFloat(localStorage.getItem('wonderLabSpeechRate') || '');
       if (!(s.settings && s.settings.rate) && r >= 0.6 && r <= 1.3) out.settings.rate = r;
       // One-time migration of legacy explorer stickers into shared Wonder Lab stickers
-      [['dinoRoarStickers', 'dino:'], ['solarZoomStickers', 'solar:'], ['earthShakerStickers', 'earth:'], ['bodyHeroesStickers', 'body:'], ['oceanDeepStickers', 'ocean:'], ['weatherMakersStickers', 'weather:'], ['worldFaithsStickers', 'faith:']].forEach(([oldKey, prefix]) => {
+      [['dinoRoarStickers', 'dino:'], ['solarZoomStickers', 'solar:'], ['earthShakerStickers', 'earth:']].forEach(([oldKey, prefix]) => {
         const oldMap = JSON.parse(localStorage.getItem(oldKey) || 'null');
         if (oldMap && typeof oldMap === 'object') {
           let migrated = false;

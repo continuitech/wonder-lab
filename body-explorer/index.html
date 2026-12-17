@@ -37,7 +37,16 @@
     .step-bar { width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; }
     .step-bar-fill { height: 100%; background: linear-gradient(90deg, #fb7185, #facc15, #34d399); border-radius: 999px; transition: width .6s ease; }
     .stage-box { border-radius: 24px; border: 4px solid var(--line); background: radial-gradient(circle at 50% 20%, #1e293b 0%, #0f172a 75%, #020617 100%); overflow: hidden; padding: 10px; }
-    .stage-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .stage-bar { background: rgba(15, 23, 42, 0.92); border: 2px solid #38bdf8; border-radius: 16px; color: #fef08a; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-align: center; padding: 8px 12px; margin-bottom: 8px; line-height: 1.3; cursor: pointer; }
+    .stage-note { background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(56, 189, 248, 0.55); border-radius: 14px; color: #bae6fd; font-size: 16px; font-weight: 800; text-align: center; padding: 8px 12px; margin-top: 8px; line-height: 1.35; cursor: pointer; }
+    .dash-split { display: grid; gap: 12px; grid-template-columns: 1.05fr 1fr; align-items: center; }
+    .dash-cards { display: flex; flex-direction: column; gap: 10px; }
+    .dash-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #fef08a; text-align: center; margin: 0 0 2px; cursor: pointer; }
+    .dash-card { border-radius: 16px; border: 2px solid var(--dc, #38bdf8); background: rgba(15, 23, 42, 0.88); padding: 10px 14px; color: #fff; cursor: pointer; }
+    .dash-card small { display: block; font-size: 13px; font-weight: 800; color: var(--dl, #bae6fd); letter-spacing: 0.03em; text-transform: uppercase; }
+    .dash-card strong { display: block; font-family: var(--font-display); font-size: 19px; line-height: 1.25; margin-top: 2px; }
+    .earn-hint { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 3px dashed #94a3b8; background: #f8fafc; color: var(--ink-soft); font-family: var(--font-display); font-size: 17px; font-weight: 600; cursor: pointer; }
+    .stage-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
     .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
     .result-box.win { background: #dcfce7; }
@@ -67,8 +76,13 @@
     .lungs-in #ribs-group { transform: scale(1.07, 1.04) translateY(-4px); }
     #eye-pupil { transform-box: fill-box; transform-origin: center; transition: transform 0.7s ease; }
     #wbc-hero { transition: transform 1.0s ease; }
-    #arm-forearm { transform-box: view-box; transform-origin: 240px 142px; transition: transform 0.75s cubic-bezier(.34,1.4,.64,1); }
+    #arm-forearm { transform-box: view-box; transform-origin: 215px 125px; transition: transform 0.75s cubic-bezier(.34,1.4,.64,1); }
     #biceps-m, #triceps-m { transform-box: fill-box; transform-origin: center; transition: transform 0.75s ease, fill 0.4s ease; }
+    @media (max-width: 680px) {
+      .dash-split { grid-template-columns: 1fr; }
+      .stage-box { padding: 6px; }
+      .stage-bar { font-size: 17px; }
+    }
     @media (max-width: 560px) {
       .panel { padding: 14px; }
       .big-copy { font-size: 19px; }
@@ -97,6 +111,50 @@
     let quizIdx = 0;
     let quizAnswered = false;
     let quizScore = 0;
+    let labUnlocked = false;
+
+    const MAP_STATS = {
+      heart: [
+        { k: '❤️ Kid Heartbeat', v: 'About 95 beats/min (155 running!)', c: '#fb7185', l: '#fda4af' },
+        { k: '🚪 Pumping Rooms', v: '4 busy chambers', c: '#38bdf8', l: '#7dd3fc' },
+        { k: '🩸 Real Blood Colour', v: 'Always red (bright or dark!)', c: '#34d399', l: '#6ee7b7' }
+      ],
+      lungs: [
+        { k: '🎈 Breathing Muscle', v: 'Diaphragm pulls down for air', c: '#38bdf8', l: '#7dd3fc' },
+        { k: '🔍 Tiny Air Sacs', v: 'Alveoli swap O2 and CO2', c: '#f472b6', l: '#fbcfe8' },
+        { k: '❤️ Neighbour Room', v: 'Left lung makes space for heart', c: '#34d399', l: '#6ee7b7' }
+      ],
+      brain: [
+        { k: '⚡ Nerve Cells', v: 'About 86 billion neurons', c: '#a78bfa', l: '#ddd6fe' },
+        { k: '🚀 Top Signal Speed', v: 'Fastest race over 300 km/h', c: '#facc15', l: '#fef08a' },
+        { k: '⛑️ Built-In Helmet', v: 'Protected by your strong skull', c: '#38bdf8', l: '#7dd3fc' }
+      ],
+      senses: [
+        { k: '☀️ Bright vs Dark', v: 'Pupil shrinks in sun, widens in dark', c: '#facc15', l: '#fef08a' },
+        { k: '🌻 Back Screen', v: 'Retina catches light, brain flips it up', c: '#38bdf8', l: '#7dd3fc' },
+        { k: '🌟 Sense Team', v: '5 main senses plus balance!', c: '#34d399', l: '#6ee7b7' }
+      ],
+      immune: [
+        { k: '🛡️ Patrol Heroes', v: 'White blood cells guard 24/7', c: '#34d399', l: '#6ee7b7' },
+        { k: '🏷️ Germ Taggers', v: 'Y-shaped antibodies spot germs', c: '#facc15', l: '#fef08a' },
+        { k: '🧼 First Defence', v: '20 seconds of soap rinses germs away', c: '#38bdf8', l: '#7dd3fc' }
+      ],
+      teeth: [
+        { k: '🛡️ Hardest Armour', v: 'Enamel is harder than bone!', c: '#38bdf8', l: '#7dd3fc' },
+        { k: '😁 Growing Smile', v: '20 baby teeth, then 32 grown-up', c: '#f472b6', l: '#fbcfe8' },
+        { k: '🪥 Daily Care', v: 'Brush 2 mins morning and bedtime', c: '#34d399', l: '#6ee7b7' }
+      ],
+      stomach: [
+        { k: '📍 Where It Sits', v: 'Left side, tucked under your ribs', c: '#fb923c', l: '#fed7aa' },
+        { k: '🥣 Mixing Job', v: 'Squeezes food into soft soup', c: '#facc15', l: '#fef08a' },
+        { k: '⚡ Energy Catcher', v: 'Small intestine soaks up fuel', c: '#34d399', l: '#6ee7b7' }
+      ],
+      bones: [
+        { k: '🦴 Strong Frame', v: '206 grown-up bones (about 300 in babies)', c: '#facc15', l: '#fef08a' },
+        { k: '💪 Muscle Rule', v: 'Muscles only PULL, never push', c: '#fb7185', l: '#fda4af' },
+        { k: '🤝 Arm Team', v: 'Biceps bends up, triceps straightens', c: '#38bdf8', l: '#7dd3fc' }
+      ]
+    };
 
     function organById(id) { return ORGANS.find((o) => o.id === id) || ORGANS[0]; }
     function ageCopy(org) { return WL.age() === 6 ? org.age6 : org.age4; }
@@ -192,58 +250,48 @@
     function renderMap() {
       const o = organById(organId);
       const c = ageCopy(o);
+      const stats = MAP_STATS[o.id] || MAP_STATS.heart;
       app.innerHTML = `
         ${backHeader('🩻 X-Ray Body Map')}
         <section class="card panel">
           <div class="stage-box">
-            <svg viewBox="0 0 680 300" class="w-full" style="width:100%;height:auto;display:block" role="img" aria-label="Interactive X-Ray map of 8 body heroes">
-              <!-- Body Silhouette -->
-              <g fill="#1e293b" stroke="#38bdf8" stroke-width="3">
-                <circle cx="150" cy="54" r="30"/>
-                <path d="M104,96 Q150,86 196,96 L216,184 L196,190 L184,126 L184,218 L174,284 L154,284 L150,224 L146,284 L126,284 L116,218 L116,126 L104,190 L84,184 Z"/>
-              </g>
-              <!-- Organs positioned accurately (heart slightly left, stomach left of midline) -->
-              <ellipse cx="150" cy="44" rx="18" ry="12" fill="#c084fc" opacity="0.85"/>
-              <ellipse cx="132" cy="122" rx="15" ry="22" fill="#f472b6" opacity="0.72"/>
-              <ellipse cx="168" cy="122" rx="15" ry="22" fill="#f472b6" opacity="0.72"/>
-              <path d="M158,136 C158,136 144,126 144,116 C144,110 150,106 155,110 C157,112 158,114 158,114 C158,114 159,112 161,110 C166,106 172,110 172,116 C172,126 158,136 158,136 Z" fill="#ef4444"/>
-              <path d="M150,154 Q176,154 178,176 Q174,194 156,192 Q144,186 150,154 Z" fill="#fb923c" opacity="0.9"/>
+            <div class="dash-split">
+              <svg viewBox="0 0 326 300" style="width:100%;height:auto;display:block" role="img" aria-label="Interactive X-Ray map of 8 body heroes">
+                <!-- Body Silhouette -->
+                <g fill="#1e293b" stroke="#38bdf8" stroke-width="3">
+                  <circle cx="163" cy="54" r="30"/>
+                  <path d="M117,96 Q163,86 209,96 L229,184 L209,190 L197,126 L197,218 L187,284 L167,284 L163,224 L159,284 L139,284 L129,218 L129,126 L117,190 L97,184 Z"/>
+                </g>
+                <!-- Organs positioned accurately (heart slightly left, stomach left of midline) -->
+                <ellipse cx="163" cy="44" rx="18" ry="12" fill="#c084fc" opacity="0.85"/>
+                <ellipse cx="145" cy="122" rx="15" ry="22" fill="#f472b6" opacity="0.72"/>
+                <ellipse cx="181" cy="122" rx="15" ry="22" fill="#f472b6" opacity="0.72"/>
+                <path d="M171,136 C171,136 157,126 157,116 C157,110 163,106 168,110 C170,112 171,114 171,114 C171,114 172,112 174,110 C179,106 185,110 185,116 C185,126 171,136 171,136 Z" fill="#ef4444"/>
+                <path d="M163,154 Q189,154 191,176 Q187,194 169,192 Q157,186 163,154 Z" fill="#fb923c" opacity="0.9"/>
 
-              <!-- Pulsing Halo on Active Organ -->
-              <g transform="translate(${o.pinX}, ${o.pinY})" pointer-events="none">
-                <circle class="map-halo" cx="0" cy="0" r="22" fill="none" stroke="#fde047" stroke-width="4"/>
-              </g>
+                <!-- Pulsing Halo on Active Organ -->
+                <g transform="translate(${o.pinX + 13}, ${o.pinY})" pointer-events="none">
+                  <circle class="map-halo" cx="0" cy="0" r="22" fill="none" stroke="#fde047" stroke-width="4"/>
+                </g>
 
-              <!-- 8 Clickable Organ Pins with large hit areas -->
-              ${ORGANS.map((item, idx) => {
-                const isLeft = idx < 4;
-                const bx = isLeft ? 10 : 216;
-                const by = 24 + (idx % 4) * 66;
-                const active = item.id === organId;
-                return `<g class="svg-pin" role="button" tabindex="0" data-pin="${item.id}" aria-label="Inspect ${esc(item.name)}">
-                  <line x1="${isLeft ? 88 : 216}" y1="${by + 20}" x2="${item.pinX}" y2="${item.pinY}" stroke="${active ? '#fde047' : '#64748b'}" stroke-width="2" stroke-dasharray="4 3"/>
-                  <rect x="${bx}" y="${by}" width="84" height="42" rx="18" fill="${active ? '#facc15' : '#0f172a'}" stroke="${active ? '#ffffff' : item.colour}" stroke-width="2.5"/>
-                  <text x="${bx + 42}" y="${by + 26}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="${active ? '#0f172a' : '#ffffff'}">${item.emoji} ${esc(item.short)}</text>
-                </g>`;
-              }).join('')}
-
-              <!-- Right Telemetry Panel -->
-              <g transform="translate(326, 20)" font-family="Fredoka,sans-serif">
-                <rect width="336" height="260" rx="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-                <text x="168" y="34" text-anchor="middle" font-size="18" font-weight="700" fill="#fef08a">${o.emoji} ${esc(o.name)}</text>
-                <rect x="18" y="52" width="300" height="54" rx="14" fill="rgba(225,29,72,0.22)" stroke="#fb7185" stroke-width="1.5"/>
-                <text x="32" y="74" font-size="12" fill="#fda4af">❤️ KID HEARTBEAT</text>
-                <text x="32" y="96" font-size="16" font-weight="700" fill="#ffffff">About 95 beats/min (155 running!)</text>
-
-                <rect x="18" y="118" width="300" height="54" rx="14" fill="rgba(2,132,199,0.24)" stroke="#38bdf8" stroke-width="1.5"/>
-                <text x="32" y="140" font-size="12" fill="#7dd3fc">🫁 FRESH OXYGEN</text>
-                <text x="32" y="162" font-size="16" font-weight="700" fill="#ffffff">99% Full and Bouncy!</text>
-
-                <rect x="18" y="184" width="300" height="58" rx="14" fill="rgba(16,185,129,0.24)" stroke="#34d399" stroke-width="1.5"/>
-                <text x="32" y="206" font-size="12" fill="#6ee7b7">🛡️ IMMUNE AND SMILE SHIELD</text>
-                <text x="32" y="228" font-size="16" font-weight="700" fill="#ffffff">Ready to Explore Inside!</text>
-              </g>
-            </svg>
+                <!-- 8 Clickable Organ Pins with large readable pills -->
+                ${ORGANS.map((item, idx) => {
+                  const isLeft = idx < 4;
+                  const bx = isLeft ? 4 : 230;
+                  const by = 20 + (idx % 4) * 68;
+                  const active = item.id === organId;
+                  return `<g class="svg-pin" role="button" tabindex="0" data-pin="${item.id}" aria-label="Inspect ${esc(item.name)}">
+                    <line x1="${isLeft ? 96 : 230}" y1="${by + 22}" x2="${item.pinX + 13}" y2="${item.pinY}" stroke="${active ? '#fde047' : '#64748b'}" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <rect x="${bx}" y="${by}" width="92" height="44" rx="18" fill="${active ? '#facc15' : '#0f172a'}" stroke="${active ? '#ffffff' : item.colour}" stroke-width="2.5"/>
+                    <text x="${bx + 46}" y="${by + 27}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="${active ? '#0f172a' : '#ffffff'}">${item.emoji} ${esc(item.short)}</text>
+                  </g>`;
+                }).join('')}
+              </svg>
+              <div class="dash-cards">
+                <div class="dash-title" data-say>${o.emoji} ${esc(o.name)}</div>
+                ${stats.map((st) => `<div class="dash-card" style="--dc:${st.c};--dl:${st.l}" data-say="${esc(st.k)}. ${esc(st.v)}"><small>${esc(st.k)}</small><strong>${esc(st.v)}</strong></div>`).join('')}
+              </div>
+            </div>
           </div>
           <div class="pill-row">
             ${ORGANS.map((item) => `<button class="btn ${item.id === organId ? 'sun' : 'white'}" data-obtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
@@ -267,199 +315,198 @@
     }
 
     // ------------------------------------------------------------ SVG Cutaways (all 8 systems!)
-    function labSvg(id) {
+    function labStage(id) {
       if (id === 'heart') {
-        return `<svg viewBox="0 0 680 258" style="width:100%;height:auto;display:block">
-          <path d="M292,138 C200,138 140,86 110,86 C70,86 50,116 50,138 C50,168 90,196 155,196 C210,196 250,156 292,152" fill="none" stroke="#3b82f6" stroke-width="10" opacity="0.35"/>
-          <path id="hb-1" class="blood-stream" d="M292,138 C200,138 140,86 110,86 C70,86 50,116 50,138" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
-          <path id="hb-2" class="blood-stream" d="M50,138 C50,168 90,196 155,196 C210,196 250,156 292,152" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
-          <path d="M388,128 C470,128 510,78 565,78 C618,78 634,110 634,135 C634,170 588,198 520,198 C460,198 425,156 388,152" fill="none" stroke="#ef4444" stroke-width="10" opacity="0.3"/>
-          <path id="hb-3" class="blood-stream" d="M388,128 C470,128 510,78 565,78 C618,78 634,110 634,135" fill="none" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>
-          <path id="hb-4" class="blood-stream" d="M634,135 C634,170 588,198 520,198 C460,198 425,156 388,152" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
-          <g transform="translate(86, 136)"><rect x="-54" y="-34" width="108" height="68" rx="18" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="-4" text-anchor="middle" font-size="24">🫁</text><text x="0" y="16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#bae6fd">LUNGS</text><text x="0" y="29" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#fde047">+ Fresh O2!</text></g>
-          <g transform="translate(592, 136)"><rect x="-58" y="-34" width="116" height="68" rx="18" fill="#312e81" stroke="#a78bfa" stroke-width="2.5"/><text x="0" y="-4" text-anchor="middle" font-size="22">🧠💪</text><text x="0" y="16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#e9d5ff">BRAIN &amp; BODY</text><text x="0" y="29" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#6ee7b7">Uses Oxygen!</text></g>
-          <g transform="translate(340, 140)"><g id="cutaway-heart" class="heart-slow">
-            <path d="M0,74 C0,74 -74,22 -74,-28 C-74,-62 -47,-82 -20,-78 C-8,-76 0,-66 0,-56 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="3"/>
-            <path d="M0,74 C0,74 74,22 74,-28 C74,-62 47,-82 20,-78 C8,-76 0,-66 0,-56 Z" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/>
-            <line x1="0" y1="-56" x2="0" y2="70" stroke="#fef08a" stroke-width="3.5"/>
-            <line x1="-68" y1="-16" x2="-4" y2="-16" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/>
-            <line x1="4" y1="-16" x2="68" y2="-16" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/>
-            <text x="-34" y="-34" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#dbeafe">1. Top Right</text>
-            <text x="-30" y="14" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10.5" font-weight="700" fill="#fff">2. Low O2</text>
-            <text x="34" y="-34" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#fee2e2">3. Top Left</text>
-            <text x="30" y="14" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10.5" font-weight="700" fill="#fff">4. Rich O2!</text>
-          </g></g>
-          <g transform="translate(340, 22)"><rect x="-200" y="-14" width="400" height="26" rx="13" fill="rgba(15,23,42,0.92)" stroke="#fb7185" stroke-width="1.5"/><text id="heart-badge" x="0" y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fef08a">❤️ 95 Beats/Min (Calm Kid Heartbeat)</text></g>
-          <text x="340" y="246" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" font-weight="800" fill="#bae6fd">Map colour key: real blood is ALWAYS red (dark red = low O2, bright red = rich O2). Blue is just our map colour!</text>
-        </svg>`;
+        return `<div class="stage-bar" id="heart-badge" style="border-color:#fb7185" data-say>❤️ 95 Beats/Min (Calm Kid Heartbeat)</div>
+          <svg viewBox="0 0 600 210" style="width:100%;height:auto;display:block">
+            <path d="M256,105 C180,105 130,58 100,58 C62,58 44,86 44,106 C44,136 82,164 140,164 C190,164 222,126 256,120" fill="none" stroke="#3b82f6" stroke-width="10" opacity="0.35"/>
+            <path id="hb-1" class="blood-stream" d="M256,105 C180,105 130,58 100,58 C62,58 44,86 44,106" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
+            <path id="hb-2" class="blood-stream" d="M44,106 C44,136 82,164 140,164 C190,164 222,126 256,120" fill="none" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+            <path d="M344,98 C416,98 456,52 504,52 C550,52 562,82 562,106 C562,140 522,166 462,166 C408,166 376,126 344,120" fill="none" stroke="#ef4444" stroke-width="10" opacity="0.3"/>
+            <path id="hb-3" class="blood-stream" d="M344,98 C416,98 456,52 504,52 C550,52 562,82 562,106" fill="none" stroke="#f87171" stroke-width="7" stroke-linecap="round"/>
+            <path id="hb-4" class="blood-stream" d="M562,106 C562,140 522,166 462,166 C408,166 376,126 344,120" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
+            <g transform="translate(82, 108)"><rect x="-64" y="-40" width="128" height="80" rx="18" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="-8" text-anchor="middle" font-size="26">🫁</text><text x="0" y="15" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">LUNGS</text><text x="0" y="33" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13.5" font-weight="800" fill="#fde047">+ Fresh O2</text></g>
+            <g transform="translate(518, 108)"><rect x="-66" y="-40" width="132" height="80" rx="18" fill="#312e81" stroke="#a78bfa" stroke-width="2.5"/><text x="0" y="-8" text-anchor="middle" font-size="24">🧠💪</text><text x="0" y="15" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#e9d5ff">BODY</text><text x="0" y="33" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13.5" font-weight="800" fill="#6ee7b7">Uses O2!</text></g>
+            <g transform="translate(300, 114)"><g id="cutaway-heart" class="heart-slow">
+              <path d="M0,76 C0,76 -78,24 -78,-28 C-78,-64 -50,-84 -22,-80 C-9,-78 0,-68 0,-58 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="3"/>
+              <path d="M0,76 C0,76 78,24 78,-28 C78,-64 50,-84 22,-80 C9,-78 0,-68 0,-58 Z" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/>
+              <line x1="0" y1="-58" x2="0" y2="72" stroke="#fef08a" stroke-width="3.5"/>
+              <line x1="-72" y1="-14" x2="-4" y2="-14" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/>
+              <line x1="4" y1="-14" x2="72" y2="-14" stroke="#fff" stroke-width="2" stroke-dasharray="5 3"/>
+              <text x="-38" y="-32" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#dbeafe">1. In</text>
+              <text x="-34" y="18" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">Low O2</text>
+              <text x="38" y="-32" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fee2e2">3. In</text>
+              <text x="34" y="18" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">Rich O2</text>
+            </g></g>
+          </svg>
+          <div class="stage-note" data-say>Map colour key: real blood is ALWAYS red (dark red = low O2, bright red = rich O2). Blue is just our map colour!</div>`;
       }
       if (id === 'lungs') {
-        return `<svg id="lungs-svg" viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
-          <rect x="210" y="18" width="22" height="72" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
-          <text x="196" y="42" text-anchor="end" font-family="Fredoka,sans-serif" font-size="11.5" fill="#7dd3fc">Windpipe</text>
-          <g class="lung-lobe"><path d="M204,80 C142,84 114,132 122,188 C128,214 166,220 204,204 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="3"/></g>
-          <g class="lung-lobe"><path d="M238,80 C300,84 328,132 320,188 C314,214 276,220 238,204 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="3"/></g>
-          <g id="ribs-group" fill="none" stroke="#f8fafc" stroke-width="3" opacity="0.45" stroke-linecap="round">
-            <path d="M126,112 Q221,98 316,112"/><path d="M116,142 Q221,128 326,142"/><path d="M122,172 Q221,158 320,172"/>
-          </g>
-          <path id="diaphragm-arc" d="M112,226 Q221,188 330,226" fill="none" stroke="#fb923c" stroke-width="11" stroke-linecap="round"/>
-          <text id="diaphragm-lbl" x="221" y="245" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fed7aa">Diaphragm Relaxed UP (Air Flows Out)</text>
-          <line x1="305" y1="150" x2="430" y2="114" stroke="#fef08a" stroke-width="2" stroke-dasharray="5 3"/>
-          <g transform="translate(534, 112)">
-            <circle cx="0" cy="0" r="88" fill="#172554" stroke="#38bdf8" stroke-width="3.5"/>
-            <text x="0" y="-56" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fef08a">🔍 TINY AIR SAC</text>
-            <circle cx="0" cy="-10" r="39" fill="#fbcfe8" stroke="#f472b6" stroke-width="3"/>
-            <text x="0" y="-14" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#831843">Alveoli</text>
-            <text id="alveoli-lbl" x="0" y="4" text-anchor="middle" font-family="Nunito,sans-serif" font-size="9.2" font-weight="800" fill="#0369a1">Fresh O2 Air!</text>
-            <path d="M-70,42 Q0,54 70,42" fill="none" stroke="#ef4444" stroke-width="16" stroke-linecap="round"/>
-            <rect x="-88" y="96" width="176" height="22" rx="11" fill="rgba(15,23,42,0.92)" stroke="#38bdf8" stroke-width="1.2"/>
-            <text x="0" y="111" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10.5" font-weight="800" fill="#bae6fd">O2 hops IN, CO2 hops OUT!</text>
-          </g>
-        </svg>`;
+        return `<div class="stage-bar" id="diaphragm-lbl" style="border-color:#f472b6" data-say>Diaphragm Relaxed UP (Air Flows Out)</div>
+          <svg id="lungs-svg" viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
+            <rect x="174" y="12" width="24" height="68" rx="8" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+            <text x="160" y="42" text-anchor="end" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#7dd3fc">Windpipe</text>
+            <g class="lung-lobe"><path d="M168,72 C106,76 78,124 86,178 C92,204 130,210 168,194 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="3"/></g>
+            <g class="lung-lobe"><path d="M204,72 C266,76 294,124 286,178 C280,204 242,210 204,194 Z" fill="#f472b6" stroke="#fbcfe8" stroke-width="3"/></g>
+            <g id="ribs-group" fill="none" stroke="#f8fafc" stroke-width="3" opacity="0.45" stroke-linecap="round">
+              <path d="M90,104 Q186,90 282,104"/><path d="M80,134 Q186,120 292,134"/><path d="M86,164 Q186,150 286,164"/>
+            </g>
+            <path id="diaphragm-arc" d="M76,210 Q186,172 296,210" fill="none" stroke="#fb923c" stroke-width="11" stroke-linecap="round"/>
+            <line x1="274" y1="138" x2="368" y2="108" stroke="#fef08a" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <g transform="translate(468, 110)">
+              <circle cx="0" cy="0" r="94" fill="#172554" stroke="#38bdf8" stroke-width="3.5"/>
+              <text x="0" y="-60" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">🔍 AIR SAC</text>
+              <circle cx="0" cy="-6" r="44" fill="#fbcfe8" stroke="#f472b6" stroke-width="3"/>
+              <text x="0" y="-12" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#831843">Alveoli</text>
+              <text id="alveoli-lbl" x="0" y="10" text-anchor="middle" font-family="Nunito,sans-serif" font-size="14" font-weight="800" fill="#0369a1">Fresh O2!</text>
+              <path d="M-70,52 Q0,64 70,52" fill="none" stroke="#ef4444" stroke-width="16" stroke-linecap="round"/>
+            </g>
+          </svg>
+          <div class="stage-note" data-say>Inside tiny air sacs (alveoli), fresh O2 hops IN to your blood and CO2 hops OUT!</div>`;
       }
       if (id === 'brain') {
-        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
-          <g transform="translate(154, 120)">
-            <path d="M-86,6 C-92,-44 -52,-76 -4,-74 L-4,24 C-46,28 -82,34 -86,6 Z" fill="#a855f7" stroke="#f3e8ff" stroke-width="2.5"/>
-            <path d="M-4,-74 C44,-76 86,-46 84,2 L12,18 L-4,24 Z" fill="#ec4899" stroke="#fce7f3" stroke-width="2.5"/>
-            <path d="M84,2 C86,38 56,64 16,58 L12,18 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
-            <ellipse cx="42" cy="56" rx="28" ry="18" fill="#f59e0b" stroke="#fef3c7" stroke-width="2.5"/>
-            <text x="-44" y="-22" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fff">Thinking</text>
-            <text x="34" y="-24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fff">Moving</text>
-            <text x="42" y="60" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#451a03">Balance</text>
-          </g>
-          <path d="M236,126 C310,126 355,96 430,96 C490,96 520,122 558,122" fill="none" stroke="#fde047" stroke-width="5" stroke-dasharray="8 6" opacity="0.5"/>
-          <path d="M236,144 C310,144 355,174 430,174 C490,174 520,148 558,148" fill="none" stroke="#38bdf8" stroke-width="5" stroke-dasharray="8 6" opacity="0.5"/>
-          <text x="396" y="84" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" fill="#fde047">1. Sense Signal UP to Brain!</text>
-          <text x="396" y="196" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" fill="#7dd3fc">2. Move Command DOWN to Hand!</text>
-          <circle id="nerve-dot" cx="558" cy="122" r="11" fill="#fde047" stroke="#fff" stroke-width="3" opacity="0"/>
-          <g transform="translate(596, 134)">
-            <rect x="-54" y="-56" width="108" height="112" rx="22" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5"/>
-            <text id="hand-emo" x="0" y="6" text-anchor="middle" font-size="42">✋</text>
-            <text id="stim-emo" x="0" y="-26" text-anchor="middle" font-size="24">🧊</text>
-            <text id="hand-lbl" x="0" y="38" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fde68a">Ready!</text>
-          </g>
-        </svg>`;
+        return `<div class="stage-bar" id="brain-badge" style="border-color:#c084fc" data-say>⚡ Tap Cold Ice or Catch a Ball to race a nerve signal!</div>
+          <svg viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
+            <g transform="translate(132, 110)">
+              <path d="M-92,6 C-98,-48 -56,-82 -4,-80 L-4,26 C-50,30 -88,36 -92,6 Z" fill="#a855f7" stroke="#f3e8ff" stroke-width="2.5"/>
+              <path d="M-4,-80 C48,-82 92,-50 90,2 L14,20 L-4,26 Z" fill="#ec4899" stroke="#fce7f3" stroke-width="2.5"/>
+              <path d="M90,2 C92,40 60,68 18,62 L14,20 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
+              <ellipse cx="44" cy="60" rx="34" ry="20" fill="#f59e0b" stroke="#fef3c7" stroke-width="2.5"/>
+              <text x="-46" y="-22" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fff">Thinking</text>
+              <text x="38" y="-24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fff">Moving</text>
+              <text x="44" y="65" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#451a03">Balance</text>
+            </g>
+            <path d="M222,110 C282,110 318,76 376,76 C424,76 446,104 474,104" fill="none" stroke="#fde047" stroke-width="6" stroke-dasharray="8 6" opacity="0.6"/>
+            <path d="M222,130 C282,130 318,162 376,162 C424,162 446,134 474,134" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="8 6" opacity="0.6"/>
+            <text x="348" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fde047">1. Sense UP!</text>
+            <text x="348" y="190" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#7dd3fc">2. Move DOWN!</text>
+            <circle id="nerve-dot" cx="474" cy="104" r="12" fill="#fde047" stroke="#fff" stroke-width="3" opacity="0"/>
+            <g transform="translate(524, 118)">
+              <rect x="-60" y="-62" width="120" height="124" rx="22" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5"/>
+              <text id="hand-emo" x="0" y="6" text-anchor="middle" font-size="44">✋</text>
+              <text id="stim-emo" x="0" y="-28" text-anchor="middle" font-size="26">🧊</text>
+              <text id="hand-lbl" x="0" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fde68a">Ready!</text>
+            </g>
+          </svg>`;
       }
       if (id === 'senses') {
-        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
-          <g transform="translate(66, 126)"><circle id="eye-halo" cx="0" cy="0" r="36" fill="#fde047" opacity="0.28"/><text id="eye-emo" x="0" y="12" text-anchor="middle" font-size="38">☀️</text><text id="eye-lbl" x="0" y="52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fef08a">Bright Sun!</text></g>
-          <g id="eye-rays" stroke="#fde047" stroke-width="3" opacity="0.9">
-            <line x1="106" y1="106" x2="194" y2="106"/><line x1="106" y1="150" x2="194" y2="150"/>
-            <line x1="194" y1="106" x2="344" y2="146" stroke-dasharray="6 4"/><line x1="194" y1="150" x2="344" y2="110" stroke-dasharray="6 4"/>
-          </g>
-          <g transform="translate(262, 128)">
-            <circle cx="0" cy="0" r="84" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/>
-            <circle cx="2" cy="0" r="73" fill="#0f172a" opacity="0.1"/>
-            <path d="M54,-58 A78,78 0 0,1 54,58" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
-            <line x1="52" y1="-58" x2="62" y2="-94" stroke="#fbbf24" stroke-width="1.6" stroke-dasharray="3 2"/>
-            <text x="58" y="-100" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fbbf24">Retina (Back Screen)</text>
-            <path d="M-72,-42 Q-98,0 -72,42" fill="#bae6fd" fill-opacity="0.45" stroke="#38bdf8" stroke-width="3"/>
-            <rect x="-74" y="-42" width="12" height="23" rx="5" fill="#0ea5e9"/><rect x="-74" y="19" width="12" height="23" rx="5" fill="#0ea5e9"/>
-            <g id="eye-pupil"><ellipse cx="-68" cy="0" rx="6" ry="17" fill="#0f172a"/></g>
-            <ellipse cx="-48" cy="0" rx="11" ry="32" fill="#7dd3fc" fill-opacity="0.72" stroke="#0284c7" stroke-width="2.5"/>
-            <text x="-48" y="52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10.5" font-weight="700" fill="#0f172a">Lens</text>
-            <text x="64" y="7" text-anchor="middle" font-size="18" transform="rotate(180 64 0)">🌻</text>
-            <path d="M80,0 L152,0" stroke="#fde047" stroke-width="10" stroke-linecap="round"/>
-            <text x="118" y="-26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#fde047">Optic</text>
-            <text x="118" y="-14" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="10" font-weight="700" fill="#fde047">Nerve</text>
-          </g>
-          <g transform="translate(534, 126)">
-            <rect x="-118" y="-96" width="236" height="192" rx="22" fill="#1e1b4b" stroke="#22d3ee" stroke-width="2.5"/>
-            <text x="0" y="-68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#fef08a">🌟 YOUR 5 MAIN SENSES</text>
-            <text id="senses-banner" x="0" y="-44" text-anchor="middle" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="#67e8f9">👁️ Sight: Brain flips 🌻 upright!</text>
-            <g font-family="Fredoka,sans-serif" font-size="11" font-weight="600" text-anchor="middle" fill="#fff">
-              <rect x="-102" y="-24" width="96" height="32" rx="12" fill="#0891b2" stroke="#fff" stroke-width="1.4"/><text x="-54" y="-4">👁️ Sight</text>
-              <rect x="6" y="-24" width="96" height="32" rx="12" fill="#7c3aed" stroke="#fff" stroke-width="1.4"/><text x="54" y="-4">👂 Hearing</text>
-              <rect x="-102" y="18" width="96" height="32" rx="12" fill="#059669" stroke="#fff" stroke-width="1.4"/><text x="-54" y="38">👃 Smell</text>
-              <rect x="6" y="18" width="96" height="32" rx="12" fill="#ea580c" stroke="#fff" stroke-width="1.4"/><text x="54" y="38">👅 Taste</text>
-              <rect x="-70" y="59" width="140" height="30" rx="12" fill="#db2777" stroke="#fff" stroke-width="1.4"/><text x="0" y="78">✋ Touch (Skin!)</text>
+        return `<div class="stage-bar" id="senses-banner" style="border-color:#22d3ee" data-say>👁️ Sight: Brain flips 🌻 upright!</div>
+          <svg viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
+            <g transform="translate(56, 112)"><circle id="eye-halo" cx="0" cy="0" r="34" fill="#fde047" opacity="0.28"/><text id="eye-emo" x="0" y="12" text-anchor="middle" font-size="38">☀️</text><text id="eye-lbl" x="0" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">Bright Sun</text></g>
+            <g id="eye-rays" stroke="#fde047" stroke-width="3" opacity="0.9">
+              <line x1="94" y1="92" x2="162" y2="92"/><line x1="94" y1="136" x2="162" y2="136"/>
+              <line x1="162" y1="92" x2="298" y2="132" stroke-dasharray="6 4"/><line x1="162" y1="136" x2="298" y2="96" stroke-dasharray="6 4"/>
             </g>
-          </g>
-        </svg>`;
+            <g transform="translate(230, 114)">
+              <circle cx="0" cy="0" r="80" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/>
+              <circle cx="2" cy="0" r="69" fill="#0f172a" opacity="0.1"/>
+              <path d="M50,-56 A74,74 0 0,1 50,56" fill="none" stroke="#f59e0b" stroke-width="9" stroke-linecap="round"/>
+              <text x="50" y="-88" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fbbf24">Retina</text>
+              <path d="M-68,-40 Q-94,0 -68,40" fill="#bae6fd" fill-opacity="0.45" stroke="#38bdf8" stroke-width="3"/>
+              <rect x="-70" y="-40" width="12" height="22" rx="5" fill="#0ea5e9"/><rect x="-70" y="18" width="12" height="22" rx="5" fill="#0ea5e9"/>
+              <g id="eye-pupil"><ellipse cx="-64" cy="0" rx="6" ry="17" fill="#0f172a"/></g>
+              <ellipse cx="-44" cy="0" rx="11" ry="30" fill="#7dd3fc" fill-opacity="0.72" stroke="#0284c7" stroke-width="2.5"/>
+              <text x="-44" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#0f172a">Lens</text>
+              <text x="58" y="8" text-anchor="middle" font-size="20" transform="rotate(180 58 0)">🌻</text>
+              <path d="M76,0 L132,0" stroke="#fde047" stroke-width="10" stroke-linecap="round"/>
+              <text x="104" y="-18" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fde047">Nerve</text>
+            </g>
+            <g transform="translate(476, 112)">
+              <rect x="-112" y="-96" width="224" height="192" rx="22" fill="#1e1b4b" stroke="#22d3ee" stroke-width="2.5"/>
+              <text x="0" y="-64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">🌟 5 MAIN SENSES</text>
+              <g font-family="Fredoka,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#fff">
+                <rect x="-100" y="-44" width="94" height="36" rx="12" fill="#0891b2" stroke="#fff" stroke-width="1.5"/><text x="-53" y="-21">👁️ Sight</text>
+                <rect x="6" y="-44" width="94" height="36" rx="12" fill="#7c3aed" stroke="#fff" stroke-width="1.5"/><text x="53" y="-21">👂 Hear</text>
+                <rect x="-100" y="4" width="94" height="36" rx="12" fill="#059669" stroke="#fff" stroke-width="1.5"/><text x="-53" y="27">👃 Smell</text>
+                <rect x="6" y="4" width="94" height="36" rx="12" fill="#ea580c" stroke="#fff" stroke-width="1.5"/><text x="53" y="27">👅 Taste</text>
+                <rect x="-78" y="50" width="156" height="36" rx="12" fill="#db2777" stroke="#fff" stroke-width="1.5"/><text x="0" y="73">✋ Touch (Skin)</text>
+              </g>
+            </g>
+          </svg>`;
       }
       if (id === 'immune') {
-        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
-          <rect x="20" y="42" width="640" height="168" rx="34" fill="#450a0a" stroke="#f87171" stroke-width="4"/>
-          <path class="blood-stream" d="M40,94 L640,94 M40,158 L640,158" stroke="#dc2626" stroke-width="4" opacity="0.45"/>
-          <g fill="#ef4444" stroke="#fca5a5" stroke-width="2" opacity="0.65"><ellipse cx="110" cy="86" rx="18" ry="12"/><ellipse cx="290" cy="176" rx="18" ry="12"/><ellipse cx="540" cy="84" rx="18" ry="12"/></g>
-          <g id="germs-g" style="transition:opacity .6s ease">
-            <g transform="translate(490, 128)"><g class="germ-bob"><circle r="26" fill="#4ade80" stroke="#166534" stroke-width="3"/><circle cx="-9" cy="-4" r="3.5" fill="#0f172a"/><circle cx="9" cy="-4" r="3.5" fill="#0f172a"/><path d="M-10,10 Q0,4 10,10" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><text x="0" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#86efac">Germ!</text></g></g>
-            <g transform="translate(585, 146)"><g class="germ-bob" style="animation-delay:.4s"><circle r="20" fill="#a3e635" stroke="#3f6212" stroke-width="2.5"/><circle cx="-6" cy="-3" r="3" fill="#0f172a"/><circle cx="6" cy="-3" r="3" fill="#0f172a"/><path d="M-7,8 Q0,3 7,8" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></g></g>
-          </g>
-          <g id="antibodies-g" stroke="#fde047" stroke-width="3.5" stroke-linecap="round" opacity="0" style="transition:opacity .5s ease">
-            <path d="M452,116 L462,126 M452,136 L462,126 L444,126"/><path d="M518,98 L508,108 M524,116 L508,108 L516,90"/>
-            <text x="488" y="84" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#fef08a">Y-Shaped Antibodies Tag Germs!</text>
-          </g>
-          <g id="wbc-hero" style="transform:translate(175px, 128px)">
-            <circle r="42" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/><circle cx="-12" cy="-8" r="14" fill="#c084fc" opacity="0.65"/><circle cx="12" cy="6" r="11" fill="#818cf8" opacity="0.65"/>
-            <text x="0" y="10" text-anchor="middle" font-size="28">🛡️</text><text x="0" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#bae6fd">White Blood Cell Hero!</text>
-          </g>
-          <g transform="translate(340, 22)"><rect x="-220" y="-14" width="440" height="26" rx="13" fill="rgba(15,23,42,0.92)" stroke="#34d399" stroke-width="1.5"/><text id="immune-badge" x="0" y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fef08a">🛡️ White Blood Cells Patrol Your Blood 24/7!</text></g>
-        </svg>`;
+        return `<div class="stage-bar" id="immune-badge" style="border-color:#34d399" data-say>🛡️ White Blood Cells Patrol Your Blood 24/7!</div>
+          <svg viewBox="0 0 600 205" style="width:100%;height:auto;display:block">
+            <rect x="16" y="16" width="568" height="172" rx="34" fill="#450a0a" stroke="#f87171" stroke-width="4"/>
+            <path class="blood-stream" d="M36,72 L564,72 M36,136 L564,136" stroke="#dc2626" stroke-width="4" opacity="0.45"/>
+            <g fill="#ef4444" stroke="#fca5a5" stroke-width="2" opacity="0.65"><ellipse cx="96" cy="64" rx="18" ry="12"/><ellipse cx="260" cy="154" rx="18" ry="12"/><ellipse cx="480" cy="62" rx="18" ry="12"/></g>
+            <g id="germs-g" style="transition:opacity .6s ease">
+              <g transform="translate(432, 104)"><g class="germ-bob"><circle r="28" fill="#4ade80" stroke="#166534" stroke-width="3"/><circle cx="-9" cy="-4" r="3.5" fill="#0f172a"/><circle cx="9" cy="-4" r="3.5" fill="#0f172a"/><path d="M-10,10 Q0,4 10,10" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/><text x="0" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#86efac">Germ!</text></g></g>
+              <g transform="translate(520, 122)"><g class="germ-bob" style="animation-delay:.4s"><circle r="22" fill="#a3e635" stroke="#3f6212" stroke-width="2.5"/><circle cx="-6" cy="-3" r="3" fill="#0f172a"/><circle cx="6" cy="-3" r="3" fill="#0f172a"/><path d="M-7,8 Q0,3 7,8" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></g></g>
+            </g>
+            <g id="antibodies-g" stroke="#fde047" stroke-width="4" stroke-linecap="round" opacity="0" style="transition:opacity .5s ease">
+              <path d="M394,94 L404,104 M394,114 L404,104 L386,104"/><path d="M460,74 L450,84 M466,92 L450,84 L458,66"/>
+              <text x="432" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fef08a">Antibodies!</text>
+            </g>
+            <g id="wbc-hero" style="transform:translate(152px, 102px)">
+              <circle r="44" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/><circle cx="-12" cy="-8" r="14" fill="#c084fc" opacity="0.65"/><circle cx="12" cy="6" r="11" fill="#818cf8" opacity="0.65"/>
+              <text x="0" y="10" text-anchor="middle" font-size="30">🛡️</text><text x="0" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">White Blood Cell</text>
+            </g>
+          </svg>`;
       }
       if (id === 'teeth') {
-        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
-          <g transform="translate(154, 130)">
-            <text x="0" y="-98" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#fef08a">🔍 INSIDE A TOOTH</text>
-            <path d="M-86,28 Q-45,10 0,22 Q45,10 86,28 L86,90 L-86,90 Z" fill="#f472b6" opacity="0.88"/>
-            <path d="M-54,-26 C-60,-72 -26,-86 0,-74 C26,-86 60,-72 54,-26 C50,8 46,56 32,76 C22,88 12,52 0,34 C-12,52 -22,88 -32,76 C-46,56 -50,8 -54,-26 Z" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
-            <path d="M-38,-22 C-42,-54 -18,-64 0,-56 C18,-64 42,-54 38,-22 C34,6 28,44 20,56 C12,42 6,22 0,16 C-6,22 -12,42 -20,56 C-28,44 -34,6 -38,-22 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
-            <path d="M-16,-14 C-18,-34 18,-34 16,-14 C14,8 12,30 8,40 L0,12 L-8,40 C-12,30 -14,8 -16,-14 Z" fill="#fb7185"/>
-            <text x="-76" y="-58" text-anchor="end" font-family="Fredoka,sans-serif" font-size="10.5" fill="#fff">Enamel</text>
-            <text x="-76" y="-22" text-anchor="end" font-family="Fredoka,sans-serif" font-size="10.5" fill="#fde68a">Dentin</text>
-            <text x="-76" y="14" text-anchor="end" font-family="Fredoka,sans-serif" font-size="10.5" fill="#fda4af">Pulp</text>
-            <text x="-94" y="64" text-anchor="end" font-family="Fredoka,sans-serif" font-size="10.5" fill="#f9a8d4">Gums</text>
-          </g>
-          <g transform="translate(476, 130)">
-            <rect x="-174" y="-94" width="348" height="188" rx="26" fill="#4c0519" stroke="#fda4af" stroke-width="3"/>
-            <text id="teeth-badge" x="0" y="-66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#fef08a">✨ Sparkling Clean Enamel (100%)</text>
-            <rect x="-148" y="-36" width="296" height="22" rx="11" fill="#fb7185"/>
-            <rect x="-136" y="-22" width="42" height="58" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
-            <rect x="-90" y="-22" width="38" height="56" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
-            <rect x="-48" y="-22" width="44" height="62" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
-            <rect x="4" y="-22" width="44" height="62" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
-            <rect x="52" y="-22" width="38" height="56" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
-            <rect x="94" y="-22" width="42" height="58" rx="14" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
-            <text x="-115" y="54" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#bae6fd">Molar (Grind)</text>
-            <text x="0" y="56" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#fef08a">Incisors (Bite!)</text>
-            <text x="115" y="54" text-anchor="middle" font-family="Nunito,sans-serif" font-size="10" font-weight="800" fill="#bae6fd">Molar (Grind)</text>
-            <g id="plaque-g" opacity="0" style="transition:opacity .6s ease">
-              <circle cx="-116" cy="8" r="10" fill="#eab308"/><circle cx="-24" cy="6" r="11" fill="#eab308"/><circle cx="72" cy="8" r="9" fill="#eab308"/><circle cx="114" cy="14" r="10" fill="#eab308"/>
+        return `<div class="stage-bar" id="teeth-badge" style="border-color:#fda4af" data-say>✨ Sparkling Clean Enamel (100%)</div>
+          <svg viewBox="0 0 600 218" style="width:100%;height:auto;display:block">
+            <g transform="translate(152, 114)">
+              <text x="0" y="-88" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">🔍 INSIDE A TOOTH</text>
+              <path d="M-76,28 Q-40,10 0,22 Q40,10 76,28 L76,86 L-76,86 Z" fill="#f472b6" opacity="0.88"/>
+              <path d="M-50,-24 C-56,-68 -24,-80 0,-68 C24,-80 56,-68 50,-24 C46,8 42,54 30,72 C20,84 12,50 0,32 C-12,50 -20,84 -30,72 C-42,54 -46,8 -50,-24 Z" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
+              <path d="M-36,-20 C-40,-50 -16,-60 0,-52 C16,-60 40,-50 36,-20 C32,6 26,42 18,54 C10,40 6,20 0,14 C-6,20 -10,40 -18,54 C-26,42 -32,6 -36,-20 Z" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+              <path d="M-14,-12 C-16,-32 16,-32 14,-12 C12,8 10,28 7,38 L0,10 L-7,38 C-10,28 -12,8 -14,-12 Z" fill="#fb7185"/>
+              <text x="-70" y="-52" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">Enamel</text>
+              <text x="-70" y="-18" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fde68a">Dentin</text>
+              <text x="-70" y="16" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fda4af">Pulp</text>
+              <text x="-82" y="64" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#f9a8d4">Gums</text>
             </g>
-            <g id="brush-g" opacity="0" style="transition:opacity .3s ease"><g transform="translate(-128, 2)"><rect width="54" height="16" rx="5" fill="#38bdf8"/><rect x="6" y="-12" width="38" height="12" rx="3" fill="#fff"/><rect x="52" y="3" width="96" height="10" rx="5" fill="#0284c7"/></g></g>
-            <text x="0" y="80" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" fill="#6ee7b7">Tip: Brush 2 Minutes Morning and Bedtime!</text>
-          </g>
-        </svg>`;
+            <g transform="translate(428, 114)">
+              <rect x="-156" y="-86" width="312" height="172" rx="24" fill="#4c0519" stroke="#fda4af" stroke-width="3"/>
+              <rect x="-136" y="-44" width="272" height="22" rx="11" fill="#fb7185"/>
+              <rect x="-126" y="-30" width="38" height="58" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="-84" y="-30" width="36" height="56" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="-44" y="-30" width="40" height="62" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="4" y="-30" width="40" height="62" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="48" y="-30" width="36" height="56" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+              <rect x="88" y="-30" width="38" height="58" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
+              <text x="-106" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Molar</text>
+              <text x="0" y="56" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Incisors</text>
+              <text x="106" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Molar</text>
+              <g id="plaque-g" opacity="0" style="transition:opacity .6s ease">
+                <circle cx="-108" cy="2" r="10" fill="#eab308"/><circle cx="-22" cy="0" r="11" fill="#eab308"/><circle cx="66" cy="2" r="9" fill="#eab308"/><circle cx="106" cy="8" r="10" fill="#eab308"/>
+              </g>
+              <g id="brush-g" opacity="0" style="transition:opacity .3s ease"><g transform="translate(-120, -4)"><rect width="54" height="16" rx="5" fill="#38bdf8"/><rect x="6" y="-12" width="38" height="12" rx="3" fill="#fff"/><rect x="52" y="3" width="96" height="10" rx="5" fill="#0284c7"/></g></g>
+            </g>
+          </svg>
+          <div class="stage-note" data-say>Tip: Brush 2 minutes morning and bedtime with a grown-up helping!</div>`;
       }
       if (id === 'stomach') {
-        return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
-          <g transform="translate(80, 62)"><circle r="34" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/><text id="food-emo" x="0" y="12" text-anchor="middle" font-size="34">🍎</text><text x="0" y="52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" fill="#fed7aa">1. Chew Food</text></g>
-          <path d="M114,62 L182,62 Q220,62 224,116" fill="none" stroke="#fdba74" stroke-width="18" stroke-linecap="round"/>
-          <path d="M210,114 C258,92 326,120 310,174 C298,214 236,216 208,184 C194,168 194,126 210,114 Z" fill="#f97316" stroke="#fed7aa" stroke-width="3.5"/>
-          <text x="256" y="160" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">2. Stomach</text>
-          <path d="M312,166 C355,166 355,120 398,120 C442,120 442,184 486,184 C526,184 526,124 554,124" fill="none" stroke="#4ade80" stroke-width="18" stroke-linecap="round"/>
-          <text x="434" y="216" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" fill="#86efac">3. Small Intestine (Soaks Up Fuel!)</text>
-          <circle id="bolus-dot" cx="114" cy="62" r="11" fill="#ef4444" stroke="#fff" stroke-width="2.5" opacity="0" style="transition:cx .4s ease, cy .4s ease"/>
-          <g transform="translate(610, 126)"><rect x="-42" y="-76" width="84" height="152" rx="18" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/><text x="0" y="-52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" fill="#fef08a">⚡ FUEL</text><rect x="-20" y="-36" width="40" height="84" rx="10" fill="#334155"/><rect id="fuel-fill" x="-16" y="10" width="32" height="34" rx="7" fill="#4ade80" style="transition:all .5s ease"/><text id="fuel-pct" x="0" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#fde047"></text></g>
-        </svg>`;
+        return `<div class="stage-bar" id="stomach-badge" style="border-color:#fb923c" data-say>🍎 Tap Eat Apple or Eat Broccoli to turn food into energy!</div>
+          <svg viewBox="0 0 600 212" style="width:100%;height:auto;display:block">
+            <g transform="translate(68, 56)"><circle r="34" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/><text id="food-emo" x="0" y="12" text-anchor="middle" font-size="34">🍎</text><text x="0" y="56" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fed7aa">1. Chew</text></g>
+            <path d="M102,56 L156,56 Q190,56 194,104" fill="none" stroke="#fdba74" stroke-width="18" stroke-linecap="round"/>
+            <path d="M180,102 C228,80 294,108 278,162 C266,202 204,204 176,172 C162,156 162,114 180,102 Z" fill="#f97316" stroke="#fed7aa" stroke-width="3.5"/>
+            <text x="224" y="150" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fff">2. Stomach</text>
+            <path d="M280,152 C320,152 320,106 360,106 C400,106 400,168 440,168 C472,168 472,110 492,110" fill="none" stroke="#4ade80" stroke-width="18" stroke-linecap="round"/>
+            <text x="386" y="198" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#86efac">3. Small Intestine</text>
+            <circle id="bolus-dot" cx="102" cy="56" r="11" fill="#ef4444" stroke="#fff" stroke-width="2.5" opacity="0" style="transition:cx .4s ease, cy .4s ease"/>
+            <g transform="translate(544, 108)"><rect x="-44" y="-76" width="88" height="152" rx="18" fill="#0f172a" stroke="#facc15" stroke-width="2.5"/><text x="0" y="-50" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">⚡ FUEL</text><rect x="-20" y="-34" width="40" height="82" rx="10" fill="#334155"/><rect id="fuel-fill" x="-16" y="10" width="32" height="34" rx="7" fill="#4ade80" style="transition:all .5s ease"/><text id="fuel-pct" x="0" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fde047"></text></g>
+          </svg>`;
       }
-      return `<svg viewBox="0 0 680 250" style="width:100%;height:auto;display:block">
-        <rect x="92" y="128" width="152" height="28" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
-        <circle cx="96" cy="142" r="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
-        <ellipse id="biceps-m" cx="168" cy="108" rx="54" ry="18" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
-        <text x="168" y="84" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fca5a5">Biceps (Pulls UP!)</text>
-        <ellipse id="triceps-m" cx="168" cy="176" rx="54" ry="16" fill="#fda4af" stroke="#fecdd3" stroke-width="2"/>
-        <text x="168" y="210" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="#fecdd3">Triceps (Pulls Straight!)</text>
-        <g id="arm-forearm">
-          <rect x="240" y="130" width="156" height="24" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
-          <circle cx="406" cy="142" r="20" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
-          <text x="406" y="148" text-anchor="middle" font-size="20">✊</text>
-        </g>
-        <circle cx="240" cy="142" r="15" fill="#fde047" stroke="#b45309" stroke-width="3"/>
-        <text x="240" y="182" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" fill="#fef08a">Elbow Joint</text>
-        <g transform="translate(340, 26)"><rect x="-210" y="-14" width="420" height="26" rx="13" fill="rgba(15,23,42,0.92)" stroke="#facc15" stroke-width="1.5"/><text id="muscle-badge" x="0" y="4" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fef08a">💪 Muscles only PULL! Tap Flex or Straighten!</text></g>
-      </svg>`;
+      return `<div class="stage-bar" id="muscle-badge" style="border-color:#facc15" data-say>💪 Muscles only PULL! Tap Flex or Straighten!</div>
+        <svg viewBox="0 0 600 212" style="width:100%;height:auto;display:block">
+          <rect x="64" y="111" width="152" height="28" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+          <circle cx="68" cy="125" r="16" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+          <ellipse id="biceps-m" cx="140" cy="88" rx="54" ry="18" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
+          <text x="140" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fca5a5">Biceps (Pulls UP)</text>
+          <ellipse id="triceps-m" cx="140" cy="160" rx="54" ry="16" fill="#fda4af" stroke="#fecdd3" stroke-width="2"/>
+          <text x="140" y="198" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fecdd3">Triceps (Straight)</text>
+          <g id="arm-forearm">
+            <rect x="215" y="113" width="156" height="24" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+            <circle cx="381" cy="125" r="22" fill="#fde68a" stroke="#d97706" stroke-width="3"/>
+            <text x="381" y="132" text-anchor="middle" font-size="22">✊</text>
+          </g>
+          <circle cx="215" cy="125" r="15" fill="#fde047" stroke="#b45309" stroke-width="3"/>
+          <text x="278" y="168" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">Elbow Joint</text>
+        </svg>`;
     }
 
     function labButtons(id) {
@@ -484,6 +531,25 @@
       if (t) WL.autoSay(t);
     }
 
+    function refreshEarnSlot(o) {
+      const slot = $('#earn-slot');
+      if (!slot) return;
+      const got = WL.has('body:' + o.id);
+      if (got || labUnlocked) {
+        slot.innerHTML = `<button class="btn sun" id="btn-earn"><span class="emo">⭐</span> ${got ? 'Sticker Earned!' : 'Collect Sticker!'}</button>`;
+        $('#btn-earn').onclick = () => { WL.award('body:' + o.id, o.sticker); refreshEarnSlot(o); };
+      } else {
+        slot.innerHTML = `<span class="earn-hint" data-say>🔒 Try a lab button or finish the story to unlock your sticker!</span>`;
+      }
+    }
+
+    function unlockLab(o) {
+      if (!labUnlocked) {
+        labUnlocked = true;
+        refreshEarnSlot(o);
+      }
+    }
+
     function runOrganStory(id) {
       story.cancel();
       const org = organById(id);
@@ -491,14 +557,15 @@
       story.at(1600, () => {
         setStep(1, org);
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.add('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Pulls DOWN (Air Rushes In!)'; }
-        if (id === 'immune') { const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '1'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(445px, 128px)'; }
+        if (id === 'immune') { const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '1'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(390px, 102px)'; }
         if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '1'); const b = $('#teeth-badge'); if (b) b.textContent = '🍬 Sticky Sugar Plaque on Enamel!'; }
         if (id === 'bones') { const a = $('#arm-forearm'); if (a) a.style.transform = 'rotate(-72deg)'; const bi = $('#biceps-m'); if (bi) bi.style.transform = 'scale(1.35, 0.85)'; }
       });
       story.at(3200, () => {
         setStep(2, org);
+        unlockLab(org);
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.remove('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; }
-        if (id === 'immune') { const g = $('#germs-g'); if (g) g.style.opacity = '0'; const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '0'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(340px, 128px)'; }
+        if (id === 'immune') { const g = $('#germs-g'); if (g) g.style.opacity = '0'; const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '0'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(300px, 102px)'; }
         if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '0'); const b = $('#teeth-badge'); if (b) b.textContent = '✨ 100% Sparkling Clean Enamel!'; }
         if (id === 'bones') { const a = $('#arm-forearm'); if (a) a.style.transform = 'rotate(0deg)'; const bi = $('#biceps-m'); if (bi) bi.style.transform = 'scale(0.95, 1)'; }
       });
@@ -507,6 +574,7 @@
     function renderLab() {
       const o = organById(organId);
       const c = ageCopy(o);
+      labUnlocked = WL.has('body:' + o.id);
       app.innerHTML = `
         ${backHeader(`${o.emoji} ${o.name}`)}
         <section class="card panel">
@@ -519,7 +587,7 @@
             <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
           </div>
 
-          <div class="stage-box">${labSvg(o.id)}</div>
+          <div class="stage-box">${labStage(o.id)}</div>
           <div class="stage-actions">${labButtons(o.id)}</div>
 
           <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
@@ -529,72 +597,75 @@
             <p id="lab-fact" data-say>${esc(c.fact)}</p>
           </div>
           <div class="stage-actions">
-            <button class="btn sun" id="btn-earn"><span class="emo">⭐</span> ${WL.has('body:' + o.id) ? 'Sticker Earned!' : 'Collect Sticker!'}</button>
+            <span id="earn-slot"></span>
             <button class="btn white" id="btn-read"><span class="emo">🔊</span> Read All</button>
             ${o.home ? `<a class="btn lab" href="../home-lab/index.html#${o.home.id}"><span class="emo">🧪</span> ${esc(o.home.label)}</a>` : ''}
           </div>
         </section>`;
       bindBack();
+      refreshEarnSlot(o);
       $('#btn-replay').onclick = () => { sfx('tap'); runOrganStory(o.id); };
       $('#btn-read').onclick = () => say([$('#lab-title'), $('#lab-copy'), $('#lab-fact')]);
-      $('#btn-earn').onclick = () => { WL.award('body:' + o.id, o.sticker); renderLab(); };
-      wireLabButtons(o.id);
+      wireLabButtons(o);
       runOrganStory(o.id);
     }
 
-    function wireLabButtons(id) {
+    function wireLabButtons(o) {
+      const id = o.id;
       const b1 = $('#act-1'), b2 = $('#act-2'), b3 = $('#act-3');
       if (id === 'heart') {
-        b1.onclick = () => { story.cancel(); sfx('pop'); $('#cutaway-heart').setAttribute('class', 'heart-slow'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-stream')); $('#heart-badge').textContent = '❤️ 95 Beats/Min (Calm Kid Heartbeat)'; say('Calm resting heartbeat! About 95 beats every minute.'); };
-        b2.onclick = () => { story.cancel(); sfx('boing'); $('#cutaway-heart').setAttribute('class', 'heart-fast'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-fast')); $('#heart-badge').textContent = '🏃 155 Beats/Min (Running Fast!)'; say('Running fast! Your heart speeds up to 155 beats a minute to bring extra oxygen.'); };
+        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#cutaway-heart').setAttribute('class', 'heart-slow'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-stream')); $('#heart-badge').textContent = '❤️ 95 Beats/Min (Calm Kid Heartbeat)'; say('Calm resting heartbeat! About 95 beats every minute.'); };
+        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('boing'); $('#cutaway-heart').setAttribute('class', 'heart-fast'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-fast')); $('#heart-badge').textContent = '🏃 155 Beats/Min (Running Fast!)'; say('Running fast! Your heart speeds up to 155 beats a minute to bring extra oxygen.'); };
       } else if (id === 'lungs') {
-        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#lungs-svg').classList.add('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Pulls DOWN (Air Rushes In!)'; $('#alveoli-lbl').textContent = 'Fresh O2 Air!'; say('Deep breath in! Your diaphragm pulls down to fill your lungs.'); };
-        b2.onclick = () => { story.cancel(); sfx('whoosh'); $('#lungs-svg').classList.remove('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; $('#alveoli-lbl').textContent = 'Gentle CO2 Out!'; say('Gentle breath out! Your diaphragm relaxes up.'); };
+        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#lungs-svg').classList.add('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Pulls DOWN (Air Rushes In!)'; $('#alveoli-lbl').textContent = 'Fresh O2!'; say('Deep breath in! Your diaphragm pulls down to fill your lungs.'); };
+        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#lungs-svg').classList.remove('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; $('#alveoli-lbl').textContent = 'CO2 Out!'; say('Gentle breath out! Your diaphragm relaxes up.'); };
       } else if (id === 'brain') {
         const fire = (kind) => {
-          story.cancel(); sfx('sparkle');
+          story.cancel(); unlockLab(o); sfx('sparkle');
           const d = $('#nerve-dot'); d.setAttribute('opacity', '1');
           $('#stim-emo').textContent = kind === 'ice' ? '🧊' : '⚽';
           $('#hand-emo').textContent = '✋'; $('#hand-lbl').textContent = 'Signal Up!';
-          d.setAttribute('cx', '396'); d.setAttribute('cy', '96');
-          story.at(700, () => { d.setAttribute('cx', '236'); d.setAttribute('cy', '126'); });
-          story.at(1400, () => { d.setAttribute('cx', '396'); d.setAttribute('cy', '174'); $('#hand-lbl').textContent = 'Command Down!'; });
-          story.at(2100, () => { d.setAttribute('opacity', '0'); $('#hand-emo').textContent = kind === 'ice' ? '👋' : '✊'; $('#hand-lbl').textContent = kind === 'ice' ? 'Pulled Safe!' : 'Caught It!'; sfx('ding'); say(kind === 'ice' ? 'Zip! Your brain pulled your hand back from the cold ice!' : 'Nice catch! Your brain told your hand right when to close!'); });
+          $('#brain-badge').textContent = kind === 'ice' ? '🧊 Cold signal racing UP to your brain!' : '⚽ Eyes and brain tracking the ball!';
+          d.setAttribute('cx', '376'); d.setAttribute('cy', '76');
+          story.at(700, () => { d.setAttribute('cx', '222'); d.setAttribute('cy', '110'); });
+          story.at(1400, () => { d.setAttribute('cx', '376'); d.setAttribute('cy', '162'); $('#hand-lbl').textContent = 'Move Down!'; });
+          story.at(2100, () => { d.setAttribute('opacity', '0'); $('#hand-emo').textContent = kind === 'ice' ? '👋' : '✊'; $('#hand-lbl').textContent = kind === 'ice' ? 'Pulled Safe!' : 'Caught It!'; $('#brain-badge').textContent = kind === 'ice' ? '👋 Pulled hand back from cold ice!' : '✊ Great catch! Brain + hand teamwork!'; sfx('ding'); say(kind === 'ice' ? 'Zip! Your brain pulled your hand back from the cold ice!' : 'Nice catch! Your brain told your hand right when to close!'); });
         };
         b1.onclick = () => fire('ice');
         b2.onclick = () => fire('ball');
       } else if (id === 'senses') {
-        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#eye-pupil').style.transform = 'scale(0.6, 0.48)'; $('#eye-emo').textContent = '☀️'; $('#eye-lbl').textContent = 'Bright Sun!'; $('#senses-banner').textContent = '☀️ Bright Light: Tiny Protective Pupil!'; say('Bright sunshine! Your pupil shrinks small to protect your eye.'); };
-        b2.onclick = () => { story.cancel(); sfx('pop'); $('#eye-pupil').style.transform = 'scale(1.15, 1.48)'; $('#eye-emo').textContent = '🌙'; $('#eye-lbl').textContent = 'Dark Room!'; $('#senses-banner').textContent = '🌙 Dark Room: Pupil Opens WIDE!'; say('Dark room! Your pupil opens wide to catch every bit of light.'); };
-        b3.onclick = () => { story.cancel(); sfx('ding'); $('#senses-banner').textContent = '👂 Sound Waves Shake Your Tiny Eardrum!'; say('Ding! Sound waves travel into your ear and wiggle your tiny eardrum.'); };
+        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('sparkle'); $('#eye-pupil').style.transform = 'scale(0.6, 0.48)'; $('#eye-emo').textContent = '☀️'; $('#eye-lbl').textContent = 'Bright Sun'; $('#senses-banner').textContent = '☀️ Bright Light: Tiny Protective Pupil!'; say('Bright sunshine! Your pupil shrinks small to protect your eye.'); };
+        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#eye-pupil').style.transform = 'scale(1.15, 1.48)'; $('#eye-emo').textContent = '🌙'; $('#eye-lbl').textContent = 'Dark Room'; $('#senses-banner').textContent = '🌙 Dark Room: Pupil Opens WIDE!'; say('Dark room! Your pupil opens wide to catch every bit of light.'); };
+        b3.onclick = () => { story.cancel(); unlockLab(o); sfx('ding'); $('#senses-banner').textContent = '👂 Sound Waves Shake Your Tiny Eardrum!'; say('Ding! Sound waves travel into your ear and wiggle your tiny eardrum.'); };
       } else if (id === 'immune') {
-        b1.onclick = () => { story.cancel(); sfx('boing'); $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(175px, 128px)'; $('#immune-badge').textContent = '🦠 Uh-oh! Some Green Germs Came In!'; say('Uh-oh! Some germs came in. Tap Send White Blood Cells!'); };
+        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('boing'); $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(152px, 102px)'; $('#immune-badge').textContent = '🦠 Uh-oh! Some Green Germs Came In!'; say('Uh-oh! Some germs came in. Tap Send White Blood Cells!'); };
         b2.onclick = () => {
-          story.cancel(); sfx('sparkle');
-          $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '1'); $('#wbc-hero').style.transform = 'translate(445px, 128px)'; $('#immune-badge').textContent = '🛡️ Y-Antibodies Tag Germs and White Blood Cell Gobbles Them!';
-          story.at(1500, () => { $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(340px, 128px)'; $('#immune-badge').textContent = '⭐ Germs Cleared! Memory Shield Ready!'; sfx('fanfare'); say('Hooray! Your white blood cells cleared the germs and remembered them!'); });
+          story.cancel(); unlockLab(o); sfx('sparkle');
+          $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '1'); $('#wbc-hero').style.transform = 'translate(390px, 102px)'; $('#immune-badge').textContent = '🛡️ Y-Antibodies Tag Germs and White Blood Cell Gobbles Them!';
+          story.at(1500, () => { $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(300px, 102px)'; $('#immune-badge').textContent = '⭐ Germs Cleared! Memory Shield Ready!'; sfx('fanfare'); say('Hooray! Your white blood cells cleared the germs and remembered them!'); });
         };
-        b3.onclick = () => { story.cancel(); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
+        b3.onclick = () => { story.cancel(); unlockLab(o); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
       } else if (id === 'teeth') {
-        b1.onclick = () => { story.cancel(); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky Sugar Plaque! Time to Brush!'; say('Oh! Sticky snack left yellow plaque. Tap Brush Clean!'); };
+        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky Sugar Plaque! Time to Brush!'; say('Oh! Sticky snack left yellow plaque. Tap Brush Clean!'); };
         b2.onclick = () => {
-          story.cancel(); sfx('fizz');
+          story.cancel(); unlockLab(o); sfx('fizz');
           $('#brush-g').setAttribute('opacity', '1'); $('#brush-g').classList.add('brush-go'); $('#teeth-badge').textContent = '🪥 Swish, Swish! Sweeping Plaque Away!';
           story.at(1600, () => { $('#plaque-g').setAttribute('opacity', '0'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '✨ 100% Sparkling Clean Enamel!'; sfx('fanfare'); say('Sparkling clean! Brushing morning and bedtime keeps your enamel super strong!'); });
         };
       } else if (id === 'stomach') {
         const feed = (emo, col, name) => {
-          story.cancel(); sfx('pop');
-          const d = $('#bolus-dot'); $('#food-emo').textContent = emo; d.setAttribute('fill', col); d.setAttribute('opacity', '1'); d.setAttribute('cx', '114'); d.setAttribute('cy', '62');
-          story.at(500, () => { d.setAttribute('cx', '246'); d.setAttribute('cy', '156'); sfx('splash'); });
-          story.at(1200, () => { d.setAttribute('cx', '434'); d.setAttribute('cy', '144'); sfx('sparkle'); });
-          story.at(1900, () => { d.setAttribute('opacity', '0'); $('#fuel-fill').setAttribute('y', '-32'); $('#fuel-fill').setAttribute('height', '76'); $('#fuel-pct').textContent = '⚡'; sfx('fanfare'); say(`Yum! Your tummy is turning that crunchy ${name} into energy for playing!`); });
+          story.cancel(); unlockLab(o); sfx('pop');
+          const d = $('#bolus-dot'); $('#food-emo').textContent = emo; d.setAttribute('fill', col); d.setAttribute('opacity', '1'); d.setAttribute('cx', '102'); d.setAttribute('cy', '56');
+          $('#stomach-badge').textContent = `${emo} Following your crunchy ${name} into energy!`;
+          story.at(500, () => { d.setAttribute('cx', '220'); d.setAttribute('cy', '144'); sfx('splash'); });
+          story.at(1200, () => { d.setAttribute('cx', '386'); d.setAttribute('cy', '132'); sfx('sparkle'); });
+          story.at(1900, () => { d.setAttribute('opacity', '0'); $('#fuel-fill').setAttribute('y', '-30'); $('#fuel-fill').setAttribute('height', '74'); $('#fuel-pct').textContent = '⚡'; $('#stomach-badge').textContent = `⚡ Yum! Turning ${name} into play energy!`; sfx('fanfare'); say(`Yum! Your tummy is turning that crunchy ${name} into energy for playing!`); });
         };
         b1.onclick = () => feed('🍎', '#ef4444', 'apple');
         b2.onclick = () => feed('🥦', '#22c55e', 'broccoli');
       } else {
-        b1.onclick = () => { story.cancel(); sfx('pop'); $('#arm-forearm').style.transform = 'rotate(-74deg)'; $('#biceps-m').style.transform = 'scale(1.38, 0.84)'; $('#biceps-m').setAttribute('fill', '#dc2626'); $('#triceps-m').style.transform = 'scale(0.84, 1.08)'; $('#muscle-badge').textContent = '💪 Biceps Pulls Short and Thick to Lift Arm UP!'; say('Flex! Your front biceps muscle pulls short and thick to lift your arm up.'); };
-        b2.onclick = () => { story.cancel(); sfx('whoosh'); $('#arm-forearm').style.transform = 'rotate(0deg)'; $('#biceps-m').style.transform = 'scale(0.9, 1.05)'; $('#biceps-m').setAttribute('fill', '#f87171'); $('#triceps-m').style.transform = 'scale(1.34, 0.86)'; $('#muscle-badge').textContent = '🫱 Triceps Buddy Pulls Arm Straight Again!'; say('Stretch! Your back triceps muscle pulls your arm straight again.'); };
+        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#arm-forearm').style.transform = 'rotate(-74deg)'; $('#biceps-m').style.transform = 'scale(1.38, 0.84)'; $('#biceps-m').setAttribute('fill', '#dc2626'); $('#triceps-m').style.transform = 'scale(0.84, 1.08)'; $('#muscle-badge').textContent = '💪 Biceps Pulls Short and Thick to Lift Arm UP!'; say('Flex! Your front biceps muscle pulls short and thick to lift your arm up.'); };
+        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#arm-forearm').style.transform = 'rotate(0deg)'; $('#biceps-m').style.transform = 'scale(0.9, 1.05)'; $('#biceps-m').setAttribute('fill', '#f87171'); $('#triceps-m').style.transform = 'scale(1.34, 0.86)'; $('#muscle-badge').textContent = '🫱 Triceps Buddy Pulls Arm Straight Again!'; say('Stretch! Your back triceps muscle pulls your arm straight again.'); };
       }
     }
 
