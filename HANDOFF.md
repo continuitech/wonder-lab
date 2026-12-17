@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). Memory Games difficulty levels live (`3911e0b`).
+**Baton:** Claude Code (taken 17 Dec 2026) to make Memory Games substantially harder.
 
 ## Memory Games difficulty levels (Claude Code, 17 Dec 2026)
 
