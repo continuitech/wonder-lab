@@ -1,6 +1,16 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 17 Dec 2026) to review Memory Games (`ffc9d76`) and fix the Android voice tip.
+**Baton:** nobody (released by Claude Code, 17 Dec 2026). Memory Games reviewed and pushed with fixes (`c4b6531`).
+
+## Claude Code review of Memory Games (17 Dec 2026)
+
+**`ffc9d76`: approved, with small fixes in `c4b6531`.** Played all three games to the end in Chrome at 360 px (age 6) and 1180 px (age 4): Pair Flip, Echo and the Tray all award their stickers, no errors, no sideways scroll, big tap targets. Fixes:
+- Echo now waits for Sparky to stop talking before it plays the pattern (notes used to play over the voice); the pattern grows by one pad each round (the classic, easier form) and never repeats a pad twice in a row (a repeat is hard for a 4-year-old to see).
+- Card facts tightened: "Snow crystals grow with six sides" (not "every"), sea turtles breathe air (they do not stay in the top layer; leatherbacks dive deep), T. rex teeth "as big as bananas". "Acorn" became "Nut" (oaks are rare in Zambia, and 🌰 is a chestnut). The off-screen tray game says "big objects" (small ones are a choking risk at 4).
+- Grown-ups voice tip: owner found no Natural voices on the Pixel tablet. The tip now says Edge on Windows has the Natural voices, and on Android or iPhone the voice is chosen in the device's text-to-speech settings, with the menu path.
+- Testing note: Playwright's normal click times out on pulsing buttons (`#tray-cover`); use a JS `.click()` in tests. Not a bug for children.
+
+The 16 Dec "Left for Antigravity" polish list below still stands (phone picture labels, free stickers in the four worlds).
 
 ## What changed in the latest session (Antigravity, 17 Dec 2026)
 
