@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Games! | Wonder Lab</title>
+  <meta name="description" content="Three calm, playful memory games for ages 4 and 6: Picture Pair Flip, Sparky's Colour and Sound Echo, and What's Missing Tray.">
+  <meta name="theme-color" content="#ec4899">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #fce7f3 0%, #ede9fe 52%, #fef9c3 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+    .tile .label h2 { font-size: 25px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; text-align: center; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .progress-bar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 3px solid var(--line); border-radius: 20px; padding: 10px 14px; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+
+    /* ---------- Game 1: Picture Pair Flip ---------- */
+    .pair-grid { display: grid; gap: 12px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pair-grid.age6 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mem-card {
+      min-height: 128px; padding: 8px 6px; border: 4px solid var(--line); border-radius: 24px;
+      background: linear-gradient(145deg, #6366f1, #8b5cf6); color: #fff;
+      box-shadow: 0 7px 0 var(--line); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--font-display); font-size: 18px; font-weight: 600; text-align: center;
+      transition: transform .15s ease, background .2s ease, box-shadow .1s ease;
+    }
+    .mem-card:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--line); }
+    .mem-card .back-star { font-size: 46px; line-height: 1; }
+    .mem-card.open { background: #fff; color: var(--ink); }
+    .mem-card.matched { background: #bbf7d0; color: var(--ink); border-color: #15803d; cursor: default; }
+    .mem-card .face-emo { font-size: 56px; line-height: 1; }
+    .mem-card .face-lbl { font-size: 17px; line-height: 1.1; }
+
+    /* ---------- Game 2: Sparky's Colour and Sound Echo ---------- */
+    .echo-grid { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 560px; width: 100%; margin: 0 auto; }
+    .echo-pad {
+      min-height: 136px; border: 4px solid var(--line); border-radius: 28px;
+      background: var(--pc); color: #0f172a; box-shadow: 0 8px 0 var(--line);
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      font-family: var(--font-display); font-size: 22px; font-weight: 700;
+      transition: transform .12s ease, filter .15s ease, box-shadow .12s ease;
+    }
+    .echo-pad .emo { font-size: 56px; line-height: 1; }
+    .echo-pad:active, .echo-pad.lit {
+      transform: translateY(4px) scale(1.04);
+      filter: brightness(1.22);
+      box-shadow: 0 2px 0 var(--line), 0 0 0 8px #fef08a;
+    }
+    .echo-pad:disabled { cursor: default; opacity: .9; }
+
+    /* ---------- Game 3: What's Missing? Tray ---------- */
+    .tray-board {
+      position: relative; background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border: 5px solid #92400e; border-radius: 28px; padding: 18px;
+      box-shadow: inset 0 4px 12px rgba(146,64,14,.18), 0 7px 0 var(--line);
+      overflow: hidden; min-height: 168px; display: flex; align-items: center; justify-content: center;
+    }
+    .tray-items { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
+    .tray-item {
+      min-width: 102px; min-height: 102px; padding: 10px 12px;
+      background: #fff; border: 3px solid var(--line); border-radius: 22px; box-shadow: 0 5px 0 var(--line);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-family: var(--font-display); font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .tray-item .emo { font-size: 48px; line-height: 1; }
+    .tray-item.empty-slot { background: #fffbeb; border-style: dashed; border-color: #b45309; box-shadow: none; cursor: default; }
+    .tray-cloth {
+      position: absolute; inset: 0; z-index: 5;
+      background: repeating-linear-gradient(45deg, #f43f5e, #f43f5e 18px, #fb7185 18px, #fb7185 36px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+      color: #fff; font-family: var(--font-display); font-size: 28px; font-weight: 700;
+      text-shadow: 0 3px 0 rgba(15,23,42,.35);
+      transform: translateY(-105%); transition: transform .55s cubic-bezier(.34,1.3,.64,1);
+    }
+    .tray-cloth.down { transform: translateY(0%); }
+
+    @media (max-width: 560px) {
+      .panel { padding: 14px; }
+      .big-copy { font-size: 19px; }
+      .pair-grid.age6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .mem-card { min-height: 106px; }
+      .mem-card .face-emo { font-size: 46px; }
+      .mem-card .face-lbl { font-size: 15px; }
+      .echo-pad { min-height: 118px; font-size: 19px; }
+      .echo-pad .emo { font-size: 48px; }
+      .tray-item { min-width: 88px; min-height: 90px; font-size: 14px; }
+      .tray-item .emo { font-size: 40px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices, wait } = WL;
+    const { STICKERS, DECKS, ECHO_PADS, TRAY_ITEMS } = window.MEMORY_DATA;
+    const app = $('#app');
+
+    WL.mountTopbar({ title: 'Memory Games!', logo: '🧠', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    // Dedicated gentle musical note player for Colour and Sound Echo (respects WL.state.sound)
+    let noteCtx = null;
+    function playNote(freq) {
+      if (!WL.state.sound) return;
+      try {
+        if (!noteCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) noteCtx = new C(); }
+        if (!noteCtx) return;
+        if (noteCtx.state === 'suspended') noteCtx.resume();
+        const o = noteCtx.createOscillator(), g = noteCtx.createGain();
+        const now = noteCtx.currentTime;
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.exponentialRampToValueAtTime(0.18, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        o.connect(g); g.connect(noteCtx.destination);
+        o.start(now); o.stop(now + 0.38);
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let view = 'menu';
+    let deckId = DECKS[0].id;
+
+    // Pair Flip state
+    let pairTiles = [];
+    let openIdxs = [];
+    let pairBusy = false;
+    let pairNote = '';
+
+    // Echo state
+    let echoRun = 0;
+    let echoRound = 0;
+    let echoSeq = [];
+    let echoStep = 0;
+    let echoShowing = false;
+    let echoDone = false;
+
+    // Missing Tray state
+    let trayRound = 0;
+    let trayPhase = 'look'; // look | cloth | guess | reveal | done
+    let trayShown = [];
+    let trayHidden = null;
+    let trayChoices = [];
+    let trayMsg = '';
+
+    function navigate(nextView, nextDeck, fromHistory) {
+      echoRun++;
+      WL.stop();
+      view = nextView;
+      if (nextDeck) deckId = nextDeck;
+      if (view === 'pairs') startPairs(deckId);
+      if (view === 'echo') startEcho();
+      if (view === 'tray') startTray(true);
+      const hash = view === 'menu' ? '' : (view === 'pairs' ? '#pairs-' + deckId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, deckId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'echo') { view = 'echo'; startEcho(); }
+      else if (h === 'tray') { view = 'tray'; startTray(true); }
+      else if (h.startsWith('pairs-')) {
+        const id = h.slice(6);
+        deckId = DECKS.some((d) => d.id === id) ? id : DECKS[0].id;
+        view = 'pairs';
+        startPairs(deckId);
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { echoRun++; WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { echoRun++; WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => {
+      echoRun++;
+      if (view === 'pairs') startPairs(deckId);
+      if (view === 'echo') startEcho();
+      if (view === 'tray') startTray(true);
+      render();
+    });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> Memory Games</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    // ------------------------------------------------------------ Menu
+    function renderMenu() {
+      const got = STICKERS.filter((s) => WL.has('memory:' + s.id)).length;
+      const is6 = WL.age() === 6;
+      const greet = is6
+        ? 'Welcome to Memory Games! Match 6 pairs of science cards, copy Sparky\'s musical pattern, or spot what is missing from the tray!'
+        : 'Welcome to Memory Games! Flip matching pictures, copy musical lights, or guess what is hiding under the cloth!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="sec-h"><span class="emo">🧠</span><h2 data-say>Pick a memory game! (${got} / ${STICKERS.length} stickers)</h2></div>
+        <div class="menu-grid">
+          <button class="tile" id="go-pairs" style="--c:#ea580c">
+            ${DECKS.every((d) => WL.has('memory:' + d.id)) ? '<span class="ribbon">⭐ All 3!</span>' : ''}
+            <span class="hear" role="button" tabindex="0" data-hear="Picture Pair Flip! Flip two cards to find matching science pictures." aria-label="Hear Picture Pair Flip">🔊</span>
+            <div class="art"><span class="bob">🃏</span></div>
+            <div class="label"><h2>Picture Pair Flip</h2></div>
+            <div class="sub">${is6 ? '6 pairs (12 cards) across 3 decks!' : '3 cosy pairs (6 big cards) across 3 decks!'}</div>
+          </button>
+
+          <button class="tile" id="go-echo" style="--c:#7c3aed">
+            ${WL.has('memory:echo') ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+            <span class="hear" role="button" tabindex="0" data-hear="Sparky's Colour and Sound Echo! Watch and listen, then tap the musical pads in order." aria-label="Hear Colour and Sound Echo">🔊</span>
+            <div class="art"><span class="bob">🎵</span></div>
+            <div class="label"><h2>Colour &amp; Sound Echo</h2></div>
+            <div class="sub">${is6 ? 'Copy 4 growing musical patterns!' : 'Copy 3 fun musical light patterns!'}</div>
+          </button>
+
+          <button class="tile" id="go-tray" style="--c:#0284c7">
+            ${WL.has('memory:tray') ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+            <span class="hear" role="button" tabindex="0" data-hear="What's Missing Tray! Look closely, cover the tray, and guess which treasure is hiding!" aria-label="Hear What's Missing Tray">🔊</span>
+            <div class="art"><span class="bob">🧺</span></div>
+            <div class="label"><h2>What's Missing? Tray</h2></div>
+            <div class="sub">${is6 ? 'Remember 5 treasures under the cloth!' : 'Remember 3 treasures under the cloth!'}</div>
+          </button>
+        </div>
+        <div class="secret-box" style="margin-top:18px">
+          <span style="font-size:34px" aria-hidden="true">🏠</span>
+          <p data-say>Off-screen idea: put 5 real kitchen objects on a tray, cover them with a tea towel, hide one, and take turns guessing what is missing!</p>
+        </div>`;
+
+      $('#go-pairs').onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('pairs', deckId); };
+      $('#go-echo').onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('echo'); };
+      $('#go-tray').onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('tray'); };
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); say(sp.dataset.hear); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    // ------------------------------------------------------------ Game 1: Picture Pair Flip
+    function startPairs(id) {
+      deckId = id;
+      const deck = DECKS.find((d) => d.id === deckId) || DECKS[0];
+      const count = WL.age() === 6 ? 6 : 3;
+      const picked = deck.cards.slice(0, count);
+      pairTiles = shuffle(picked.concat(picked)).map((card, idx) => ({
+        uid: idx, card, open: false, matched: false
+      }));
+      openIdxs = [];
+      pairBusy = false;
+      pairNote = `Tap two cards to find matching ${deck.title} pictures!`;
+    }
+
+    function renderPairs() {
+      const deck = DECKS.find((d) => d.id === deckId) || DECKS[0];
+      const totalPairs = pairTiles.length / 2;
+      const matchedPairs = pairTiles.filter((t) => t.matched).length / 2;
+      const allDone = matchedPairs === totalPairs;
+      const is6 = WL.age() === 6;
+
+      app.innerHTML = `
+        ${backHeader('🃏 Picture Pair Flip')}
+        <section class="card panel">
+          <div class="pill-row" role="group" aria-label="Choose card deck">
+            ${DECKS.map((d) => `<button class="btn ${d.id === deckId ? 'sun' : 'white'}" data-deck="${d.id}">
+              <span class="emo">${d.emoji}</span> ${esc(d.title)}${WL.has('memory:' + d.id) ? ' ⭐' : ''}
+            </button>`).join('')}
+          </div>
+
+          <div class="progress-bar-row">
+            <span data-say>✨ Matches: ${matchedPairs} of ${totalPairs}</span>
+            <button class="btn white" id="pair-reset" style="min-height:52px;font-size:18px"><span class="emo">🔀</span> Shuffle</button>
+          </div>
+
+          <div class="result-box ${allDone ? 'win' : ''}" id="pair-note" data-say>${esc(pairNote)}</div>
+
+          <div class="pair-grid ${is6 ? 'age6' : ''}" id="pair-grid">
+            ${pairTiles.map((t, i) => {
+              const show = t.open || t.matched;
+              return `<button class="mem-card ${show ? 'open' : ''} ${t.matched ? 'matched' : ''}" data-idx="${i}"
+                aria-label="${show ? esc(t.card.name) : 'Mystery card ' + (i + 1)}" ${t.matched ? 'disabled' : ''}>
+                ${show
+                  ? `<span class="face-emo">${t.card.emoji}</span><span class="face-lbl">${esc(t.card.name)}</span>`
+                  : `<span class="back-star">❓</span>`}
+              </button>`;
+            }).join('')}
+          </div>
+
+          ${allDone ? `<div class="stage-actions">
+            <button class="btn big lab" id="pair-again"><span class="emo">🔁</span> Play Again!</button>
+            <a class="btn big white" href="../home-lab/index.html#bug-hunt"><span class="emo">🧪</span> Try a Real Hunt!</a>
+          </div>` : ''}
+        </section>`;
+
+      bindBack();
+      $$('[data-deck]').forEach((b) => {
+        b.onclick = () => { sfx('pop'); navigate('pairs', b.dataset.deck); };
+      });
+      $('#pair-reset').onclick = () => { sfx('whoosh'); startPairs(deckId); renderPairs(); say('Cards shuffled! Ready to flip!'); };
+      if ($('#pair-again')) $('#pair-again').onclick = () => { sfx('whoosh'); startPairs(deckId); renderPairs(); };
+
+      $$('.mem-card').forEach((btn) => {
+        btn.onclick = async () => {
+          const i = +btn.dataset.idx;
+          if (pairBusy || pairTiles[i].open || pairTiles[i].matched) return;
+          pairTiles[i].open = true;
+          openIdxs.push(i);
+          sfx('pop');
+          renderPairs();
+
+          if (openIdxs.length === 1) {
+            say(pairTiles[i].card.name);
+            return;
+          }
+
+          pairBusy = true;
+          const [a, b] = openIdxs;
+          const cardA = pairTiles[a].card, cardB = pairTiles[b].card;
+          if (cardA.id === cardB.id) {
+            pairTiles[a].matched = true;
+            pairTiles[b].matched = true;
+            openIdxs = [];
+            pairBusy = false;
+            pairNote = `Match! ${cardA.name}: ${cardA.fact}`;
+            sfx('ding');
+            renderPairs();
+            const finished = pairTiles.every((t) => t.matched);
+            if (finished) {
+              WL.award('memory:' + deck.id, deck.sticker);
+            } else {
+              say($('#pair-note'));
+            }
+          } else {
+            pairNote = `Good peek! That was ${cardA.name} and ${cardB.name}. Remember where they hide!`;
+            renderPairs();
+            say(`${cardB.name}. Good peek!`);
+            await wait(1400);
+            if (view !== 'pairs') return;
+            pairTiles[a].open = false;
+            pairTiles[b].open = false;
+            openIdxs = [];
+            pairBusy = false;
+            renderPairs();
+          }
+        };
+      });
+    }
+
+    // ------------------------------------------------------------ Game 2: Sparky's Colour and Sound Echo
+    function echoTargetLengths() { return WL.age() === 6 ? [2, 3, 4, 5] : [2, 3, 4]; }
+
+    function startEcho() {
+      echoRun++;
+      echoRound = 0;
+      echoDone = false;
+      buildEchoRound();
+    }
+
+    function buildEchoRound() {
+      const len = echoTargetLengths()[echoRound];
+      echoSeq = Array.from({ length: len }, () => Math.floor(Math.random() * ECHO_PADS.length));
+      echoStep = 0;
+      echoShowing = false;
+    }
+
+    async function playEchoSequence() {
+      const myRun = ++echoRun;
+      echoShowing = true;
+      echoStep = 0;
+      updateEchoUI('Watch and listen closely!');
+      await wait(450);
+      for (let i = 0; i < echoSeq.length; i++) {
+        if (myRun !== echoRun || view !== 'echo') return;
+        const padIdx = echoSeq[i];
+        const padEl = $(`[data-pad="${padIdx}"]`);
+        if (padEl) padEl.classList.add('lit');
+        playNote(ECHO_PADS[padIdx].freq);
+        await wait(580);
+        if (padEl) padEl.classList.remove('lit');
+        await wait(240);
+      }
+      if (myRun !== echoRun || view !== 'echo') return;
+      echoShowing = false;
+      updateEchoUI(`Your turn! Tap ${echoSeq.length} pads in the same order!`);
+      say('Your turn!');
+    }
+
+    function updateEchoUI(statusText) {
+      const st = $('#echo-status');
+      if (st) { delete st.dataset.wrapped; st.textContent = statusText; }
+      $$('.echo-pad').forEach((b) => { b.disabled = echoShowing || echoDone; });
+    }
+
+    function renderEcho() {
+      const rounds = echoTargetLengths();
+      app.innerHTML = `
+        ${backHeader('🎵 Colour and Sound Echo')}
+        <section class="card panel">
+          <div class="progress-bar-row">
+            <span data-say>🌟 Round ${Math.min(echoRound + 1, rounds.length)} of ${rounds.length} (${echoSeq.length} notes)</span>
+            <button class="btn sun" id="echo-replay" style="min-height:52px;font-size:18px"><span class="emo">🔁</span> Show Again</button>
+          </div>
+
+          <div class="result-box ${echoDone ? 'win' : ''}" id="echo-status" data-say>
+            ${echoDone ? 'Amazing listening! You echoed every musical pattern!' : 'Tap Play Pattern to watch and hear Sparky\'s lights!'}
+          </div>
+
+          <div class="echo-grid">
+            ${ECHO_PADS.map((p) => `<button class="echo-pad" data-pad="${p.id}" style="--pc:${p.colour}" aria-label="${esc(p.name)}" ${echoDone ? 'disabled' : ''}>
+              <span class="emo">${p.emoji}</span>
+              <span>${esc(p.name)}</span>
+            </button>`).join('')}
+          </div>
+
+          <div class="stage-actions">
+            ${echoDone
+              ? `<button class="btn big lab" id="echo-again"><span class="emo">🔁</span> Play Again!</button>
+                 <a class="btn big white" href="../home-lab/index.html#cup-phone"><span class="emo">🧪</span> Sound Lab at Home!</a>`
+              : `<button class="btn big lab" id="echo-start"><span class="emo">▶️</span> Play Pattern!</button>`}
+          </div>
+        </section>`;
+
+      bindBack();
+      const rep = $('#echo-replay');
+      if (rep) rep.onclick = () => { if (!echoShowing && !echoDone) playEchoSequence(); };
+      if ($('#echo-start')) $('#echo-start').onclick = () => { if (!echoShowing) playEchoSequence(); };
+      if ($('#echo-again')) $('#echo-again').onclick = () => { sfx('pop'); startEcho(); renderEcho(); playEchoSequence(); };
+
+      $$('.echo-pad').forEach((btn) => {
+        btn.onclick = async () => {
+          if (echoShowing || echoDone) return;
+          const idx = +btn.dataset.pad;
+          btn.classList.add('lit');
+          playNote(ECHO_PADS[idx].freq);
+          setTimeout(() => btn.classList.remove('lit'), 260);
+
+          if (idx === echoSeq[echoStep]) {
+            echoStep++;
+            if (echoStep >= echoSeq.length) {
+              sfx('ding');
+              if (echoRound + 1 >= rounds.length) {
+                echoDone = true;
+                renderEcho();
+                WL.award('memory:echo', STICKERS[3]);
+              } else {
+                echoRound++;
+                buildEchoRound();
+                renderEcho();
+                updateEchoUI('Yay! Ready for the next pattern!');
+                await wait(700);
+                if (view === 'echo') playEchoSequence();
+              }
+            } else {
+              updateEchoUI(`Nice! ${echoSeq.length - echoStep} more to go!`);
+            }
+          } else {
+            sfx('boing');
+            updateEchoUI('Surprise! Scientists love surprises. Let us watch that pattern one more time!');
+            say('Surprise! Let us watch that pattern one more time.');
+            await wait(1400);
+            if (view === 'echo' && !echoDone) playEchoSequence();
+          }
+        };
+      });
+    }
+
+    // ------------------------------------------------------------ Game 3: What's Missing? Tray
+    function startTray(resetScore) {
+      if (resetScore) trayRound = 0;
+      const count = WL.age() === 6 ? 5 : 3;
+      const pool = shuffle(TRAY_ITEMS);
+      trayShown = pool.slice(0, count);
+      trayHidden = trayShown[Math.floor(Math.random() * trayShown.length)];
+      const distractors = pool.slice(count, count + 2);
+      trayChoices = shuffle([trayHidden].concat(distractors));
+      trayPhase = 'look';
+      trayMsg = `Look closely at all ${count} treasures on the tray! Tap any treasure to hear its name, then tap Cover the Tray!`;
+    }
+
+    function renderTray() {
+      const totalRounds = 3;
+      if (trayPhase === 'done') {
+        app.innerHTML = `
+          ${backHeader('🧺 What\'s Missing? Tray')}
+          <section class="card panel" style="text-align:center;align-items:center">
+            <div style="font-size:84px">🏆</div>
+            <h3 class="display" style="font-size:32px" id="t-done" data-say>Sharp eyes! You spotted every hidden treasure!</h3>
+            <div class="secret-box" style="text-align:left">
+              <span style="font-size:34px" aria-hidden="true">🧣</span>
+              <p data-say>Try this off screen! Put 5 real objects on a kitchen tray, cover them with a tea towel, hide one, and let a grown-up guess!</p>
+            </div>
+            <div class="stage-actions">
+              <button class="btn big lab" id="t-again"><span class="emo">🔁</span> Play Again!</button>
+              <a class="btn big white" href="../home-lab/index.html#reaction-ruler"><span class="emo">🧪</span> Try Reaction Ruler!</a>
+            </div>
+          </section>`;
+        bindBack();
+        $('#t-again').onclick = () => { sfx('pop'); startTray(true); renderTray(); };
+        WL.autoSay($('#t-done'));
+        return;
+      }
+
+      const showCloth = trayPhase === 'cloth';
+      const hideOne = trayPhase === 'guess' || trayPhase === 'reveal';
+      app.innerHTML = `
+        ${backHeader(`🧺 What's Missing? (${trayRound + 1} of ${totalRounds})`)}
+        <section class="card panel">
+          <div class="result-box ${trayPhase === 'reveal' ? 'win' : ''}" id="tray-msg" data-say>${esc(trayMsg)}</div>
+
+          <div class="tray-board">
+            <div class="tray-items">
+              ${trayShown.map((it) => {
+                if (hideOne && it.id === trayHidden.id) {
+                  return `<div class="tray-item empty-slot" aria-label="Missing treasure spot">
+                    <span class="emo">${trayPhase === 'reveal' ? it.emoji : '❓'}</span>
+                    <span>${trayPhase === 'reveal' ? esc(it.name) : 'Hiding!'}</span>
+                  </div>`;
+                }
+                return `<button class="tray-item" data-say="${esc(it.name)}" type="button">
+                  <span class="emo">${it.emoji}</span>
+                  <span>${esc(it.name)}</span>
+                </button>`;
+              }).join('')}
+            </div>
+            <div class="tray-cloth ${showCloth ? 'down' : ''}" aria-hidden="${!showCloth}">
+              <span style="font-size:52px">🧣</span>
+              <span>Sparky is hiding one treasure...</span>
+            </div>
+          </div>
+
+          ${trayPhase === 'look' ? `
+            <div class="stage-actions">
+              <button class="btn big pink pulse" id="tray-cover"><span class="emo">🧣</span> Cover the Tray!</button>
+            </div>` : ''}
+
+          ${trayPhase === 'guess' ? `
+            <div class="q-row">
+              <h3 class="display" style="font-size:25px" id="tray-q" data-say>Which treasure is hiding under the cloth?</h3>
+              <button class="btn round white" id="tray-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+            </div>
+            <div class="choices" id="tray-choices">
+              ${trayChoices.map((ch) => `<button class="choice" data-pick="${ch.id}"><span class="emo">${ch.emoji}</span><span class="lbl">${esc(ch.name)}</span></button>`).join('')}
+            </div>
+            <div id="tray-try"></div>` : ''}
+
+          ${trayPhase === 'reveal' ? `
+            <div class="stage-actions">
+              <button class="btn big lab" id="tray-next"><span class="emo">➡️</span> ${trayRound + 1 >= totalRounds ? 'Finish!' : 'Next Tray!'}</button>
+            </div>` : ''}
+        </section>`;
+
+      bindBack();
+      if (trayPhase === 'look') {
+        WL.autoSay($('#tray-msg'));
+        $('#tray-cover').onclick = async () => {
+          sfx('whoosh');
+          trayPhase = 'cloth';
+          renderTray();
+          await wait(950);
+          if (view !== 'tray') return;
+          trayPhase = 'guess';
+          trayMsg = 'Peek! One treasure is missing. Which one disappeared?';
+          renderTray();
+        };
+      } else if (trayPhase === 'guess') {
+        const readAll = () => sayChoices($('#tray-q'), $$('#tray-choices .choice'));
+        $('#tray-hear').onclick = () => { sfx('tap'); readAll(); };
+        if (WL.state.settings.autoRead) readAll();
+        $$('#tray-choices .choice').forEach((btn) => {
+          btn.onclick = () => {
+            const pick = btn.dataset.pick;
+            if (pick === trayHidden.id) {
+              sfx('ding');
+              trayPhase = 'reveal';
+              trayMsg = `You spotted it! The ${trayHidden.name} was hiding under the cloth!`;
+              renderTray();
+              say($('#tray-msg'));
+            } else {
+              sfx('boing');
+              btn.disabled = true;
+              const box = $('#tray-try');
+              box.innerHTML = `<div class="result-box try" id="tray-oops" data-say>Surprise! Scientists love surprises. Try another guess!</div>`;
+              say($('#tray-oops'));
+            }
+          };
+        });
+      } else if (trayPhase === 'reveal') {
+        $('#tray-next').onclick = () => {
+          sfx('pop');
+          trayRound++;
+          if (trayRound >= totalRounds) {
+            trayPhase = 'done';
+            renderTray();
+            WL.award('memory:tray', STICKERS[4]);
+          } else {
+            startTray(false);
+            renderTray();
+          }
+        };
+      }
+    }
+
+    function render() {
+      if (view === 'pairs') renderPairs();
+      else if (view === 'echo') renderEcho();
+      else if (view === 'tray') renderTray();
+      else renderMenu();
+    }
+
+    syncFromHash();
+    render();
+  })();
+  </script>
+</body>
+</html>
