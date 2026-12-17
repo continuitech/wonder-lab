@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). Memory Games reviewed and pushed with fixes (`c4b6531`).
+**Baton:** Antigravity (taken 17 Dec 2026: completing the polish list across Body Heroes, Ocean Deep, Weather Makers, One World Many Lights, and shared/wonder.js).
 
 ## Claude Code review of Memory Games (17 Dec 2026)
 
