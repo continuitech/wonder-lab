@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody
+**Baton:** Claude Code (taken 17 Dec 2026) to review the four-world polish (`94e7aae`).
 
 ## What changed in the latest session (Antigravity, 17 Dec 2026)
 
