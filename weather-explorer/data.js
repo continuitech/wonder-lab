@@ -26,7 +26,7 @@
       age6: {
         title: 'The Round Trip of Water',
         text: 'Solar heat drives Earth\'s water cycle. Warmth evaporates liquid water into invisible water vapour gas. As warm air rises and cools, vapour condenses onto tiny dust specks to form cloud droplets, then falls as precipitation and collects in rivers.',
-        fact: 'In Lusaka, Zambia, tropical moisture brings warm afternoon rains from November to April, and bright sunny dry skies from May to October!',
+        fact: 'In Zambia, tropical moisture brings warm afternoon rains from November to April, and bright sunny dry skies from May to October!',
         steps: [
           'Step 1: Evaporation: sunlight turns liquid ocean water into rising invisible water vapour.',
           'Step 2: Condensation: rising vapour cools into millions of microscopic cloud droplets.',
@@ -119,7 +119,7 @@
       age6: {
         title: 'Air Moves From High to Low',
         text: 'Because the Sun heats land, oceans, and Earth\'s equator unevenly, warm air expands and rises to leave Low Pressure (L), while denser cool air sinks to form High Pressure (H). Air moves from High towards Low pressure, creating gentle breezes and strong gusts.',
-        fact: 'Cool southeast trade winds blow gently across southern Africa and Lusaka during the dry cool months from May to August!',
+        fact: 'Cool southeast trade winds blow gently across southern Africa and Zambia during the dry cool months from May to August!',
         steps: [
           'Step 1: Uneven solar heating creates warm rising Low-Pressure zones and cool High-Pressure zones.',
           'Step 2: Air rushes from High towards Low pressure; steeper differences create stronger gusts.',

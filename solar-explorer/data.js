@@ -51,7 +51,7 @@ window.SOLAR_DATA = (function () {
       4: {
         title: 'Venus: The Super-Bright Planet!',
         text: 'Venus is wrapped in thick bright clouds and heavy air that trap heat like a giant oven. That makes Venus the hottest planet of all!',
-        fact: 'Venus is so bright that from Lusaka you can sometimes see it low in the sky just after sunset, and at other times of the year just before sunrise!'
+        fact: 'Venus is so bright that from Zambia you can sometimes see it low in the sky just after sunset, and at other times of the year just before sunrise!'
       },
       6: {
         title: 'Venus: Runaway Greenhouse World',
@@ -61,13 +61,13 @@ window.SOLAR_DATA = (function () {
       }
     },
     earth: {
-      id: 'earth', name: 'Earth (Lusaka!)', short: 'Earth', emoji: '🌍',
+      id: 'earth', name: 'Earth (Home!)', short: 'Earth', emoji: '🌍',
       badge: '📍 Planet 3: Our Living Home', color: '#0ea5e9',
       rx: 116, ry: 56, r: 10.5, speed: 1.0, angle: 3.9,
       4: {
         title: 'Earth: Our Perfect Blue Marble!',
-        text: 'Earth sits in the Just Right Goldilocks Zone: not too hot and not too cold! It has blue oceans, fresh air, trees, and Lusaka.',
-        fact: 'On clear nights from Lusaka you can sometimes spot bright planets like Venus, Mars and Jupiter, and the glowing Milky Way!'
+        text: 'Earth sits in the Just Right Goldilocks Zone: not too hot and not too cold! It has blue oceans, fresh air, trees, and Zambia.',
+        fact: 'On clear nights from Zambia you can sometimes spot bright planets like Venus, Mars and Jupiter, and the glowing Milky Way!'
       },
       6: {
         title: 'Earth: The Goldilocks Habitable Zone',
@@ -199,12 +199,12 @@ window.SOLAR_DATA = (function () {
       4: [
         'Step 1: Looking back at our bright Blue Marble home, Planet Earth!',
         'Step 2: Earth\'s cozy air and oceans keep people, animals, and birds safe!',
-        'Step 3: Look at Africa! Lusaka shines right beneath the starry night sky!'
+        'Step 3: Look at Africa! Zambia shines right beneath the starry night sky!'
       ],
       6: [
         'Step 1: Overview effect! Viewing Earth\'s oceans, continents, and swirling clouds!',
         'Step 2: Earth\'s atmosphere and magnetic field shield our Goldilocks planet!',
-        'Step 3: Southern sky! On clear nights, spot bright planets and the Milky Way from Lusaka!'
+        'Step 3: Southern sky! On clear nights, spot bright planets and the Milky Way from Zambia!'
       ]
     }
   };
@@ -256,7 +256,7 @@ window.SOLAR_DATA = (function () {
       target: 'earth',
       screen: 'stage',
       4: {
-        clue: 'Mission 4: Zoom back to our Goldilocks Blue Marble home with Lusaka!',
+        clue: 'Mission 4: Zoom back to our Goldilocks Blue Marble home with Zambia!',
         tip: 'Tip: Tap Earth and Stars below!',
         win: 'Home sweet home! Earth is just right for oceans, trees, and you!'
       },
@@ -299,7 +299,7 @@ window.SOLAR_DATA = (function () {
     },
     {
       id: 'earth', emoji: '🌍', name: 'Earth', meters: '0.5 m (Normal hop)', px: 20, hang: 640, ground: 'earth',
-      t4: 'Right here in Lusaka on Earth, gravity pulls you gently back down to the grass!',
+      t4: 'Right here at home on Earth, gravity pulls you gently back down to the grass!',
       t6: 'Earth\'s gravity holds our oceans, air, and feet firmly on the ground!'
     },
     {
@@ -311,7 +311,7 @@ window.SOLAR_DATA = (function () {
 
   const TEMP_WORLDS = [
     { emoji: '✨', name: 'Venus', ans: 'hot', clue4: 'Thick cloud blanket traps heat like a giant oven!', clue6: 'Thick carbon dioxide atmosphere traps solar heat.', why: 'Venus is the hottest planet at about 465 degrees Celsius!' },
-    { emoji: '🌍', name: 'Earth', ans: 'right', clue4: 'Home to blue oceans, green trees, and Lusaka!', clue6: 'Orbits right inside the Sun\'s habitable Goldilocks Zone.', why: 'Earth sits right in the Goldilocks Zone, not too hot and not too cold!' },
+    { emoji: '🌍', name: 'Earth', ans: 'right', clue4: 'Home to blue oceans, green trees, and Zambia!', clue6: 'Orbits right inside the Sun\'s habitable Goldilocks Zone.', why: 'Earth sits right in the Goldilocks Zone, not too hot and not too cold!' },
     { emoji: '🔵', name: 'Neptune', ans: 'cold', clue4: 'Farthest big planet, way out in dark icy space!', clue6: 'Orbits about 4.5 billion kilometres from the Sun.', why: 'Neptune is freezing cold at around minus 200 degrees Celsius!' },
     { emoji: '☀️', name: 'The Sun', ans: 'hot', clue4: 'Giant glowing star powering the whole Solar System!', clue6: 'A blazing ball of hot glowing gas in the center.', why: 'The Sun\'s surface blazes at about 5,500 degrees Celsius!' },
     { emoji: '🪐', name: 'Saturn', ans: 'cold', clue4: 'Surrounded by billions of frozen water-ice rings!', clue6: 'A giant ringed planet far past the Asteroid Belt.', why: 'Saturn is super chilly, around minus 140 degrees Celsius!' },

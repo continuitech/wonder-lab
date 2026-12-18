@@ -144,25 +144,25 @@ window.DINO_DATA = (function () {
         geo: 'When the 66 million year asteroid struck, scientists think small beaked birds survived by eating buried seeds and insects, giving rise to over 10,000 living bird species today!'
       }
     },
-    lusaka: {
-      id: 'lusaka',
-      name: 'Lusaka and Luangwa Valley, Zambia',
-      shortBadge: '📍 Lusaka and Luangwa, Zambia (245M and Today!)',
-      chip: '⭐ Lusaka and Luangwa (Zambia)',
+    zambia: {
+      id: 'zambia',
+      name: 'Luangwa Valley, Zambia',
+      shortBadge: '📍 Luangwa Valley, Zambia (245M and Today!)',
+      chip: '⭐ Luangwa Valley (Zambia)',
       mapX: 417, mapY: 195,
       event: 'birds',
       emoji: '⭐',
       color: '#f59e0b',
       4: {
         title: 'Zambia! Ancient Pangaea Fossils and Living Eagle Dinos!',
-        text: 'In Zambia\'s Luangwa Valley, rocks hold super-old fossils from right when the first dinosaurs began on Pangaea! And right above Lusaka today, the African Fish Eagle is a real living dinosaur.',
-        geo: 'Rewind the Time Machine to 245 million years ago and watch the Lusaka star! Back then, Zambia was part of the southern half of Pangaea, joined to South America.'
+        text: 'In Zambia\'s Luangwa Valley, rocks hold super-old fossils from right when the first dinosaurs began on Pangaea! And up in the sky today, the African Fish Eagle is a real living dinosaur.',
+        geo: 'Rewind the Time Machine to 245 million years ago and watch the Zambia star! Back then, Zambia was part of the southern half of Pangaea, joined to South America.'
       },
       6: {
         title: 'Zambia\'s Luangwa Fossils and Living Avian Dinosaurs!',
         term: 'Karoo Supergroup and Living Theropods',
         text: 'Zambia\'s Luangwa and Zambezi valleys preserve ancient Permian and Triassic rock layers with early reptiles and relatives of the first dinosaurs, from around 245 million years ago.',
-        geo: 'Today, every bird soaring over Lusaka, including Zambia\'s national bird the African Fish Eagle, is a direct descendant of feathered theropod dinosaurs!'
+        geo: 'Today, every bird soaring over Zambia, including its national bird the African Fish Eagle, is a direct descendant of feathered theropod dinosaurs!'
       }
     }
   };
@@ -189,7 +189,7 @@ window.DINO_DATA = (function () {
       4: {
         title: 'Triassic (252 to 201M): First Tiny Dinosaurs!',
         text: 'All the continents were glued together into one giant super-island called Pangaea! The very first dinosaurs were small, quick runners the size of dogs.',
-        geo: 'Watch the Lusaka star in the southern half of Pangaea. Ancient reptiles and early dino cousins lived in Zambia\'s Luangwa Valley right at this time!'
+        geo: 'Watch the Zambia star in the southern half of Pangaea. Ancient reptiles and early dino cousins lived in Zambia\'s Luangwa Valley right at this time!'
       },
       6: {
         title: 'Triassic Period (252 to 201 MYA): Dawn on Pangaea',

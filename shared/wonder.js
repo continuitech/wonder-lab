@@ -186,7 +186,6 @@
     return String(w || '')
       .replace(/\p{Extended_Pictographic}|[\u{FE0E}\u{FE0F}\u{200D}\u{20E3}☀-➿]/gu, '')
       .replace(/\bT\.(?=\s|$)/g, 'Tee')
-      .replace(/\bLusaka\b/gi, 'Loo-sah-ka')
       .replace(/\bEureka\b/gi, 'You-reeka')
       .replace(/\bal-Haytham\b/gi, 'al Hay-tham')
       .replace(/\bMosi-oa-Tunya\b/gi, 'Moh-see oh-ah Toon-yah')

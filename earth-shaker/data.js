@@ -138,10 +138,10 @@ window.EARTH_DATA = (function () {
         geo: 'The Mid-Atlantic Ridge runs roughly 16,000 kilometres down the middle of the ocean. Iceland is a rare place where this rift rises above the sea!'
       }
     },
-    lusaka: {
-      key: 'lusaka',
-      label: 'Lusaka (Zambia)',
-      shortBadge: '📍 Lusaka, Zambia (Calm Plate)',
+    zambia: {
+      key: 'zambia',
+      label: 'Zambia',
+      shortBadge: '📍 Zambia (Calm Plate)',
       emoji: '⭐',
       event: 'intro',
       divingSide: 'left',
@@ -149,14 +149,14 @@ window.EARTH_DATA = (function () {
       leftPlate:  { name4: '🦓 Zambia Land', name6: 'African (Nubian) Plate', crust: 'land' },
       rightPlate: { name4: '🦁 Southern Africa', name6: 'Ancient Continental Crust', crust: 'land' },
       4: {
-        title: 'Home Sweet Lusaka, Zambia!',
-        text: 'Lusaka sits safely in the middle of the giant African puzzle piece! Because it is far from the crashing edges, Zambia has no erupting volcanoes!',
-        geo: 'Sometimes we feel a tiny gentle rumble from deep cracks in eastern Zambia, like the Luangwa Valley, but Lusaka is nice and calm!'
+        title: 'Home Sweet Zambia!',
+        text: 'Zambia sits safely in the middle of the giant African puzzle piece! Because it is far from the crashing edges, Zambia has no erupting volcanoes!',
+        geo: 'Sometimes we feel a tiny gentle rumble from deep cracks in eastern Zambia, like the Luangwa Valley, but most of Zambia is nice and calm!'
       },
       6: {
-        title: 'Lusaka: Calm Interior of Africa!',
+        title: 'Zambia: Calm Interior of Africa!',
         term: 'Stable Continental Crust',
-        text: 'Lusaka rests on thick, ancient continental crust in the middle of the African Plate, far away from crashing subduction zones!',
+        text: 'Zambia rests on thick, ancient continental crust in the middle of the African Plate, far away from crashing subduction zones!',
         geo: 'Zambia has no active volcanoes! Mild tremors occasionally occur along the southwestern branches of the East African Rift, like the Luangwa and Zambezi valleys.'
       }
     },
@@ -483,10 +483,10 @@ window.EARTH_DATA = (function () {
       fact6: 'Japan sits where the Pacific Plate subducts beneath Eurasia along the Ring of Fire, making it one of Earth\'s most active seismic zones.'
     },
     {
-      name: '⭐ Lusaka, Zambia',
+      name: '⭐ Zambia',
       shaky: false,
-      fact4: 'Lusaka sits safely in the middle of the big African plate! So Zambia has no erupting volcanoes and stays nice and calm!',
-      fact6: 'Lusaka rests on ancient, stable continental crust inside the African Plate, far from crashing plate boundaries.'
+      fact4: 'Zambia sits safely in the middle of the big African plate! So it has no erupting volcanoes and stays nice and calm!',
+      fact6: 'Zambia rests on ancient, stable continental crust inside the African Plate, far from crashing plate boundaries.'
     },
     {
       name: '🌉 California, USA',
