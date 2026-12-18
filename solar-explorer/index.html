@@ -25,6 +25,8 @@
     .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
     .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
     .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    /* phones: back, title and sound stay on one row; the title wraps instead of pushing the sound button down */
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
     .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
     .tile .label h2 { font-size: 25px; }
     .tile .sub { font-size: 17px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
@@ -166,7 +168,12 @@
       background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 70%, #64748b 72%, #475569 100%);
       display: flex; align-items: flex-end; justify-content: center; padding-bottom: 18px; overflow: hidden;
     }
-    #jump-astro-sprite { font-size: 74px; line-height: 1; transition: transform .55s cubic-bezier(.22,1,.36,1); }
+    /* The jump: slowing on the way up, speeding up on the way down; arms up while rising */
+    #jump-astro-sprite { width: 64px; height: 77px; transition: transform .55s cubic-bezier(.11,0,.5,0); }
+    #jump-astro-sprite[style*="translateY(-"] { transition-timing-function: cubic-bezier(.5,1,.89,1); }
+    #jump-astro-sprite svg { display: block; width: 100%; height: 100%; }
+    #jump-astro-sprite .astro-up, #jump-astro-sprite[style*="translateY(-"] .astro-down { display: none; }
+    #jump-astro-sprite[style*="translateY(-"] .astro-up { display: inline; }
     .jump-line { position: absolute; left: 0; right: 0; border-top: 2px dashed rgba(254,240,138,.3); pointer-events: none; }
 
     /* ---------- Lab 2: Rocket Builder ---------- */
@@ -450,40 +457,69 @@
           <!-- Draggable Hero Rocket -->
           <div id="actor-rocket" class="actor" role="button" aria-label="Drag or tap rocket">
             <svg viewBox="0 0 100 140" class="zero-g" style="width:100%;height:100%">
-              <path d="M50,8 Q76,40 72,96 L28,96 Q24,40 50,8 Z" fill="#f8fafc" stroke="#38bdf8" stroke-width="3.5"/>
-              <path d="M50,8 Q62,24 65,38 L35,38 Q38,24 50,8 Z" fill="#ef4444"/>
-              <circle cx="50" cy="58" r="13" fill="#0ea5e9" stroke="#fff" stroke-width="3"/>
-              <polygon points="28,74 10,104 30,96" fill="#ef4444"/>
-              <polygon points="72,74 90,104 70,96" fill="#ef4444"/>
-              <polygon points="36,96 50,136 64,96" fill="#f97316"/>
-              <polygon points="42,96 50,122 58,96" fill="#fef08a"/>
+              <g stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M38 96 L50 134 L62 96 Z" fill="#f97316"/>
+                <path d="M43 96 L50 120 L57 96 Z" fill="#fde047" stroke="none"/>
+                <path d="M30 70 L12 102 Q12 106 16 105 L32 96 Z" fill="#ef4444"/>
+                <path d="M70 70 L88 102 Q88 106 84 105 L68 96 Z" fill="#ef4444"/>
+                <path d="M50 8 Q76 40 72 96 L28 96 Q24 40 50 8 Z" fill="#f8fafc"/>
+                <path d="M50 8 Q63 23 66.5 38 L33.5 38 Q37 23 50 8 Z" fill="#ef4444"/>
+                <rect x="38" y="88" width="24" height="12" rx="3" fill="#94a3b8"/>
+                <circle cx="50" cy="59" r="12" fill="#38bdf8" stroke-width="4"/>
+                <path d="M44 56 Q46 51 51 51" fill="none" stroke="#e0f2fe" stroke-width="3"/>
+                <path d="M39 26 Q42 18 47 14" fill="none" stroke="#fecaca" stroke-width="2.5" opacity=".9"/>
+              </g>
             </svg>
           </div>
 
           <!-- Draggable Astronaut -->
           <div id="actor-astro" class="actor" role="button" aria-label="Drag or tap astronaut">
             <svg viewBox="0 0 100 120" class="zero-g" style="width:100%;height:100%;animation-delay:-1.4s">
-              <rect x="26" y="48" width="48" height="42" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
-              <circle cx="50" cy="34" r="24" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
-              <ellipse cx="50" cy="34" rx="16" ry="13" fill="#0284c7"/>
-              <ellipse cx="44" cy="30" rx="5" ry="3" fill="#bae6fd" opacity="0.8"/>
-              <rect x="34" y="88" width="12" height="22" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
-              <rect x="54" y="88" width="12" height="22" rx="5" fill="#e2e8f0" stroke="#64748b" stroke-width="2"/>
-              <rect x="38" y="60" width="24" height="14" rx="4" fill="#38bdf8"/>
-              <circle cx="44" cy="67" r="2.5" fill="#ef4444"/><circle cx="56" cy="67" r="2.5" fill="#22c55e"/>
+              <g stroke="#0f172a" stroke-linejoin="round" stroke-linecap="round">
+                <rect x="24" y="48" width="52" height="36" rx="11" fill="#cbd5e1" stroke-width="3.5"/>
+                <path d="M35 80 H48 V106 H35 Z" fill="#f8fafc" stroke-width="3.5"/>
+                <path d="M52 80 H65 V106 H52 Z" fill="#f8fafc" stroke-width="3.5"/>
+                <path d="M31 116 V109 Q31 103 37 103 H47 Q49.5 103 49.5 106 V116 Z" fill="#64748b" stroke-width="3.5"/>
+                <path d="M69 116 V109 Q69 103 63 103 H53 Q50.5 103 50.5 106 V116 Z" fill="#64748b" stroke-width="3.5"/>
+                <path d="M34 60 Q24 67 21 81" fill="none" stroke="#0f172a" stroke-width="14"/>
+                <path d="M34 60 Q24 67 21 81" fill="none" stroke="#f8fafc" stroke-width="7.5"/>
+                <path d="M66 60 Q76 67 79 81" fill="none" stroke="#0f172a" stroke-width="14"/>
+                <path d="M66 60 Q76 67 79 81" fill="none" stroke="#f8fafc" stroke-width="7.5"/>
+                <circle cx="21" cy="83" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/>
+                <circle cx="79" cy="83" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/>
+                <rect x="30" y="52" width="40" height="35" rx="13" fill="#f8fafc" stroke-width="3.5"/>
+                <rect x="31.8" y="76" width="36.4" height="5" fill="#fb923c" stroke="none"/>
+                <rect x="39.5" y="58.5" width="21" height="13" rx="4" fill="#e0f2fe" stroke-width="2.6"/>
+                <circle cx="45.2" cy="65" r="2.5" fill="#ef4444" stroke="none"/>
+                <circle cx="54.8" cy="65" r="2.5" fill="#facc15" stroke="none"/>
+                <rect x="37" y="47" width="26" height="8.5" rx="4.2" fill="#94a3b8" stroke-width="3.2"/>
+                <circle cx="50" cy="27.5" r="24" fill="#f8fafc" stroke-width="3.8"/>
+                <circle cx="26" cy="28.5" r="3.8" fill="#fb923c" stroke-width="2.8"/>
+                <circle cx="74" cy="28.5" r="3.8" fill="#fb923c" stroke-width="2.8"/>
+                <path d="M32 27 Q32 15.5 50 15.5 Q68 15.5 68 27 V30.5 Q68 42 50 42 Q32 42 32 30.5 Z" fill="#1e3a8a" stroke-width="3.2"/>
+                <path d="M36 31 Q36 39 50 39 Q64 39 64 31" fill="none" stroke="#2563eb" stroke-width="3" opacity=".9"/>
+                <path d="M37.5 26 Q38.5 20 46 19.5" fill="none" stroke="#bfdbfe" stroke-width="3.3"/>
+                <circle cx="61" cy="22.5" r="1.9" fill="#bfdbfe" stroke="none"/>
+              </g>
             </svg>
           </div>
 
           <!-- Mars Rover -->
           <div id="actor-rover" class="actor">
             <svg viewBox="0 0 140 100" style="width:100%;height:100%">
-              <rect x="30" y="46" width="76" height="24" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="3"/>
-              <line x1="94" y1="46" x2="94" y2="20" stroke="#94a3b8" stroke-width="5"/>
-              <rect x="82" y="12" width="26" height="14" rx="4" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
-              <circle cx="100" cy="19" r="3" fill="#fef08a"/>
-              <circle cx="42" cy="76" r="11" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
-              <circle cx="70" cy="76" r="11" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
-              <circle cx="96" cy="76" r="11" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+              <g stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+                <path d="M42 70 L56 58 L70 70 M70 70 L84 58 L96 70" fill="none" stroke-width="4"/>
+                <line x1="94" y1="44" x2="94" y2="22" stroke-width="5"/>
+                <rect x="82" y="10" width="26" height="15" rx="4" fill="#e2e8f0"/>
+                <circle cx="99" cy="17.5" r="4" fill="#38bdf8" stroke-width="2.5"/>
+                <rect x="26" y="34" width="84" height="10" rx="3" fill="#1e3a8a"/>
+                <line x1="47" y1="35" x2="47" y2="43" stroke="#60a5fa" stroke-width="2"/><line x1="68" y1="35" x2="68" y2="43" stroke="#60a5fa" stroke-width="2"/><line x1="89" y1="35" x2="89" y2="43" stroke="#60a5fa" stroke-width="2"/>
+                <rect x="32" y="44" width="72" height="20" rx="6" fill="#f8fafc"/>
+                <rect x="40" y="49" width="16" height="9" rx="2.5" fill="#facc15" stroke-width="2.5"/>
+                <circle cx="40" cy="78" r="12" fill="#475569"/><circle cx="40" cy="78" r="4.5" fill="#cbd5e1" stroke-width="2.5"/>
+                <circle cx="69" cy="78" r="12" fill="#475569"/><circle cx="69" cy="78" r="4.5" fill="#cbd5e1" stroke-width="2.5"/>
+                <circle cx="98" cy="78" r="12" fill="#475569"/><circle cx="98" cy="78" r="4.5" fill="#cbd5e1" stroke-width="2.5"/>
+              </g>
             </svg>
           </div>
         </div>
@@ -543,7 +579,44 @@
             <div class="jump-arena">
               <div class="jump-line" style="bottom:35%"></div>
               <div class="jump-line" style="bottom:65%"></div>
-              <div id="jump-astro-sprite" aria-hidden="true">🧑‍🚀</div>
+              <div id="jump-astro-sprite" aria-hidden="true"><svg viewBox="0 0 100 120">
+                <g stroke="#0f172a" stroke-linejoin="round" stroke-linecap="round">
+                  <rect x="24" y="48" width="52" height="36" rx="11" fill="#cbd5e1" stroke-width="3.5"/>
+                  <path d="M35 80 H48 V106 H35 Z" fill="#f8fafc" stroke-width="3.5"/>
+                  <path d="M52 80 H65 V106 H52 Z" fill="#f8fafc" stroke-width="3.5"/>
+                  <path d="M31 116 V109 Q31 103 37 103 H47 Q49.5 103 49.5 106 V116 Z" fill="#64748b" stroke-width="3.5"/>
+                  <path d="M69 116 V109 Q69 103 63 103 H53 Q50.5 103 50.5 106 V116 Z" fill="#64748b" stroke-width="3.5"/>
+                  <g class="astro-down">
+                    <path d="M34 60 Q24 67 21 81" fill="none" stroke="#0f172a" stroke-width="14"/>
+                    <path d="M34 60 Q24 67 21 81" fill="none" stroke="#f8fafc" stroke-width="7.5"/>
+                    <path d="M66 60 Q76 67 79 81" fill="none" stroke="#0f172a" stroke-width="14"/>
+                    <path d="M66 60 Q76 67 79 81" fill="none" stroke="#f8fafc" stroke-width="7.5"/>
+                    <circle cx="21" cy="83" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/>
+                    <circle cx="79" cy="83" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/>
+                  </g>
+                  <g class="astro-up">
+                    <path d="M34 60 Q21 57 13 43" fill="none" stroke="#0f172a" stroke-width="14"/>
+                    <path d="M34 60 Q21 57 13 43" fill="none" stroke="#f8fafc" stroke-width="7.5"/>
+                    <path d="M66 60 Q79 57 87 43" fill="none" stroke="#0f172a" stroke-width="14"/>
+                    <path d="M66 60 Q79 57 87 43" fill="none" stroke="#f8fafc" stroke-width="7.5"/>
+                    <circle cx="12" cy="40" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/>
+                    <circle cx="88" cy="40" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/>
+                  </g>
+                  <rect x="30" y="52" width="40" height="35" rx="13" fill="#f8fafc" stroke-width="3.5"/>
+                  <rect x="31.8" y="76" width="36.4" height="5" fill="#fb923c" stroke="none"/>
+                  <rect x="39.5" y="58.5" width="21" height="13" rx="4" fill="#e0f2fe" stroke-width="2.6"/>
+                  <circle cx="45.2" cy="65" r="2.5" fill="#ef4444" stroke="none"/>
+                  <circle cx="54.8" cy="65" r="2.5" fill="#facc15" stroke="none"/>
+                  <rect x="37" y="47" width="26" height="8.5" rx="4.2" fill="#94a3b8" stroke-width="3.2"/>
+                  <circle cx="50" cy="27.5" r="24" fill="#f8fafc" stroke-width="3.8"/>
+                  <circle cx="26" cy="28.5" r="3.8" fill="#fb923c" stroke-width="2.8"/>
+                  <circle cx="74" cy="28.5" r="3.8" fill="#fb923c" stroke-width="2.8"/>
+                  <path d="M32 27 Q32 15.5 50 15.5 Q68 15.5 68 27 V30.5 Q68 42 50 42 Q32 42 32 30.5 Z" fill="#1e3a8a" stroke-width="3.2"/>
+                  <path d="M36 31 Q36 39 50 39 Q64 39 64 31" fill="none" stroke="#2563eb" stroke-width="3" opacity=".9"/>
+                  <path d="M37.5 26 Q38.5 20 46 19.5" fill="none" stroke="#bfdbfe" stroke-width="3.3"/>
+                  <circle cx="61" cy="22.5" r="1.9" fill="#bfdbfe" stroke="none"/>
+                </g>
+              </svg></div>
             </div>
             <button type="button" class="btn big space" id="btn-do-jump" style="width:100%"><span class="emo">🦘</span> Jump on This World!</button>
           </div>
@@ -1150,6 +1223,8 @@
       if (key !== 'saturn') {
         const extra = key === 'earth'
           ? '<path d="M56,64 Q86,44 114,58 Q138,72 126,104 Q102,118 88,144 Q64,132 56,96 Z" fill="#22c55e"/><circle cx="104" cy="112" r="4" fill="#fde047"/><text x="104" y="128" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="11" font-weight="700" fill="#fef08a">★ Lusaka</text>'
+          : key === 'mars'
+          ? '<path d="M64 52 Q100 38 136 52 Q114 60 100 58 Q82 58 64 52 Z" fill="#fff7ed" opacity="0.95"/><path d="M40 104 Q62 88 88 98 Q104 106 96 122 Q74 130 52 124 Q36 116 40 104 Z" fill="#9a3412" opacity="0.7"/><path d="M118 112 Q140 100 158 112 Q160 132 140 140 Q122 136 118 112 Z" fill="#9a3412" opacity="0.6"/><circle cx="128" cy="82" r="8" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/><circle cx="76" cy="150" r="6" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>'
           : (key === 'jupiter' ? '<ellipse cx="118" cy="118" rx="22" ry="12" fill="#dc2626" opacity="0.85"/><path d="M30,78 Q100,66 170,78" stroke="#fef3c7" stroke-width="8" fill="none" opacity="0.55"/>' : '');
         stagePlanetBackdrop.innerHTML = `<svg viewBox="0 0 200 200" style="width:100%;height:100%"><circle cx="100" cy="100" r="78" fill="${p.color}" stroke="#fff" stroke-width="3"/>${extra}</svg>`;
       }

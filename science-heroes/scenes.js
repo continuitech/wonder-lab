@@ -138,8 +138,16 @@
       <g transform="rotate(-4 150 228)">
         <rect x="120" y="40" width="60" height="188" fill="#f5f5f4" stroke="#0f172a" stroke-width="3"/>${floors}
         <rect x="112" y="32" width="76" height="10" fill="#e7e5e4" stroke="#0f172a" stroke-width="3"/>
+        <g stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M174 20 L196 16" fill="none" stroke-width="8"/><path d="M174 20 L196 16" fill="none" stroke="#7c2d12" stroke-width="3.6"/>
+          <circle cx="198" cy="15.6" r="3" fill="#fcd9b6"/>
+          <path d="M162 32 Q161 20 168 17.5 H173 Q179 20 178 32 Z" fill="#7c2d12"/>
+          <circle cx="170.5" cy="9.5" r="7.2" fill="#fcd9b6"/>
+          <path d="M164.6 12.6 Q165.6 19 170.5 19.2 Q175.4 19 176.4 12.6 Q173.4 15.2 170.5 15.2 Q167.6 15.2 164.6 12.6 Z" fill="#78350f" stroke-width="1.6"/>
+          <path d="M163.4 9 Q163.6 1.6 170.5 1.8 Q177.4 1.6 177.6 9 Q174.2 5.2 170.5 5.4 Q166.8 5.2 163.4 9 Z" fill="#78350f" stroke-width="1.6"/>
+          <circle cx="168" cy="9.8" r="1" fill="#0f172a" stroke="none"/><circle cx="173" cy="9.8" r="1" fill="#0f172a" stroke="none"/>
+        </g>
       </g>
-      <text x="178" y="32" font-size="22" text-anchor="middle">🧔</text>
       <circle id="b1" cx="215" cy="40" r="14" fill="#334155" stroke="#0f172a" stroke-width="3"/>
       <circle id="b2" cx="252" cy="45" r="9" fill="#fbbf24" stroke="#0f172a" stroke-width="3"/>
       <text x="215" y="20" text-anchor="middle" font-size="13" font-family="Nunito, sans-serif" font-weight="800">heavy</text>
@@ -386,7 +394,7 @@
       <rect y="178" width="400" height="18" fill="#38bdf8"/>
       <path d="M0 200 Q80 186 160 200 T320 198 T400 200 V260 H0 Z" fill="#fde68a"/>
       <line x1="30" y1="206" x2="160" y2="206" stroke="#78350f" stroke-width="4"/>
-      <text id="wil" x="100" y="216" font-size="20" text-anchor="middle">🏃</text>
+      <g id="wil"><text x="-100" y="216" font-size="20" text-anchor="middle" transform="scale(-1 1)">🏃</text></g>
       <g id="pl">
         <rect x="40" y="176" width="92" height="5" rx="2" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/>
         <rect x="40" y="192" width="92" height="5" rx="2" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/>
@@ -554,7 +562,8 @@
         <rect x="114" y="156" width="12" height="9" fill="#1e293b"/>
       </g>
       <g id="dust" opacity="0" fill="#cbd5e1"><ellipse cx="90" cy="210" rx="30" ry="6"/><ellipse cx="150" cy="210" rx="30" ry="6"/></g>
-      <text id="astro" x="0" y="0" font-size="36" text-anchor="middle" opacity="0" style="cursor:pointer">🧑‍🚀</text>`);
+      <g id="astro" opacity="0" style="cursor:pointer"><rect x="-45" y="-80" width="90" height="92" fill="transparent"/>
+        <g transform="translate(-25 -57) scale(.5)"><g stroke="#0f172a" stroke-linejoin="round" stroke-linecap="round"><rect x="24" y="48" width="52" height="36" rx="11" fill="#cbd5e1" stroke-width="3.5"/><path d="M35 80 H48 V106 H35 Z" fill="#f8fafc" stroke-width="3.5"/><path d="M52 80 H65 V106 H52 Z" fill="#f8fafc" stroke-width="3.5"/><path d="M31 116 V109 Q31 103 37 103 H47 Q49.5 103 49.5 106 V116 Z" fill="#64748b" stroke-width="3.5"/><path d="M69 116 V109 Q69 103 63 103 H53 Q50.5 103 50.5 106 V116 Z" fill="#64748b" stroke-width="3.5"/><path d="M34 60 Q24 67 21 81" fill="none" stroke="#0f172a" stroke-width="14"/><path d="M34 60 Q24 67 21 81" fill="none" stroke="#f8fafc" stroke-width="7.5"/><path d="M66 60 Q76 67 79 81" fill="none" stroke="#0f172a" stroke-width="14"/><path d="M66 60 Q76 67 79 81" fill="none" stroke="#f8fafc" stroke-width="7.5"/><circle cx="21" cy="83" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/><circle cx="79" cy="83" r="6.6" fill="#fb923c" stroke="#0f172a" stroke-width="3.2"/><rect x="30" y="52" width="40" height="35" rx="13" fill="#f8fafc" stroke-width="3.5"/><rect x="31.8" y="76" width="36.4" height="5" fill="#fb923c" stroke="none"/><rect x="39.5" y="58.5" width="21" height="13" rx="4" fill="#e0f2fe" stroke-width="2.6"/><circle cx="45.2" cy="65" r="2.5" fill="#ef4444" stroke="none"/><circle cx="54.8" cy="65" r="2.5" fill="#facc15" stroke="none"/><rect x="37" y="47" width="26" height="8.5" rx="4.2" fill="#94a3b8" stroke-width="3.2"/><circle cx="50" cy="27.5" r="24" fill="#f8fafc" stroke-width="3.8"/><circle cx="26" cy="28.5" r="3.8" fill="#fb923c" stroke-width="2.8"/><circle cx="74" cy="28.5" r="3.8" fill="#fb923c" stroke-width="2.8"/><path d="M32 27 Q32 15.5 50 15.5 Q68 15.5 68 27 V30.5 Q68 42 50 42 Q32 42 32 30.5 Z" fill="#1e3a8a" stroke-width="3.2"/><path d="M36 31 Q36 39 50 39 Q64 39 64 31" fill="none" stroke="#2563eb" stroke-width="3" opacity=".9"/><path d="M37.5 26 Q38.5 20 46 19.5" fill="none" stroke="#bfdbfe" stroke-width="3.3"/><circle cx="61" cy="22.5" r="1.9" fill="#bfdbfe" stroke="none"/></g></g></g>`);
     return {
       tap: true,
       run: async () => {

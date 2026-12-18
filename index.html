@@ -59,6 +59,10 @@
       .wotd p { font-size: 20px; }
       .wotd .tools { flex-direction: row; margin-left: 0; width: 100%; justify-content: flex-end; }
       .mission .m-emo { font-size: 56px; }
+      /* phones: picture and hear button share the top row, so the words get the full width */
+      .mission .m-body { flex-wrap: wrap; }
+      .mission #m-hear { order: 1; margin-left: auto; }
+      .mission .m-text { order: 2; flex-basis: 100%; }
       .mission h2 { font-size: 24px; }
       .mission p { font-size: 18px; }
       .mission .m-actions .btn.big { width: 100%; }
