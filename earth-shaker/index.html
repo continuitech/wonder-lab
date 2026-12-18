@@ -680,7 +680,19 @@
     // Lab states
     const houseState = { base: 'mud', walls: 'bricks', roof: 'heavy' };
     let houseShakeTimer = null;
-    const volcState = { magma: 'runny', gas: 'gentle', tested: new Set() };
+    const volcState = { magma: 'runny', gas: 'gentle', tested: new Set(), guess: -1, explained: false };
+    // The four mixes, in the order of the guess choices (the biggest blast is the last)
+    const VOLC_MIXES = [
+      ['runny', 'gentle', '💧', 'Runny lava, gentle gas'],
+      ['runny', 'fizzy', '💧', 'Runny lava, fizzy gas'],
+      ['thick', 'gentle', '🍯', 'Sticky magma, gentle gas'],
+      ['thick', 'fizzy', '🍯', 'Sticky magma, fizzy gas']
+    ];
+    const VOLC_ANSWER = 3;
+    const layersState = { guess: -1, explained: false, finishing: false };
+    const LAYER_GUESS = { q: 'Where is Earth hottest?', choices: [['⛰️', 'The crust, on top'], ['🟠', 'The mantle, in the middle'], ['⚪', 'The centre, deep inside']], answer: 2 };
+    function guessLineFor(pick, answer) { return pick === answer ? 'You guessed it!' : 'Surprise! Scientists love surprises.'; }
+    function guessFirst(q) { sfx('boing'); WL.toast('Guess first!'); say('Guess first! ' + q); }
     let volcTimer = null;
     let activeLayerKey = 'crust';
     const visitedLayers = new Set();
@@ -2398,11 +2410,12 @@
     // =========================================================================
     // VIEW 5: BUILD-A-VOLCANO LAB (earth:volcano)
     // =========================================================================
-    function renderVolcano() {
+    function renderVolcano(quiet) {
       const age = WL.age();
       const got = WL.has('earth:volcano');
       const isThick = volcState.magma === 'thick';
       const isFizzy = volcState.gas === 'fizzy';
+      const guessed = volcState.guess >= 0;
       const conePts = isThick ? '44,175 106,36 134,36 196,175' : '12,175 96,92 144,92 228,175';
       const craterY = isThick ? 36 : 92;
 
@@ -2410,8 +2423,15 @@
         ${subNavHtml('🌋 Build-a-Volcano Lab', got ? '<span class="badge-chip">⭐ Volcano Scientist!</span>' : '')}
         <section class="card panel">
           <p class="big-copy" id="volc-prompt" data-say>${esc(age === 4
-            ? 'Mix runny or sticky magma and gentle or fizzy gas, then tap Erupt! Try 2 different mixes!'
-            : 'Test how magma thickness and trapped gas change eruptions from gentle shield flows to tall explosive stratovolcanoes! Try 2 combinations!')}</p>
+            ? 'Mix runny or sticky magma and gentle or fizzy gas, then tap Erupt! Try all 4 mixes!'
+            : 'Test how magma thickness and trapped gas change eruptions from gentle shield flows to tall explosive stratovolcanoes! Try all 4 combinations!')}</p>
+          <div id="volc-guess">${guessed ? `
+            <p class="hint-copy" id="volc-guess-pick" data-say>Your guess: ${esc(VOLC_MIXES[volcState.guess][3])}</p>` : ''}${volcState.explained ? `
+            <p class="guess-line" id="volc-line" data-say>${esc(guessLineFor(volcState.guess, VOLC_ANSWER))}</p>
+            <p class="big-copy" id="volc-why" data-say>${esc(age === 4
+              ? 'Sticky magma traps the fizzy gas. The gas pushes and pushes until BOOM! Runny lava lets the gas bubble out gently.'
+              : 'Thick, sticky magma traps gas inside. Pressure builds until it blasts out. Runny lava lets gas escape easily, so it flows out more gently.')}</p>` : ''}
+          </div>
 
           <div class="split-2">
             <div class="sub-card" style="justify-content:space-between">
@@ -2422,8 +2442,8 @@
                 </svg>
                 <div id="lab-volc-emitter" style="position:absolute;left:50%;top:${isThick ? '34%' : '54%'};width:0;height:0;z-index:20"></div>
               </div>
-              <button class="btn big sun" id="btn-volc-erupt"><span class="emo">🌋</span> Erupt Volcano!</button>
-              <div class="result-box" id="volc-result" data-say>Pick your magma and gas, then tap Erupt Volcano! (${volcState.tested.size} / 2 mixes tested)</div>
+              <button class="btn big sun ${guessed ? '' : 'locked'}" id="btn-volc-erupt"><span class="emo">🌋</span> Erupt Volcano!</button>
+              <div class="result-box" id="volc-result" data-say>${volcState.tested.size >= 4 ? 'You tested all 4 mixes!' : `Pick your magma and gas, then tap Erupt Volcano! (${volcState.tested.size} / 4 mixes tested)`}</div>
             </div>
 
             <div class="sub-card">
@@ -2453,10 +2473,12 @@
         </section>`;
 
       $('#btn-back-menu').onclick = goBackToMenu;
-      $$('[data-vmagma]', app).forEach((b) => b.onclick = () => { volcState.magma = b.dataset.vmagma; sfx('pop'); renderVolcano(); });
-      $$('[data-vgas]', app).forEach((b) => b.onclick = () => { volcState.gas = b.dataset.vgas; sfx('pop'); renderVolcano(); });
+      const VOLC_Q = 'Which mix makes the biggest blast?';
+      $$('[data-vmagma]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } volcState.magma = b.dataset.vmagma; sfx('pop'); renderVolcano(); });
+      $$('[data-vgas]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } volcState.gas = b.dataset.vgas; sfx('pop'); renderVolcano(); });
 
       $('#btn-volc-erupt').onclick = () => {
+        if (!guessed) { guessFirst(VOLC_Q); return; }
         const key = `${volcState.magma}-${volcState.gas}`;
         volcState.tested.add(key);
         const stage = $('#volc-stage'), emitter = $('#lab-volc-emitter'), res = $('#volc-result');
@@ -2490,32 +2512,66 @@
         }
         res.className = 'result-box win';
         delete res.dataset.wrapped;
-        res.textContent = msg;
-        if (volcState.tested.size >= 2 && !WL.has('earth:volcano')) {
-          setTimeout(() => awardEarth('volcano'), 900);
+        res.textContent = `${msg} (${volcState.tested.size} / 4 mixes tested)`;
+        if (volcState.tested.size >= 4 && !volcState.explained) {
+          // this mix's words first, then the reason, then the sticker
+          say(res).then(() => {
+            if (currentView !== 'volcano' || volcState.explained) return;
+            volcState.explained = true;
+            renderVolcano(true);
+            const words = [$('#volc-line'), $('#volc-why')];
+            $('#volc-guess').scrollIntoView({ block: 'start', behavior: 'smooth' });
+            if (!WL.has('earth:volcano')) awardEarth('volcano', () => say(words));
+            else say(words);
+          });
         } else {
           say(res);
         }
       };
 
-      WL.autoSay($('#volc-prompt'));
+      if (!guessed) {
+        // Guess first: the four mixes, shuffled, read aloud
+        WL.guess($('#volc-guess'), {
+          id: 'earth:volcano', q: VOLC_Q,
+          choices: VOLC_MIXES.map((m) => [m[2] + (m[1] === 'fizzy' ? '💥' : '🌬️'), m[3]]),
+          answer: VOLC_ANSWER,
+          onPick: (i) => {
+            volcState.guess = i;
+            renderVolcano(true);
+            const res = $('#volc-result');
+            delete res.dataset.wrapped;
+            res.textContent = `Now test it! Try all 4 mixes. (${volcState.tested.size} / 4 mixes tested)`;
+            say([$('#volc-guess-pick'), $('#volc-result')]);
+          }
+        });
+        return;
+      }
+      if (!quiet) WL.autoSay($('#volc-prompt'));
     }
 
     // =========================================================================
     // VIEW 6: INSIDE EARTH SLICE (earth:layers)
     // =========================================================================
-    function renderLayers() {
+    function renderLayers(quiet) {
       const age = WL.age();
       const got = WL.has('earth:layers');
       const cur = D.EARTH_LAYERS[activeLayerKey] || D.EARTH_LAYERS.crust;
       const keys = ['crust', 'mantle', 'outer', 'inner'];
+      const guessed = layersState.guess >= 0;
 
       app.innerHTML = `
         ${subNavHtml('🌍 Inside Earth', got ? '<span class="badge-chip">⭐ Earth Explorer!</span>' : `<span class="badge-chip">${visitedLayers.size} / 4 layers</span>`)}
         <section class="card panel">
           <p class="big-copy" id="layers-prompt" data-say>${esc(age === 4
-            ? 'Tap every ring of planet Earth to peek all the way to the super-hot centre!'
+            ? 'Tap every ring of planet Earth to peek all the way to the centre!'
             : 'Tap all 4 layers of Earth, from the thin rocky crust to the solid iron inner core!')}</p>
+          <div id="layers-guess">${guessed ? `
+            <p class="hint-copy" id="layers-guess-pick" data-say>Your guess: ${esc(LAYER_GUESS.choices[layersState.guess][1])}</p>` : ''}${layersState.explained ? `
+            <p class="guess-line" id="layers-line" data-say>${esc(guessLineFor(layersState.guess, LAYER_GUESS.answer))}</p>
+            <p class="big-copy" id="layers-why" data-say>${esc(age === 4
+              ? 'The deeper you go, the hotter it gets. The very centre is the hottest place of all, about as hot as the outside of the Sun!'
+              : 'Earth gets hotter the deeper you go. The inner core, right at the centre, is the hottest layer: roughly as hot as the surface of the Sun.')}</p>` : ''}
+          </div>
 
           <div class="layers-wrap">
             <svg viewBox="0 0 240 240" style="width:100%;max-width:270px;margin:0 auto;display:block" role="img" aria-label="Cross-section of Earth's 4 layers">
@@ -2529,7 +2585,7 @@
               <text x="120" y="124" text-anchor="middle" fill="#451a03" font-size="9.5" font-weight="900" pointer-events="none">INNER</text>
             </svg>
 
-            <div class="sub-card">
+            <div class="sub-card" ${guessed ? '' : 'hidden'}>
               <div class="pill-row">
                 ${keys.map((k) => {
                   const l = D.EARTH_LAYERS[k];
@@ -2550,20 +2606,44 @@
       $('#btn-layer-read').onclick = () => { sfx('tap'); say([$('#layer-title'), $('#layer-text')]); };
 
       $$('[data-elayer]', app).forEach((el) => el.onclick = () => {
+        if (!guessed) { guessFirst(LAYER_GUESS.q); return; }
         const k = el.dataset.elayer;
         activeLayerKey = k;
         const freshAll = !visitedLayers.has(k) && visitedLayers.size === 3;
         visitedLayers.add(k);
         sfx('pop');
-        renderLayers();
-        if (freshAll && !WL.has('earth:layers')) {
-          awardEarth('layers');
+        renderLayers(true);
+        if (freshAll && !layersState.explained && !layersState.finishing) {
+          // the last layer's words first, then the reason, then the sticker
+          layersState.finishing = true;
+          say([$('#layer-title'), $('#layer-text')]).then(() => {
+            layersState.finishing = false;
+            if (currentView !== 'layers' || layersState.explained) return;
+            layersState.explained = true;
+            renderLayers(true);
+            const words = [$('#layers-line'), $('#layers-why')];
+            $('#layers-guess').scrollIntoView({ block: 'start', behavior: 'smooth' });
+            if (!WL.has('earth:layers')) awardEarth('layers', () => say(words));
+            else say(words);
+          });
         } else {
           say([$('#layer-title'), $('#layer-text')]);
         }
       });
 
-      WL.autoSay([$('#layer-title'), $('#layer-text')]);
+      if (!guessed) {
+        WL.guess($('#layers-guess'), {
+          id: 'earth:layers', q: LAYER_GUESS.q, choices: LAYER_GUESS.choices, answer: LAYER_GUESS.answer,
+          onPick: (i) => {
+            layersState.guess = i;
+            renderLayers(true);
+            const pick = $('#layers-guess-pick');
+            say([pick, 'Now test it! Tap every layer.', $('#layer-title'), $('#layer-text')]);
+          }
+        });
+        return;
+      }
+      if (!quiet) WL.autoSay([$('#layer-title'), $('#layer-text')]);
     }
     // The score a quiz sticker needs: about 5 of 8 at age 4 and 6 of 8 at
     // age 6, and always more than tapping one answer every time could reach.

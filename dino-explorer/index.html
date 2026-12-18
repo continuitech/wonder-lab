@@ -308,6 +308,10 @@
       padding: 14px; background: linear-gradient(180deg, #292524, #451a03); text-align: center; pointer-events: none;
     }
     .dig-svg { width: 220px; height: 130px; filter: drop-shadow(0 0 12px rgba(254,240,138,.45)); }
+    /* While the rock still covers it, the fossil's name stays hidden: the picture is the clue */
+    .dig-pit.covered #dig-fossil-underlay p { visibility: hidden; }
+    #dig-guess:empty { display: none; }
+    #dig-pit { scroll-margin-top: 96px; }
     #dig-canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
     .dig-done-bar {
       background: #16a34a; color: #fff; border: 3px solid var(--line); border-radius: 20px;
@@ -986,17 +990,19 @@
         <div class="pill-row" style="justify-content:space-between">
           <div style="flex:1;min-width:200px">
             <h3 id="dig-site-title" data-say style="font-size:24px"></h3>
-            <p class="hint-copy" id="dig-site-hint" data-say>Rub the rock with your finger, like a brush, to uncover the fossil!</p>
+            <p class="hint-copy" id="dig-site-hint" data-say>Tap the rock, or rub it like a brush. What is hiding inside?</p>
           </div>
           <span class="badge-chip" id="dig-percent-badge">🧹 0% Uncovered</span>
         </div>
 
         <div class="pill-row" id="dig-site-chips"></div>
 
-        <div class="dig-pit">
+        <div class="dig-pit covered" id="dig-pit">
           <div id="dig-fossil-underlay"></div>
           <canvas id="dig-canvas"></canvas>
         </div>
+
+        <div id="dig-guess"></div>
 
         <div id="dig-complete-banner" class="dig-done-bar hidden">
           <p class="big-copy" id="dig-complete-text" data-say style="color:#fff"></p>
@@ -1004,7 +1010,6 @@
         </div>
 
         <div class="pill-row" style="justify-content:center">
-          <button type="button" class="btn sun" id="btn-dig-brush"><span class="emo">🧹</span> Brush a little</button>
           <button type="button" class="btn white" id="btn-dig-refill"><span class="emo">🔄</span> Refill Sand</button>
         </div>
 
@@ -1404,6 +1409,7 @@
           updateMapUI();
           if (!opts.silent && !detectiveActive) WL.autoSay([$('#map-info-title'), $('#map-info-text')]);
         } else if (currentView === 'feed') {
+          newFeedVisit();
           renderFeedLab();
           if (!opts.silent) WL.autoSay([$('#feed-dino-name'), $('#feed-teeth-clue'), $('#feed-feedback')]);
         } else if (currentView === 'dig') {
@@ -2110,8 +2116,18 @@
     // =========================================================================
     // 6. LAB 1: FEED & SIZE-UP
     // =========================================================================
-    let activeFeedId = 'trex';
+    // A dinosaur counts toward the sticker only when the first food tapped
+    // for it, on this visit, is a right one. A wrong first pick still gets
+    // the clue and then the meal, but no tick until the next visit (tapping
+    // that dinosaur again, or another one and back). The foods come in a
+    // fresh order on every visit, so the place of the right food is no help.
+    let activeFeedId = 'trex', feedFirst = null;
     const fedIds = new Set();
+    function newFeedVisit() {
+      feedFirst = null;
+      const grid = $('#feed-food-grid');
+      WL.shuffle($$('[data-food]', grid)).forEach((x) => grid.appendChild(x));
+    }
     try { const sf = JSON.parse(localStorage.getItem('dinoRoarFed') || '[]'); if (Array.isArray(sf)) sf.forEach((x) => fedIds.add(x)); } catch (e) {}
 
     function renderFeedLab() {
@@ -2123,7 +2139,7 @@
         </button>`).join('');
       $$('[data-feed-dino]', picker).forEach((b) => {
         b.onclick = () => {
-          activeFeedId = b.dataset.feedDino; sfx('tap');
+          activeFeedId = b.dataset.feedDino; sfx('tap'); newFeedVisit();
           setCopy($('#feed-feedback'), age === 4 ? 'I am hungry! Tap the right food below!' : 'Check my teeth clue, then pick my matching food!');
           renderFeedLab();
           WL.autoSay([$('#feed-dino-name'), $('#feed-teeth-clue')]);
@@ -2149,13 +2165,17 @@
         const food = b.dataset.food, age = WL.age();
         const d = D.FEED_DINOS.find((x) => x.id === activeFeedId) || D.FEED_DINOS[0];
         const avatar = $('#feed-dino-avatar');
-        if (d.diet.includes(food)) {
+        const right = d.diet.includes(food);
+        if (feedFirst === null) feedFirst = right;
+        if (right) {
           dinoSound(food === 'fish' ? 'splash' : 'chomp');
           avatar.style.transform = 'scale(1.22) rotate(-6deg)';
           setTimeout(() => { avatar.style.transform = ''; }, 340);
           setCopy($('#feed-feedback'), age === 4 ? d.yum4 : d.yum6);
-          fedIds.add(d.id);
-          try { localStorage.setItem('dinoRoarFed', JSON.stringify(Array.from(fedIds))); } catch (e) {}
+          if (feedFirst) {
+            fedIds.add(d.id);
+            try { localStorage.setItem('dinoRoarFed', JSON.stringify(Array.from(fedIds))); } catch (e) {}
+          }
           renderFeedLab();
           if (fedIds.size >= 3 && !WL.has('dino:feed')) earnSticker('feed');
           else say($('#feed-feedback'));
@@ -2173,7 +2193,18 @@
     // =========================================================================
     // 7. LAB 2: FOSSIL DIG PIT (CANVAS SCRUB + TAP-TO-BRUSH FOR PRE-READERS)
     // =========================================================================
-    let activeDigIdx = 0, digCtx = null, digDrawing = false, digCells = new Set(), digTotalCells = 1, digLastMs = 0, brushTapStep = 0;
+    // Tapping the rock clears one spot (no dragging needed); rubbing it is the
+    // quick way. Once about a fifth of the rock is gone, the digging waits for
+    // a guess: what is hiding in the rock? Three fossil pictures, shuffled.
+    // Then the child digs on to check, and the guess is revealed with the
+    // fossil. The sticker needs the guess and the dig, both done on the rock.
+    let activeDigIdx = 0, digCtx = null, digDrawing = false, digCells = new Set(), digTotalCells = 1, digLastMs = 0;
+    let digGuess = null, digGuessRun = 0;
+    // The guess comes once 40 percent of the fossil drawing shows (or, if the
+    // child brushes only the edges, once 40 percent of the rock is gone).
+    let digFossilBox = null;
+    const DIG_ASK_FOSSIL = 0.4, DIG_ASK_AT = 40, DIG_HINT = 'Tap the rock, or rub it like a brush. What is hiding inside?';
+    const DIG_PIC = { luangwa_fossil: '🦴' };
     const digFound = new Set();
     try { const df = JSON.parse(localStorage.getItem('dinoRoarDigFound') || '[]'); if (Array.isArray(df)) df.forEach((id) => digFound.add(id)); } catch (e) {}
 
@@ -2183,7 +2214,7 @@
       $('#dig-fossil-underlay').innerHTML = `${site.svg}<p class="display" style="font-size:24px;color:#fde68a;margin:6px 0 4px">${site.emoji} ${esc(site.name)}</p><p style="font-size:18px;font-weight:800;color:#fef3c7;margin:0;max-width:520px">${esc(age === 4 ? site.fact4 : site.fact6)}</p>`;
       $('#dig-site-chips').innerHTML = D.DIG_SITES.map((s, idx) => `
         <button type="button" class="pill-btn ${idx === activeDigIdx ? 'active' : ''} ${digFound.has(s.id) ? 'done' : ''}" data-dig-idx="${idx}">
-          ${s.emoji} ${esc(s.name)}${digFound.has(s.id) ? ' ✅' : ''}
+          ${digFound.has(s.id) ? `${s.emoji} ${esc(s.name)} ✅` : `🪨 Rock ${idx + 1}`}
         </button>`).join('');
       $$('[data-dig-idx]', $('#dig-site-chips')).forEach((b) => {
         b.onclick = () => { activeDigIdx = Number(b.dataset.digIdx); sfx('tap'); renderDigUI(); initDigCanvas(true); };
@@ -2199,9 +2230,26 @@
       const w = canvas.parentElement.clientWidth || 560, h = canvas.parentElement.clientHeight || 260;
       if (!refill && canvas.width === w && canvas.height === h && digCtx) return;
       canvas.width = w; canvas.height = h;
-      digCtx = canvas.getContext('2d');
-      digCells.clear(); brushTapStep = 0;
+      digCtx = canvas.getContext('2d', { willReadFrequently: true });
+      digCells.clear();
+      digGuess = null; digGuessRun++;
+      $('#dig-guess').innerHTML = '';
+      $('#dig-pit').classList.add('covered');
+      setCopy($('#dig-site-hint'), DIG_HINT);
       digTotalCells = Math.max(1, Math.ceil(w / 20) * Math.ceil(h / 20));
+      digFossilBox = null;
+      const svg = $('#dig-fossil-underlay svg'), cr = canvas.getBoundingClientRect();
+      if (svg && cr.width) {
+        // the box around the drawn bones, not the whole picture frame
+        const parts = $$('path, circle, ellipse, rect, polygon', svg).map((el) => el.getBoundingClientRect()).filter((b) => b.width || b.height);
+        const r = parts.length
+          ? { left: Math.min(...parts.map((b) => b.left)), right: Math.max(...parts.map((b) => b.right)), top: Math.min(...parts.map((b) => b.top)), bottom: Math.max(...parts.map((b) => b.bottom)) }
+          : svg.getBoundingClientRect();
+        const sx = w / cr.width, sy = h / cr.height;
+        const x = Math.max(0, Math.round((r.left - cr.left) * sx)), y = Math.max(0, Math.round((r.top - cr.top) * sy));
+        const bw = Math.min(w - x, Math.round((r.right - r.left) * sx)), bh = Math.min(h - y, Math.round((r.bottom - r.top) * sy));
+        if (bw > 8 && bh > 8) digFossilBox = { x, y, w: bw, h: bh };
+      }
       const site = D.DIG_SITES[activeDigIdx];
       const grad = digCtx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, '#b45309'); grad.addColorStop(0.22, '#f59e0b'); grad.addColorStop(0.26, site.rockColor); grad.addColorStop(0.68, site.strataColor); grad.addColorStop(1, '#44403c');
@@ -2214,14 +2262,62 @@
       digCtx.fillStyle = 'rgba(254, 243, 199, 0.94)';
       digCtx.font = (w < 380 ? '700 15px' : '700 20px') + ' Fredoka, sans-serif';
       digCtx.textAlign = 'center';
-      digCtx.fillText('🖐️ Rub the rock here!', w / 2, h / 2 + 6);
+      digCtx.fillText('🖐️ Tap or rub the rock!', w / 2, h / 2 + 6);
       $('#dig-percent-badge').textContent = '🧹 0% Uncovered';
       $('#dig-complete-banner').classList.add('hidden');
+    }
+
+    function digPct() { return Math.min(100, Math.round((digCells.size / digTotalCells) * 125)); }
+    function digShouldAsk() {
+      if (digGuessed()) return false;
+      return digFossilShown() >= DIG_ASK_FOSSIL || digPct() >= DIG_ASK_AT;
+    }
+    // How much of the box around the bones is brushed clear (0 to 1), read from the rock itself
+    function digFossilShown() {
+      const f = digFossilBox;
+      if (!f || !digCtx) return 0;
+      let d;
+      try { d = digCtx.getImageData(f.x, f.y, f.w, f.h).data; } catch (e) { return 0; }
+      let n = 0, clear = 0;
+      for (let yy = 0; yy < f.h; yy += 4) for (let xx = 0; xx < f.w; xx += 4) { n++; if (d[(yy * f.w + xx) * 4 + 3] < 128) clear++; }
+      return n ? clear / n : 0;
+    }
+    function digGuessed() { return !!digGuess && digGuess.picked() >= 0; }
+    function askDigGuess() {
+      if (digGuess) {
+        // already asked: the rock waits for the guess
+        if (digDrawing) { digDrawing = false; sfx('boing'); WL.toast('Guess first!'); digGuess.hear(); }
+        return;
+      }
+      const site = D.DIG_SITES[activeDigIdx], run = digGuessRun;
+      const others = WL.shuffle(D.DIG_SITES.filter((s) => s.id !== site.id)).slice(0, 2);
+      const opts = [site].concat(others);
+      digDrawing = false;
+      digGuess = WL.guess($('#dig-guess'), {
+        id: 'dino:dig-' + site.id,
+        q: 'What is hiding in the rock?',
+        choices: opts.map((s) => [DIG_PIC[s.id] || s.emoji, s.name]),
+        answer: 0,
+        onPick: () => {
+          if (run !== digGuessRun) return;
+          setCopy($('#dig-site-hint'), 'Keep brushing to check!');
+          $('#dig-pit').scrollIntoView({ block: 'start', behavior: 'smooth' });
+          say($('#dig-site-hint'));
+        }
+      });
+      // A child may still be tapping the rock: the page scrolls to the guess,
+      // so the pictures ignore taps for a moment and a stray tap is no guess.
+      const host = $('#dig-guess');
+      host.style.pointerEvents = 'none';
+      setTimeout(() => { host.style.pointerEvents = ''; }, 900);
+      $('#dig-pit').scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
 
     function clearDigSpot(x, y, radius) {
       const canvas = $('#dig-canvas');
       if (!canvas || !digCtx) return;
+      if (!$('#dig-complete-banner').classList.contains('hidden')) return;
+      if (digShouldAsk()) { askDigGuess(); return; }
       digCtx.globalCompositeOperation = 'destination-out';
       digCtx.beginPath(); digCtx.arc(x, y, radius, 0, Math.PI * 2); digCtx.fill();
       const gx = Math.floor(x / 20), gy = Math.floor(y / 20), span = Math.ceil(radius / 20);
@@ -2232,21 +2328,23 @@
         }
       }
       if (Date.now() - digLastMs > 120) { digLastMs = Date.now(); dinoSound('brush'); }
-      const pct = Math.min(100, Math.round((digCells.size / digTotalCells) * 125));
+      const pct = digPct();
       $('#dig-percent-badge').textContent = `🧹 ${pct}% Uncovered`;
       const site = D.DIG_SITES[activeDigIdx];
-      if (pct >= 58 && $('#dig-complete-banner').classList.contains('hidden')) {
-        const first = !digFound.has(site.id);
+      if (digShouldAsk()) { askDigGuess(); return; }
+      if (pct >= 58 && digGuessed() && $('#dig-complete-banner').classList.contains('hidden')) {
+        digDrawing = false;
         digFound.add(site.id);
         try { localStorage.setItem('dinoRoarDigFound', JSON.stringify(Array.from(digFound))); } catch (e) {}
         digCtx.clearRect(0, 0, canvas.width, canvas.height);
         $('#dig-percent-badge').textContent = '✨ 100% Uncovered!';
-        setCopy($('#dig-complete-text'), `🎉 You uncovered ${site.name}! ${WL.age() === 4 ? site.fact4 : site.fact6}`);
+        setCopy($('#dig-complete-text'), `${digGuess.line()} You uncovered ${site.name}! ${WL.age() === 4 ? site.fact4 : site.fact6}`);
+        digGuess.reveal();
+        $('#dig-pit').classList.remove('covered');
         $('#dig-complete-banner').classList.remove('hidden');
         renderDigUI();
         dinoSound('sparkle');
-        if (!WL.has('dino:dig')) earnSticker('dig');
-        else if (first) say($('#dig-complete-text'));
+        if (!WL.has('dino:dig')) earnSticker('dig', () => say($('#dig-complete-text')));
         else say($('#dig-complete-text'));
       }
     }
@@ -2265,20 +2363,6 @@
       canvas.addEventListener('pointerup', stop); canvas.addEventListener('pointercancel', stop);
     })();
 
-    $('#btn-dig-brush').onclick = () => {
-      const canvas = $('#dig-canvas');
-      if (!canvas || !digCtx) return;
-      const w = canvas.width, h = canvas.height;
-      // A small dab in a new spot each time: tapping still works (no dragging
-      // needed), but rubbing the rock with a finger is the quick, natural way.
-      // About 15 dabs uncover a fossil (two or three used to), always on rock
-      // that is still covered, so the button can never get stuck.
-      const left = [];
-      for (let gx = 0; gx * 20 < w; gx++) for (let gy = 0; gy * 20 < h; gy++) if (!digCells.has(gx + ',' + gy)) left.push([gx, gy]);
-      if (!left.length) return;
-      const c = left[Math.floor(Math.random() * left.length)]; brushTapStep++;
-      clearDigSpot(c[0] * 20 + 10, c[1] * 20 + 10, Math.max(20, Math.min(30, w * 0.025)));
-    };
     $('#btn-dig-refill').onclick = () => { sfx('tap'); initDigCanvas(true); };
     $('#btn-dig-next').onclick = () => { activeDigIdx = (activeDigIdx + 1) % D.DIG_SITES.length; sfx('pop'); renderDigUI(); initDigCanvas(true); };
 

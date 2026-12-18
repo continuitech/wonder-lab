@@ -175,7 +175,7 @@
         b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('splash'); navigate('lab', b.dataset.zone); };
       });
       $$('[data-hear]').forEach((sp) => {
-        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const z = zoneById(sp.dataset.hear); say(`${z.name}. ${z.depthLabel}. ${ageCopy(z).title}`); };
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const z = zoneById(sp.dataset.hear); say(`${z.name}. ${z.depthLabel}.${WL.has('ocean:' + z.id) ? ' ' + ageCopy(z).title : ''}`); };
         sp.onclick = speak;
         sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
       });
@@ -315,7 +315,7 @@
           <div class="pill-row">
             ${ZONES.map((item) => `<button class="btn ${item.id === zoneId ? 'sun' : 'white'}" data-zbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
           </div>
-          <p class="big-copy" id="dive-copy" data-say>${esc(c.text)}</p>
+          <p class="big-copy" id="dive-copy" data-say>${esc(WL.has('ocean:' + z.id) ? c.text : 'What happens here? Guess, then test it!')}</p>
           <div class="stage-actions">
             <button class="btn big lab" id="open-zlab"><span class="emo">${z.emoji}</span> Explore ${esc(z.name)}!</button>
             <button class="btn white" id="hear-dive"><span class="emo">🔊</span> Hear it</button>
@@ -389,12 +389,12 @@
             <polygon id="sub-beam" points="14,108 460,20 460,196" fill="#fef08a" opacity="0.05" style="transition:opacity .45s ease"/>
             <g transform="translate(210, 108)"><g class="swim-drift">
               <path d="M22,-34 Q68,-74 96,-28" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
-              <g transform="translate(98, -22)"><g class="bio-glow"><circle r="24" fill="#22d3ee" opacity="0.35"/><circle r="11" fill="#a5f3fc" stroke="#fff" stroke-width="2"/></g></g>
+              <g transform="translate(98, -22)"><g class="bio-glow pre-hide"><circle r="24" fill="#22d3ee" opacity="0.35"/><circle r="11" fill="#a5f3fc" stroke="#fff" stroke-width="2"/></g></g>
               <ellipse rx="54" ry="38" fill="#334155" stroke="#64748b" stroke-width="2.5"/><polygon points="-50,0 -84,-24 -84,24" fill="#475569"/>
               <circle cx="26" cy="-10" r="7" fill="#fef08a"/><circle cx="28" cy="-10" r="3" fill="#0f172a"/>
               <text x="6" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#67e8f9">🔦 Anglerfish</text>
             </g></g>
-            <g transform="translate(468, 102)"><g class="bio-glow"><ellipse rx="44" ry="50" fill="#ec4899" opacity="0.22"/></g><ellipse rx="30" ry="38" fill="rgba(56,189,248,0.28)" stroke="#67e8f9" stroke-width="2.5"/><text y="62" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#f9a8d4">✨ Comb Jelly</text></g>
+            <g transform="translate(468, 102)"><g class="bio-glow pre-hide"><ellipse rx="44" ry="50" fill="#ec4899" opacity="0.22"/></g><ellipse rx="30" ry="38" fill="rgba(56,189,248,0.28)" stroke="#67e8f9" stroke-width="2.5"/><text y="62" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#f9a8d4">✨ Comb Jelly</text></g>
           </svg>`;
       }
       if (id === 'abyss') {
