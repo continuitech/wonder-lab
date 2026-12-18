@@ -72,6 +72,31 @@
       .step-text { font-size: 23px; }
       .kidline { font-size: 21px; }
     }
+    /* Package 4 (Dec 2026): get your things, the honest question, the waiting gold sticker */
+    .mats.gather { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    button.mat { position: relative; min-height: 120px; font-family: var(--font-body); color: var(--ink); box-shadow: 0 5px 0 var(--line); }
+    button.mat:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--line); }
+    button.mat.got { background: #bbf7d0; }
+    button.mat.got::after { content: '\2713'; position: absolute; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%;
+      background: #22c55e; color: #fff; border: 3px solid var(--line); font-size: 20px; line-height: 28px; font-weight: 900; }
+    .mat .gtag { display: block; margin: -2px auto 4px; width: max-content; background: #fde68a; border: 2px solid var(--line); border-radius: 999px; padding: 0 8px; font-size: 13px; }
+    .tablet-cue { display: flex; align-items: center; gap: 14px; background: var(--lab-lt); border: 4px dashed var(--lab-dk); border-radius: 26px; padding: 12px 16px; margin: 4px 0 0; }
+    .tablet-cue .emo { font-size: 52px; line-height: 1; }
+    .tablet-cue p { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; }
+    .gold-note { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: 20px; font-weight: 800; line-height: 1.3; }
+    .gold-wait { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%;
+      border: 3px dashed #b45309; background: #fff7cc; font-size: 34px; }
+    .gold-wait.big { width: 120px; height: 120px; font-size: 64px; }
+    .waiting { display: flex; align-items: center; gap: 16px; margin: 16px 0 4px; }
+    .your-guess { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.35; }
+    .after-line, .think { font-family: var(--font-display); font-size: 24px; font-weight: 600; text-align: center; margin: 14px 0 0; }
+    .real-q .choice { min-height: 150px; }
+    @media (max-width: 560px) {
+      .mats.gather { grid-template-columns: repeat(2, 1fr); }
+      .tablet-cue p, .your-guess { font-size: 19px; }
+      .waiting { flex-direction: column; text-align: center; }
+      .gold-note { font-size: 18px; }
+    }
   </style>
 </head>
 <body>
@@ -88,7 +113,9 @@
     const app = $('#app');
     const X = window.EXPERIMENTS, CATS = window.LAB_CATS, HEROES = window.HEROES || [];
     let cat = 'all';
-    let cur = null, stage = 'intro', stepIdx = 0, guess = null;
+    // stage: intro, gather (get your things), guess, step, real (did you do it for real?), notyet, observe
+    let cur = null, stage = 'intro', stepIdx = 0, guess = null, got = new Set();
+    let view = 0;   // goes up on every new screen, so late callbacks can tell the child has moved on
 
     WL.mountTopbar({ title: 'Home Lab', logo: '🧪', root: '../' });
     WL.registerSW('../');
@@ -97,10 +124,12 @@
     const mess = (n) => '💦'.repeat(n);
     const heroOf = (id) => HEROES.find((h) => h.id === id);
     const isGrownStep = (t) => /^Grown-up job:/i.test(t);
+    const isGrownMat = (m) => /grown-up/i.test(m[1]);
+    const hasGold = (x) => { const s = WL.state.stickers['lab:' + x.id]; return !!(s && s.gold); };
 
     // ------------------------------------------------------------ list
     function renderList() {
-      cur = null;
+      cur = null; view++;
       WL.playPause(false);
       document.title = 'Home Lab | Wonder Lab';
       const done = X.filter((x) => WL.has('lab:' + x.id)).length;
@@ -154,11 +183,12 @@
       const x = X.find((e) => e.id === id);
       if (!x) { renderList(); return; }
       WL.stop();
-      cur = x; stage = 'intro'; stepIdx = 0; guess = null;
+      cur = x; stage = 'intro'; stepIdx = 0; guess = null; got = new Set();
       document.title = x.title + ' | Home Lab';
       renderX();
       window.scrollTo(0, 0);
     }
+    function go(next) { stage = next; renderX(); window.scrollTo(0, 0); }
 
     function head(x) {
       return `<div class="x-head">
@@ -167,30 +197,48 @@
           <div class="chips"><span class="chip">⏱️ ${esc(x.time)}</span><span class="chip" title="Mess">${mess(x.mess)}</span>
           <span class="chip">${CATS[x.cat].emoji} ${esc(CATS[x.cat].label)}</span></div></div></div>`;
     }
+    const hearBtn = (id, label) => `<button class="btn round white" id="${id}" aria-label="${esc(label || 'Hear it again')}"><span class="emo">🔊</span></button>`;
 
     function renderX() {
       const x = cur, big = WL.age() === 6;
+      view++;
       let body = '';
       if (stage === 'intro') {
         body = `
           <p class="kidline" data-say id="k-line">${esc(x.kid)}</p>
-          <h3 class="display" style="font-size:24px">🧺 You need</h3>
-          <div class="mats">${x.mats.map((m) => `<div class="mat" data-say="${esc(m[1])}"><span class="emo">${m[0]}</span>${esc(m[1])}</div>`).join('')}</div>
           <div class="job"><span class="emo">${big ? '🦖' : '🐣'}</span><span data-say id="k-job">Your job: ${esc(big ? x.job6 : x.job4)}</span></div>
+          ${hasGold(x)
+            ? `<p class="gold-note" data-say id="k-gold">⭐ You did this one for real! Do it again any time.</p>`
+            : `<div class="gold-note"><span class="gold-wait" aria-hidden="true">${x.emoji}</span><span data-say id="k-gold">Do it for real with a grown-up to win the gold sticker!</span></div>`}
           <div class="actions">
             <button class="btn white" id="guide"><span class="emo">🧑‍🔬</span> Grown-up guide</button>
-            <button class="btn big lab pulse" id="go"><span class="emo">▶️</span> Let's go!</button>
+            <button class="btn big lab" id="go"><span class="emo">▶️</span> Let's go!</button>
+          </div>`;
+      }
+      if (stage === 'gather') {
+        const all = got.size >= x.mats.length;
+        body = `
+          <div class="q-row" style="margin-top:0">
+            ${WL.sparky('Get your things! Tap each one when you have it.', 'h-say')}
+            ${hearBtn('h-hear', 'Hear it again')}
+          </div>
+          <div class="mats gather">${x.mats.map((m, i) => `
+            <button class="mat ${got.has(i) ? 'got' : ''}" data-i="${i}" aria-pressed="${got.has(i)}">
+              ${isGrownMat(m) ? '<span class="gtag">🧑 Grown-up</span>' : ''}<span class="emo">${m[0]}</span>${esc(m[1])}</button>`).join('')}</div>
+          <div class="tablet-cue" id="h-cue" ${all ? '' : 'hidden'}><span class="emo" aria-hidden="true">📱</span>
+            <p data-say id="h-cue-t">Now put me down where everyone can see me, away from splashes!</p></div>
+          <div class="actions">
+            <button class="btn round white" id="back" aria-label="Back"><span class="emo">⬅️</span></button>
+            <button class="btn big lab ${all ? '' : 'locked'}" id="h-go"><span class="emo">🤔</span> Let's guess!</button>
           </div>`;
       }
       if (stage === 'guess') {
         body = `
-          ${WL.sparky('Scientists always guess first! What do you think will happen?', 'g-say')}
-          <div class="q-row">
-            <h3 class="display" style="font-size:26px" data-say id="g-q">${esc(x.predict.q)}</h3>
-            <button class="btn round white" id="g-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
-          </div>
-          <div class="choices">${x.predict.choices.map((c, i) => `<button class="choice ${guess === i ? 'picked' : ''}" data-i="${i}"><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>
-          <div class="actions" id="g-next" ${guess == null ? 'hidden' : ''}><button class="btn big lab pulse" id="start"><span class="emo">🧪</span> Let's test it!</button></div>`;
+          <div id="g-host"></div>
+          <div id="g-next" hidden>
+            <p class="after-line" data-say id="g-after">Great guess! Now let's test it for real.</p>
+            <div class="actions"><button class="btn big lab" id="start"><span class="emo">🧪</span> Let's test it!</button></div>
+          </div>`;
       }
       if (stage === 'step') {
         const s = x.steps[stepIdx], last = stepIdx === x.steps.length - 1;
@@ -202,58 +250,117 @@
           <p class="step-text" data-say id="s-text">${esc(grown ? s[1].replace(/^Grown-up job:\s*/i, '') : s[1])}</p>
           <div class="actions">
             <button class="btn round white" id="back" aria-label="Back"><span class="emo">⬅️</span></button>
-            <button class="btn round white" id="hear" aria-label="Hear it again"><span class="emo">🔊</span></button>
-            ${s[2] && s[2].countdown ? `<button class="btn big pink pulse" id="cd"><span class="emo">🚀</span> Countdown!</button>` : ''}
-            <button class="btn big lab ${s[2] && s[2].countdown ? '' : 'pulse'}" id="next"><span class="emo">${last ? '🔍' : '▶️'}</span> ${last ? 'What happened?' : 'Next'}</button>
+            ${hearBtn('hear', 'Hear it again')}
+            ${s[2] && s[2].countdown ? `<button class="btn big pink" id="cd"><span class="emo">🚀</span> Countdown!</button>` : ''}
+            <button class="btn big lab" id="next"><span class="emo">${last ? '🔍' : '▶️'}</span> ${last ? 'What happened?' : 'Next'}</button>
           </div>`;
       }
-      if (stage === 'result') {
+      if (stage === 'real') {
         body = `
           <div class="q-row" style="margin-top:0">
-            ${WL.sparky('What happened? Tap what you saw!', 'r-say')}
-            <button class="btn round white" id="r-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+            ${WL.sparky('Scientists always tell the truth about their tests. Did you do it for real?', 'r-say')}
+            ${hearBtn('r-hear', 'Hear the question')}
           </div>
-          <div class="choices" style="margin-top:12px">${x.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>
-          <div id="r-out"></div>`;
+          <div class="choices real-q">
+            <button class="choice" id="r-yes"><span class="emo" aria-hidden="true">🙌</span><span class="lbl">Yes, I did it for real!</span></button>
+            <button class="choice" id="r-no"><span class="emo" aria-hidden="true">👀</span><span class="lbl">Not yet, I just looked</span></button>
+          </div>`;
+      }
+      if (stage === 'notyet') {
+        const g = guess != null ? x.predict.choices[guess] : null;
+        body = `
+          ${WL.sparky('That is OK! Do it for real to win the gold sticker!', 'n-say')}
+          <div class="waiting">
+            <span class="gold-wait big" aria-hidden="true">${x.emoji}</span>
+            ${g ? `<p class="your-guess" data-say id="n-guess">You guessed: ${esc(g[1])}. Were you right? Do it for real to find out!</p>`
+                : `<p class="your-guess" data-say id="n-guess">What will happen? Do it for real to find out!</p>`}
+          </div>
+          <div class="actions">
+            <button class="btn white" id="all"><span class="emo">🧪</span> All experiments</button>
+            <button class="btn big lab" id="n-go"><span class="emo">🧺</span> Let's do it for real!</button>
+          </div>`;
+      }
+      if (stage === 'observe') {
+        body = `<div id="o-host"></div><div id="r-out"></div>`;
       }
       app.innerHTML = head(x) + `<div class="card panel">${body}</div>`;
       wire();
-      // Doing the steps for real does not use up play time: the tablet is a recipe card then.
-      WL.playPause(stage === 'step');
+      // Getting the things and doing the steps for real do not use up play time: the tablet is a recipe card then.
+      WL.playPause(stage === 'gather' || stage === 'step');
     }
 
     function wire() {
       const x = cur;
       if (stage === 'intro') {
         $('#guide').onclick = () => guide(x);
-        $('#go').onclick = () => { sfx('pop'); stage = 'guess'; renderX(); };
-        WL.autoSay([$('#k-line'), $('#k-job')]);
+        $('#go').onclick = () => { sfx('pop'); go('gather'); };
+        WL.autoSay([$('#k-line'), $('#k-job'), $('#k-gold')]);
+      }
+      if (stage === 'gather') {
+        const cue = $('#h-cue'), btn = $('#h-go');
+        const ready = () => got.size >= x.mats.length;
+        $$('.mat').forEach((b) => b.onclick = () => {
+          const i = +b.dataset.i, m = x.mats[i];
+          if (got.has(i)) got.delete(i); else got.add(i);
+          b.classList.toggle('got', got.has(i)); b.setAttribute('aria-pressed', String(got.has(i)));
+          if (ready() && cue.hidden) {
+            sfx('ding'); cue.hidden = false; btn.classList.remove('locked');
+            cue.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            WL.autoSay($('#h-cue-t'));
+          } else {
+            sfx(got.has(i) ? 'pop' : 'tap');
+            if (!ready()) { cue.hidden = true; btn.classList.add('locked'); }
+            if (got.has(i)) say(m[1].replace(/,?\s*for the grown-up/i, '') + (/for the grown-up/i.test(m[1]) ? '. A grown-up gets this one.' : '. Got it!'));
+          }
+        });
+        btn.onclick = () => {
+          if (!ready()) { sfx('tap'); say('Tap each thing when you have it!'); return; }
+          sfx('pop'); go('guess');
+        };
+        $('#back').onclick = () => { sfx('tap'); go('intro'); };
+        $('#h-hear').onclick = () => { sfx('tap'); say(ready() ? [$('#h-say'), $('#h-cue-t')] : $('#h-say')); };
+        WL.autoSay(ready() ? [$('#h-say'), $('#h-cue-t')] : $('#h-say'));
       }
       if (stage === 'guess') {
-        $$('.choice').forEach((b) => b.onclick = () => {
-          guess = +b.dataset.i; sfx('pop');
-          $$('.choice').forEach((c) => c.classList.toggle('picked', c === b));
-          $('#g-next').hidden = false;
-          say('Great guess! Now let\'s test it.');
+        guess = null;
+        WL.guess($('#g-host'), {
+          id: 'lab:' + x.id, q: x.predict.q, choices: x.predict.choices, answer: x.predict.answer,
+          onPick: (i) => {
+            guess = i;
+            $('#g-next').hidden = false;
+            $('#g-next').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            WL.autoSay($('#g-after'));
+          }
         });
-        $('#start').onclick = () => { sfx('pop'); WL.state.guesses['lab:' + x.id] = guess; WL.save(); stage = 'step'; stepIdx = 0; renderX(); };
-        $('#g-hear').onclick = () => { sfx('tap'); WL.sayChoices([$('#g-q')], $$('.choice')); };
-        WL.sayChoices([$('#g-say'), $('#g-q')], $$('.choice'));
+        $('#start').onclick = () => { sfx('pop'); stepIdx = 0; go('step'); };
       }
       if (stage === 'step') {
-        $('#back').onclick = () => { sfx('tap'); if (stepIdx === 0) { stage = 'guess'; } else stepIdx--; renderX(); };
+        $('#back').onclick = () => { sfx('tap'); if (stepIdx === 0) { go('guess'); } else { stepIdx--; renderX(); } };
         $('#hear').onclick = () => say($('#s-text'));
         $('#next').onclick = () => {
           sfx('pop');
-          if (stepIdx < x.steps.length - 1) { stepIdx++; renderX(); } else { stage = 'result'; renderX(); }
+          if (stepIdx < x.steps.length - 1) { stepIdx++; renderX(); } else go('real');
         };
         const cd = $('#cd'); if (cd) cd.onclick = () => countdown(x.steps[stepIdx][2].countdown);
-        say($('#s-text'));
+        WL.autoSay($('#s-text'));
       }
-      if (stage === 'result') {
-        $$('.choice').forEach((b) => b.onclick = () => result(+b.dataset.i));
-        $('#r-hear').onclick = () => { sfx('tap'); WL.sayChoices([$('#r-say')], $$('.choice')); };
-        WL.sayChoices([$('#r-say')], $$('.choice'));
+      if (stage === 'real') {
+        const seq = () => WL.choiceSeq([$('#r-say')], $$('.choice'));
+        $('#r-yes').onclick = () => { sfx('pop'); go('observe'); };
+        $('#r-no').onclick = () => { sfx('pop'); go('notyet'); };
+        $('#r-hear').onclick = () => { sfx('tap'); say(seq()); };
+        WL.autoSay(seq());
+      }
+      if (stage === 'notyet') {
+        $('#n-go').onclick = () => { sfx('pop'); got = new Set(); go('gather'); };
+        $('#all').onclick = () => { sfx('tap'); location.hash = ''; };
+        WL.autoSay([$('#n-say'), $('#n-guess')]);
+      }
+      if (stage === 'observe') {
+        WL.guess($('#o-host'), {
+          q: 'What happened? Tap what you saw!', choices: x.predict.choices, answer: x.predict.answer,
+          onPick: (i) => observed(i)
+        });
       }
     }
 
@@ -271,36 +378,49 @@
       WL.confetti(['💥', '🚀', '⭐', '🫧']);
       await WL.wait(900);
       ov.remove();
-      const nx = $('#next'); if (nx) nx.classList.add('pulse');
     }
 
-    async function result(i) {
-      const x = cur, big = WL.age() === 6, ans = x.predict.answer;
-      sfx('pop');
-      $$('.choice').forEach((b) => { b.disabled = true; b.classList.toggle('picked', +b.dataset.i === i); });
+    // The child did it for real and has said what they saw: gold sticker, mission, then why.
+    function observed(i) {
+      const x = cur, ans = x.predict.answer, v = view;
       const g = guess != null ? x.predict.choices[guess] : null, saw = x.predict.choices[i];
       let line;
       if (ans == null) line = 'Great observing! Every test teaches us something.';
       else if (i === ans) line = g && guess === i ? 'You guessed it, and you saw it! Super scientist!' : 'Yes! That is what usually happens. Your test worked!';
       else line = `Interesting! Usually: ${x.predict.choices[ans][1]}. Scientists try again to check!`;
-      if (WL.completeMission(x.id)) { line = '🚀 Mission complete! ' + line; WL.confetti(['🚀', '⭐', '✨', x.emoji]); }
-      const h = heroOf(x.hero);
+      const mission = WL.completeMission(x.id);
+      if (mission) line = '🚀 Mission complete! ' + line;
       $('#r-out').innerHTML = `
         ${g ? `<div class="compare"><div><span class="emo">${g[0]}</span>Your guess</div><div><span class="emo">${saw[0]}</span>What you saw</div></div>` : ''}
         <p class="feedback display" style="font-size:26px;text-align:center" data-say id="r-line">${esc(line)}</p>
+        <div id="r-think-box">
+          <p class="think" data-say id="r-think">💬 Why do you think it happened? Tell your grown-up!</p>
+          <div class="actions"><button class="btn big lab" id="why"><span class="emo">💡</span> Find out why</button></div>
+        </div>
+        <div id="r-end"></div>`;
+      $('#why').onclick = () => { sfx('pop'); explain(); };
+      $('#r-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const talk = () => { if (v === view) WL.autoSay([$('#r-line'), $('#r-think')]); };
+      // The sticker is given here, at once and on this screen: never after a wait, when the child may have moved on.
+      if (hasGold(x)) { if (mission) WL.confetti(['🚀', '⭐', '✨', x.emoji]); talk(); }
+      else WL.award('lab:' + x.id, { emoji: x.emoji, name: x.title, gold: true, onClose: talk });
+    }
+
+    function explain() {
+      const x = cur, big = WL.age() === 6, h = heroOf(x.hero);
+      $('#r-think-box').remove();
+      $('#r-end').innerHTML = `
         <div class="why" data-say id="r-why">💡 ${esc(big ? x.why6 : x.why4)}</div>
+        ${WL.realCard(x.more, { emoji: '🌟', id: 'r-real', title: 'Try next, with a grown-up!' })}
         ${h ? `<a class="hero-link" href="../science-heroes/index.html#${h.id}"><span class="e">${h.emoji}</span><span><small style="font-weight:800">🦸 Meet the scientist!</small><b>${esc(h.name)}: ${esc(h.title)}</b></span></a>` : ''}
         <div class="actions">
           <button class="btn white" id="again"><span class="emo">🔁</span> Do it again</button>
-          <button class="btn sun" id="another"><span class="emo">🎲</span> Another one</button>
           <button class="btn lab" id="all"><span class="emo">🧪</span> All experiments</button>
         </div>`;
-      $('#again').onclick = () => { sfx('tap'); stage = 'guess'; guess = null; renderX(); };
-      $('#another').onclick = () => { location.hash = ''; setTimeout(surprise, 50); };
+      $('#again').onclick = () => { sfx('tap'); go('guess'); };
       $('#all').onclick = () => { sfx('tap'); location.hash = ''; };
-      $('#r-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      await say([$('#r-line'), $('#r-why')]);
-      if (!WL.has('lab:' + x.id)) WL.award('lab:' + x.id, { emoji: x.emoji, name: x.title, gold: true });
+      $('#r-why').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      WL.autoSay([$('#r-why'), $('#r-real b'), $('#r-real p')]);
     }
 
     // ------------------------------------------------------------ grown-up guide
@@ -336,12 +456,12 @@
         <h3>Two ages, one team</h3>
         <p style="margin:0">Switch the age at the top (🐣 4 or 🦖 6). The 4-year-old gets hands-on jobs (pouring, dropping, counting). The 6-year-old gets measuring, comparing and explaining. Ask the older one to teach it back to the younger one.</p>
         <h3>Screens off for the doing</h3>
-        <p style="margin:0">The phone or tablet is the guide, not the experiment. Read the step, put it down, do it together, then tap Next. Ten to twenty minutes is plenty: stop while it is still fun.</p>
+        <p style="margin:0">The phone or tablet is the guide, not the experiment. First the children fetch the things and tick each one; then the app asks them to put the tablet down where everyone can see it. Read the step, do it together, then tap Next. Play time does not count down while the things are fetched and the steps are done. Ten to twenty minutes is plenty: stop while it is still fun.</p>
         <h3>Grown-up rules</h3>
         <ul><li>An adult stays close for every experiment.</li><li>Nothing goes in mouths.</li><li>Use a tray, a towel or the backyard for messy ones; old clothes help.</li>
           <li>Balloons, marbles, coins and small food items are choking risks: grown-ups blow up balloons and pick up burst pieces straight away.</li><li>Hot water and heat are grown-up jobs.</li><li>Wash hands afterwards.</li></ul>
         <h3>Stickers</h3>
-        <p style="margin:0">Finishing an experiment (guess, steps, what happened) earns a gold sticker, collected in the sticker book on the Wonder Lab home screen.</p>
+        <p style="margin:0">At the end the app asks "Did you do it for real?". Yes earns the gold sticker (and completes Today's Mission). "Not yet, I just looked" is welcomed and earns nothing yet: the sticker waits until you do it together. Please back up an honest answer; it is part of doing science.</p>
         <div class="actions no-print"><button class="btn white" id="prall"><span class="emo">🖨️</span> Print every guide</button></div>
       </div>`);
       $('#prall', o.el).onclick = () => {
@@ -354,7 +474,7 @@
     document.addEventListener('wl:age', () => {
       if (!cur) renderList();
       else if (stage === 'intro') renderX();
-      else if (stage === 'result') {
+      else {
         const el = $('#r-why');
         if (el) { delete el.dataset.wrapped; el.textContent = '💡 ' + (WL.age() === 6 ? cur.why6 : cur.why4); }
       }
