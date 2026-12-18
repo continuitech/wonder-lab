@@ -4,11 +4,11 @@ window.SOLAR_DATA = (function () {
   'use strict';
 
   const STICKERS = [
-    { id: 'jump', emoji: '🦘', name: 'Gravity Jumper', hint: 'Jump on 3 different worlds!' },
+    { id: 'jump', emoji: '🦘', name: 'Gravity Jumper', hint: 'Guess, then jump on all 4 worlds!' },
     { id: 'rocket', emoji: '🚀', name: 'Rocket Builder', hint: 'Build a rocket that reaches orbit!' },
-    { id: 'moon', emoji: '🌗', name: 'Moon Watcher', hint: 'Explore both New Moon and Full Moon!' },
-    { id: 'temp', emoji: '🌡️', name: 'Planet Weather Pro', hint: 'Sort 4 worlds in the Temperature Quiz!' },
-    { id: 'size', emoji: '📏', name: 'Space Size Expert', hint: 'Solve 2 Space Size Riddles!' }
+    { id: 'moon', emoji: '🌗', name: 'Moon Watcher', hint: 'Visit all 4 Moon shapes yourself!' },
+    { id: 'temp', emoji: '🌡️', name: 'Planet Weather Pro', hint: 'Think it through in a round of the Temperature Quiz!' },
+    { id: 'size', emoji: '📏', name: 'Space Size Expert', hint: 'Solve a round of Space Size Riddles!' }
   ];
 
   const PLANETS = {
@@ -270,37 +270,41 @@ window.SOLAR_DATA = (function () {
       target: 'jump',
       screen: 'jump',
       4: {
-        clue: 'Bonus Mission 5: Visit the Gravity Jump Lab and leap super high on the Moon!',
+        clue: 'Bonus Mission 5: On which world can you jump the very highest? Find it in the Gravity Jump Lab!',
         tip: 'Tip: Tap Jump on This World with The Moon picked!',
         win: 'Super Astronaut! You earned all 5 cosmic gold stars!'
       },
       6: {
-        clue: 'Final Mission 5: Show 1/6th lunar gravity in the Gravity Jump Lab!',
+        clue: 'Final Mission 5: Find the world with the weakest gravity in the Gravity Jump Lab, and jump there!',
         tip: 'Tip: Pick The Moon and tap Jump on This World!',
         win: 'Master Astronomer! You completed all 5 Solar System missions!'
       }
     }
   ];
 
+  // px: jump height on screen, in proportion to the real height (118 px = 3 m).
+  // hang: time in the air in ms, true in proportion (same push off the ground:
+  // time in the air grows as gravity shrinks; a 0.5 m hop on Earth lasts about 0.64 s).
+  // ground: what the astronaut stands on (Jupiter has no solid surface).
   const JUMP_WORLDS = [
     {
-      id: 'moon', emoji: '🌕', name: 'The Moon', meters: '3.0 m (6 times higher!)', px: 118,
+      id: 'moon', emoji: '🌕', name: 'The Moon', meters: '3.0 m (6 times higher!)', px: 118, hang: 3840, ground: 'moon',
       t4: 'The Moon is small, so its gravity is 6 times weaker! You could leap as high as a basketball hoop!',
       t6: 'With one-sixth of Earth\'s gravity, a 0.5-metre Earth hop becomes a giant 3-metre lunar leap!'
     },
     {
-      id: 'mars', emoji: '🔴', name: 'Mars', meters: '1.3 m (2.6 times higher!)', px: 78,
-      t4: 'Mars has gentler gravity than Earth, so you could bounce right over a tall fence!',
+      id: 'mars', emoji: '🔴', name: 'Mars', meters: '1.3 m (2.6 times higher!)', px: 51, hang: 1690, ground: 'mars',
+      t4: 'Mars has gentler gravity than Earth, so you could jump higher than you are tall!',
       t6: 'Mars has about 38 percent of Earth\'s gravity, letting future astronauts jump more than twice as high!'
     },
     {
-      id: 'earth', emoji: '🌍', name: 'Earth', meters: '0.5 m (Normal hop)', px: 38,
+      id: 'earth', emoji: '🌍', name: 'Earth', meters: '0.5 m (Normal hop)', px: 20, hang: 640, ground: 'earth',
       t4: 'Right here in Lusaka on Earth, gravity pulls you gently back down to the grass!',
       t6: 'Earth\'s gravity holds our oceans, air, and feet firmly on the ground!'
     },
     {
-      id: 'jupiter', emoji: '🟠', name: 'Jupiter', meters: '0.2 m (Super heavy!)', px: 14,
-      t4: 'Whoa! Giant Jupiter pulls so hard that you would feel super heavy and barely hop!',
+      id: 'jupiter', emoji: '🟠', name: 'Jupiter', meters: '0.2 m (Super heavy!)', px: 8, hang: 250, ground: 'jupiter',
+      t4: 'Jupiter has no ground, only deep clouds! On a pretend cloud platform, giant Jupiter pulls so hard that you would feel super heavy and barely hop!',
       t6: 'Jupiter is a gas giant with no solid ground, but at its cloud tops gravity is about 2.5 times stronger than Earth!'
     }
   ];
@@ -328,25 +332,29 @@ window.SOLAR_DATA = (function () {
       q: 'Which ringed planet is lighter than water and would float in a giant bathtub?',
       opts: [['🪐', 'Saturn'], ['🪨', 'Mercury'], ['🔴', 'Mars']],
       ans: 0,
-      ok: 'Yes! Saturn is made of light gas and dazzling icy rings!'
+      ok: 'Yes! Saturn is made of light gas and dazzling icy rings!',
+      hint: 'Look at the size cards. Which planet has big rings?'
     },
     {
       q: 'Which huge planet could fit about 1,300 Earths inside it?',
       opts: [['✨', 'Venus'], ['🟠', 'Jupiter'], ['🔵', 'Neptune']],
       ans: 1,
-      ok: 'Yes! Giant Jupiter is the biggest planet in our Solar System!'
+      ok: 'Yes! Giant Jupiter is the biggest planet in our Solar System!',
+      hint: 'It is the biggest planet of all. Find it in the size cards!'
     },
     {
       q: 'Which glowing star in the middle could fit over one million Earths inside?',
       opts: [['🌕', 'The Moon'], ['☀️', 'The Sun'], ['🩵', 'Uranus']],
       ans: 1,
-      ok: 'Spot on! Our Sun is enormous and gives Earth light and warmth!'
+      ok: 'Spot on! Our Sun is enormous and gives Earth light and warmth!',
+      hint: 'It is not a planet. It shines in the middle and gives us daytime.'
     },
     {
       q: 'Which planet is the smallest and zooms fastest around the Sun?',
       opts: [['🪨', 'Mercury'], ['🪐', 'Saturn'], ['🔵', 'Neptune']],
       ans: 0,
-      ok: 'Right! Speedy little Mercury races around the Sun in just 88 days!'
+      ok: 'Right! Speedy little Mercury races around the Sun in just 88 days!',
+      hint: 'Look for the tiniest world in the size cards.'
     }
   ];
 

@@ -272,6 +272,42 @@
       .pill-btn { font-size: 17px; padding: 8px 12px; }
       .part-grid { grid-template-columns: 1fr; }
     }
+    /* ---------- Engagement pass (Dec 2026): predict, guess, true jumps, round ends ---------- */
+    .predict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+    .predict-row .btn { font-size: 24px; padding: 10px 14px; }
+    .round-end { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+    .round-end .round-score { font-size: 30px; margin: 0; }
+    .round-end .big-copy { margin: 0; max-width: 680px; }
+    #detective-real:empty, #rocket-real:empty, #jump-guess:empty, #jump-explain:empty, #moon-explain:empty { display: none; }
+    #jump-explain, #moon-explain { display: flex; flex-direction: column; gap: 10px; }
+    #moon-explain { max-width: 760px; margin: 0 auto; width: 100%; }
+    #size-riddle-opts .choice:disabled:not(.right) { opacity: .45; }
+    /* the world and Moon-shape buttons are the main actions here: 64 px targets */
+    #jump-world-chips .pill-btn, .pill-btn[data-mval] { min-height: 64px; }
+    /* The ground under the astronaut matches the world; Jupiter has none */
+    .jump-arena.ground-moon { background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 70%, #9ca3af 72%, #6b7280 100%); }
+    .jump-arena.ground-mars { background: linear-gradient(180deg, #431407 0%, #7c2d12 70%, #c2410c 72%, #9a3412 100%); }
+    .jump-arena.ground-earth { background: linear-gradient(180deg, #0284c7 0%, #7dd3fc 70%, #22c55e 72%, #15803d 100%); }
+    .jump-arena.ground-jupiter {
+      background: repeating-linear-gradient(180deg, #fde68a 0 22px, #f59e0b 22px 40px, #fef3c7 40px 58px, #c2410c 58px 70px);
+    }
+    .jump-arena .jump-line { z-index: 0; }
+    #jump-astro-sprite { position: relative; z-index: 2; }
+    .jump-platform {
+      position: absolute; left: 50%; bottom: 6px; width: 110px; height: 14px; transform: translateX(-50%); z-index: 1;
+      background: #e0f2fe; border: 3px solid #0f172a; border-radius: 10px;
+    }
+    .jump-ground-note {
+      position: absolute; top: 8px; left: 8px; right: 8px; margin: 0; z-index: 3; text-align: center;
+      background: rgba(255,255,255,.92); border: 2px solid #0f172a; border-radius: 14px; padding: 6px 10px;
+      font-size: 17px; font-weight: 800; line-height: 1.25; color: #0f172a;
+    }
+    @media (max-width: 560px) {
+      .predict-row { grid-template-columns: 1fr; }
+      .predict-row .btn { font-size: 22px; }
+      .round-end .round-score { font-size: 25px; }
+      .jump-ground-note { font-size: 15px; }
+    }
   </style>
 </head>
 <body>
@@ -334,9 +370,11 @@
         <p class="big-copy" id="detective-clue-title" data-say></p>
         <p class="hint-copy" id="detective-feedback" data-say></p>
         <div class="pill-row">
+          <button class="btn sun hidden" id="btn-det-clue" type="button" aria-label="Get a clue"><span class="emo">💡</span> Clue</button>
           <button class="btn lab hidden" id="btn-next-case" type="button">➡️ Next Mission!</button>
           <button class="btn space hidden" id="btn-det-goto-jump" type="button"><span class="emo">🦘</span> Open Gravity Jump Lab</button>
         </div>
+        <div id="detective-real"></div>
       </section>
     </div>
 
@@ -567,8 +605,9 @@
       <div class="panel card">
         <div class="pill-row" style="justify-content:space-between">
           <div class="pill-row" id="jump-world-chips"></div>
-          <span class="badge-chip" id="jump-count-badge">🦘 Tested: 0 / 3</span>
+          <span class="badge-chip" id="jump-count-badge" data-say>🦘 Tested: 0 / 4</span>
         </div>
+        <div id="jump-guess"></div>
 
         <div class="split-2">
           <div class="sub-card">
@@ -576,9 +615,11 @@
               <h3 id="jump-world-title" data-say style="font-size:26px">🌕 The Moon</h3>
               <span class="badge-chip" id="jump-height-meter">📏 3.0 m</span>
             </div>
-            <div class="jump-arena">
+            <div class="jump-arena" id="jump-arena">
               <div class="jump-line" style="bottom:35%"></div>
               <div class="jump-line" style="bottom:65%"></div>
+              <p class="jump-ground-note hidden" id="jump-ground-note" data-say>☁️ No ground on Jupiter! You stand on a pretend cloud platform.</p>
+              <div class="jump-platform hidden" id="jump-platform" aria-hidden="true"></div>
               <div id="jump-astro-sprite" aria-hidden="true"><svg viewBox="0 0 100 120">
                 <g stroke="#0f172a" stroke-linejoin="round" stroke-linecap="round">
                   <rect x="24" y="48" width="52" height="36" rx="11" fill="#cbd5e1" stroke-width="3.5"/>
@@ -627,7 +668,8 @@
               <button type="button" class="btn round sun" id="btn-jump-hear" aria-label="Hear gravity fact"><span class="emo">🔊</span></button>
             </div>
             <p class="big-copy" id="jump-fact-text" data-say></p>
-            <p class="hint-copy" data-say>Try jumping on 3 different worlds to earn your Gravity Jumper sticker!</p>
+            <p class="hint-copy" id="jump-hint" data-say>Jump on all 4 worlds to earn your Gravity Jumper sticker!</p>
+            <div id="jump-explain"></div>
           </div>
         </div>
       </div>
@@ -638,15 +680,19 @@
     <!-- =================================================================== -->
     <section id="view-rocket" class="hidden" aria-label="Rocket Builder">
       <div class="panel card">
-        <p class="big-copy" id="rocket-intro" data-say>Pick a nose cone, engines and heat shield, then tap Launch to Orbit!</p>
+        <p class="big-copy" id="rocket-intro" data-say>Build a rocket for a trip to space and back home. Then guess: will it fly?</p>
 
         <div class="split-2">
           <div class="rocket-pad">
             <svg id="rocket-builder-svg" viewBox="0 0 180 165" aria-label="Your custom rocket"></svg>
             <div class="result-box" id="rocket-test-text" data-say style="width:100%">
-              Upgrade the silly parts, then tap Launch to Orbit!
+              Pick the parts. Then tap your guess to launch!
             </div>
-            <button type="button" class="btn big dino" id="btn-launch-built" style="width:100%"><span class="emo">🚀</span> Launch to Orbit!</button>
+            <div class="predict-row" role="group" aria-label="Your guess">
+              <button type="button" class="btn big lab" data-rocket-guess="fly"><span class="emo">🚀</span> It will fly!</button>
+              <button type="button" class="btn big dino" data-rocket-guess="flop"><span class="emo">💥</span> It will flop!</button>
+            </div>
+            <div id="rocket-real" style="width:100%"></div>
           </div>
 
           <div class="sub-card">
@@ -706,6 +752,8 @@
           <button type="button" class="pill-btn active" data-mval="50">🌕 Full Moon</button>
           <button type="button" class="pill-btn" data-mval="76">🌘 Shrinking Moon</button>
         </div>
+        <p class="hint-copy" id="moon-count" data-say style="text-align:center">🌙 Moon shapes visited: 0 / 4</p>
+        <div id="moon-explain"></div>
 
         <a class="home-link" href="../home-lab/index.html#moon-craters">
           <span class="e" aria-hidden="true">🌕</span>
@@ -723,11 +771,10 @@
     <section id="view-temp" class="hidden" aria-label="Hot, Just Right, or Freezing Quiz">
       <div class="panel card">
         <div class="pill-row" style="justify-content:space-between">
-          <span class="badge-chip" id="temp-score-badge">⭐ 0 / 7</span>
-          <button type="button" class="btn white" id="btn-temp-reset"><span class="emo">🔄</span> Play Again</button>
+          <span class="badge-chip" id="temp-score-badge" data-say>🌡️ 1 of 7</span>
         </div>
 
-        <div class="quiz-card">
+        <div class="quiz-card" id="temp-quiz-card">
           <div class="quiz-emo" id="temp-card-emoji">✨</div>
           <div class="q-row" style="width:100%;max-width:660px;margin:0">
             <div style="flex:1;text-align:left">
@@ -737,11 +784,7 @@
             <button type="button" class="btn round sun" id="btn-temp-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
           </div>
 
-          <div class="choices quiz-choices" id="temp-choice-btns">
-            <button type="button" class="choice" data-temp="hot"><span class="emo">🔥</span><span class="lbl">Super Hot</span></button>
-            <button type="button" class="choice" data-temp="right"><span class="emo">🌍</span><span class="lbl">Just Right</span></button>
-            <button type="button" class="choice" data-temp="cold"><span class="emo">🥶</span><span class="lbl">Freezing</span></button>
-          </div>
+          <div class="choices quiz-choices" id="temp-choice-btns"></div>
 
           <div id="temp-fb-box" class="result-box hidden" style="width:100%;max-width:660px;text-align:left">
             <p class="big-copy" id="temp-fb-text" data-say></p>
@@ -750,6 +793,7 @@
             </div>
           </div>
         </div>
+        <div class="quiz-end round-end hidden" id="temp-end"></div>
       </div>
     </section>
 
@@ -761,14 +805,17 @@
         <p class="big-copy" id="size-intro" data-say>Tap any world to hear how huge it is, then solve the Space Size Riddles below!</p>
         <div class="size-lineup" id="size-lineup"></div>
 
-        <div class="quiz-card">
+        <div class="quiz-card" id="size-quiz-card">
+          <span class="badge-chip" id="size-riddle-badge" data-say>📏 Riddle 1 of 4</span>
           <div class="q-row" style="width:100%;max-width:660px;margin:0">
             <h3 id="size-riddle-q" data-say style="font-size:24px;text-align:left"></h3>
             <button type="button" class="btn round sun" id="btn-size-hear" aria-label="Hear riddle and choices"><span class="emo">🔊</span></button>
           </div>
           <div class="choices quiz-choices" id="size-riddle-opts"></div>
           <p class="result-box hidden" id="size-riddle-fb" data-say style="width:100%;max-width:660px"></p>
+          <div class="bar-row hidden" id="size-next-row" style="margin:0"><button type="button" class="btn big lab" id="btn-size-next">➡️ Next riddle</button></div>
         </div>
+        <div class="quiz-end round-end hidden" id="size-end"></div>
       </div>
     </section>
 
@@ -842,13 +889,46 @@
       delete el.dataset.wrapped;
     }
 
-    function earnSticker(key) {
+    function earnSticker(key, onClose) {
       const info = D.STICKERS.find((s) => s.id === key);
       if (!info) return;
       if (!WL.has('solar:' + key)) {
-        WL.award('solar:' + key, { emoji: info.emoji, name: info.name });
+        WL.award('solar:' + key, { emoji: info.emoji, name: info.name, onClose });
         updateMenuStickers();
       }
+    }
+
+    // The score a quiz sticker needs: about 5 of 8 at age 4 and 6 of 8 at
+    // age 6, and always more than tapping one answer every time could reach.
+    function passMark(answers) {
+      const n = answers.length, count = {};
+      answers.forEach((a) => { count[a] = (count[a] || 0) + 1; });
+      const most = Math.max(0, ...Object.values(count));
+      return Math.min(n, Math.max(Math.ceil(n * (WL.age() === 6 ? 0.75 : 0.625)), most + 1));
+    }
+
+    // The end of a finite round: something to do for real comes first, then
+    // the score with warm words, then one main button. Never a fail.
+    function showRoundEnd(host, o) {
+      const passed = o.score >= o.need;
+      host.innerHTML = `
+        ${WL.realCard(o.real[1], { emoji: o.real[0], id: o.id + '-real' })}
+        <h3 class="display round-score" id="${o.id}-line" data-say>${passed ? '🏆' : '🌟'} ${esc(o.scoreWords || `You got ${o.score} out of ${o.n}!`)}</h3>
+        <p class="big-copy" id="${o.id}-sub" data-say>${esc(passed ? o.passWords : o.tryWords)}</p>
+        <div class="bar-row">
+          ${passed ? '' : `<button type="button" class="btn big lab" id="${o.id}-again"><span class="emo">🔄</span> Try again</button>`}
+          <button type="button" class="btn ${passed ? 'big lab' : 'white'}" id="${o.id}-home"><span class="emo">🚀</span> Back to Solar Zoom</button>
+        </div>`;
+      const again = $('#' + o.id + '-again', host);
+      if (again) again.onclick = () => { sfx('pop'); o.again(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+      $('#' + o.id + '-home', host).onclick = () => $('#btn-back-menu').click();
+      if (passed && !WL.has('solar:' + o.sticker)) earnSticker(o.sticker, () => sayRoundEnd(o.id));
+      else sayRoundEnd(o.id);
+    }
+    function sayRoundEnd(id) {
+      const real = $('#' + id + '-real');
+      if (!real) return;
+      say([$('b', real), $('p', real), $('#' + id + '-line'), $('#' + id + '-sub')]);
     }
 
     // =========================================================================
@@ -938,8 +1018,9 @@
           updateStageCard();
           if (!opts.silent && !detectiveActive) WL.autoSay([$('#info-title'), $('#info-text')]);
         } else if (currentView === 'jump') {
+          const guessed = jumpGuess && jumpGuess.picked() >= 0;
           renderJumpLab();
-          if (!opts.silent && !detectiveActive) WL.autoSay([$('#jump-world-title'), $('#jump-fact-text')]);
+          if (guessed && !opts.silent && !detectiveActive) WL.autoSay([$('#jump-world-title'), $('#jump-fact-text')]);
         } else if (currentView === 'rocket') {
           renderRocketBuilder();
           if (!opts.silent) WL.autoSay($('#rocket-intro'));
@@ -947,6 +1028,7 @@
           updateMoonPhase($('#moon-slider').value, true);
           if (!opts.silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
         } else if (currentView === 'temp') {
+          if (tIdx >= tSet.length) startTempRound();
           renderTempSorter();
           if (!opts.silent) speakTempPrompt();
         } else if (currentView === 'size') {
@@ -976,7 +1058,19 @@
     // =========================================================================
     // 3. SPACE DETECTIVE (5 GUIDED MISSIONS)
     // =========================================================================
-    let detectiveActive = false, detectiveIdx = 0, detectiveStars = 0, detectiveSolved = false;
+    // Each mission is a small mystery: the child works out which mission or
+    // world shows it. The tip (which button to tap) stays hidden until he
+    // asks for a clue, or has had one go that did not solve it. Five missions,
+    // then an end card that sends him to look at the real sky.
+    let detectiveActive = false, detectiveIdx = 0, detectiveStars = 0, detectiveSolved = false, detectiveHint = false;
+    const DET_ASK = {
+      4: 'What do you think? Try it! Need help? Tap the light bulb.',
+      6: 'Think it through, then try it. Stuck? Tap the light bulb for a clue.'
+    };
+    const DET_REAL = {
+      4: 'Tonight, look up at the sky with a grown-up. Can you find the Moon? Is it round, half, or a thin smile?',
+      6: 'Tonight, look at the sky with a grown-up. Find the brightest dot. If it shines steadily without twinkling, it may be a planet!'
+    };
 
     function renderDetectivePanel() {
       const panel = $('#detective-panel');
@@ -987,20 +1081,23 @@
       panel.classList.remove('hidden');
       const age = WL.age();
       $('#detective-stars').textContent = Array.from({ length: 5 }, (_, i) => (i < detectiveStars ? '⭐' : '☆')).join(' ');
-      const nextBtn = $('#btn-next-case'), jumpBtn = $('#btn-det-goto-jump');
+      const nextBtn = $('#btn-next-case'), jumpBtn = $('#btn-det-goto-jump'), clueBtn = $('#btn-det-clue'), real = $('#detective-real');
 
       if (detectiveIdx >= D.DETECTIVE_CASES.length) {
         $('#detective-case-badge').textContent = '🏆 All 5 Missions Complete!';
         setCopy($('#detective-clue-title'), age === 4
           ? 'You are a Super Space Detective with all 5 gold stars!'
           : 'Master Astronomer! You completed all 5 Solar System missions!');
-        setCopy($('#detective-feedback'), 'Want to fly another round or explore the Space Labs?');
+        setCopy($('#detective-feedback'), 'Now be a space detective for real!');
         $('#detective-feedback').className = 'hint-copy detective-win';
-        nextBtn.textContent = '🔄 Play Again!';
+        real.innerHTML = WL.realCard(DET_REAL[age], { emoji: '🔭', id: 'det-real' });
+        nextBtn.textContent = '✅ All done!';
         nextBtn.classList.remove('hidden');
         jumpBtn.classList.add('hidden');
+        clueBtn.classList.add('hidden');
         return;
       }
+      real.innerHTML = '';
 
       const item = D.DETECTIVE_CASES[detectiveIdx], c = item[age];
       $('#detective-case-badge').textContent = `🕵️ Mission ${detectiveIdx + 1} of ${D.DETECTIVE_CASES.length}`;
@@ -1011,10 +1108,12 @@
         nextBtn.textContent = detectiveIdx === D.DETECTIVE_CASES.length - 1 ? '🏆 Claim Trophy!' : '➡️ Next Mission!';
         nextBtn.classList.remove('hidden');
         jumpBtn.classList.add('hidden');
+        clueBtn.classList.add('hidden');
       } else {
-        setCopy($('#detective-feedback'), c.tip);
+        setCopy($('#detective-feedback'), detectiveHint ? '💡 ' + c.tip : DET_ASK[age]);
         $('#detective-feedback').className = 'hint-copy';
         nextBtn.classList.add('hidden');
+        clueBtn.classList.toggle('hidden', detectiveHint);
         jumpBtn.classList.toggle('hidden', !(item.screen === 'jump' && currentView !== 'jump'));
       }
     }
@@ -1030,34 +1129,44 @@
         renderDetectivePanel();
         say($('#detective-feedback'));
       } else {
+        // A try that did not solve it earns the clue (never a fail)
         spaceSound('boing');
+        detectiveHint = true;
+        renderDetectivePanel();
         setCopy($('#detective-feedback'), 'Good try! ' + cur[WL.age()].tip);
         say($('#detective-feedback'));
       }
     }
 
+    function sayDetective() {
+      const real = $('#det-real');
+      say([$('#detective-clue-title'), $('#detective-feedback')].concat(real ? [$('b', real), $('p', real)] : []));
+    }
+
     $('#btn-start-detective').onclick = () => {
       sfx('fanfare');
-      detectiveActive = true; detectiveIdx = 0; detectiveStars = 0; detectiveSolved = false;
+      detectiveActive = true; detectiveIdx = 0; detectiveStars = 0; detectiveSolved = false; detectiveHint = false;
       openView('stage', { silent: true });
       renderDetectivePanel();
-      say([$('#detective-clue-title'), $('#detective-feedback')]);
+      sayDetective();
     };
-    $('#btn-det-hear').onclick = () => say([$('#detective-clue-title'), $('#detective-feedback')]);
+    $('#btn-det-hear').onclick = () => sayDetective();
     $('#btn-det-exit').onclick = () => { sfx('tap'); detectiveActive = false; renderDetectivePanel(); };
-    $('#btn-det-goto-jump').onclick = () => { sfx('whoosh'); openView('jump', { silent: true }); renderDetectivePanel(); say([$('#detective-clue-title'), $('#detective-feedback')]); };
+    $('#btn-det-clue').onclick = () => { sfx('tap'); detectiveHint = true; renderDetectivePanel(); say($('#detective-feedback')); };
+    $('#btn-det-goto-jump').onclick = () => { sfx('whoosh'); openView('jump', { silent: true }); renderDetectivePanel(); sayDetective(); };
     $('#btn-next-case').onclick = () => {
       sfx('tap');
       if (detectiveIdx >= D.DETECTIVE_CASES.length) {
-        detectiveIdx = 0; detectiveStars = 0; detectiveSolved = false;
-        openView('stage', { silent: true });
-      } else {
-        detectiveIdx++; detectiveSolved = false;
-        const nextItem = D.DETECTIVE_CASES[detectiveIdx];
-        if (nextItem && nextItem.screen !== currentView) openView(nextItem.screen, { silent: true });
+        // The round is over: close the detective (no endless replay loop)
+        detectiveActive = false;
+        renderDetectivePanel();
+        return;
       }
+      detectiveIdx++; detectiveSolved = false; detectiveHint = false;
+      const nextItem = D.DETECTIVE_CASES[detectiveIdx];
+      if (nextItem && nextItem.screen !== currentView) openView(nextItem.screen, { silent: true });
       renderDetectivePanel();
-      say([$('#detective-clue-title'), $('#detective-feedback')]);
+      sayDetective();
     };
 
     // =========================================================================
@@ -1373,39 +1482,89 @@
     // =========================================================================
     // 6. LAB 1: GRAVITY JUMP LAB
     // =========================================================================
-    let activeJumpId = 'moon';
+    // Guess first (which world gives the highest jump?), then test all four
+    // worlds. Each jump is true in proportion: the height on screen and the
+    // time in the air both grow as gravity shrinks. When all four are tested,
+    // the guess is revealed, the reason is read, the sticker comes, and a
+    // "your turn, for real" card sends the child off to jump.
+    let activeJumpId = 'moon', jumpGuess = null, jumpBusy = false, jumpExplained = false;
     const jumpedWorlds = new Set();
+
+    function setupJumpGuess() {
+      jumpGuess = WL.guess($('#jump-guess'), {
+        id: 'solar:jump',
+        q: WL.age() === 6 ? 'Which world will let you jump the highest?' : 'On which world will you jump the highest?',
+        choices: D.JUMP_WORLDS.map((w) => [w.emoji, w.name]),
+        answer: D.JUMP_WORLDS.findIndex((w) => w.id === 'moon'),
+        onPick: () => {
+          renderJumpLab();
+          setCopy($('#jump-hint'), 'Now test it! Jump on all 4 worlds.');
+          say($('#jump-hint'));
+        }
+      });
+    }
 
     function renderJumpLab() {
       const age = WL.age();
+      if (!jumpGuess) setupJumpGuess();
       const chips = $('#jump-world-chips');
       chips.innerHTML = D.JUMP_WORLDS.map((w) => `
         <button type="button" class="pill-btn ${w.id === activeJumpId ? 'active' : ''} ${jumpedWorlds.has(w.id) ? 'done' : ''}" data-jworld="${w.id}">
           ${w.emoji} ${esc(w.name)}${jumpedWorlds.has(w.id) ? ' ✅' : ''}
         </button>`).join('');
       $$('[data-jworld]', chips).forEach((b) => {
-        b.onclick = () => { activeJumpId = b.dataset.jworld; sfx('tap'); renderJumpLab(); WL.autoSay([$('#jump-world-title'), $('#jump-fact-text')]); };
+        b.onclick = () => { activeJumpId = b.dataset.jworld; sfx('tap'); renderJumpLab(); WL.autoSay([$('#jump-world-title'), $('#jump-fact-text')].concat(activeJumpId === 'jupiter' ? [$('#jump-ground-note')] : [])); };
       });
       const w = D.JUMP_WORLDS.find((x) => x.id === activeJumpId) || D.JUMP_WORLDS[0];
       setCopy($('#jump-world-title'), `${w.emoji} ${w.name}`);
       $('#jump-height-meter').textContent = '📏 ' + w.meters;
-      $('#jump-count-badge').textContent = `🦘 Tested: ${jumpedWorlds.size} / 3`;
+      setCopy($('#jump-count-badge'), `🦘 Tested: ${jumpedWorlds.size} / ${D.JUMP_WORLDS.length}`);
       setCopy($('#jump-fact-text'), age === 4 ? w.t4 : w.t6);
+      const arena = $('#jump-arena');
+      D.JUMP_WORLDS.forEach((x) => arena.classList.toggle('ground-' + x.ground, x.id === w.id));
+      $('#jump-platform').classList.toggle('hidden', w.ground !== 'jupiter');
+      $('#jump-ground-note').classList.toggle('hidden', w.ground !== 'jupiter');
+      $('#btn-do-jump').classList.toggle('locked', !!jumpGuess && jumpGuess.picked() < 0);
+    }
+
+    function explainJump() {
+      if (jumpExplained) return;
+      jumpExplained = true;
+      const age = WL.age();
+      jumpGuess.reveal();
+      setCopy($('#jump-hint'), 'You tested all 4 worlds!');
+      $('#jump-explain').innerHTML = `
+        <p class="guess-line" id="jump-line" data-say>${esc(jumpGuess.line())}</p>
+        <p class="big-copy" id="jump-why" data-say>${esc(age === 4
+          ? 'The Moon is small, so it pulls on you gently. You jump highest there, and float down slowly! Giant Jupiter pulls hardest, so you barely hop.'
+          : 'Smaller worlds pull more gently. The Moon pulls with one-sixth of Earth\'s gravity, so the same jump goes 6 times higher and lasts 6 times longer. Jupiter pulls 2.5 times harder than Earth.')}</p>
+        ${WL.realCard(age === 4
+          ? 'Jump as high as you can, 5 times! On the Moon, every jump would go 6 times higher.'
+          : 'Ask a grown-up to stick a note on the wall at the top of your best jump. On the Moon, the same jump would lift you 6 times higher!', { emoji: '🦘', id: 'jump-try' })}`;
+      const words = [$('#jump-line'), $('#jump-why'), $('#jump-try b'), $('#jump-try p')];
+      if (!WL.has('solar:jump')) earnSticker('jump', () => say(words));
+      else say(words);
     }
 
     $('#btn-do-jump').onclick = () => {
+      if (jumpGuess && jumpGuess.picked() < 0) { sfx('boing'); WL.toast('Guess first!'); say('Guess first! Which world will let you jump the highest?'); return; }
+      if (jumpBusy) return;
       const w = D.JUMP_WORLDS.find((x) => x.id === activeJumpId) || D.JUMP_WORLDS[0];
       const sp = $('#jump-astro-sprite');
+      const half = Math.round(w.hang / 2);
+      jumpBusy = true;
       spaceSound('jump');
+      sp.style.transitionDuration = half + 'ms';
       sp.style.transform = `translateY(-${w.px}px) scale(1.08)`;
-      setTimeout(() => { sp.style.transform = 'translateY(0px) scale(1)'; }, 650);
+      setTimeout(() => { sp.style.transform = 'translateY(0px) scale(1)'; }, half);
+      setTimeout(() => { jumpBusy = false; }, w.hang);
       jumpedWorlds.add(w.id);
       renderJumpLab();
-      if (w.id === 'moon') checkDetectiveAttempt('jump');
-      if (jumpedWorlds.size >= 3 && !WL.has('solar:jump')) earnSticker('jump');
-      else say($('#jump-fact-text'));
+      checkDetectiveAttempt(w.id === 'moon' ? 'jump' : 'jump-' + w.id);
+      if (jumpedWorlds.size >= D.JUMP_WORLDS.length && !jumpExplained) setTimeout(explainJump, w.hang + 200);
+      else if (!detectiveActive) say($('#jump-fact-text'));
     };
-    $('#btn-jump-hear').onclick = () => say([$('#jump-world-title'), $('#jump-fact-text')]);
+    $('#btn-jump-hear').onclick = () => say([$('#jump-world-title'), $('#jump-fact-text')].concat(activeJumpId === 'jupiter' ? [$('#jump-ground-note')] : []));
 
     // =========================================================================
     // 7. LAB 2: ROCKET BUILDER (STARTS SILLY SO KIDS UPGRADE ALL 3 PARTS)
@@ -1435,45 +1594,79 @@
         if (WL.state.settings.autoRead) say(PART_SAY[b.dataset.rval]);
       };
     });
-    $('#btn-launch-built').onclick = () => {
-      const svg = $('#rocket-builder-svg'), box = $('#rocket-test-text'), age = WL.age();
-      if (rState.nose === 'pointy' && rState.engine === 'thrusters' && rState.shield === 'ceramic') {
-        spaceSound('rocket');
-        svg.style.transform = 'translateY(-48px) scale(0.9)';
-        setTimeout(() => { svg.style.transform = ''; }, 950);
-        box.className = 'result-box win';
-        setCopy(box, age === 4
-          ? '🎉 Blast off to orbit! Pointy Cone, Twin Boosters and Ceramic Heat Shield flew safely into space!'
-          : '🏆 Orbit achieved! The pointy cone sliced through air, twin boosters beat gravity, and ceramic tiles blocked re-entry heat!');
-        if (!WL.has('solar:rocket')) earnSticker('rocket');
-        else say(box);
-      } else {
-        spaceSound('boing');
-        svg.style.transform = 'rotate(-10deg)';
-        setTimeout(() => { svg.style.transform = ''; }, 450);
-        box.className = 'result-box try';
-        const tips = [];
-        if (rState.nose !== 'pointy') tips.push('Pointy Cone');
-        if (rState.engine !== 'thrusters') tips.push('Twin Boosters');
-        if (rState.shield !== 'ceramic') tips.push('Ceramic Heat Shield');
-        setCopy(box, `✨ Surprise! Your rocket wobbled on the pad! Try upgrading to: ${tips.join(', ')}.`);
-        say(box);
+    // The child launches by predicting (It will fly! / It will flop!). The
+    // flight goes as far as the rocket can: a weak engine barely lifts, a flat
+    // nose stalls in the air, a cardboard wrap burns coming home. A flop gives
+    // one clue about one part (why, as a question), never the whole recipe.
+    const ROCKET_CLUES = {
+      engine: {
+        4: 'The party balloon could not push hard enough to lift a heavy rocket. What could push much harder?',
+        6: 'Lift-off failed! A balloon pushes out only a little air. A heavy rocket needs a huge push downward to go up. Which engine pushes hardest?'
+      },
+      nose: {
+        4: 'It lifted off! But the flat box nose pushed against the air like a wall and slowed it down. What shape slips through the air?',
+        6: 'It lifted off, but the flat nose shoved against the air like a wall, and the rocket ran out of speed. Which nose shape cuts through air?'
+      },
+      shield: {
+        4: 'It reached space! But coming home, rushing through the air made it super hot, and the cardboard burned. What could keep the heat out?',
+        6: 'It reached space! Coming home, the rocket squashed the air in front of it so fast that it got fiery hot. Cardboard burns. What could keep the heat out?'
       }
     };
+    let rocketTimers = [];
+    $$('[data-rocket-guess]').forEach((btn) => {
+      btn.onclick = () => {
+        const svg = $('#rocket-builder-svg'), box = $('#rocket-test-text'), age = WL.age();
+        const part = rState.engine !== 'thrusters' ? 'engine' : (rState.nose !== 'pointy' ? 'nose' : (rState.shield !== 'ceramic' ? 'shield' : null));
+        const flies = !part;
+        const predLine = ((btn.dataset.rocketGuess === 'fly') === flies) ? 'You predicted it!' : 'Surprise! Scientists love surprises.';
+        rocketTimers.forEach(clearTimeout); rocketTimers = [];
+        $('#rocket-real').innerHTML = '';
+        const moves = { engine: ['translateY(-10px)', 'rotate(-10deg)'], nose: ['translateY(-34px)', 'translateY(-20px) rotate(-24deg)'], shield: ['translateY(-48px) scale(0.9)', 'translateY(-6px) rotate(8deg)'] };
+        if (flies) {
+          spaceSound('rocket');
+          svg.style.transform = 'translateY(-48px) scale(0.9)';
+          rocketTimers.push(setTimeout(() => { svg.style.transform = ''; }, 950));
+          box.className = 'result-box win';
+          setCopy(box, `🎉 ${predLine} ` + (age === 4
+            ? 'Up to space and safely home! The boosters pushed hard, the pointy nose slipped through the air, and the heat shield kept the rocket cool coming home!'
+            : 'Mission complete! Twin boosters beat gravity, the pointy nose sliced through the air, and ceramic tiles blocked the fiery heat of coming home!'));
+          $('#rocket-real').innerHTML = WL.realCard(age === 4
+            ? 'Ask a grown-up to blow up a balloon, then let it go. Whoosh! Air rushing out the back pushes it forward, just like a rocket.'
+            : 'Make a real straw rocket with a grown-up. Does a pointy paper nose fly farther than a flat one?',
+            { emoji: age === 4 ? '🎈' : '🎯', id: 'rocket-try', link: age === 4 ? ['../home-lab/index.html#balloon-rocket', '🧪 Do it for real'] : ['../home-lab/index.html#straw-rocket', '🧪 Do it for real'] });
+          if (!WL.has('solar:rocket')) earnSticker('rocket', () => say([box, $('#rocket-try b'), $('#rocket-try p')]));
+          else say([box, $('#rocket-try b'), $('#rocket-try p')]);
+        } else {
+          spaceSound(part === 'engine' ? 'boing' : 'rocket');
+          svg.style.transform = moves[part][0];
+          rocketTimers.push(setTimeout(() => { svg.style.transform = moves[part][1]; }, 650));
+          rocketTimers.push(setTimeout(() => { svg.style.transform = ''; }, 1300));
+          box.className = 'result-box try';
+          setCopy(box, `✨ ${predLine} ${ROCKET_CLUES[part][age]}`);
+          say(box);
+        }
+      };
+    });
 
     // =========================================================================
     // 8. LAB 3: MOON PHASES DIAL (SLIDER + BIG TAP BUTTONS)
     // =========================================================================
+    // A shape counts as visited only when the child moves the dial or taps a
+    // shape himself (opening the screen shows the Full Moon but visits
+    // nothing). All four shapes earn the explanation, the sticker and a card
+    // that sends him to look at the real Moon.
     const visitedMoon = new Set();
+    const MOON_SHAPES = { 0: 'new', 24: 'crescent', 50: 'full', 76: 'shrinking' };
+    let moonExplained = false;
 
-    function updateMoonPhase(val, silent) {
+    function updateMoonPhase(val, silent, byChild) {
       const v = Number(val), age = WL.age();
       $('#moon-slider').value = String(v);
       const day = Math.round((v / 100) * 29);
-      let name = '🌕 Full Moon', desc4 = 'The whole round face of the Moon glows brightly with reflected sunlight!', desc6 = 'Earth sits between the Sun and Moon, lighting up the whole side facing us!';
+      let name = '🌕 Full Moon', desc4 = 'The whole round face of the Moon glows brightly with reflected sunlight!', desc6 = 'The Moon is on the far side of Earth from the Sun, so its whole sunlit side faces us!';
       let maskOffset = 150, phaseKey = 50;
       if (v <= 10 || v >= 92) {
-        name = '🌑 New Moon'; maskOffset = 0; phaseKey = 0; visitedMoon.add('new');
+        name = '🌑 New Moon'; maskOffset = 0; phaseKey = 0;
         desc4 = 'The sunlit side faces away from us, so the Moon hides dark in the sky!';
         desc6 = 'The Moon sits between Earth and the Sun, so its shadowed side faces Earth.';
       } else if (v < 38) {
@@ -1481,13 +1674,20 @@
         desc4 = 'A glowing banana smile grows bigger each night as the Moon orbits Earth!';
         desc6 = 'Sunlight lights up more of the Moon each night as it moves along its orbit.';
       } else if (v <= 62) {
-        name = '🌕 Full Moon'; maskOffset = 150; phaseKey = 50; visitedMoon.add('full');
+        name = '🌕 Full Moon'; maskOffset = 150; phaseKey = 50;
       } else {
         name = '🌘 Shrinking Moon'; maskOffset = -55; phaseKey = 76;
         desc4 = 'The glowing Moon slowly shrinks back into a thin crescent before starting over!';
         desc6 = 'The sunlit part shrinks each night as the Moon finishes its 29.5-day cycle of phases.';
       }
-      $$('[data-mval]').forEach((b) => b.classList.toggle('active', Number(b.dataset.mval) === phaseKey));
+      if (byChild) visitedMoon.add(MOON_SHAPES[phaseKey]);
+      $$('[data-mval]').forEach((b) => {
+        const seen = visitedMoon.has(MOON_SHAPES[b.dataset.mval]);
+        b.classList.toggle('active', Number(b.dataset.mval) === phaseKey);
+        b.classList.toggle('done', seen);
+        b.classList.toggle('moon-seen', seen);
+      });
+      setCopy($('#moon-count'), `🌙 Moon shapes visited: ${visitedMoon.size} / 4`);
       setCopy($('#moon-phase-name'), `${name} (Day ${day})`);
       setCopy($('#moon-phase-desc'), age === 4 ? desc4 : desc6);
       $('#moon-phase-svg').innerHTML = `
@@ -1497,74 +1697,134 @@
         <circle cx="102" cy="96" r="15" fill="#eab308" opacity="0.3"/>
         <circle cx="96" cy="52" r="7" fill="#eab308" opacity="0.35"/>
         <circle cx="${80 + maskOffset}" cy="80" r="65" fill="#0f172a" clip-path="url(#mClip)"/>`;
-      if (visitedMoon.has('new') && visitedMoon.has('full') && !WL.has('solar:moon')) earnSticker('moon');
+      if (visitedMoon.size >= 4 && !moonExplained) explainMoon();
       else if (!silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
     }
-    $('#moon-slider').oninput = (e) => updateMoonPhase(e.target.value, true);
-    $('#moon-slider').onchange = (e) => updateMoonPhase(e.target.value, false);
-    $$('[data-mval]').forEach((b) => { b.onclick = () => { sfx('pop'); updateMoonPhase(b.dataset.mval, false); }; });
+
+    function explainMoon() {
+      moonExplained = true;
+      const age = WL.age();
+      $('#moon-explain').innerHTML = `
+        <p class="big-copy" id="moon-why" data-say>${esc(age === 4
+          ? 'You found all 4 shapes! The Moon does not really change. The Sun always lights half of it. As the Moon goes around Earth, we see more or less of the bright half.'
+          : 'You found all 4 shapes! The Sun always lights half of the Moon. As the Moon orbits Earth, about once a month, we see different amounts of that sunlit half: new, crescent, full, and back again.')}</p>
+        ${WL.realCard(age === 4
+          ? 'Tonight, look for the Moon with a grown-up. What shape is it? Draw it! If it is hiding, try the next night.'
+          : 'Look for the Moon tonight and draw its shape. Look again in 3 nights. Did the bright part grow or shrink? If it is hiding, try the next night.', { emoji: '🌙', id: 'moon-try' })}`;
+      const words = [$('#moon-why'), $('#moon-try b'), $('#moon-try p')];
+      if (!WL.has('solar:moon')) earnSticker('moon', () => say(words));
+      else say(words);
+    }
+    $('#moon-slider').oninput = (e) => updateMoonPhase(e.target.value, true, true);
+    $('#moon-slider').onchange = (e) => updateMoonPhase(e.target.value, false, true);
+    $$('[data-mval]').forEach((b) => { b.onclick = () => { sfx('pop'); updateMoonPhase(b.dataset.mval, false, true); }; });
 
     // =========================================================================
     // 9. LAB 4: HOT, JUST RIGHT, OR FREEZING QUIZ (WL.sayChoices + .choice GLOW)
     // =========================================================================
-    let tIdx = 0, tScore = 0, tDone = false;
+    // A round is all 7 worlds in a fresh order, with the three answers in a
+    // fresh order each time, so "always tap the same one" never works (four
+    // worlds are freezing, so the sticker needs 5 right at age 4 and 6 at
+    // age 6). The score belongs to this round only; below the mark the child
+    // gets warm words and "Try again?".
+    const TEMP_CHOICES = { hot: ['🔥', 'Super Hot'], right: ['🌍', 'Just Right'], cold: ['🥶', 'Freezing'] };
+    let tSet = [], tOrder = [], tIdx = 0, tScore = 0, tDone = false;
+
+    function startTempRound() {
+      tSet = WL.shuffle(D.TEMP_WORLDS); tIdx = 0; tScore = 0; tDone = false;
+      tOrder = WL.shuffle(Object.keys(TEMP_CHOICES));
+    }
 
     function speakTempPrompt() {
-      if (tIdx >= D.TEMP_WORLDS.length) { say([$('#temp-card-name'), $('#temp-card-clue')]); return; }
+      if (tIdx >= tSet.length) { sayRoundEnd('temp'); return; }
       if (tDone) say($('#temp-fb-text'));
       else sayChoices([$('#temp-card-name'), $('#temp-card-clue')], $$('#temp-choice-btns .choice'));
     }
 
     function renderTempSorter() {
-      const age = WL.age();
-      $('#temp-score-badge').textContent = `⭐ ${tScore} / ${D.TEMP_WORLDS.length}`;
-      const btns = $('#temp-choice-btns'), box = $('#temp-fb-box');
-      if (tIdx >= D.TEMP_WORLDS.length) {
-        $('#temp-card-emoji').textContent = '🏆';
-        setCopy($('#temp-card-name'), `You got ${tScore} out of ${D.TEMP_WORLDS.length}!`);
-        setCopy($('#temp-card-clue'), 'Earth is the only planet in our Solar System with a Just Right temperature for liquid oceans!');
-        btns.classList.add('hidden'); box.classList.add('hidden');
-        return;
-      }
-      const w = D.TEMP_WORLDS[tIdx];
+      if (!tSet.length) startTempRound();
+      const age = WL.age(), n = tSet.length, done = tIdx >= n;
+      $('#temp-quiz-card').classList.toggle('hidden', done);
+      $('#temp-end').classList.toggle('hidden', !done);
+      if (done) { setCopy($('#temp-score-badge'), `⭐ ${tScore} of ${n}`); return; }
+      setCopy($('#temp-score-badge'), `🌡️ ${tIdx + 1} of ${n}`);
+      const w = tSet[tIdx];
       $('#temp-card-emoji').textContent = w.emoji;
       setCopy($('#temp-card-name'), w.name);
       setCopy($('#temp-card-clue'), age === 4 ? w.clue4 : w.clue6);
+      const btns = $('#temp-choice-btns'), box = $('#temp-fb-box');
+      btns.innerHTML = tOrder.map((k) => `<button type="button" class="choice" data-temp="${k}"><span class="emo">${TEMP_CHOICES[k][0]}</span><span class="lbl">${esc(TEMP_CHOICES[k][1])}</span></button>`).join('');
+      $$('[data-temp]', btns).forEach((b) => { b.onclick = () => pickTemp(b); });
       btns.classList.toggle('hidden', tDone);
       if (!tDone) box.classList.add('hidden');
     }
 
-    $$('[data-temp]').forEach((b) => {
-      b.onclick = () => {
-        if (tDone || tIdx >= D.TEMP_WORLDS.length) return;
-        tDone = true;
-        const w = D.TEMP_WORLDS[tIdx], ok = b.dataset.temp === w.ans;
-        const box = $('#temp-fb-box'), txt = $('#temp-fb-text');
-        if (ok) {
-          tScore++; spaceSound('sparkle'); box.className = 'result-box win';
-          setCopy(txt, '✅ Spot on! ' + w.why);
-        } else {
-          spaceSound('boing'); box.className = 'result-box try';
-          setCopy(txt, '✨ Surprise! Scientists love surprises! ' + w.why);
-        }
-        $('#btn-temp-next').textContent = tIdx === D.TEMP_WORLDS.length - 1 ? '🏆 See Score!' : '➡️ Next World!';
-        box.classList.remove('hidden');
-        renderTempSorter();
-        if (tScore >= 4 && !WL.has('solar:temp')) earnSticker('temp');
-        else say(txt);
-      };
-    });
-    $('#btn-temp-next').onclick = () => { sfx('tap'); tIdx++; tDone = false; renderTempSorter(); speakTempPrompt(); };
-    $('#btn-temp-reset').onclick = () => { sfx('tap'); tIdx = 0; tScore = 0; tDone = false; renderTempSorter(); speakTempPrompt(); };
+    function pickTemp(b) {
+      if (tDone || tIdx >= tSet.length) return;
+      tDone = true;
+      const w = tSet[tIdx], ok = b.dataset.temp === w.ans;
+      const box = $('#temp-fb-box'), txt = $('#temp-fb-text');
+      if (ok) {
+        tScore++; spaceSound('sparkle'); box.className = 'result-box win';
+        setCopy(txt, '✅ Spot on! ' + w.why);
+      } else {
+        spaceSound('boing'); box.className = 'result-box try';
+        setCopy(txt, '✨ Surprise! Scientists love surprises! ' + w.why);
+      }
+      $('#btn-temp-next').textContent = tIdx === tSet.length - 1 ? '🏆 See how you did!' : '➡️ Next World!';
+      box.classList.remove('hidden');
+      renderTempSorter();
+      say(txt);
+    }
+
+    function finishTempRound() {
+      const age = WL.age();
+      showRoundEnd($('#temp-end'), {
+        id: 'temp', sticker: 'temp', score: tScore, n: tSet.length,
+        need: passMark(tSet.map((w) => w.ans)),
+        passWords: age === 4
+          ? 'Great thinking! Close to the Sun is hot, far away is freezing, and Earth is just right for us.'
+          : 'Great thinking! Distance from the Sun matters, and so does air: Venus\'s thick air traps heat. Earth is the only planet just right for liquid oceans.',
+        tryWords: age === 4
+          ? 'Good thinking! Want to try again? Is it close to the Sun, or far, far away?'
+          : 'Good thinking! Want to try again? Think about how far each world is from the Sun, and what its air is like.',
+        real: age === 4
+          ? ['☀️', 'Touch something in the sunshine, then something in the shade. Which one is warmer?']
+          : ['🌡️', 'Put one cup of water in the sun and one in the shade. Feel them after your snack. Which is warmer, and why?'],
+        again: () => { startTempRound(); renderTempSorter(); speakTempPrompt(); }
+      });
+    }
+
+    $('#btn-temp-next').onclick = () => {
+      sfx('tap'); tIdx++; tDone = false;
+      if (tIdx >= tSet.length) { renderTempSorter(); finishTempRound(); return; }
+      tOrder = WL.shuffle(Object.keys(TEMP_CHOICES));
+      renderTempSorter(); speakTempPrompt();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
     $('#btn-temp-hear').onclick = () => speakTempPrompt();
 
     // =========================================================================
     // 10. LAB 5: SPACE SIZE LINEUP & RIDDLES (WL.sayChoices + .choice GLOW)
     // =========================================================================
-    let srIdx = 0, srSolved = 0;
+    // A round is the 4 riddles in a fresh order, choices shuffled. A wrong
+    // pick fades and gives a clue, and the child tries again. He moves on
+    // with "Next riddle" when he is ready (no auto-advance, no cycling). The
+    // sticker needs 3 of 4 solved on the first try.
+    let srSet = [], srOrder = [], srIdx = 0, srFirst = 0, srTries = 0, srSolvedNow = false;
+
+    function startSizeRound() {
+      srSet = WL.shuffle(D.SIZE_RIDDLES); srIdx = 0; srFirst = 0;
+      newSizeRiddle();
+    }
+    function newSizeRiddle() {
+      srTries = 0; srSolvedNow = false;
+      srOrder = srSet[srIdx] ? WL.shuffle(srSet[srIdx].opts.map((o, i) => i)) : [];
+    }
 
     function speakSizePrompt() {
-      sayChoices([$('#size-riddle-q')], $$('#size-riddle-opts .choice'));
+      if (srIdx >= srSet.length) { sayRoundEnd('size'); return; }
+      sayChoices([$('#size-riddle-badge'), $('#size-riddle-q')], $$('#size-riddle-opts .choice'));
     }
 
     function renderSizeLab() {
@@ -1575,35 +1835,76 @@
           <b class="display" style="font-size:21px">${esc(c.name)}</b>
           <span style="font-size:16px;font-weight:800;color:#475569">${esc(c.scale)}</span>
         </button>`).join('');
+      if (!srSet.length || srIdx >= srSet.length) startSizeRound();
       renderSizeRiddle();
     }
 
     function renderSizeRiddle() {
-      const r = D.SIZE_RIDDLES[srIdx % D.SIZE_RIDDLES.length];
+      const done = srIdx >= srSet.length;
+      $('#size-quiz-card').classList.toggle('hidden', done);
+      $('#size-end').classList.toggle('hidden', !done);
+      if (done) return;
+      const r = srSet[srIdx];
+      setCopy($('#size-riddle-badge'), `📏 Riddle ${srIdx + 1} of ${srSet.length}`);
       setCopy($('#size-riddle-q'), r.q);
+      const fb = $('#size-riddle-fb');
+      fb.classList.add('hidden');
+      $('#size-next-row').classList.add('hidden');
       const opts = $('#size-riddle-opts');
-      opts.innerHTML = r.opts.map(([emo, lbl], i) => `
-        <button type="button" class="choice" data-ropt="${i}"><span class="emo">${emo}</span><span class="lbl">${esc(lbl)}</span></button>
+      opts.innerHTML = srOrder.map((i) => `
+        <button type="button" class="choice" data-ropt="${i}"><span class="emo">${r.opts[i][0]}</span><span class="lbl">${esc(r.opts[i][1])}</span></button>
       `).join('');
       $$('[data-ropt]', opts).forEach((b) => {
         b.onclick = () => {
-          const idx = Number(b.dataset.ropt), fb = $('#size-riddle-fb');
+          if (srSolvedNow || b.disabled) return;
+          const idx = Number(b.dataset.ropt);
+          srTries++;
           fb.classList.remove('hidden');
           if (idx === r.ans) {
+            srSolvedNow = true;
+            if (srTries === 1) srFirst++;
             spaceSound('sparkle'); fb.className = 'result-box win';
+            b.classList.add('right');
+            $$('[data-ropt]', opts).forEach((x) => { x.disabled = true; });
             setCopy(fb, '🎉 ' + r.ok);
-            srIdx++; srSolved++;
-            if (srSolved >= 2 && !WL.has('solar:size')) earnSticker('size');
-            else say(fb);
-            setTimeout(() => { if (currentView === 'size') { renderSizeRiddle(); speakSizePrompt(); } }, 2400);
+            $('#btn-size-next').textContent = srIdx === srSet.length - 1 ? '🏆 See how you did!' : '➡️ Next riddle';
+            $('#size-next-row').classList.remove('hidden');
+            say(fb);
           } else {
+            b.disabled = true;
             spaceSound('boing'); fb.className = 'result-box try';
-            setCopy(fb, '✨ Surprise! Peek at the size cards right above and try again!');
+            setCopy(fb, '✨ Not that one. Here is a clue: ' + r.hint);
             say(fb);
           }
         };
       });
     }
+
+    function finishSizeRound() {
+      const age = WL.age();
+      renderSizeRiddle();
+      showRoundEnd($('#size-end'), {
+        id: 'size', sticker: 'size', score: srFirst, n: srSet.length,
+        scoreWords: `You solved ${srFirst} of ${srSet.length} on your first try!`,
+        need: passMark(srSet.map((r, i) => i)),
+        passWords: age === 4
+          ? 'Great thinking! The Sun is the biggest of all, then Jupiter. Little Mercury is the smallest planet.'
+          : 'Great thinking! The Sun is so big that over a million Earths could fit inside. Jupiter is the biggest planet, and Mercury the smallest.',
+        tryWords: age === 4
+          ? 'Good thinking! Want to try again? Tap the size cards first to hear how big each one is.'
+          : 'Good thinking! Want to try again? Listen to the size cards first, then solve the riddles.',
+        real: age === 4
+          ? ['🍊', 'Find a big ball and a tiny pea or bead. If the Sun were the big ball, Earth would be smaller than the tiny one!']
+          : ['🍊', 'If the Sun were a big beach ball, Earth would be about as small as a peppercorn! Find a big ball and something that tiny, and put them side by side.'],
+        again: () => { startSizeRound(); renderSizeRiddle(); speakSizePrompt(); }
+      });
+    }
+
+    $('#btn-size-next').onclick = () => {
+      sfx('pop'); srIdx++;
+      if (srIdx >= srSet.length) { finishSizeRound(); return; }
+      newSizeRiddle(); renderSizeRiddle(); speakSizePrompt();
+    };
     $('#btn-size-hear').onclick = () => speakSizePrompt();
 
     // =========================================================================
@@ -1613,7 +1914,7 @@
       if (currentView === 'menu') renderMenuSparky();
       else if (currentView === 'orrery') { updatePlanetUI(); renderDetectivePanel(); }
       else if (currentView === 'stage') { updateStageCard(); renderDetectivePanel(); }
-      else if (currentView === 'jump') { renderJumpLab(); renderDetectivePanel(); }
+      else if (currentView === 'jump') { if (jumpGuess && jumpGuess.picked() < 0) jumpGuess = null; renderJumpLab(); renderDetectivePanel(); }
       else if (currentView === 'moon') updateMoonPhase($('#moon-slider').value, true);
       else if (currentView === 'temp') renderTempSorter();
     });
