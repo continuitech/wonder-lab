@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 18 Dec 2026). Committed, not pushed: the three fixes below (`5fe4e39`) and the new ocean depth picture.
+**Baton:** nobody (released by Claude Code, 18 Dec 2026). Live as `ec2d7ea`: the three fixes below and the new ocean depth picture.
 
 ## Ocean Deep: the whole ocean drawn to scale (Claude Code, 18 Dec 2026)
 
