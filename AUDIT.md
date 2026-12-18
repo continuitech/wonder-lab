@@ -196,6 +196,8 @@ New lab loop (same in all three worlds; their code shares one structure: `render
 
 ## 7. Agents working alongside (18 Dec 2026)
 The owner asked for these agents to run on Fable (the strongest model), the visual polish above all.
+
+**18 Dec, 08:20: the usage limit stopped all of them about 25 minutes in, before any committed new work (details in `HANDOFF.md`). They are to be rerun; Claude recommends Opus for the work and Fable only for a final vet before the push.**
 - **Visual polish (Fable, in its own git worktree, not on `main`):** it took over from an earlier Opus pass, which was stopped part-way and handed back a draft (branch `worktree-agent-acb5ba161cf0c53b0`: `c794a15` Sparky redrawn with a body, `57295e0` a drawn full-body astronaut). The Fable agent treats that as a first draft. Its job: three Sparky candidates with the best applied and a comparison sheet for the owner, the astronaut and other emoji actors that look wrong, a visual assessment of every world at tablet and phone sizes, and purely visual fixes. Limits: only the `SPARKY_SVG` constant in `shared/wonder.js`; in `shared/wonder.css`, edits in place and new rules straight after the `.sparky` rules; in world pages, CSS and drawing code only. When it reports: look at its screenshots, merge its branch into `main`, bump the cache, show the owner the Sparky sheet before any push.
 - **Voice research re-check (Fable, read-only):** verifies section 8 against primary sources and weighs routes the first pass set aside (speech models run on the owner's PC, a parent's own voice, the best voice the tablet can give). Its result will be folded into section 8.
 - **First voice research (Sonnet, read-only): finished.** See section 8.

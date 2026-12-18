@@ -1,20 +1,19 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 18 Dec 2026): engagement overhaul in progress, with agents at work in git worktrees. Live: `ec2d7ea`. `main` is ahead of the live site and NOT pushed.
+**Baton:** Claude Code (taken 18 Dec 2026): engagement overhaul in progress; the agents stopped at the usage limit and are to be rerun. Live: `ec2d7ea`. `main` is ahead of the live site and NOT pushed.
 
 ## Engagement overhaul in progress (Claude Code, 18 Dec 2026)
 
 The owner asked for a complete vet and improvement of the site (engaging activities, the child's own initiative, less passive screen use, a firmer grown-up-set play-time limit). **Start with `AUDIT.md`**: findings with evidence, the fix plan with checkboxes, drafted questions and challenges, and the voice research.
 
 - **Done on `main` (not pushed):** package 1, the shared kit (`81dd185`). The break nudge is now a play-time limit a grown-up sets (session length, then a rest; two-minute heads-up; goodbye screen at a natural pause with the stickers earned and one thing to do for real; grown-up choices behind the gate). `WL.award` celebrates a sticker once and is quiet on repeats. New helpers: `WL.guess`, `WL.shuffle`, `WL.toast`, `WL.realCard`, `WL.realIdea`, `WL.playPause`. `AGENTS.md` rules 4, 7 and 10 changed and rule 11 is new. Tests: `p1_test.py` in the session scratch folder (70 checks).
-- **Agents at work, each in its own git worktree under `.claude/worktrees/` (ignored by git and by `tools/check.py`). The owner asked for them to run on Fable. None may push or merge; Claude Code reviews and merges each branch into `main`, then bumps `CACHE_NAME`.**
-  - Visual polish: branch `worktree-agent-a02487b6c73954456`. New Sparky (three candidates and a comparison sheet for the owner), the legless astronaut and other emoji actors, the look of every world. It started from an earlier Opus draft on branch `worktree-agent-acb5ba161cf0c53b0` (kept for reference).
-  - Package 2 (Body, Ocean, Weather lab loop; quizzes; Faiths gating; plain titles): branch `worktree-agent-ace51039e09e908fb`.
-  - Package 3 (Dino, Solar, Earth quizzes, builders, detectives, finite rounds): branch `worktree-agent-a5620c97a5e884f9d`.
-  - Package 4 (Home Lab "get your things" and "did you do it for real?"; Heroes; shuffled guesses): branch `worktree-agent-af870900d997fc25d`.
-  - Voice research re-check (read-only, no branch): verifies `AUDIT.md` section 8.
+- **The agents stopped at the usage limit** (18 Dec, about 03:56, some 25 minutes in). All five ran on Fable at once: visual polish, packages 2, 3 and 4, and the voice re-check. None committed new work.
+  - Packages 2, 3 and 4: no commits and no changes on their branches (`worktree-agent-ace51039e09e908fb`, `worktree-agent-a5620c97a5e884f9d`, `worktree-agent-af870900d997fc25d`). Their empty worktrees can be removed with the owner's OK.
+  - Visual polish: branch `worktree-agent-a02487b6c73954456` holds only the merged Opus draft (`c794a15` Sparky with a body, `57295e0` a drawn astronaut). Its newer Sparky drawings (candidates A6, B6 and C6; A6 thinking, surprised and cheering) are not applied; copies are kept outside the repo (the path is in the owner's task file).
+  - Voice re-check: downloaded sources, wrote no findings.
+- **Next:** rerun them with the same briefs (saved outside the repo; the path is in the owner's task file). The owner does not want to spend much Fable quota at the start of a week, so Claude recommends Opus for the work, two or three agents at a time, and Fable only for one final vet before the push. Waiting for the owner's go. Each agent works in its own git worktree under `.claude/worktrees/` (ignored by git and by `tools/check.py`); none may push or merge; Claude Code reviews and merges each branch into `main`, then bumps `CACHE_NAME`.
 - **When a branch comes back:** read its hand-back, look at its screenshots, read the diff (facts, faith texts and safety wording above all), run its tests and `tools/check.py`, merge into `main`, bump `CACHE_NAME`, tick the boxes in `AUDIT.md`. Expect small merge conflicts in page style blocks between the polish branch and the package branches.
-- **Owner decisions pending:** the Sparky design (comparison sheet to come), the voice route, the bigger design choices in `AUDIT.md` section 6, and the go to push.
+- **Owner decisions pending:** the model for the rerun, the Sparky design (comparison sheet to come), the voice route, the bigger design choices in `AUDIT.md` section 6, and the go to push.
 - **Never run `git add -A` in this repo while worktrees exist.** Add explicit paths.
 
 ## Ocean Deep: the whole ocean drawn to scale (Claude Code, 18 Dec 2026)
