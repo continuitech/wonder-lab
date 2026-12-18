@@ -221,7 +221,7 @@
               <span class="hear" role="button" tabindex="0" data-hear="${o.id}" aria-label="Hear ${esc(o.name)}">🔊</span>
               <div class="art"><span class="bob">${o.emoji}</span></div>
               <div class="label"><h2>${esc(o.name)}</h2></div>
-              <div class="sub">${esc(c.title)}</div>
+              <div class="sub">${esc(got ? c.title : 'Guess and test!')}</div>
             </button>`;
           }).join('')}
         </div>`;
@@ -238,7 +238,8 @@
         const speak = (e) => {
           e.preventDefault(); e.stopPropagation(); sfx('tap');
           const o = organById(sp.dataset.hear);
-          say(`${o.name}. ${ageCopy(o).title}`);
+          // the lab title can give the answer away: only once the sticker is earned
+          say(`${o.name}. ${WL.has('body:' + o.id) ? ageCopy(o).title : 'Guess and test!'}`);
         };
         sp.onclick = speak;
         sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
@@ -296,7 +297,7 @@
           <div class="pill-row">
             ${ORGANS.map((item) => `<button class="btn ${item.id === organId ? 'sun' : 'white'}" data-obtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
           </div>
-          <p class="big-copy" id="map-copy" data-say>${esc(c.text)}</p>
+          <p class="big-copy" id="map-copy" data-say>${esc(WL.has('body:' + o.id) ? c.text : 'What happens here? Guess, then test it!')}</p>
           <div class="stage-actions">
             <button class="btn big lab" id="open-this-lab"><span class="emo">${o.emoji}</span> Zoom Inside ${esc(o.short)}!</button>
             <button class="btn white" id="hear-map"><span class="emo">🔊</span> Hear it</button>

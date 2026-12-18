@@ -175,7 +175,7 @@
         b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('splash'); navigate('lab', b.dataset.zone); };
       });
       $$('[data-hear]').forEach((sp) => {
-        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const z = zoneById(sp.dataset.hear); say(`${z.name}. ${z.depthLabel}. ${ageCopy(z).title}`); };
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const z = zoneById(sp.dataset.hear); say(`${z.name}. ${z.depthLabel}.${WL.has('ocean:' + z.id) ? ' ' + ageCopy(z).title : ''}`); };
         sp.onclick = speak;
         sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
       });
@@ -315,7 +315,7 @@
           <div class="pill-row">
             ${ZONES.map((item) => `<button class="btn ${item.id === zoneId ? 'sun' : 'white'}" data-zbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
           </div>
-          <p class="big-copy" id="dive-copy" data-say>${esc(c.text)}</p>
+          <p class="big-copy" id="dive-copy" data-say>${esc(WL.has('ocean:' + z.id) ? c.text : 'What happens here? Guess, then test it!')}</p>
           <div class="stage-actions">
             <button class="btn big lab" id="open-zlab"><span class="emo">${z.emoji}</span> Explore ${esc(z.name)}!</button>
             <button class="btn white" id="hear-dive"><span class="emo">🔊</span> Hear it</button>

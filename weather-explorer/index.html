@@ -162,7 +162,7 @@
               <span class="hear" role="button" tabindex="0" data-hear="${s.id}" aria-label="Hear ${esc(s.name)}">🔊</span>
               <div class="art"><span class="bob">${s.emoji}</span></div>
               <div class="label"><h2>${esc(s.name)}</h2></div>
-              <div class="sub">${esc(ageCopy(s).title)}</div>
+              <div class="sub">${esc(has ? ageCopy(s).title : 'Guess and test!')}</div>
             </button>`;
           }).join('')}
         </div>`;
@@ -170,7 +170,7 @@
       $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
       $$('[data-wx]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.wx); }; });
       $$('[data-hear]').forEach((sp) => {
-        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const s = wxById(sp.dataset.hear); say(`${s.name}. ${ageCopy(s).title}`); };
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const s = wxById(sp.dataset.hear); say(`${s.name}. ${WL.has('weather:' + s.id) ? ageCopy(s).title : 'Guess and test!'}`); };
         sp.onclick = speak;
         sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
       });
@@ -212,7 +212,7 @@
           <div class="pill-row">
             ${STATIONS.map((item) => `<button class="btn ${item.id === wxId ? 'sun' : 'white'}" data-wbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
           </div>
-          <p class="big-copy" id="st-copy" data-say>${esc(c.text)}</p>
+          <p class="big-copy" id="st-copy" data-say>${esc(WL.has('weather:' + s.id) ? c.text : 'What happens here? Guess, then test it!')}</p>
           <div class="stage-actions">
             <button class="btn big lab" id="open-wlab"><span class="emo">${s.emoji}</span> Play in ${esc(s.short)} Lab!</button>
             <button class="btn white" id="hear-st"><span class="emo">🔊</span> Hear it</button>
