@@ -1775,7 +1775,10 @@
       if (visitedMoon.size >= 4 && !moonExplained && !moonFinishing) {
         // the fourth shape's own words first, then the reason and the sticker
         moonFinishing = true;
-        say([$('#moon-phase-name'), $('#moon-phase-desc')]).then(explainMoon);
+        say([$('#moon-phase-name'), $('#moon-phase-desc')]).then(() => {
+          moonFinishing = false;
+          if (currentView === 'moon') explainMoon();  // left meanwhile: coming back to the Moon finishes it
+        });
       } else if (!silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
     }
 
