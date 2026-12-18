@@ -36,7 +36,7 @@
       age4: {
         title: 'Bright Lamps and Kind Hearts',
         text: 'Hinduism is one of the oldest faiths in the world! It teaches people to be gentle to every person, animal and tree. At Diwali, families light little clay lamps to celebrate light winning over darkness!',
-        fact: 'Baháʼís believe Krishna was one of God\'s great early Teachers who brought bright spiritual light to ancient India. Hindus love Krishna very much too!'
+        fact: 'Baháʼís believe Krishna was one of God\'s great early Teachers who brought bright spiritual light to ancient India. Many Hindus worship Krishna as God and love Him very much!'
       },
       age6: {
         title: 'Ahimsa: Gentle With All Life',
@@ -81,7 +81,7 @@
       age6: {
         title: 'Choosing What Is Good',
         text: 'Zoroaster, also called Zarathustra, taught in ancient Persia, perhaps 3,000 years ago or more. Zoroastrians worship one God, Ahura Mazda, the Wise Lord, and follow Asha: truth and what is right. Their holy book is the Avesta, and their motto is good thoughts, good words, good deeds. Baháʼís believe Zoroaster was a Manifestation of God.',
-        fact: 'Zoroastrians do not worship fire: a flame kept burning in a fire temple is a sign of purity and of God\'s light. Shoghi Effendi wrote that Baháʼuʼlláh descended from Zoroaster, and Baháʼís believe He is the World Saviour, Sháh Bahrám, promised in Zoroastrian tradition.'
+        fact: 'Zoroastrians do not worship fire: a flame kept burning in a fire temple is a sign of purity and of God\'s light. Zoroastrians look forward to a promised Saviour. Baháʼís believe Baháʼuʼlláh is that promised One, called Sháh Bahrám. Shoghi Effendi wrote that Baháʼuʼlláh descended from Zoroaster.'
       }
     },
     {
@@ -121,7 +121,7 @@
       age6: {
         title: 'Love and Forgiveness',
         text: 'Christians follow Jesus Christ, who they believe is the Son of God, and read about his life in the Gospels. Christianity highlights unconditional love, humility, forgiveness, and serving the poor and sick. Baháʼís revere Jesus as a Manifestation of God whose message of love transformed hearts and prepared humanity for wider unity.',
-        fact: 'The Golden Rule taught by Jesus echoes a very similar loving spirit found in Hinduism, Judaism, Buddhism, Islam, Sikhism, and the Baháʼí Faith!'
+        fact: 'The Golden Rule taught by Jesus echoes a very similar loving spirit found in Hinduism, Judaism, the Zoroastrian faith, Buddhism, Islam, Sikhism, and the Baháʼí Faith!'
       }
     },
     {
@@ -180,7 +180,7 @@
     { target: 'judaism', choices: ['judaism', 'buddhism', 'islam'],
       q4: 'In which faith do families light Shabbat candles on Friday evening?',
       q6: 'Which faith follows the Torah and speaks of repairing the world?',
-      hint: 'Abraham and Moses are part of its story.' },
+      hint: 'Its holy book is the Torah, and its day of rest is Shabbat.' },
     { target: 'zoroastrianism', choices: ['buddhism', 'zoroastrianism', 'islam'],
       q4: 'Which faith says: good thoughts, good words, good deeds?',
       q6: 'Which faith from ancient Persia worships Ahura Mazda, the Wise Lord?',

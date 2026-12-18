@@ -568,8 +568,8 @@
         <!-- 4 Big Space Mission Buttons -->
         <div class="mission-actions" role="group" aria-label="Space Missions">
           <button type="button" class="mission-btn mb-launch" data-mission="launch"><span class="emo">🚀</span><span>Blast Off!</span><small>3, 2, 1 Orbit!</small></button>
-          <button type="button" class="mission-btn mb-mars" data-mission="mars"><span class="emo">🔴</span><span>Mars Rover!</span><small>Red Planet Land</small></button>
-          <button type="button" class="mission-btn mb-saturn" data-mission="saturn"><span class="emo">🪐</span><span>Saturn Rings!</span><small>Icy Ring Flyby</small></button>
+          <button type="button" class="mission-btn mb-mars" data-mission="mars"><span class="emo">🤖</span><span>Mars Rover!</span><small>Land on Mars</small></button>
+          <button type="button" class="mission-btn mb-saturn" data-mission="saturn"><span class="emo">🪐</span><span>Saturn Rings!</span><small>Ring Flyby</small></button>
           <button type="button" class="mission-btn mb-earth" data-mission="earth"><span class="emo">🌍</span><span>Earth &amp; Stars!</span><small>Lusaka Sky!</small></button>
         </div>
 
@@ -1828,7 +1828,7 @@
           ? 'Good thinking! Want to try again? Is it close to the Sun, or far, far away?'
           : 'Good thinking! Want to try again? Think about how far each world is from the Sun, and what its air is like.',
         real: age === 4
-          ? ['☀️', 'Touch something in the sunshine, then something in the shade. Which one is warmer?']
+          ? ['☀️', 'With a grown-up, feel a stone in the sunshine, then a stone in the shade. Which one is warmer?']
           : ['🌡️', 'Put one cup of water in the sun and one in the shade. Feel them after your snack. Which is warmer, and why?'],
         again: () => { startTempRound(); renderTempSorter(); speakTempPrompt(); }
       });
@@ -1933,8 +1933,8 @@
           ? 'Good thinking! Want to try again? Tap the size cards first to hear how big each one is.'
           : 'Good thinking! Want to try again? Listen to the size cards first, then solve the riddles.',
         real: age === 4
-          ? ['🍊', 'Find a big ball and a tiny pea or bead. If the Sun were the big ball, Earth would be smaller than the tiny one!']
-          : ['🍊', 'If the Sun were a big beach ball, Earth would be about as small as a peppercorn! Find a big ball and something that tiny, and put them side by side.'],
+          ? ['🍊', 'Find a big ball. Ask a grown-up for one tiny pea. If the Sun were the big ball, Earth would be smaller than the pea!']
+          : ['🍊', 'If the Sun were a big beach ball, Earth would be about as small as a peppercorn! With a grown-up, find a big ball and a peppercorn, and put them side by side.'],
         again: () => { startSizeRound(); renderSizeRiddle(); speakSizePrompt(); }
       });
     }

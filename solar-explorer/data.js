@@ -294,7 +294,7 @@ window.SOLAR_DATA = (function () {
     },
     {
       id: 'mars', emoji: '🔴', name: 'Mars', meters: '1.3 m (2.6 times higher!)', px: 51, hang: 1690, ground: 'mars',
-      t4: 'Mars has gentler gravity than Earth, so you could jump higher than you are tall!',
+      t4: 'Mars has gentler gravity than Earth, so you could jump more than twice as high!',
       t6: 'Mars has about 38 percent of Earth\'s gravity, letting future astronauts jump more than twice as high!'
     },
     {

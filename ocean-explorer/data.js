@@ -103,8 +103,8 @@
       sticker: { id: 'abyss', emoji: '🌋', name: 'Vent Scientist' },
       home: { id: 'volcano', label: 'Fizz and Foam Like a Volcano!' },
       predict: { q: 'A foam cup rides deep, deep down. What happens to it?', choices: [['🤏', 'It gets squished tiny'], ['🎈', 'It puffs up huge']], answer: 0 },
-      try4: 'Squeeze a sponge under water in the bath or a bowl. Watch the bubbles come out!',
-      try6: 'Hold a dry sponge under water and squeeze it. Where do the bubbles come from? Squeeze it again: are there more bubbles or fewer?',
+      try4: 'With a grown-up, squeeze a sponge under water in the bath or a bowl. Watch the bubbles come out!',
+      try6: 'With a grown-up, hold a dry sponge under water and squeeze it. Where do the bubbles come from? Squeeze it again: are there more bubbles or fewer?',
       tryEmoji: '🧽',
       age4: {
         title: 'Hot Chimneys on the Seafloor',

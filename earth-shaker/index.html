@@ -966,7 +966,7 @@
     const STAGE_GUESS = {
       mountains: { end: 5800, q: 'Two land plates push together. What will the land do?', choices: [['🏔️', 'Crumple up into mountains'], ['🕳️', 'Sink into a hole']] },
       earthquake: { end: 7800, q: 'Two plates slide past each other, then get stuck. What happens when they slip free?', choices: [['〰️', 'The ground shakes'], ['❄️', 'It starts to snow']] },
-      volcano: { end: 7600, q: 'An ocean plate dives deep under the land. Rock melts far below. What comes up?', choices: [['🌋', 'Hot melted rock: a volcano'], ['🧊', 'Cold ice']] },
+      volcano: { end: 7600, q: 'An ocean plate dives deep under the land. It gets very hot down there. What comes up?', choices: [['🌋', 'Hot melted rock: a volcano'], ['🧊', 'Cold ice']] },
       rift: { end: 5900, q: 'Two plates pull apart under the sea. What fills the gap?', choices: [['🌋', 'Hot melted rock that makes new ground'], ['🕳️', 'Nothing: it stays an empty hole']] }
     };
     const stageGuessed = new Set();
@@ -1209,13 +1209,13 @@
           <!-- 4 Big Plate Action Buttons -->
           <div class="action-grid" role="group" aria-label="Plate Boundary Actions">
             <button type="button" class="act-btn act-green" data-action="mountains">
-              <span class="em">⛰️</span><span class="t">Push Together</span><span class="s">Himalayas!</span>
+              <span class="em">➡️</span><span class="t">Push Together</span><span class="s">Land meets land!</span>
             </button>
             <button type="button" class="act-btn act-purple" data-action="earthquake">
-              <span class="em">〰️</span><span class="t">Slide Past</span><span class="s">California Quake!</span>
+              <span class="em">↕️</span><span class="t">Slide Past</span><span class="s">Side by side!</span>
             </button>
             <button type="button" class="act-btn act-orange" data-action="volcano">
-              <span class="em">🌋</span><span class="t">Dive Under</span><span class="s">Ring of Fire!</span>
+              <span class="em">⤵️</span><span class="t">Dive Under</span><span class="s">Sea meets land!</span>
             </button>
             <button type="button" class="act-btn act-sky" data-action="rift">
               <span class="em">🌊</span><span class="t">Pull Apart</span><span class="s">Atlantic Ridge!</span>

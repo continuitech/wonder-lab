@@ -326,12 +326,12 @@ window.DINO_DATA = (function () {
       screen: 'stage',
       4: {
         clue: 'Case 1: Can you hatch the first tiny dinosaurs and grow a giant Long-Neck?',
-        tip: 'Tip: Tap Rise of Giants below!',
+        tip: 'Tip: Tap The First Dinos below!',
         win: 'Stomp, stomp! Tiny Pangaea runners evolved into towering 4-storey Long-Necks!'
       },
       6: {
         clue: 'Case 1: Show how small Triassic bipedal dinosaurs evolved into giant Jurassic sauropods!',
-        tip: 'Tip: Tap Rise of Giants below to watch Eoraptor give way to Giraffatitan!',
+        tip: 'Tip: Tap The First Dinos below to watch Eoraptor give way to Giraffatitan!',
         win: 'Brilliant paleontologist! Watch Eoraptor give way to towering Giraffatitan!'
       }
     },
@@ -340,12 +340,12 @@ window.DINO_DATA = (function () {
       screen: 'stage',
       4: {
         clue: 'Case 2: Can you show mighty T. rex roaring at 3-horned Triceratops?',
-        tip: 'Tip: Tap Horns and Roars below!',
+        tip: 'Tip: Tap T. rex Time below!',
         win: 'Roar! Brave Triceratops uses its 3 horns and bony shield to stay safe!'
       },
       6: {
         clue: 'Case 2: Demonstrate Late Cretaceous co-evolution between T. rex and armoured Triceratops!',
-        tip: 'Tip: Tap Horns and Roars below!',
+        tip: 'Tip: Tap T. rex Time below!',
         win: 'Spot on, Detective! Flowering forests were home to Earth\'s most famous dino duel!'
       }
     },
@@ -368,12 +368,12 @@ window.DINO_DATA = (function () {
       screen: 'stage',
       4: {
         clue: 'Case 4: Did ALL the dinosaurs disappear? Show me who is still here today!',
-        tip: 'Tip: Tap Dinos to Birds below!',
+        tip: 'Tip: Tap After the Asteroid below!',
         win: 'Flap, flap, hooray! Eagles, chickens, and backyard birds are real living dinosaurs!'
       },
       6: {
         clue: 'Case 4: Some dinosaurs are still alive today. Can you show which ones?',
-        tip: 'Tip: Tap Dinos to Birds below!',
+        tip: 'Tip: Tap After the Asteroid below!',
         win: 'Outstanding! Over 10,000 species of avian dinosaurs still soar over Earth today!'
       }
     },

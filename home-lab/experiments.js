@@ -106,13 +106,13 @@ window.EXPERIMENTS = [
   job6: 'Write a secret word, or a number code where A is 1 and B is 2, for your brother to solve.',
   talk: ['Why did it turn brown?', 'How else could you send a secret message?'],
   safety: 'Grown-ups do all the heating, and the iron stays with the grown-up. Never use a flame, candle or stove, and never leave paper on something hot.',
-  more: 'Make a treasure hunt where each invisible clue leads to the next.', hero: null
+  more: 'Make a treasure hunt with secret clues. A grown-up warms each clue to show the next one.', hero: null
 },
 {
   id: 'walking-water', cat: 'water', emoji: '🧻', title: 'Walking Water',
   kid: 'Join cups of coloured water with paper towel bridges. What will happen to the empty cups?',
   time: '10 min, then watch', mess: 2,
-  mats: [['🥛', 'Three to six clear cups'], ['🧻', 'Paper towels'], ['🎨', 'Red, yellow and blue colouring'], ['💧', 'Water']],
+  mats: [['🥛', 'Five clear cups'], ['🧻', 'Paper towels'], ['🎨', 'Red, yellow and blue colouring'], ['💧', 'Water']],
   predict: { q: 'What will happen to the empty cups?', choices: [['🌈', 'New colours fill them'], ['🫙', 'They stay empty']], answer: 0 },
   steps: [
     ['🥛', 'Line up the cups. Fill every other cup with water.'],
