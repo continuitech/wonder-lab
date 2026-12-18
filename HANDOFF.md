@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 18 Dec 2026): engagement overhaul done and tested on `main`; waiting for the owner's go to push. Live: `ec2d7ea`.
+**Baton:** free (released by Claude Code, 18 Dec 2026). The engagement overhaul is live: pushed to `main` on the owner's go, 18 Dec 2026.
 
 ## Engagement overhaul (Claude Code, 18 Dec 2026)
 
@@ -14,7 +14,8 @@ The owner asked for a complete vet and improvement of the site (engaging activit
 - **Final vet:** Fable on the Console API credit ($7.13), all findings checked and fixed (faith wording, safety lines, facts, labels that gave answers away, "66M" read as "66 million").
 - **Privacy:** the app names Zambia, not the family's city (owner's choice, 18 Dec).
 - **Tests:** 13 Playwright scripts kept in the session scratch folder, all passing on the final `main` (about 4,000 checks: both ages, 1280 x 800 and 412 x 915, no page errors, no sideways scroll).
-- **Owner decisions still open:** the hub tile layout (mock-ups A and B), three hook titles (Dancing Raisins, Scaredy Pepper, Magic Milk Fireworks), the Unity Star, the faith kind-deed cards, the voice pilot (free open-weight voices made on the owner's PC; see the voice re-check), and the bigger design choices in `AUDIT.md` section 6.
+- **Hub:** Home Lab and Science Heroes lead as two wide tiles, then four by two (owner's choice).
+- **Owner decisions still open:** three hook titles (Dancing Raisins, Scaredy Pepper, Magic Milk Fireworks), the Unity Star, the faith kind-deed cards, the voice pilot (free open-weight voices made on the owner's PC; see the voice re-check), and the bigger design choices in `AUDIT.md` section 6.
 - **Next for Claude Code:** correct the Android voice tip in the grown-up corner; remove the finished agent worktrees with the owner's OK.
 - **Never run `git add -A` in this repo while worktrees exist.** Add explicit paths.
 
