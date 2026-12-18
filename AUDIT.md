@@ -1,6 +1,6 @@
 # Wonder Lab engagement and screen-use audit (18 Dec 2026)
 
-Status: **packages 1 (shared kit), 2 (Body, Ocean, Weather, Faiths) and 4 (Home Lab, Heroes) and the visual polish done and committed; package 3 in progress.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
+Status: **packages 1 to 4 and the visual polish done and committed on 18 Dec (not pushed); the section 6 design choices wait for the owner.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
 
 ## 1. The brief
 
@@ -163,15 +163,16 @@ New lab loop (same in all three worlds; their code shares one structure: `render
 - weather snow: "Put an ice cube on a plate. Look again after your snack. What happened?"
 
 ### Package 3: Dino Roar, Solar Zoom, Earth Shaker (after the visual branch is merged)
-- [ ] Earth Pangaea quiz: shuffle choices (all four answers are index 0).
-- [ ] Solar Moon: "full" must not count as visited on opening.
-- [ ] Two-button quizzes (dino survival, solar hot or freezing, earth quake zone): shuffle the order; score per round, reset each round; the sticker needs a thoughtful score (age 4 about 5 of 8, age 6 about 6 of 8, scaled for 6 or 7 items); warm praise and "try again?" below that.
-- [ ] Builders (Evolve, Rocket, House): the child launches by predicting ("It will fly!" or "It will flop!") instead of a plain Test button; a failure gives one clue about one part (a why, never the whole recipe).
-- [ ] Detectives: show the tip only when the child asks for a clue or after a first wrong try.
-- [ ] Finite rounds with an end card for Dino tracks, Solar size riddles, Earth zone and Pangaea (no auto-advance loops).
-- [ ] Earth zone score reset.
-- [ ] Dino Dig: "Brush More!" brushes a smaller patch, so rubbing is the natural way.
-- [ ] Optional if time allows: a guess before each stage story ("What will the land do when the plates push together?").
+- [x] Earth Pangaea quiz: shuffle choices (all four answers are index 0).
+- [x] Solar Moon: "full" must not count as visited on opening.
+- [x] Two-button quizzes (dino survival, solar hot or freezing, earth quake zone): shuffle the order; score per round, reset each round; the sticker needs a thoughtful score (age 4 about 5 of 8, age 6 about 6 of 8, scaled for 6 or 7 items); warm praise and "try again?" below that.
+- [x] Builders (Evolve, Rocket, House): the child launches by predicting ("It will fly!" or "It will flop!") instead of a plain Test button; a failure gives one clue about one part (a why, never the whole recipe).
+- [x] Detectives: show the tip only when the child asks for a clue or after a first wrong try.
+- [x] Finite rounds with an end card for Dino tracks, Solar size riddles, Earth zone and Pangaea (no auto-advance loops).
+- [x] Earth zone score reset.
+- [x] Dino Dig: "Brush More!" brushes a smaller patch, so rubbing is the natural way.
+- [x] Optional if time allows: a guess before each stage story ("What will the land do when the plates push together?").
+- [x] Also done 18 Dec: Solar Gravity Jump with true hang times (Moon 3.8 s, Jupiter 0.25 s), a 4 / 4 counter and a cloud platform on Jupiter; Inside Earth no longer counts the crust before it is tapped; the volcano button no longer pulses; the stage's small buttons are 64 px.
 
 ### Package 4: Home Lab and Science Heroes
 - [x] Shuffle guess choices (Home Lab and Heroes).

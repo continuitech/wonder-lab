@@ -683,7 +683,7 @@
     const volcState = { magma: 'runny', gas: 'gentle', tested: new Set() };
     let volcTimer = null;
     let activeLayerKey = 'crust';
-    const visitedLayers = new Set(['crust']);
+    const visitedLayers = new Set();
     let zoneIdx = 0, zoneScore = 0, zoneAnswered = false;
     let puzzleIdx = 0, puzzleSolved = 0, puzzleAnswered = false;
 
@@ -992,8 +992,8 @@
                 <span id="stage-step-dots" class="step-dots">● ○ ○</span>
               </div>
               <div class="pill-row" style="gap:8px">
-                <button class="btn sun" id="btn-read-step" style="min-height:46px;font-size:16px;padding:4px 12px"><span class="emo">🔊</span> Read</button>
-                <button class="btn sky" id="btn-replay-stage" style="min-height:46px;font-size:16px;padding:4px 12px"><span class="emo">🔁</span> Watch Again</button>
+                <button class="btn sun" id="btn-read-step" style="min-height:64px;font-size:18px;padding:6px 14px"><span class="emo">🔊</span> Read</button>
+                <button class="btn sky" id="btn-replay-stage" style="min-height:64px;font-size:18px;padding:6px 14px"><span class="emo">🔁</span> Watch Again</button>
               </div>
             </div>
             <p id="stage-step-text" class="step-text" data-say></p>
@@ -2009,7 +2009,7 @@
 
             <div id="paleo-story-box" class="paleo-bar" hidden>
               <span id="paleo-live-caption" data-say></span>
-              <button type="button" class="btn sun" id="btn-paleo-read" style="min-height:46px;font-size:16px;padding:4px 12px"><span class="emo">🔊</span> Read</button>
+              <button type="button" class="btn sun" id="btn-paleo-read" style="min-height:64px;font-size:18px;padding:6px 14px"><span class="emo">🔊</span> Read</button>
             </div>
           </div>
 
@@ -2422,7 +2422,7 @@
                 </svg>
                 <div id="lab-volc-emitter" style="position:absolute;left:50%;top:${isThick ? '34%' : '54%'};width:0;height:0;z-index:20"></div>
               </div>
-              <button class="btn big sun pulse" id="btn-volc-erupt"><span class="emo">🌋</span> Erupt Volcano!</button>
+              <button class="btn big sun" id="btn-volc-erupt"><span class="emo">🌋</span> Erupt Volcano!</button>
               <div class="result-box" id="volc-result" data-say>Pick your magma and gas, then tap Erupt Volcano! (${volcState.tested.size} / 2 mixes tested)</div>
             </div>
 
