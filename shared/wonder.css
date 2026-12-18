@@ -220,7 +220,7 @@ img, svg { max-width: 100%; }
 .stk small { position: absolute; bottom: -4px; right: -4px; font-size: 22px; }
 
 /* Confetti */
-.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 80; overflow: hidden; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 59; overflow: hidden; }  /* behind pop-ups (60), so it never covers their words */
 .confetti i { position: absolute; top: -40px; font-style: normal; font-size: 30px; animation: fall linear forwards; }
 
 /* Section headings */
