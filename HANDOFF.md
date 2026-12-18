@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 17 Dec 2026). Harder Memory Games live (`56ce3ca`).
+**Baton:** Claude Code (taken 18 Dec 2026) to fix the arm muscle picture and the double Sparky in Science Heroes.
 
 ## Memory Games made substantially harder (Claude Code, 17 Dec 2026)
 
