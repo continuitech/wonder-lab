@@ -1,6 +1,6 @@
 # Wonder Lab engagement and screen-use audit (18 Dec 2026)
 
-Status: **audit written, fixes not started.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
+Status: **package 1 (shared kit) done and committed; packages 2, 3 and 4 not started.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
 
 ## 1. The brief
 
@@ -92,7 +92,7 @@ Evidence comes from three code inventories of every screen (taps to a sticker, w
 Order matters: packages 1, 2 and 4 first. Then merge the visual agent's branch (it edits `solar-explorer/index.html` and `science-heroes/scenes.js`). Then package 3. Test each package in the browser (Playwright, phone and tablet, both ages), run `tools/check.py`, bump `CACHE_NAME`, commit per package. No push without the owner's go.
 
 ### Package 1: shared kit (`shared/wonder.js`, `shared/wonder.css`, hub grown-up corner)
-- [ ] **Play time (session limit).** Replace the dismissible nudge.
+- [x] **Play time (session limit).** Replace the dismissible nudge. Done 18 Dec: `WL.startBreakTimer` now runs it; the rest screen also offers a grown-up "Do a real experiment together" (Home Lab stays open during the rest); when the rest ends on screen, the child wakes Sparky with a tap.
   - Settings: `settings.breakMins` stays the session length (Never, 10, 15, 20, 30; default 20). New `settings.restMins` (15, 30, 60, 120; default 30).
   - Count **active** time (page visible), kept in `localStorage.wonderLabPlay` = `{ start, used, last, warned, due, restUntil }` so it survives moving between worlds and closing the app. If the child has been away longer than the rest time, a new session starts.
   - Two minutes before the end: a small toast and one spoken line, "Two more minutes! Finish what you are doing."
@@ -101,11 +101,11 @@ Order matters: packages 1, 2 and 4 first. Then merge the visual agent's branch (
   - Then the app rests until `restUntil`. Any page shows a "Sparky is resting" screen with an off-screen idea. A grown-up link opens the gate (the times-table sum) and offers "5 more minutes" or "Start a new session".
   - Pause the count while a Home Lab experiment is in its steps (the tablet is a recipe card then): `WL.playPause(true/false)`.
   - Grown-up corner: both settings, with two lines that explain what happens.
-- [ ] **`WL.award`:** an owned sticker gives a small quiet toast, no fanfare, confetti or pop-up. Store the emoji.
-- [ ] **`WL.toast(text)`** helper (also used by the two-minute heads-up).
-- [ ] **A shared guess-first helper** for labs (Sparky asks, big picture choices in shuffled order, read aloud, the guess is remembered in `state.guesses`).
-- [ ] Tile 🔊 buttons to 64 px.
-- [ ] Grown-up corner: a short "getting the best from Wonder Lab" note (play together when you can, ask what they think will happen, do the real experiment, short sessions, not just before bed). Verify any guidance that is attributed to a named body before adding the attribution.
+- [x] **`WL.award`:** an owned sticker gives a small quiet toast, no fanfare, confetti or pop-up. Store the emoji. (A first gold on a plain sticker still counts as new.)
+- [x] **`WL.toast(text)`** helper (also used by the two-minute heads-up).
+- [x] **A shared guess-first helper** for labs (Sparky asks, big picture choices in shuffled order, read aloud, the guess is remembered in `state.guesses`): `WL.guess(host, { id, q, choices, answer, onPick })`, documented above the function. Also new: `WL.shuffle()`, `WL.realCard()` (the "Your turn, for real!" card), `WL.realIdea()`, `WL.playPause()`, and the shared styles `.btn.tried` (a tick on a tried button) and `.btn.locked`.
+- [x] Tile 🔊 buttons to 64 px.
+- [x] Grown-up corner: a short "getting the best from Wonder Lab" note (play together when you can, ask what they think will happen, do the real experiment, short sessions, not just before bed). Verify any guidance that is attributed to a named body before adding the attribution.
 
 ### Package 2: Body, Ocean, Weather labs, and Faiths gating
 New lab loop (same in all three worlds; their code shares one structure: `renderLab`, `labButtons`, `wireLabButtons`, `unlockLab`, `refreshEarnSlot`, `run...Story`):
@@ -182,7 +182,7 @@ New lab loop (same in all three worlds; their code shares one structure: `render
 - [ ] End cards lead with the off-screen step; "Next" does not pulse.
 
 ### Package 5: hub
-- [ ] Grown-up corner settings and note (with package 1).
+- [x] Grown-up corner settings and note (with package 1).
 
 ## 6. Bigger design choices for the owner (not started; need a yes)
 1. **Open-ended builders:** make Evolve, Rocket and House sandboxes where every combination gives a different result worth finding ("Can you find three animals that survive?") instead of one right answer.
@@ -195,8 +195,10 @@ New lab loop (same in all three worlds; their code shares one structure: `render
 8. **A better voice:** see the voice research below.
 
 ## 7. Agents working alongside (18 Dec 2026)
-- **Visual polish (Opus, in its own git worktree, not on `main`):** three candidate redesigns of Sparky (best one applied in its branch, a comparison sheet and two spare SVGs in the session scratch folder), a full-body SVG astronaut to replace the 🧑‍🚀 emoji bust in Solar Zoom (jump game and stage) and the Apollo hero scene, a visual assessment of every world, and small purely visual fixes. Limits: it may touch only the `SPARKY_SVG` constant in `shared/wonder.js`, `shared/wonder.css` (edits in place; new rules straight after the `.sparky` rules, never at the end of the file), the astronaut drawings, and small local visual defects. When it reports: look at its screenshots, merge its branch into `main`, bump the cache, show the owner the Sparky sheet before any push.
-- **Voice research (Sonnet, read-only): finished.** See section 8.
+The owner asked for these agents to run on Fable (the strongest model), the visual polish above all.
+- **Visual polish (Fable, in its own git worktree, not on `main`):** it took over from an earlier Opus pass, which was stopped part-way and handed back a draft (branch `worktree-agent-acb5ba161cf0c53b0`: `c794a15` Sparky redrawn with a body, `57295e0` a drawn full-body astronaut). The Fable agent treats that as a first draft. Its job: three Sparky candidates with the best applied and a comparison sheet for the owner, the astronaut and other emoji actors that look wrong, a visual assessment of every world at tablet and phone sizes, and purely visual fixes. Limits: only the `SPARKY_SVG` constant in `shared/wonder.js`; in `shared/wonder.css`, edits in place and new rules straight after the `.sparky` rules; in world pages, CSS and drawing code only. When it reports: look at its screenshots, merge its branch into `main`, bump the cache, show the owner the Sparky sheet before any push.
+- **Voice research re-check (Fable, read-only):** verifies section 8 against primary sources and weighs routes the first pass set aside (speech models run on the owner's PC, a parent's own voice, the best voice the tablet can give). Its result will be folded into section 8.
+- **First voice research (Sonnet, read-only): finished.** See section 8.
 
 ## 8. Voice research result (18 Dec 2026): can a more natural voice be built in?
 

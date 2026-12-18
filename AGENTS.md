@@ -9,7 +9,7 @@ A family Progressive Web App of science play for **two boys aged 4 and 6**. A gr
 | Path | What it is |
 |---|---|
 | `index.html` | Hub: splash, Sparky the robot, Wonder of the Day, world tiles, sticker book, grown-up corner (behind a sum) |
-| `shared/wonder.css`, `shared/wonder.js` | The shared kit: look, voice with read-along highlight, sounds, stickers, age switch, top bar, grown-up gate, break nudge |
+| `shared/wonder.css`, `shared/wonder.js` | The shared kit: look, voice with read-along highlight, sounds, stickers, age switch, top bar, grown-up gate, play-time limit, guess-first helper, "your turn, for real" card |
 | `home-lab/` | 31 real experiments to do at home (`experiments.js` is the data) |
 | `science-heroes/` | Time machine of 15 famous experiments (`heroes.js` data, `scenes.js` interactive SVG scenes) |
 | `dino-explorer/`, `solar-explorer/`, `earth-shaker/`, `body-explorer/`, `ocean-explorer/`, `weather-explorer/`, `faiths-explorer/`, `memory-games/` | The explorer and game worlds, each an `index.html` plus a `data.js`, all on the shared kit. `faiths-explorer` presents world religions from a Baháʼí perspective: say "Baháʼís believe" for Baháʼí views and describe each faith as its own followers would |
@@ -27,13 +27,14 @@ No build step, no framework, no npm. Plain HTML, CSS and JavaScript that runs st
 1. **Pre-readers first.** Every word a child sees can be heard: tap it (`data-say`) or it is read automatically. Pictures carry the meaning; text supports them.
 2. **Big targets.** 64 px minimum for anything a child taps; 84 px or more for the main action. No hover-only actions, no long-press, no precise dragging needed (dragging may be an extra, never the only way).
 3. **One idea per screen, one main button.** Short sentences. A 4-year-old should never need to read to move forward.
-4. **The Scientist Loop:** wonder, guess, test, notice, explain. Always guess before showing an answer.
+4. **The Scientist Loop:** wonder, guess, test, notice, explain. Always guess before showing an answer. Use `WL.guess()` for the guess: it shuffles the choices, reads them aloud and never marks the guess right or wrong (the test does that). Never leave the right answer in a fixed place: shuffle with `WL.shuffle()`.
 5. **Praise effort and guessing, never punish.** No fail states, no lives, no timers that pressure. A wrong guess gets "Surprise! Scientists love surprises."
 6. **Two levels.** Age 4 (🐣): shorter story, simpler reason, hands-on job. Age 6 (🦖): longer story, deeper reason, measuring or recording challenge. Read the age with `WL.age()`; it is shared across all apps through `localStorage.wonderLabAge`.
-7. **Off the screen is the goal.** Every Science Hero links to a Home Lab experiment; Home Lab steps are done for real with a grown-up. The break nudge suggests a real experiment.
+7. **Off the screen is the goal.** Every Science Hero links to a Home Lab experiment; Home Lab steps are done for real with a grown-up. End an activity with a "Your turn, for real!" card (`WL.realCard()`; `WL.realIdea()` gives an idea that needs no materials). When play time is up, Sparky's goodbye screen gives one thing to do for real.
 8. **Safe and calm.** No ads, no links out of the app for children, no purchases, no data leaves the device, no personal data collected. Gentle sounds, a mute button, `prefers-reduced-motion` respected.
 9. **Grown-up areas sit behind the gate** (`WL.gate()`, a times-table sum). Grown-up text may be smaller and denser; children's text may not.
-10. **Collecting is the reward.** Stickers (`WL.award`) for finishing things; gold stickers for doing a Home Lab experiment for real.
+10. **Collecting is the reward, and it is earned by doing.** Stickers (`WL.award`) for finishing things; gold stickers for doing a Home Lab experiment for real. Never give a sticker for one tap or for watching. `WL.award` celebrates a sticker once and shows only a quiet note (`WL.toast`) on a repeat.
+11. **Calm, with an ending.** A grown-up sets the play time (session length, then a rest) in the grown-up corner; the shared kit runs it on every page through `WL.startBreakTimer()`. Rounds are finite: no endless "next" loops, no auto-advance, no pulsing "next" buttons. Home Lab calls `WL.playPause(true)` while an experiment is done for real.
 
 ## Content rules
 

@@ -468,17 +468,22 @@
         <div class="row"><label><input type="checkbox" id="g-auto"> Read each screen aloud automatically</label></div>
         <p style="margin:4px 0 0;font-size:14px;color:#475569">Tip: on a Windows computer, Microsoft Edge has the most natural voices. On an Android tablet or phone, choose the voice in the device: Settings, System, Languages, Text-to-speech output, then the gear beside Speech Services by Google, Install voice data, English. Then reopen Wonder Lab. On iPhone or iPad: Settings, Accessibility, Spoken Content, Voices, English.</p>
 
-        <h3>⏰ Screen-time nudge</h3>
-        <div class="row"><label for="g-break">Suggest a break or a real experiment after</label><select id="g-break">
-          <option value="0">Never</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
+        <h3>⏰ Play time</h3>
+        <div class="row"><label for="g-break">One play session lasts</label><select id="g-break">
+          <option value="0">No limit</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="20">20 minutes</option><option value="30">30 minutes</option></select></div>
+        <div class="row"><label for="g-rest">Then Sparky rests for</label><select id="g-rest">
+          <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></div>
+        <p style="margin:4px 0 0;font-size:14px;color:#475569">Two minutes before the end, Sparky says so. When the time is up he waits for a pause (never the middle of an activity), says goodbye, shows the stickers earned and gives one thing to do for real. Then the app rests. Only time with the app on screen counts, and doing a Home Lab experiment does not. On the rest screen, the Grown-ups link lets you add five minutes, start again, or open a real experiment.</p>
+        <div class="row" id="g-play"></div>
 
         <h3>🌱 How to get the most from it</h3>
         <ul>
-          <li><b>Play alongside.</b> Young children learn most when a grown-up talks with them about what is on screen ("What do you think will happen?").</li>
+          <li><b>Play alongside when you can.</b> Young children learn most when a grown-up talks with them about what is on screen. Ask "What do you think will happen?" before the answer, and "What did you notice?" after it.</li>
           <li><b>Off the screen is the goal.</b> Every Science Hero ends with a Home Lab experiment to do for real. Treat the app as the starting pistol.</li>
           <li><b>Praise the guess, not the right answer.</b> Scientists are surprised all the time. The app celebrates wrong guesses too.</li>
           <li><b>Pick the right age.</b> 🐣 4 gives shorter stories and simpler reasons; 🦖 6 gives the longer story, the "why" in more depth and a measuring challenge.</li>
-          <li><b>Short sessions.</b> Ten to twenty minutes, then a break. The nudge above can remind everyone.</li>
+          <li><b>Short sessions, at a calm time.</b> Ten to twenty minutes is plenty, and the play-time limit above keeps it so. Not in the hour before bed, and not as the way to settle an upset child.</li>
+          <li><b>Two children, one tablet.</b> Let the older one read and explain while the younger one taps. Explaining to someone else is one of the best ways to learn.</li>
         </ul>
 
         <h3>🖨️ Printables</h3>
@@ -509,7 +514,16 @@
       const rate = $('#g-rate', o.el); rate.value = st.rate <= 0.85 ? '0.8' : st.rate >= 1.0 ? '1.05' : '0.92';
       rate.onchange = () => { st.rate = parseFloat(rate.value); WL.save(); say('This is how fast I will read.'); };
       const auto = $('#g-auto', o.el); auto.checked = !!st.autoRead; auto.onchange = () => { st.autoRead = auto.checked; WL.save(); };
-      const brk = $('#g-break', o.el); brk.value = String(st.breakMins); brk.onchange = () => { st.breakMins = +brk.value; WL.save(); };
+      const playLine = () => {
+        const p = WL.playInfo();
+        $('#g-play', o.el).innerHTML = p.on
+          ? `<span>This session: ${p.usedMins} of ${p.limitMins} minutes used.</span> <button class="btn white" id="g-play-new" style="font-size:16px;min-height:44px">Start a new session</button>`
+          : '<span>No limit is set.</span>';
+        const fresh = $('#g-play-new', o.el); if (fresh) fresh.onclick = () => { WL.playReset(); playLine(); };
+      };
+      const brk = $('#g-break', o.el); brk.value = String(st.breakMins); brk.onchange = () => { st.breakMins = +brk.value; WL.save(); playLine(); };
+      const rest = $('#g-rest', o.el); rest.value = String(st.restMins || 30); rest.onchange = () => { st.restMins = +rest.value; WL.save(); };
+      playLine();
       if (installEvt) {
         const b = document.createElement('button'); b.className = 'btn lab'; b.innerHTML = '<span class="emo">📲</span> Install Wonder Lab';
         b.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; b.remove(); };

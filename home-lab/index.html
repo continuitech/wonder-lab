@@ -101,6 +101,7 @@
     // ------------------------------------------------------------ list
     function renderList() {
       cur = null;
+      WL.playPause(false);
       document.title = 'Home Lab | Wonder Lab';
       const done = X.filter((x) => WL.has('lab:' + x.id)).length;
       const items = X.filter((x) => cat === 'all' || x.cat === cat);
@@ -217,6 +218,8 @@
       }
       app.innerHTML = head(x) + `<div class="card panel">${body}</div>`;
       wire();
+      // Doing the steps for real does not use up play time: the tablet is a recipe card then.
+      WL.playPause(stage === 'step');
     }
 
     function wire() {

@@ -8,9 +8,10 @@
   const DEFAULTS = {
     age: 4,
     sound: true,
-    stickers: {},          // id -> { t: timestamp, gold: bool }
+    stickers: {},          // id -> { t: timestamp, gold: bool, e: emoji }
     guesses: {},           // id -> choice index (last guess)
-    settings: { voice: '', rate: 0.92, autoRead: true, breakMins: 20 }
+    // breakMins: how long one play session may last (0 = no limit). restMins: how long the app then rests.
+    settings: { voice: '', rate: 0.92, autoRead: true, breakMins: 20, restMins: 30 }
   };
 
   // ---------------------------------------------------------------- store
@@ -61,6 +62,13 @@
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A shuffled copy. Choices are shown in a fresh order every time, so
+  // "always tap the first one" never works.
+  function shuffle(list) {
+    const a = Array.from(list);
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
 
   // ---------------------------------------------------------------- age
   function age() { return state.age === 6 ? 6 : 4; }
@@ -340,15 +348,16 @@
   }
 
   // Read intro/question elements, then each choice's .lbl span, saying "or" before the last one.
-  function sayChoices(introEls, choiceBtns) {
+  function choiceSeq(introEls, choiceBtns) {
     const seq = (Array.isArray(introEls) ? introEls : [introEls]).filter(Boolean);
     const lbls = Array.from(choiceBtns || []).map((b) => $('.lbl', b)).filter(Boolean);
     lbls.forEach((lbl, i) => {
       if (i === lbls.length - 1 && lbls.length > 1) seq.push('or');
       seq.push(lbl);
     });
-    return say(seq);
+    return seq;
   }
+  function sayChoices(introEls, choiceBtns) { return say(choiceSeq(introEls, choiceBtns)); }
 
   // Speak now if the page has had a tap, otherwise on the first tap.
   function sayWhenReady(what) {
@@ -407,6 +416,19 @@
     return { el: $('.sheet', ov), close };
   }
 
+  /* toast('Two more minutes!'): a small quiet note at the bottom of the screen.
+     It never blocks a tap and goes away by itself. */
+  let toastTimer = null;
+  function toast(text, ms) {
+    $$('.wl-toast').forEach((t) => t.remove());
+    clearTimeout(toastTimer);
+    const t = document.createElement('div'); t.className = 'wl-toast'; t.setAttribute('role', 'status');
+    t.textContent = text;
+    document.body.appendChild(t);
+    toastTimer = setTimeout(() => t.remove(), ms || 3200);
+    return t;
+  }
+
   // ---------------------------------------------------------------- stickers
   const LEGACY = [];
   function legacyCount(key) {
@@ -418,24 +440,33 @@
   }
   function refreshStars() { $$('[data-stars]').forEach((el) => { el.textContent = String(stickerTotal()); }); }
 
-  /* award('lab:volcano', { emoji:'🌋', name:'Volcano', gold:false }). Shows the celebration once. */
+  /* award('lab:volcano', { emoji:'🌋', name:'Volcano', gold:false }).
+     A new sticker (or a first gold one) gets the celebration, once. A sticker
+     the child already owns gets a quiet note only: rewards are for doing
+     something, never for tapping again. Returns true when the sticker was new. */
   function award(id, info) {
     info = info || {};
-    const fresh = !state.stickers[id];
-    if (fresh) { state.stickers[id] = { t: Date.now(), gold: !!info.gold }; save(); refreshStars(); }
+    const had = state.stickers[id];
+    const fresh = !had || (!!info.gold && !had.gold);
+    if (!fresh) {
+      if (!had.e && info.emoji) { had.e = info.emoji; save(); }
+      toast(`${info.emoji || '⭐'} You have this sticker already!`);
+      if (info.onClose) setTimeout(info.onClose, 0);
+      return false;
+    }
+    state.stickers[id] = { t: Date.now(), gold: !!info.gold, e: info.emoji || '⭐' };
+    save(); refreshStars();
     sfx('fanfare'); confetti(info.gold ? ['⭐', '🏆', '✨', '🥇'] : null);
-    const line = fresh
-      ? (info.gold ? `Gold sticker! You did the ${info.name} for real!` : `You earned the ${info.name} sticker!`)
-      : `You already have the ${info.name} sticker. Great job again!`;
+    const line = info.gold ? `Gold sticker! You did the ${info.name} for real!` : `You earned the ${info.name} sticker!`;
     const o = overlay(`<div class="sticker-pop">
         <div class="big-sticker ${info.gold ? 'gold' : ''}">${info.emoji || '⭐'}</div>
         <h2 class="display" style="font-size:32px;margin:16px 0 6px" id="stk-line">${esc(line)}</h2>
         <p style="font-size:20px;font-weight:800;margin:0 0 16px">⭐ <span data-stars>${stickerTotal()}</span> stickers</p>
         <button class="btn big lab" id="stk-ok"><span class="emo">👍</span> Yay!</button>
-      </div>`, { onClose: info.onClose });
+      </div>`, { onClose: () => { if (info.onClose) info.onClose(); playBoundary(); } });
     $('#stk-ok', o.el).onclick = () => { sfx('tap'); o.close(); };
     say($('#stk-line', o.el));
-    return fresh;
+    return true;
   }
 
   // ---------------------------------------------------------------- mascot
@@ -489,13 +520,15 @@
   }
 
   // ---------------------------------------------------------------- grown-up gate
-  function gate() {
+  /* gate() resolves true once a grown-up has typed the answer to a times-table sum.
+     gate('To add play time, type the answer:') changes the line above the sum. */
+  function gate(msg) {
     return new Promise((resolve) => {
       const a = 4 + Math.floor(Math.random() * 6), b = 4 + Math.floor(Math.random() * 6);
       let typed = '';
       const o = overlay(`<div style="text-align:center">
           <h2 class="display" style="font-size:30px;margin-bottom:6px">👩‍🔬 Grown-ups only</h2>
-          <p class="grown" style="margin:0 0 14px">To open the grown-up corner, type the answer:</p>
+          <p class="grown" style="margin:0 0 14px">${esc(msg || 'To open the grown-up corner, type the answer:')}</p>
           <div class="display" style="font-size:44px;margin-bottom:10px">${a} × ${b} = <span id="g-ans" style="display:inline-block;min-width:80px;border-bottom:4px solid #0f172a">&nbsp;</span></div>
           <div id="g-pad" style="display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center"></div>
         </div>`, { onClose: () => resolve(false) });
@@ -516,28 +549,295 @@
     });
   }
 
-  // ---------------------------------------------------------------- screen-time break reminder
-  function startBreakTimer(root) {
-    const mins = state.settings.breakMins;
-    if (!mins) return;
-    let start = 0;
-    try { start = +sessionStorage.getItem('wlStart') || 0; if (!start) { start = Date.now(); sessionStorage.setItem('wlStart', String(start)); } } catch (e) { start = Date.now(); }
-    const check = () => {
-      let shown = false; try { shown = sessionStorage.getItem('wlBreakShown') === '1'; } catch (e) {}
-      if (shown || Date.now() - start < mins * 60000) return;
-      try { sessionStorage.setItem('wlBreakShown', '1'); } catch (e) {}
-      const o = overlay(`<div style="text-align:center">
-          ${sparky('Wow, you explored a lot! Time for a wiggle break, or a real experiment with a grown-up!', 'brk')}
-          <div style="font-size:70px;margin:12px 0">🤸 🧪 🌳</div>
-          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <a class="btn big lab" href="${root || './'}home-lab/index.html"><span class="emo">🧪</span> Real experiment</a>
-            <button class="btn big white" id="brk-ok"><span class="emo">👍</span> OK</button>
-          </div></div>`);
-      $('#brk-ok', o.el).onclick = () => o.close();
-      say($('#brk', o.el));
-    };
-    setInterval(check, 30000); check();
+  // ---------------------------------------------------------------- play time (a limit the grown-up sets)
+  /* settings.breakMins is how long one play session may last (0 = no limit);
+     settings.restMins is how long the app then rests. Only time with the app
+     on screen counts. The count lives in localStorage "wonderLabPlay", so it
+     carries from world to world and survives closing the app:
+       { start, used, last, warned, due, restUntil, extra, idea, labPass }
+     Two minutes before the end Sparky says so. At the end nothing is cut off:
+     the goodbye screen waits for a natural pause (a sticker pop-up closing, a
+     change of screen, the next page) or 90 seconds at most. Then the app rests
+     and every page shows the rest screen. A grown-up can add time from there,
+     behind the gate. Home Lab pauses the count while an experiment is being
+     done for real: WL.playPause(true), then WL.playPause(false). */
+  const PLAY_KEY = 'wonderLabPlay';
+  // Things to do for real that need no materials. Also behind WL.realIdea().
+  const REAL_IDEAS = [
+    ['🐸', 'Jump like a frog 10 times!'],
+    ['🌤️', 'Look out of the window. What is the sky doing?'],
+    ['🗣️', 'Tell someone the best thing you found out today.'],
+    ['🔵', 'Find 3 round things in your home.'],
+    ['🦩', 'Stand on one leg. How high can you count?'],
+    ['🖍️', 'Draw your favourite thing from today.'],
+    ['💧', 'Have a big drink of water.'],
+    ['🦖', 'Stomp around the room like a dinosaur!'],
+    ['👂', 'Close your eyes. What 3 sounds can you hear?'],
+    ['🧪', 'Ask a grown-up to do a real experiment with you.']
+  ];
+  let play = null, playRoot = './', playPaused = false, playTickAt = Date.now();
+  let playSheet = null, playDueTimer = null, playStarted = false;
+
+  function playRead() {
+    try {
+      const raw = localStorage.getItem(PLAY_KEY);
+      if (!raw) return;                        // nothing stored: keep what this page has
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object' && p.start) play = p;
+    } catch (e) {}
   }
+  function playWrite() { try { localStorage.setItem(PLAY_KEY, JSON.stringify(play)); } catch (e) {} }
+  function playNew() {
+    const now = Date.now();
+    play = { start: now, used: 0, last: now, warned: false, due: 0, restUntil: 0, extra: 0, idea: play ? play.idea : -1, labPass: false };
+    playWrite();
+  }
+  const playLimit = () => (state.settings.breakMins || 0) * 60000 + ((play && play.extra) || 0);
+  const restMs = () => (state.settings.restMins || 30) * 60000;
+  const inHomeLab = () => /\/home-lab\//.test(location.pathname);
+  function about(mins) {
+    if (mins >= 105) return `${Math.round(mins / 60)} hours`;
+    if (mins >= 75) return 'an hour and a half';
+    if (mins >= 50) return 'an hour';
+    return `${mins} ${mins === 1 ? 'minute' : 'minutes'}`;
+  }
+
+  function playTick() {
+    const now = Date.now();
+    const since = Math.min(Math.max(0, now - playTickAt), 15000);
+    playTickAt = now;
+    if (!state.settings.breakMins) return;                    // no limit set
+    playRead();
+    if (play && play.restUntil) {
+      if (now < play.restUntil) {
+        if (!(play.labPass && inHomeLab())) { restScreen(false); restNote(); }
+        return;
+      }
+      if (playSheet) { wakeScreen(); return; }                // the rest is over: Sparky wakes when the child taps
+      playNew();
+    }
+    if (!play || now - play.last > restMs()) playNew();       // away for longer than a rest: a fresh session
+    if (document.visibilityState !== 'hidden' && !playPaused) play.used += since;
+    play.last = now;
+    const left = playLimit() - play.used;
+    if (!play.due && left <= 0) play.due = now;
+    const warn = !play.due && !play.warned && left <= 120000;
+    if (warn) play.warned = true;
+    playWrite();
+    if (warn) headsUp();
+    if (play.due) windDownSoon();
+  }
+
+  function headsUp() {
+    toast('⏰ Two more minutes!', 6000);
+    afterSpeech(8000).then(() => { if (play && !play.due && !play.restUntil) say('Two more minutes! Finish what you are doing.'); });
+  }
+
+  // Time is up. Wait for a natural pause, or 90 seconds at most, then let Sparky finish his sentence.
+  function windDownSoon() {
+    if (playSheet || playDueTimer || playPaused) return;
+    const left = Math.max(0, 90000 - (Date.now() - play.due));
+    playDueTimer = setTimeout(() => { playDueTimer = null; afterSpeech(20000).then(windDown); }, left);
+  }
+  // A natural pause: a sticker pop-up has closed, or the screen has changed.
+  function playBoundary() { if (play && play.due && !play.restUntil) setTimeout(windDown, 350); }
+
+  function windDown() {
+    if (playSheet || playPaused || !state.settings.breakMins) return;
+    playRead();
+    if (!play || !play.due || play.restUntil) return;
+    clearTimeout(playDueTimer); playDueTimer = null;
+    play.restUntil = Date.now() + restMs(); play.due = 0;
+    playWrite();
+    restScreen(true);
+  }
+
+  function restNote() {
+    const el = playSheet && $('#rest-note', playSheet.el);
+    if (!el || !play || !play.restUntil) return;
+    const mins = Math.max(1, Math.ceil((play.restUntil - Date.now()) / 60000));
+    const text = `😴 Sparky wakes up in about ${about(mins)}.`;
+    if (el.dataset.text !== text) { el.dataset.text = text; el.textContent = text; delete el.dataset.wrapped; }
+  }
+
+  /* The goodbye screen (first = true, straight after play) and the rest screen
+     (any page opened while the app rests). A child cannot close it. */
+  function restScreen(first) {
+    if (playSheet) return;
+    stop();
+    // a different real-world idea every time the screen appears
+    play.idea = ((play.idea | 0) + 1 + Math.floor(Math.random() * (REAL_IDEAS.length - 1))) % REAL_IDEAS.length;
+    playWrite();
+    const idea = REAL_IDEAS[play.idea];
+    const got = first ? Object.keys(state.stickers).map((k) => state.stickers[k]).filter((s) => s.t >= play.start).map((s) => s.e || '⭐') : [];
+    const line = first
+      ? 'Great exploring, scientist! Wonder Lab is finished for now. I am going to have a rest.'
+      : 'I am having a rest. Come back a little later!';
+    const o = overlay(`<div class="rest-card">
+        ${sparky(line, 'rest-say')}
+        ${got.length ? `<p class="rest-h" id="rest-h">Today you earned:</p><div class="rest-got" aria-hidden="true">${got.slice(-12).map(esc).join(' ')}</div>` : ''}
+        ${realCard(idea[1], { emoji: idea[0], id: 'rest-idea' })}
+        <p class="rest-note" id="rest-note" data-say></p>
+        <button class="rest-grown" id="rest-grown">🧑‍🔬 Grown-ups</button>
+      </div>`, { noClose: true });
+    o.el.parentElement.classList.add('rest');
+    playSheet = o;
+    restNote();
+    $('#rest-grown', o.el).onclick = async () => { sfx('tap'); if (await gate('To add play time, type the answer:')) grownTime(); };
+    sayWhenReady([$('#rest-say', o.el), $('#rest-h', o.el), $('#rest-idea b', o.el), $('#rest-idea p', o.el)]);
+  }
+  function closeRest() {
+    if (!playSheet) return;
+    playSheet.close(); playSheet = null; playTickAt = Date.now();
+  }
+  // The rest is over while the rest screen is still showing: the child wakes Sparky with a tap.
+  function wakeScreen() {
+    if (!playSheet || playSheet.woke) return;
+    playSheet.woke = true;
+    playSheet.el.innerHTML = `<div class="rest-card">
+        ${sparky('I am awake again! Ready to explore?', 'rest-say')}
+        <button class="btn big sun" id="rest-go" style="margin-top:16px"><span class="emo">▶️</span> Let's go!</button>
+      </div>`;
+    $('#rest-go', playSheet.el).onclick = () => { sfx('pop'); playNew(); closeRest(); };
+    sayWhenReady($('#rest-say', playSheet.el));
+  }
+  // Behind the gate, from the rest screen: a grown-up can add time.
+  function grownTime() {
+    const o = overlay(`<div class="grown" style="text-align:center">
+        <h2 class="display" style="font-size:28px;margin:0 50px 8px">⏰ Play time</h2>
+        <p style="margin:0 0 14px">Play time is finished for now. You can change that:</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button class="btn white" id="pt-5">5 more minutes</button>
+          <button class="btn white" id="pt-new">Start a new session</button>
+          <button class="btn lab" id="pt-lab"><span class="emo">🧪</span> Do a real experiment together</button>
+        </div>
+        <p style="margin:14px 0 0;font-size:14px;color:#475569">A real experiment does not use up play time. The session length and the rest time are set in the grown-up corner on the home screen.</p>
+      </div>`);
+    $('#pt-5', o.el).onclick = () => {
+      playRead();
+      play.extra = play.used + 5 * 60000 - (state.settings.breakMins || 0) * 60000;
+      play.restUntil = 0; play.due = 0; play.warned = false; play.labPass = false; play.last = Date.now();
+      playWrite(); o.close(); closeRest();
+    };
+    $('#pt-new', o.el).onclick = () => { playNew(); o.close(); closeRest(); };
+    $('#pt-lab', o.el).onclick = () => {
+      playRead(); play.labPass = true; playWrite();
+      if (inHomeLab()) { o.close(); closeRest(); } else location.href = playRoot + 'home-lab/index.html';
+    };
+  }
+
+  /* Called by every page (the name is kept from the old break reminder). */
+  function startBreakTimer(root) {
+    if (playStarted) return;
+    playStarted = true;
+    playRoot = root || './';
+    playTickAt = Date.now();
+    playTick();
+    // A new page is a natural pause: if time ran out on the last one, say goodbye now.
+    if (state.settings.breakMins && play && play.due && !play.restUntil) setTimeout(windDown, 600);
+    setInterval(playTick, 5000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'hidden') playTickAt = Date.now(); playTick(); });
+    window.addEventListener('pagehide', playTick);
+    ['hashchange', 'popstate', 'wl:nav'].forEach((ev) => window.addEventListener(ev, playBoundary));
+  }
+  // The worlds change screens with history.pushState, which fires no event of its own.
+  try {
+    const push = history.pushState;
+    history.pushState = function () { const r = push.apply(this, arguments); window.dispatchEvent(new Event('wl:nav')); return r; };
+  } catch (e) {}
+
+  /* Home Lab calls playPause(true) while the child does the experiment for real
+     (the tablet is a recipe card then) and playPause(false) afterwards. */
+  function playPause(on) {
+    on = !!on;
+    if (on === playPaused) return;
+    playTick();
+    playPaused = on;
+    playTickAt = Date.now();
+    // time ran out just before the pause: give the result screen its moment first
+    if (!on && play && play.due && !play.restUntil) { play.due = Date.now(); playWrite(); }
+  }
+  // For the grown-up corner: where the current session stands.
+  function playInfo() {
+    playRead();
+    const now = Date.now();
+    return {
+      on: !!state.settings.breakMins,
+      usedMins: play ? Math.floor(play.used / 60000) : 0,
+      limitMins: Math.round(playLimit() / 60000),
+      resting: !!(play && play.restUntil && now < play.restUntil)
+    };
+  }
+  function playReset() { playNew(); closeRest(); }
+
+  // ---------------------------------------------------------------- the Scientist Loop, shared
+  /* Guess first, the same way in every world:
+       const g = WL.guess(hostEl, {
+         id: 'body:heart',                          // remembered in state.guesses
+         q: 'What does your heart do when you run fast?',
+         choices: [['🐇', 'It beats faster'], ['🐢', 'It beats slower']],
+         answer: 0,                                 // index in the list above
+         sparky: true,                              // false: a plain heading (when Sparky is already on screen)
+         onPick: (index, right) => { ... }          // the child has guessed: unlock the test
+       });
+     The choices come out in a fresh order every time and are read aloud. The
+     guess is not marked right or wrong here: the test shows what happens. Later:
+       g.picked()   the index chosen, or -1
+       g.right()    true or false (null before the guess)
+       g.line()     "You guessed it!" or "Surprise! Scientists love surprises."
+       g.reveal()   mark the right choice, once the test has shown it
+       g.hear()     read the question and the choices again */
+  let guessN = 0;
+  function guess(host, o) {
+    o = o || {};
+    const n = ++guessN;
+    const order = shuffle((o.choices || []).map((c, i) => i));
+    let picked = -1;
+    const ask = o.sparky === false
+      ? `<h3 class="guess-q" id="guess-q-${n}" data-say>${esc(o.q)}</h3>`
+      : sparky(o.q, 'guess-q-' + n);
+    host.innerHTML = `<div class="guess-first">
+        <div class="q-row">${ask}
+          <button class="btn round white" data-guess-hear aria-label="Hear the question"><span class="emo">🔊</span></button></div>
+        <div class="choices">${order.map((i) => `<button class="choice" data-i="${i}"><span class="emo" aria-hidden="true">${esc(o.choices[i][0])}</span><span class="lbl">${esc(o.choices[i][1])}</span></button>`).join('')}</div>
+      </div>`;
+    const box = $('.guess-first', host), btns = $$('.choice', box), qEl = $('#guess-q-' + n, box);
+    const hear = () => say(choiceSeq([qEl], btns));
+    $('[data-guess-hear]', box).onclick = () => { sfx('tap'); hear(); };
+    btns.forEach((b) => {
+      b.onclick = () => {
+        if (picked >= 0) return;
+        picked = +b.dataset.i;
+        sfx('pop');
+        b.classList.add('picked');
+        btns.forEach((x) => { x.disabled = true; });
+        box.classList.add('done');
+        if (o.id) { state.guesses[o.id] = picked; save(); }
+        if (o.onPick) o.onPick(picked, picked === o.answer);
+      };
+    });
+    autoSay(choiceSeq([qEl], btns));
+    return {
+      el: box,
+      picked: () => picked,
+      right: () => (picked < 0 ? null : picked === o.answer),
+      line: () => (picked >= 0 && picked === o.answer ? 'You guessed it!' : 'Surprise! Scientists love surprises.'),
+      reveal: () => { btns.forEach((b) => { if (+b.dataset.i === o.answer) b.classList.add('right'); }); },
+      hear
+    };
+  }
+
+  /* The bridge off the screen, drawn the same way everywhere. Returns HTML:
+       WL.realCard('Jump up and down 10 times. Can you feel your heart thumping?',
+                   { emoji: '🤸', id: 'try-it', link: ['../home-lab/index.html#pulse', '🧪 Do it for real'] })
+     WL.realIdea() gives a random idea that needs no materials: { emoji, text }. */
+  function realCard(text, o) {
+    o = o || {};
+    return `<div class="real-card"${o.id ? ` id="${esc(o.id)}"` : ''}><span class="emo" aria-hidden="true">${esc(o.emoji || '🌳')}</span>
+      <div><b data-say>${esc(o.title || 'Your turn, for real!')}</b><p data-say>${esc(text)}</p>
+      ${o.link ? `<a class="btn lab" href="${esc(o.link[0])}">${esc(o.link[1])}</a>` : ''}</div></div>`;
+  }
+  function realIdea() { const i = REAL_IDEAS[Math.floor(Math.random() * REAL_IDEAS.length)]; return { emoji: i[0], text: i[1] }; }
 
   // ---------------------------------------------------------------- PWA
   function registerSW(root) {
@@ -612,11 +912,12 @@
   }
 
   window.WL = {
-    state, save, $, $$, esc, wait, reducedMotion,
-    age, setAge, sfx, say, sayChoices, sayWhenReady, autoSay, stop, isSpeaking: () => speaking,
+    state, save, $, $$, esc, wait, reducedMotion, shuffle,
+    age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking,
     rankedVoices, refreshVoices,
-    confetti, overlay, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
+    confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
     sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
-    todayKey, mission, todaysMissionId, completeMission, afterSpeech, storyTimer
+    todayKey, mission, todaysMissionId, completeMission, afterSpeech, storyTimer,
+    guess, realCard, realIdea, playPause, playInfo, playReset
   };
 })();
