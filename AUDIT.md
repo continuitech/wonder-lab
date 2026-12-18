@@ -1,6 +1,6 @@
 # Wonder Lab engagement and screen-use audit (18 Dec 2026)
 
-Status: **package 1 (shared kit) done and committed; packages 2, 3 and 4 not started.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
+Status: **packages 1 (shared kit) and 2 (Body, Ocean, Weather, Faiths) done and committed; packages 3 and 4 and the visual polish in progress.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
 
 ## 1. The brief
 
@@ -116,11 +116,11 @@ New lab loop (same in all three worlds; their code shares one structure: `render
 5. **Your turn, for real.** A spoken card: a body challenge (no materials), or the Home Lab link moved up and spoken. Age 4 does; age 6 counts or measures (rule 6).
 6. The three-step story stays as an optional "📖 Watch the story" button the child can choose.
 
-- [ ] Body (8 labs) - [ ] Ocean (5 labs) - [ ] Weather (5 labs)
-- [ ] Quizzes in all four worlds: shuffle question order and choice order; a wrong pick fades and the child tries again with a short hint (no fail, no reveal-and-move-on); the quiz no longer awards lab stickers (stickers come from doing the lab); finite, with an end card that leads with an off-screen idea.
-- [ ] Faiths: remove the "Read All" unlock (the sticker needs "Shine One Light"); one route per sticker.
-- [ ] Titles in plain words (one idea, at most one big word); trim the longest paragraphs (targets: age 4 about 25 words, age 6 about 45).
-- [ ] Weather wind numbers made consistent.
+- [x] Body (8 labs) - [x] Ocean (5 labs) - [x] Weather (5 labs). Done 18 Dec; "Watch the story" is offered only after the explanation, because its steps give the answer away.
+- [x] Quizzes in all four worlds (done 18 Dec: 5 questions a round, no "Play Again"): shuffle question order and choice order; a wrong pick fades and the child tries again with a short hint (no fail, no reveal-and-move-on); the quiz no longer awards lab stickers (stickers come from doing the lab); finite, with an end card that leads with an off-screen idea.
+- [x] Faiths: remove the "Read All" unlock; one route per sticker. Done 18 Dec, differently: the child shines the light and hears two more faiths' Golden Rules before Collect, then gets a kind-deed card. The temple gives no sticker now; the Unity Star comes from the Baháʼí chapter.
+- [x] Titles in plain words (one idea, at most one big word); trim the longest paragraphs (targets: age 4 about 25 words, age 6 about 45).
+- [x] Weather wind numbers made consistent (14 km/h breeze, gusts to 55 km/h).
 
 **Drafted predict questions** (field `predict: { q, choices: [[emoji, label], ...], answer }`; `answer` is the index before shuffling; all are 0 here, so the display MUST shuffle):
 - body heart: "What does your heart do when you run fast?" 🐇 It beats faster / 🐢 It beats slower
@@ -201,7 +201,7 @@ The owner asked for these agents to run on Fable (the strongest model), the visu
 - **Visual polish (Fable, in its own git worktree, not on `main`):** it took over from an earlier Opus pass, which was stopped part-way and handed back a draft (branch `worktree-agent-acb5ba161cf0c53b0`: `c794a15` Sparky redrawn with a body, `57295e0` a drawn full-body astronaut). The Fable agent treats that as a first draft. Its job: three Sparky candidates with the best applied and a comparison sheet for the owner, the astronaut and other emoji actors that look wrong, a visual assessment of every world at tablet and phone sizes, and purely visual fixes. Limits: only the `SPARKY_SVG` constant in `shared/wonder.js`; in `shared/wonder.css`, edits in place and new rules straight after the `.sparky` rules; in world pages, CSS and drawing code only. When it reports: look at its screenshots, merge its branch into `main`, bump the cache, show the owner the Sparky sheet before any push.
 - **Voice research re-check (Fable, read-only):** verifies section 8 against primary sources and weighs routes the first pass set aside (speech models run on the owner's PC, a parent's own voice, the best voice the tablet can give). Its result will be folded into section 8.
 - **First voice research (Sonnet, read-only): finished.** See section 8.
-- **Fix packages 2, 3 and 4 (Fable, one agent each, in git worktrees):** started 18 Dec after package 1 landed on `main`. Each owns its world folders only, tests with Playwright at tablet and phone sizes and both ages, and hands back a branch. Claude Code reviews, merges, bumps the cache and ticks the boxes in section 5. Branch names are in `HANDOFF.md`.
+- **Fix packages 2, 3 and 4 (rerun on Opus after the Fable run hit the usage limit; one agent each, in git worktrees):** started 18 Dec after package 1 landed on `main`. Each owns its world folders only, tests with Playwright at tablet and phone sizes and both ages, and hands back a branch. Claude Code reviews, merges, bumps the cache and ticks the boxes in section 5. Branch names are in `HANDOFF.md`.
 
 ## 8. Voice research result (18 Dec 2026): can a more natural voice be built in?
 

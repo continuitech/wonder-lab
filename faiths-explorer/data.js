@@ -135,7 +135,7 @@
       deed: ['🕊️', 'Greet someone with a warm, kind hello, and help a friend today.'],
       age4: {
         title: 'Peace and Sharing',
-        text: 'Islam means giving your heart to God. It comes from the same family of Arabic words as Salám, which means peace! Muslims greet each other with "Peace be with you!" Prophet Muhammad taught people to thank God every day and care for their neighbours.',
+        text: 'Islam means giving your heart to God. It comes from the same family of Arabic words as Salám, which means peace! Muslims greet each other with "Peace be with you!" Prophet Muhammad taught people to thank God every day and care for their neighbours. At happy Eid celebrations, families share meals and gifts.',
         fact: 'Baháʼís honour Prophet Muhammad as a Messenger of God. Muslims believe he is the last Prophet. Friends can hold different beliefs and still be good friends!'
       },
       age6: {
