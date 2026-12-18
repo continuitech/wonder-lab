@@ -439,19 +439,31 @@
   }
 
   // ---------------------------------------------------------------- mascot
-  const SPARKY_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <line x1="50" y1="14" x2="50" y2="4" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="50" cy="5" r="5" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
-    <rect x="14" y="14" width="72" height="62" rx="22" fill="#38bdf8" stroke="#0f172a" stroke-width="4"/>
-    <rect x="6" y="34" width="10" height="20" rx="5" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
-    <rect x="84" y="34" width="10" height="20" rx="5" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
-    <rect x="24" y="24" width="52" height="34" rx="14" fill="#f0f9ff" stroke="#0f172a" stroke-width="3"/>
-    <circle cx="38" cy="40" r="7" fill="#0f172a"/><circle cx="62" cy="40" r="7" fill="#0f172a"/>
-    <circle cx="40" cy="37" r="2.4" fill="#fff"/><circle cx="64" cy="37" r="2.4" fill="#fff"/>
-    <circle cx="29" cy="50" r="3.5" fill="#f9a8d4"/><circle cx="71" cy="50" r="3.5" fill="#f9a8d4"/>
-    <ellipse class="mouth" cx="50" cy="66" rx="9" ry="4.5" fill="#0f172a"/>
-    <rect x="30" y="80" width="40" height="16" rx="7" fill="#22c55e" stroke="#0f172a" stroke-width="3"/>
-    <circle cx="50" cy="88" r="3.5" fill="#facc15" stroke="#0f172a" stroke-width="2"/>
+  // Sparky stays still: only the element with class "mouth" moves while he talks
+  // (wonder.css, .sparky.talking svg .mouth; its transform-origin is the top of the mouth).
+  const SPARKY_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M33 75 Q19 76 15 64" fill="none" stroke="#0f172a" stroke-width="10"/>
+    <path d="M33 75 Q19 76 15 64" fill="none" stroke="#0284c7" stroke-width="4.5"/>
+    <circle cx="14" cy="61" r="6" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
+    <path d="M67 74 Q79 78 82 87" fill="none" stroke="#0f172a" stroke-width="10"/>
+    <path d="M67 74 Q79 78 82 87" fill="none" stroke="#0284c7" stroke-width="4.5"/>
+    <circle cx="83" cy="89" r="6" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
+    <rect x="34" y="88" width="13" height="9" rx="4.5" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
+    <rect x="53" y="88" width="13" height="9" rx="4.5" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
+    <rect x="30" y="62" width="40" height="30" rx="13" fill="#38bdf8" stroke="#0f172a" stroke-width="3.5"/>
+    <path d="M52 70 L44 80 H50 L47 88 L56 77 H50 Z" fill="#facc15" stroke="#0f172a" stroke-width="2.2"/>
+    <line x1="50" y1="15" x2="50" y2="7" stroke="#0f172a" stroke-width="3.5"/>
+    <circle cx="50" cy="6" r="4.5" fill="#facc15" stroke="#0f172a" stroke-width="3"/>
+    <rect x="9" y="31" width="10" height="18" rx="5" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
+    <rect x="81" y="31" width="10" height="18" rx="5" fill="#fb923c" stroke="#0f172a" stroke-width="3"/>
+    <rect x="16" y="13" width="68" height="54" rx="22" fill="#38bdf8" stroke="#0f172a" stroke-width="3.5"/>
+    <path d="M24 24 Q27 18 35 17" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+    <rect x="24" y="21" width="52" height="39" rx="16" fill="#f0f9ff" stroke="#0f172a" stroke-width="3"/>
+    <ellipse cx="39" cy="36" rx="6.5" ry="8" fill="#0f172a"/><ellipse cx="61" cy="36" rx="6.5" ry="8" fill="#0f172a"/>
+    <circle cx="41.5" cy="32.5" r="2.7" fill="#fff"/><circle cx="63.5" cy="32.5" r="2.7" fill="#fff"/>
+    <circle cx="37" cy="39.5" r="1.2" fill="#fff"/><circle cx="59" cy="39.5" r="1.2" fill="#fff"/>
+    <ellipse cx="30" cy="47" rx="4" ry="2.6" fill="#f9a8d4"/><ellipse cx="70" cy="47" rx="4" ry="2.6" fill="#f9a8d4"/>
+    <g class="mouth"><path d="M42.5 46 H57.5 Q57.5 55.5 50 55.5 Q42.5 55.5 42.5 46 Z" fill="#0f172a"/><path d="M45.5 52.6 Q50 49.6 54.5 52.6 Q50 55 45.5 52.6 Z" fill="#fb7185"/></g>
   </svg>`;
   function sparky(text, id) {
     return `<div class="sparky">${SPARKY_SVG}<div class="bubble" id="${id || 'sparky-says'}" data-say>${esc(text)}</div></div>`;
