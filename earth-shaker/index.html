@@ -556,6 +556,24 @@
       .big-copy, .hint-copy, .result-box, .geo-box { font-size: 19px; }
       .pill-btn { min-height: 54px; font-size: 17px; padding: 7px 13px; }
     }
+    /* ---------- Engagement pass (Dec 2026): predict, clue on request, round ends ---------- */
+    .predict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+    .predict-row .btn { font-size: 24px; padding: 10px 14px; }
+    .round-end { display: flex; flex-direction: column; gap: 12px; }
+    .round-end .round-score { font-size: 30px; margin: 0; }
+    .round-end .big-copy { margin: 0; max-width: 680px; }
+    #house-real:empty, #stage-guess:empty { display: none; }
+    #stage-guess { scroll-margin-top: 90px; }
+    #stage-guess .guess-line { margin: 10px 0 0; }
+    #house-real .real-card { margin: 4px 0 0; }
+    .choice:disabled:not(.right):not(.picked) { opacity: .45; }
+    /* the house parts are the main choices here: 64 px targets */
+    [data-hpart].pill-btn { min-height: 64px; }
+    @media (max-width: 560px) {
+      .predict-row { grid-template-columns: 1fr; }
+      .predict-row .btn { font-size: 22px; }
+      .round-end .round-score { font-size: 25px; }
+    }
   </style>
 </head>
 <body>
@@ -657,6 +675,7 @@
     let detectiveIdx = 0;
     let detectiveStars = 0;
     let detectiveSolved = false;
+    let detectiveHint = false;
 
     // Lab states
     const houseState = { base: 'mud', walls: 'bricks', roof: 'heavy' };
@@ -675,10 +694,10 @@
     function earnedCount() {
       return D.STICKERS.filter((s) => WL.has('earth:' + s.id)).length;
     }
-    function awardEarth(id) {
+    function awardEarth(id, onClose) {
       const info = D.STICKERS.find((s) => s.id === id);
       if (!info) return;
-      WL.award('earth:' + id, { emoji: info.emoji, name: info.name });
+      WL.award('earth:' + id, { emoji: info.emoji, name: info.name, onClose });
     }
 
     // ---------- Cleanup on view switch ----------
@@ -700,6 +719,9 @@
       if (!VIEWS.includes(view)) view = 'menu';
       cleanupActiveView();
       currentView = view;
+      // A finished quiz round starts fresh next time the child opens it
+      if (view === 'zone' && zoneSet.length && zoneIdx >= zoneSet.length) zoneSet = [];
+      if (view === 'puzzle' && puzzleSet.length && puzzleIdx >= puzzleSet.length) puzzleSet = [];
       const want = view === 'menu' ? '' : '#' + view;
       if (location.hash !== want) {
         if (replace) history.replaceState({ earthView: view }, '', location.pathname + want);
@@ -726,6 +748,24 @@
     });
 
     // ---------- Shared Detective Banner HTML & wiring ----------
+    function setCopy(el, text) {
+      if (!el) return;
+      el.textContent = text;
+      delete el.dataset.wrapped;
+    }
+
+    // Each case is a small mystery: the child works out which plate move shows
+    // it. The tip (which button to tap) stays hidden until he asks for a clue,
+    // or has had one go that did not solve it. Five cases, then an end card
+    // that sends him off the screen. No "Play Again" loop.
+    const DET_ASK = {
+      4: 'What do you think? Try it! Need help? Tap the light bulb.',
+      6: 'Think it through, then try it. Stuck? Tap the light bulb for a clue.'
+    };
+    const DET_REAL = {
+      4: 'Push two towels together on the floor. Watch them crumple up into mountains!',
+      6: 'Lay two towels flat and push them slowly together. Watch the folds rise, just like the Himalayas. Which towel goes on top?'
+    };
     function detectiveBannerHtml() {
       if (!detectiveActive) return '';
       const age = WL.age();
@@ -739,16 +779,18 @@
                 <span class="detective-stars" aria-label="5 of 5 stars">${stars}</span>
               </div>
               <div class="pill-row">
-                <button class="btn sun" id="det-next"><span class="emo">🔄</span> Play Again</button>
-                <button class="btn white" id="det-exit"><span class="emo">✖️</span> Close</button>
+                <button class="btn white" id="det-hear"><span class="emo">🔊</span> Hear</button>
               </div>
             </div>
             <p class="big-copy detective-win" id="det-clue" data-say>${esc(age === 4 ? 'You are a Super Earth Detective! You solved all 5 mysteries!' : 'Master Earth Detective! You mastered all 4 plate boundaries and Pangaea drift!')}</p>
+            ${WL.realCard(DET_REAL[age], { emoji: '🏔️', id: 'det-real' })}
+            <div class="pill-row"><button class="btn lab" id="det-exit"><span class="emo">✅</span> All done!</button></div>
           </section>`;
       }
       const cObj = D.DETECTIVE_CASES[detectiveIdx];
       const c = cObj[age];
       const needSwitch = (cObj.screen === 'map' && currentView !== 'map') || (cObj.screen === 'stage' && currentView !== 'stage');
+      const fb = detectiveSolved ? c.win : (detectiveHint ? '💡 ' + c.tip : DET_ASK[age]);
       return `
         <section class="detective-box" id="detective-box" aria-live="polite">
           <div class="detective-top">
@@ -757,43 +799,54 @@
               <span class="detective-stars">${stars}</span>
             </div>
             <div class="pill-row">
-              <button class="btn white" id="det-hear"><span class="emo">🔊</span> Clue</button>
+              <button class="btn white" id="det-hear"><span class="emo">🔊</span> Hear</button>
               <button class="btn white" id="det-exit"><span class="emo">✖️</span> Exit</button>
             </div>
           </div>
           <p class="big-copy" id="det-clue" data-say>${esc(c.clue)}</p>
-          <p class="hint-copy ${detectiveSolved ? 'detective-win' : ''}" id="det-fb" data-say>${esc(detectiveSolved ? c.win : c.tip)}</p>
+          <p class="hint-copy ${detectiveSolved ? 'detective-win' : ''}" id="det-fb" data-say>${esc(fb)}</p>
           <div class="pill-row">
+            ${!detectiveSolved && !detectiveHint ? '<button class="btn sun" id="det-clue-btn" aria-label="Get a clue"><span class="emo">💡</span> Clue</button>' : ''}
             ${needSwitch && !detectiveSolved ? `<button class="btn sun" id="det-jump"><span class="emo">${cObj.screen === 'map' ? '🗺️' : '🏔️'}</span> ${cObj.screen === 'map' ? 'Open World Map' : 'Open Plate Stage'}</button>` : ''}
-            ${detectiveSolved ? `<button class="btn lab pulse" id="det-next"><span class="emo">➡️</span> ${detectiveIdx === D.DETECTIVE_CASES.length - 1 ? 'Claim Trophy!' : 'Next Case!'}</button>` : ''}
+            ${detectiveSolved ? `<button class="btn lab" id="det-next"><span class="emo">➡️</span> ${detectiveIdx === D.DETECTIVE_CASES.length - 1 ? 'Claim Trophy!' : 'Next Case!'}</button>` : ''}
           </div>
         </section>`;
+    }
+
+    function redrawDetectiveBanner() {
+      const oldBox = $('#detective-box');
+      if (!oldBox) return false;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = detectiveBannerHtml();
+      oldBox.replaceWith(wrap.firstElementChild);
+      wireDetectiveBanner();
+      return true;
+    }
+    function detectiveWords() {
+      const real = $('#det-real');
+      return [$('#det-clue'), $('#det-fb')].concat(real ? [$('b', real), $('p', real)] : []).filter(Boolean);
     }
 
     function wireDetectiveBanner() {
       const box = $('#detective-box');
       if (!box) return;
-      if ($('#det-hear', box)) $('#det-hear', box).onclick = () => { sfx('tap'); say([$('#det-clue', box), $('#det-fb', box)].filter(Boolean)); };
+      if ($('#det-hear', box)) $('#det-hear', box).onclick = () => { sfx('tap'); say(detectiveWords()); };
       if ($('#det-exit', box)) $('#det-exit', box).onclick = () => { sfx('tap'); detectiveActive = false; render(); };
+      if ($('#det-clue-btn', box)) $('#det-clue-btn', box).onclick = () => { sfx('tap'); detectiveHint = true; if (redrawDetectiveBanner()) say($('#det-fb')); };
       if ($('#det-jump', box)) $('#det-jump', box).onclick = () => { sfx('whoosh'); go(D.DETECTIVE_CASES[detectiveIdx].screen); };
       if ($('#det-next', box)) $('#det-next', box).onclick = () => {
         sfx('pop');
+        detectiveIdx++;
+        detectiveSolved = false; detectiveHint = false;
         if (detectiveIdx >= D.DETECTIVE_CASES.length) {
-          detectiveIdx = 0; detectiveStars = 0; detectiveSolved = false;
-          go('stage');
+          sfx('fanfare'); WL.confetti(['🏆', '⭐', '🌍', '✨']);
+          render();
+          say(detectiveWords());
         } else {
-          detectiveIdx++;
-          detectiveSolved = false;
-          if (detectiveIdx >= D.DETECTIVE_CASES.length) {
-            sfx('fanfare'); WL.confetti(['🏆', '⭐', '🌍', '✨']);
-            render();
-            say($('#det-clue'));
-          } else {
-            const nextScreen = D.DETECTIVE_CASES[detectiveIdx].screen;
-            if (nextScreen !== currentView) go(nextScreen);
-            else render();
-            say([$('#det-clue'), $('#det-fb')].filter(Boolean));
-          }
+          const nextScreen = D.DETECTIVE_CASES[detectiveIdx].screen;
+          if (nextScreen !== currentView) go(nextScreen);
+          else render();
+          say(detectiveWords());
         }
       };
     }
@@ -806,27 +859,27 @@
         detectiveStars = Math.min(5, detectiveStars + 1);
         sfx('fanfare');
         WL.confetti(['⭐', '🌍', '🎉', '✨']);
-        const oldBox = $('#detective-box');
-        if (oldBox) {
-          const wrap = document.createElement('div');
-          wrap.innerHTML = detectiveBannerHtml();
-          oldBox.replaceWith(wrap.firstElementChild);
-          wireDetectiveBanner();
+        if (redrawDetectiveBanner()) say($('#det-fb'));
+      } else if (cObj.screen === 'stage') {
+        // A plate move that did not solve it earns the clue (never a fail)
+        sfx('boing');
+        detectiveHint = true;
+        if (redrawDetectiveBanner()) {
+          setCopy($('#det-fb'), 'Good try! ' + cObj[WL.age()].tip);
           say($('#det-fb'));
         }
       }
     }
-
     function startDetective() {
       sfx('pop');
       detectiveActive = true;
       detectiveIdx = 0;
       detectiveStars = 0;
       detectiveSolved = false;
+      detectiveHint = false;
       go('stage');
       setTimeout(() => {
-        const clue = $('#det-clue');
-        if (clue) say([clue, $('#det-fb')].filter(Boolean));
+        if ($('#det-clue')) say(detectiveWords());
       }, 120);
     }
 
@@ -910,6 +963,15 @@
       return { emoji: spot.emoji, place: spot.shortBadge, title: d.title, term: d.term || '', text: d.text, geo: d.geo };
     }
 
+    const STAGE_GUESS = {
+      mountains: { end: 5800, q: 'Two land plates push together. What will the land do?', choices: [['🏔️', 'Crumple up into mountains'], ['🕳️', 'Sink into a hole']] },
+      earthquake: { end: 7800, q: 'Two plates slide past each other, then get stuck. What happens when they slip free?', choices: [['〰️', 'The ground shakes'], ['❄️', 'It starts to snow']] },
+      volcano: { end: 7600, q: 'An ocean plate dives deep under the land. Rock melts far below. What comes up?', choices: [['🌋', 'Hot melted rock: a volcano'], ['🧊', 'Cold ice']] },
+      rift: { end: 5900, q: 'Two plates pull apart under the sea. What fills the gap?', choices: [['🌋', 'Hot melted rock that makes new ground'], ['🕳️', 'Nothing: it stays an empty hole']] }
+    };
+    const stageGuessed = new Set();
+    let stageGuessRun = 0;
+
     function renderStage(autoTriggerEvent) {
       const age = WL.age();
       const hotspotList = Object.values(D.HOTSPOTS);
@@ -921,6 +983,7 @@
           </div>`)}
         ${detectiveBannerHtml()}
         <section class="card panel">
+          <div id="stage-guess"></div>
           <!-- Step-by-Step Story Banner -->
           <div id="stage-step-banner" class="step-banner" hidden>
             <div class="step-top">
@@ -1196,14 +1259,40 @@
       wireDetectiveBanner();
 
       // Wire action buttons, hotspot chips, read/replay buttons, and drag-to-move
-      $$('[data-action]', app).forEach((b) => b.onclick = () => {
-        const type = b.dataset.action;
+      const runAction = (type) => {
         if (!D.HOTSPOTS[activeHotspotKey] || D.HOTSPOTS[activeHotspotKey].event !== type) {
           activeHotspotKey = ACTION_DEFAULT_HOTSPOT[type];
         }
         applyStageHotspotUI();
         const spot = D.HOTSPOTS[activeHotspotKey];
         triggerStageEvent(type, spot.divingSide || 'left');
+      };
+      // Before a plate move's first showing, the child predicts what the land
+      // will do (WL.guess). The story is the test; at its end the guess is
+      // revealed. Dragging the plates, replays and detective cases skip it.
+      $$('[data-action]', app).forEach((b) => b.onclick = () => {
+        const type = b.dataset.action, host = $('#stage-guess'), G = STAGE_GUESS[type];
+        const run = ++stageGuessRun;
+        host.innerHTML = '';
+        if (detectiveActive || stageGuessed.has(type) || !G) { runAction(type); return; }
+        WL.stop(); story.cancel();
+        const g = WL.guess(host, {
+          id: 'earth:story-' + type, q: G.q, choices: G.choices, answer: 0,
+          onPick: () => {
+            stageGuessed.add(type);
+            runAction(type);
+            story.at(G.end, () => {
+              if (run !== stageGuessRun || !$('#stage-guess')) return;
+              g.reveal();
+              const p = document.createElement('p');
+              p.className = 'guess-line'; p.id = 'stage-guess-line'; p.setAttribute('data-say', '');
+              p.textContent = g.line();
+              g.el.appendChild(p);
+              say(p);
+            });
+          }
+        });
+        host.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       $$('[data-spot]', app).forEach((b) => b.onclick = () => {
@@ -2167,7 +2256,22 @@
     // =========================================================================
     // VIEW 4: QUAKE-PROOF HOUSE LAB (earth:house)
     // =========================================================================
-    function renderHouse() {
+    const HOUSE_CLUES = {
+      base: {
+        4: 'The soft mud wobbled like jelly, and the house slid over! What could hold it steady underneath?',
+        6: 'Shaking makes soft, wet mud wobble almost like jelly, so the house tipped. Which base could hold it steady, or soak up the shaking?'
+      },
+      walls: {
+        4: 'The loose bricks shook apart! Strong walls hold together and can bend a tiny bit. Which walls could do that?',
+        6: 'Loose bricks with nothing tying them together shake apart. Walls that are tied together or braced can sway without breaking. Which walls are like that?'
+      },
+      roof: {
+        4: 'The heavy stone roof swung back and forth and pulled the house over. Is heavy on top a good idea?',
+        6: 'A heavy roof sways hard when the ground shakes and pulls the walls with it. What would be safer on top?'
+      }
+    };
+    let houseNote = '';
+    function renderHouse(quiet) {
       const age = WL.age();
       const got = WL.has('earth:house');
       const strongBase = houseState.base === 'springs' || houseState.base === 'concrete';
@@ -2181,8 +2285,8 @@
         ${subNavHtml('🏗️ Quake-Ready House', got ? '<span class="badge-chip">⭐ Quake Engineer!</span>' : '')}
         <section class="card panel">
           <p class="big-copy" id="house-prompt" data-say>${esc(age === 4
-            ? 'Pick a strong base, strong walls, and a light roof, then shake the ground!'
-            : 'Engineers design buildings that flex without tumbling! Choose a sturdy base, braced walls, and a light roof, then test an earthquake!')}</p>
+            ? 'Build a house. Then guess: will it stand up when the ground shakes?'
+            : 'Engineers design buildings that ride out shaking. Choose a base, walls and a roof. Then guess: will your house stand?')}</p>
           <div class="sub-card" style="flex-direction:row;align-items:center;gap:12px;margin:10px 0;background:#fef9c3">
             <span style="font-size:40px" aria-hidden="true">⬇️🛡️✊</span>
             <p class="big-copy" id="house-dcho" data-say style="margin:0">If the ground shakes: DROP down, COVER under a strong table, and HOLD ON!</p>
@@ -2209,8 +2313,12 @@
                   </g>
                 </svg>
               </div>
-              <button class="btn big hero pulse" id="btn-house-shake"><span class="emo">〰️</span> Test Earthquake Shake!</button>
-              <div class="result-box" id="house-result" data-say>Tap parts on the right, then press Test Earthquake Shake!</div>
+              <div class="result-box" id="house-result" data-say>${esc(houseNote || 'Pick the parts. Then tap your guess to shake the ground!')}</div>
+              <div class="predict-row" role="group" aria-label="Your guess">
+                <button class="btn big lab" data-house-guess="stand"><span class="emo">🏠</span> It will stand!</button>
+                <button class="btn big hero" data-house-guess="fall"><span class="emo">💥</span> It will fall!</button>
+              </div>
+              <div id="house-real"></div>
             </div>
 
             <!-- Part Pickers -->
@@ -2243,44 +2351,48 @@
         const [k, v] = b.dataset.hpart.split(':');
         houseState[k] = v;
         sfx('pop');
-        renderHouse();
+        renderHouse(true);
+        if (WL.state.settings.autoRead) say(b.textContent.replace(/^\S+\s/, ''));
       });
 
-      $('#btn-house-shake').onclick = () => {
+      // The child shakes the ground by predicting. A house that falls gives one
+      // clue about one part (why, as a question), from the ground up: base,
+      // then walls, then roof. Never the whole recipe.
+      $$('[data-house-guess]', app).forEach((btn) => btn.onclick = () => {
         const stage = $('#house-stage'), body = $('#house-body'), res = $('#house-result');
         playGeoSfx('earthquake');
         stage.classList.add('shaking');
         const safe = strongBase && strongWalls && strongRoof;
-        if (!safe) {
-          body.style.transform = 'rotate(14deg) translate(10px, 12px)';
-        } else {
-          body.style.transform = 'rotate(-3deg)';
-        }
+        const predLine = ((btn.dataset.houseGuess === 'stand') === safe) ? 'You predicted it!' : 'Surprise! Scientists love surprises.';
+        $('#house-real').innerHTML = '';
+        body.style.transform = safe ? 'rotate(-3deg)' : 'rotate(14deg) translate(10px, 12px)';
         if (houseShakeTimer) clearTimeout(houseShakeTimer);
         houseShakeTimer = setTimeout(() => {
           stage.classList.remove('shaking');
           if (safe) {
             body.style.transform = 'rotate(0deg)';
             res.className = 'result-box win';
-            delete res.dataset.wrapped;
-            res.textContent = age === 4
+            houseNote = '';
+            setCopy(res, `🎉 ${predLine} ` + (age === 4
               ? 'Hooray! Your strong house stayed up! Even in a strong house, we still DROP, COVER and HOLD ON when the ground shakes!'
-              : 'Brilliant engineering! A solid base and braced walls helped it ride out the shaking, and the light roof kept weight low. People inside still DROP, COVER and HOLD ON!';
-            awardEarth('house');
+              : 'Brilliant engineering! A steady base and braced walls helped it ride out the shaking, and the light roof kept the weight low. People inside still DROP, COVER and HOLD ON!'));
+            $('#house-real').innerHTML = WL.realCard(age === 4
+              ? 'Practise with a grown-up: DROP to your knees, COVER under a strong table, and HOLD ON to a table leg!'
+              : 'Practise DROP, COVER and HOLD ON with a grown-up. Which table in your home is the strongest one to hide under?', { emoji: '🛡️', id: 'house-try' });
+            const words = [res, $('#house-try b'), $('#house-try p')];
+            if (!WL.has('earth:house')) awardEarth('house', () => say(words));
+            else say(words);
           } else {
             res.className = 'result-box try';
-            const tips = [];
-            if (!strongBase) tips.push('swap soft mud for Solid Rock or Base Springs');
-            if (!strongWalls) tips.push('swap loose bricks for Bendable Wood or X-Braced Steel');
-            if (!strongRoof) tips.push('swap the heavy stone roof for a Light Metal Roof');
-            delete res.dataset.wrapped;
-            res.textContent = `Whoa, wobble alert! Try this: ${tips.join(', and ')}, then shake again!`;
+            const part = !strongBase ? 'base' : (!strongWalls ? 'walls' : 'roof');
+            houseNote = `✨ ${predLine} ${HOUSE_CLUES[part][age]}`;
+            setCopy(res, houseNote);
             say(res);
           }
         }, 1250);
-      };
+      });
 
-      WL.autoSay($('#house-prompt'));
+      if (!quiet) WL.autoSay($('#house-prompt'));
     }
 
     // =========================================================================
@@ -2453,17 +2565,88 @@
 
       WL.autoSay([$('#layer-title'), $('#layer-text')]);
     }
+    // The score a quiz sticker needs: about 5 of 8 at age 4 and 6 of 8 at
+    // age 6, and always more than tapping one answer every time could reach.
+    function passMark(answers) {
+      const n = answers.length, count = {};
+      answers.forEach((a) => { count[a] = (count[a] || 0) + 1; });
+      const most = Math.max(0, ...Object.values(count));
+      return Math.min(n, Math.max(Math.ceil(n * (WL.age() === 6 ? 0.75 : 0.625)), most + 1));
+    }
+
+    // The end of a finite round, drawn into the view: something to do for
+    // real comes first, then the score with warm words, then one main button.
+    function roundEndHtml(o) {
+      const passed = o.score >= o.need;
+      return `
+        <section class="card panel quiz-end round-end" id="${o.id}-end">
+          ${WL.realCard(o.real[1], { emoji: o.real[0], id: o.id + '-real' })}
+          <h3 class="display round-score" id="${o.id}-line" data-say>${passed ? '🏆' : '🌟'} ${esc(o.scoreWords || `You got ${o.score} out of ${o.n}!`)}</h3>
+          <p class="big-copy" id="${o.id}-sub" data-say>${esc(passed ? o.passWords : o.tryWords)}</p>
+          <div class="bar-row">
+            ${passed ? '' : `<button type="button" class="btn big lab" id="${o.id}-again"><span class="emo">🔄</span> Try again</button>`}
+            <button type="button" class="btn ${passed ? 'big lab' : 'white'}" id="${o.id}-home"><span class="emo">🌍</span> Back to Earth Shaker</button>
+          </div>
+        </section>`;
+    }
+    function wireRoundEnd(o) {
+      const passed = o.score >= o.need;
+      const again = $('#' + o.id + '-again');
+      if (again) again.onclick = () => { sfx('pop'); o.again(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+      $('#' + o.id + '-home').onclick = goBackToMenu;
+      const real = $('#' + o.id + '-real');
+      const words = [$('b', real), $('p', real), $('#' + o.id + '-line'), $('#' + o.id + '-sub')];
+      if (passed && !WL.has('earth:' + o.sticker) && !o.awarded) { o.awarded = true; awardEarth(o.sticker, () => say(words)); }
+      else if (o.speak !== false) say(words);
+    }
 
     // =========================================================================
     // VIEW 7: SHAKY EDGE OR CALM MIDDLE QUIZ (earth:zone)
+    // A round is all 6 places in a fresh order, with the two answers in a
+    // fresh order each time. The score belongs to this round only (it used to
+    // grow for ever and could read 7 / 4). The child moves on when ready.
     // =========================================================================
+    let zoneSet = [], zoneOrder = [], zoneEnd = null;
+    const zoneCounted = new Set();
+    function startZoneRound() {
+      zoneSet = WL.shuffle(D.ZONE_PLACES); zoneIdx = 0; zoneScore = 0; zoneAnswered = false; zoneEnd = null; zoneCounted.clear();
+      zoneOrder = WL.shuffle(['shaky', 'calm']);
+    }
+
     function renderZone() {
       const age = WL.age();
-      const got = WL.has('earth:zone');
-      const place = D.ZONE_PLACES[zoneIdx % D.ZONE_PLACES.length];
+      if (!zoneSet.length) startZoneRound();
+      if (zoneIdx >= zoneSet.length) {
+        if (!zoneEnd) {
+          zoneEnd = {
+            id: 'zone', sticker: 'zone', score: zoneScore, n: zoneSet.length,
+            need: passMark(zoneSet.map((pl) => String(pl.shaky))),
+            passWords: age === 4
+              ? 'Great thinking! Places on the edges of plates shake. Places in the middle stay calm.'
+              : 'Great thinking! Earthquakes and volcanoes gather where plates meet. Plate middles are calm and steady.',
+            tryWords: age === 4
+              ? 'Good thinking! Want to try again? Listen for crashing, diving or sliding plates.'
+              : 'Good thinking! Want to try again? Listen for clues: is the place where two plates meet, or deep inside one plate?',
+            real: age === 4
+              ? ['🤲', 'Press your hands flat together and slide them past each other, hard. Feel them stick, then jump? That is how plates make an earthquake!']
+              : ['📚', 'Put two books side by side and push them past each other. Feel them catch, then jerk? Plates do that too, and the jerk is an earthquake!'],
+            again: () => { startZoneRound(); renderZone(); }
+          };
+        } else zoneEnd.speak = false;
+        app.innerHTML = `${subNavHtml('🔥 Quake Zone Quiz', `<span class="badge-chip" data-say>⭐ ${zoneScore} of ${zoneSet.length}</span>`)}${roundEndHtml(zoneEnd)}`;
+        $('#btn-back-menu').onclick = goBackToMenu;
+        wireRoundEnd(zoneEnd);
+        return;
+      }
+      const place = zoneSet[zoneIdx];
+      const labels = {
+        shaky: ['🌋', age === 4 ? 'Shaky Plate Edge!' : 'Active Plate Edge!'],
+        calm: ['🏡', age === 4 ? 'Calm Plate Middle!' : 'Calm Plate Interior!']
+      };
+      const last = zoneIdx === zoneSet.length - 1;
 
       app.innerHTML = `
-        ${subNavHtml('🔥 Quake Zone Quiz', `<span class="badge-chip">⭐ Score: ${zoneScore} / 4 ${got ? '✓' : ''}</span>`)}
+        ${subNavHtml('🔥 Quake Zone Quiz', `<span class="badge-chip" data-say>📍 Place ${zoneIdx + 1} of ${zoneSet.length}</span>`)}
         <section class="card panel">
           <div class="pill-row" style="justify-content:space-between">
             <h3 id="zone-q" data-say style="font-size:clamp(24px,4.6vw,32px)">${esc(place.name)}: ${age === 4 ? 'Is it on a shaky plate edge, or a calm plate middle?' : 'Does this place sit on an active plate edge, or a calm plate interior?'}</h3>
@@ -2471,19 +2654,16 @@
           </div>
 
           <div class="choices" id="zone-choices">
-            <button type="button" class="choice" data-zans="shaky">
-              <span class="em">🌋</span>
-              <span class="lbl">${age === 4 ? 'Shaky Plate Edge!' : 'Active Plate Edge!'}</span>
-            </button>
-            <button type="button" class="choice" data-zans="calm">
-              <span class="em">🏡</span>
-              <span class="lbl">${age === 4 ? 'Calm Plate Middle!' : 'Calm Plate Interior!'}</span>
-            </button>
+            ${zoneOrder.map((k) => `
+            <button type="button" class="choice" data-zans="${k}">
+              <span class="em">${labels[k][0]}</span>
+              <span class="lbl">${esc(labels[k][1])}</span>
+            </button>`).join('')}
           </div>
 
           <div class="result-box" id="zone-fb" hidden data-say></div>
           <div class="pill-row" id="zone-next-row" hidden>
-            <button type="button" class="btn big lab pulse" id="btn-zone-next"><span class="emo">➡️</span> Next Place!</button>
+            <button type="button" class="btn big lab" id="btn-zone-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'See how you did!' : 'Next Place!'}</button>
           </div>
         </section>`;
 
@@ -2496,54 +2676,91 @@
       btns.forEach((b) => b.onclick = () => {
         if (zoneAnswered) return;
         zoneAnswered = true;
-        const guessShaky = b.dataset.zans === 'shaky';
-        const right = guessShaky === place.shaky;
+        btns.forEach((x) => { x.disabled = true; });
+        b.classList.add('picked');
+        const right = (b.dataset.zans === 'shaky') === place.shaky;
         const fb = $('#zone-fb');
         fb.hidden = false;
         $('#zone-next-row').hidden = false;
         const fact = age === 4 ? place.fact4 : place.fact6;
         if (right) {
-          zoneScore++;
-          b.classList.add('good');
+          if (!zoneCounted.has(zoneIdx)) zoneScore++;
+          b.classList.add('right');
           sfx('ding');
           fb.className = 'result-box win';
-          fb.textContent = `Yes! ${fact}`;
-          if (zoneScore >= 4 && !WL.has('earth:zone')) {
-            awardEarth('zone');
-            return;
-          }
+          setCopy(fb, `Yes! ${fact}`);
         } else {
-          b.classList.add('try');
           sfx('boing');
           fb.className = 'result-box try';
-          fb.textContent = `Good guess! ${fact}`;
+          setCopy(fb, `Surprise! Scientists love surprises! ${fact}`);
         }
+        zoneCounted.add(zoneIdx);
         say(fb);
       });
 
       $('#btn-zone-next').onclick = () => {
         sfx('pop');
-        zoneIdx = (zoneIdx + 1) % D.ZONE_PLACES.length;
+        zoneIdx++;
+        zoneOrder = WL.shuffle(['shaky', 'calm']);
         renderZone();
+        window.scrollTo({ top: 0, behavior: 'auto' });
       };
 
-      if (WL.state.settings.autoRead) {
-        const seq = [$('#zone-q')];
-        btns.forEach((b, i) => { if (i === btns.length - 1 && btns.length > 1) seq.push('or'); seq.push($('.lbl', b)); });
-        WL.autoSay(seq);
-      }
+      WL.autoSay(choiceSeqFor($('#zone-q'), btns));
+    }
+    function choiceSeqFor(q, btns) {
+      const seq = [q];
+      btns.forEach((b, i) => { if (i === btns.length - 1 && btns.length > 1) seq.push('or'); seq.push($('.lbl', b)); });
+      return seq;
     }
 
     // =========================================================================
     // VIEW 8: PANGAEA CONTINENT QUIZ (earth:puzzle)
+    // A round is the 4 riddles in a fresh order, choices shuffled (the right
+    // answer used to be first every time). A wrong pick fades and gives a
+    // clue, and the child tries again. Sticker: 3 of 4 on the first try.
     // =========================================================================
+    let puzzleSet = [], puzzleOrder = [], puzzleTries = 0, puzzleEnd = null;
+    function startPuzzleRound() {
+      puzzleSet = WL.shuffle(D.PANGAEA_QUIZ); puzzleIdx = 0; puzzleSolved = 0; puzzleEnd = null;
+      newPuzzleItem();
+    }
+    function newPuzzleItem() {
+      puzzleTries = 0; puzzleAnswered = false;
+      puzzleOrder = puzzleSet[puzzleIdx] ? WL.shuffle(puzzleSet[puzzleIdx].choices.map((c, i) => i)) : [];
+    }
+
     function renderPuzzle() {
       const age = WL.age();
-      const got = WL.has('earth:puzzle');
-      const item = D.PANGAEA_QUIZ[puzzleIdx % D.PANGAEA_QUIZ.length];
+      if (!puzzleSet.length) startPuzzleRound();
+      if (puzzleIdx >= puzzleSet.length) {
+        if (!puzzleEnd) {
+          puzzleEnd = {
+            id: 'puz', sticker: 'puzzle', score: puzzleSolved, n: puzzleSet.length,
+            scoreWords: `You solved ${puzzleSolved} of ${puzzleSet.length} on your first try!`,
+            need: passMark(puzzleSet.map((it, i) => i)),
+            passWords: age === 4
+              ? 'Great thinking! Long ago all the land was one giant piece, Pangaea. It broke apart, and the pieces are still moving!'
+              : 'Great thinking! Matching coastlines and fossils show the continents were once joined in Pangaea, and they are still drifting today.',
+            tryWords: age === 4
+              ? 'Good thinking! Want to try again? Peek at the World Map and Time Machine first.'
+              : 'Good thinking! Want to try again? Rewind the World Map to Pangaea first, then solve the riddles.',
+            real: age === 4
+              ? ['🧩', 'Tear a piece of paper into 4 big pieces, mix them up, and fit them back together, just like Pangaea!']
+              : ['🗺️', 'Find a world map or a globe. Can you see how South America and Africa would fit together?'],
+            again: () => { startPuzzleRound(); renderPuzzle(); }
+          };
+        } else puzzleEnd.speak = false;
+        app.innerHTML = `${subNavHtml('🧩 Pangaea Continent Quiz', `<span class="badge-chip" data-say>⭐ ${puzzleSolved} of ${puzzleSet.length}</span>`)}${roundEndHtml(puzzleEnd)}`;
+        $('#btn-back-menu').onclick = goBackToMenu;
+        wireRoundEnd(puzzleEnd);
+        return;
+      }
+      const item = puzzleSet[puzzleIdx];
+      const last = puzzleIdx === puzzleSet.length - 1;
 
       app.innerHTML = `
-        ${subNavHtml('🧩 Pangaea Continent Quiz', `<span class="badge-chip">⭐ Solved: ${puzzleSolved} / 2 ${got ? '✓' : ''}</span>`)}
+        ${subNavHtml('🧩 Pangaea Continent Quiz', `<span class="badge-chip" data-say>🧩 Riddle ${puzzleIdx + 1} of ${puzzleSet.length}</span>`)}
         <section class="card panel">
           <div class="pill-row" style="justify-content:space-between">
             <h3 id="puz-q" data-say style="font-size:clamp(24px,4.5vw,31px)">${item.emoji} ${esc(age === 4 ? item.q4 : item.q6)}</h3>
@@ -2551,16 +2768,16 @@
           </div>
 
           <div class="choices" id="puz-choices">
-            ${item.choices.map((ch, idx) => `
+            ${puzzleOrder.map((idx) => `
               <button type="button" class="choice" data-pidx="${idx}">
-                <span class="em">${ch[0]}</span>
-                <span class="lbl">${esc(ch[1])}</span>
+                <span class="em">${item.choices[idx][0]}</span>
+                <span class="lbl">${esc(item.choices[idx][1])}</span>
               </button>`).join('')}
           </div>
 
           <div class="result-box" id="puz-fb" hidden data-say></div>
           <div class="pill-row" id="puz-next-row" hidden>
-            <button type="button" class="btn big lab pulse" id="btn-puz-next"><span class="emo">➡️</span> Next Riddle!</button>
+            <button type="button" class="btn big lab" id="btn-puz-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'See how you did!' : 'Next Riddle!'}</button>
           </div>
         </section>`;
 
@@ -2569,45 +2786,47 @@
       const hearAll = () => sayChoices([$('#puz-q')], btns);
       $('#btn-puz-hear').onclick = () => { sfx('tap'); hearAll(); };
 
-      puzzleAnswered = false;
       btns.forEach((b) => b.onclick = () => {
-        if (puzzleAnswered) return;
+        if (puzzleAnswered || b.disabled) return;
         const idx = Number(b.dataset.pidx);
         const fb = $('#puz-fb');
         fb.hidden = false;
+        puzzleTries++;
         if (idx === item.answer) {
           puzzleAnswered = true;
-          puzzleSolved++;
-          b.classList.add('good');
+          if (puzzleTries === 1) puzzleSolved++;
+          btns.forEach((x) => { x.disabled = true; });
+          b.classList.add('right');
           sfx('ding');
           fb.className = 'result-box win';
-          fb.textContent = age === 4 ? item.win4 : item.win6;
+          setCopy(fb, age === 4 ? item.win4 : item.win6);
           $('#puz-next-row').hidden = false;
-          if (puzzleSolved >= 2 && !WL.has('earth:puzzle')) {
-            awardEarth('puzzle');
-            return;
-          }
-          say(fb);
         } else {
-          b.classList.add('try');
+          b.disabled = true;
           sfx('boing');
           fb.className = 'result-box try';
-          fb.textContent = 'Great try! Look closely at the continents and try another answer!';
-          say(fb);
+          setCopy(fb, `Not that one. Here is a clue: ${age === 4 ? item.hint4 : item.hint6}`);
         }
+        say(fb);
       });
 
       $('#btn-puz-next').onclick = () => {
         sfx('pop');
-        puzzleIdx = (puzzleIdx + 1) % D.PANGAEA_QUIZ.length;
+        puzzleIdx++;
+        newPuzzleItem();
         renderPuzzle();
+        window.scrollTo({ top: 0, behavior: 'auto' });
       };
 
-      if (WL.state.settings.autoRead) {
-        const seq = [$('#puz-q')];
-        btns.forEach((b, i) => { if (i === btns.length - 1 && btns.length > 1) seq.push('or'); seq.push($('.lbl', b)); });
-        WL.autoSay(seq);
+      if (puzzleAnswered) {
+        // Re-drawn after the riddle was solved (for example on an age switch)
+        btns.forEach((x) => { x.disabled = true; if (Number(x.dataset.pidx) === item.answer) x.classList.add('right'); });
+        const fb = $('#puz-fb'); fb.hidden = false; fb.className = 'result-box win';
+        setCopy(fb, age === 4 ? item.win4 : item.win6);
+        $('#puz-next-row').hidden = false;
+        return;
       }
+      WL.autoSay(choiceSeqFor($('#puz-q'), btns));
     }
 
     // ---------- Master router ----------
