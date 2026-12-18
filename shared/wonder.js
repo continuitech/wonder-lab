@@ -461,7 +461,7 @@
     const o = overlay(`<div class="sticker-pop">
         <div class="big-sticker ${info.gold ? 'gold' : ''}">${info.emoji || '⭐'}</div>
         <h2 class="display" style="font-size:32px;margin:16px 0 6px" id="stk-line">${esc(line)}</h2>
-        <p style="font-size:20px;font-weight:800;margin:0 0 16px">⭐ <span data-stars>${stickerTotal()}</span> stickers</p>
+        <p style="font-size:20px;font-weight:800;margin:0 0 16px">⭐ <span data-stars>${stickerTotal()}</span> ${stickerTotal() === 1 ? 'sticker' : 'stickers'}</p>
         <button class="btn big lab" id="stk-ok"><span class="emo">👍</span> Yay!</button>
       </div>`, { onClose: () => { if (info.onClose) info.onClose(); playBoundary(); } });
     $('#stk-ok', o.el).onclick = () => { sfx('tap'); o.close(); };

@@ -30,7 +30,7 @@ window.HEROES = [
   home: 'pinhole-viewer'
 },
 {
-  id: 'galileo', name: 'Galileo', emoji: '🗼', color: '#ef4444',
+  id: 'galileo', name: 'Galileo', emoji: '🔭', color: '#ef4444',
   year: 1590, when: 'More than 400 years ago', place: 'Pisa, Italy',
   title: 'The Great Ball Drop',
   story4: ['Galileo climbed a tall tower.', 'He had a heavy ball and a light ball.', 'He let go of both at the same time!'],
