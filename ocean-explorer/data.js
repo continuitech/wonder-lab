@@ -9,8 +9,12 @@
       subY: 41, frameY: 14, frameH: 54,
       sticker: { id: 'sunlight', emoji: '🐠', name: 'Coral Reef Diver' },
       home: { id: 'sink-float', label: 'Try Sink or Float!' },
+      predict: { q: 'Does a whale breathe air or water?', choices: [['🌬️', 'Air, like you'], ['🌊', 'Water, like a fish']], answer: 0 },
+      try4: 'At bath time, with a grown-up, find out which toys float and which sink.',
+      try6: 'At bath time, with a grown-up, guess first: will each toy sink or float? Then test them. How many guesses were right?',
+      tryEmoji: '🛁',
       age4: {
-        title: 'Sunny Splash! Coral Reefs and Whales!',
+        title: 'The Sunny Top of the Sea',
         text: 'Warm sunshine pours into the top of the ocean. Colourful coral reefs, sea turtles, playful fish, and giant blue whales all swim in this bright blue water!',
         fact: 'Blue whales live in the sea, yet they breathe air just like you! They swim up to the top to blow a big misty spout.',
         steps: [
@@ -20,7 +24,7 @@
         ]
       },
       age6: {
-        title: 'Epipelagic Sunlight and Ocean Oxygen Makers',
+        title: 'Tiny Sea Plants That Make Oxygen',
         text: 'Sunlight reaches down to about 200 metres, powering photosynthesis in microscopic floating ocean plants and algae called phytoplankton. They feed the ocean food web and make about half of the oxygen produced on Earth!',
         fact: 'A blue whale can grow about 30 metres long. It is the heaviest animal known to have ever lived on Earth, even heavier than the biggest dinosaurs!',
         steps: [
@@ -36,9 +40,13 @@
       subY: 95, frameY: 68, frameH: 54,
       sticker: { id: 'twilight', emoji: '🦑', name: 'Sonar Navigator' },
       home: { id: 'cup-phone', label: 'Explore Sound Waves (Cup Phone)!' },
+      predict: { q: 'The submarine sends a PING of sound into the dark. What comes back?', choices: [['🔊', 'An echo'], ['🤫', 'Nothing at all']], answer: 0 },
+      try4: 'Close your eyes. Ask someone to clap, then point to where the sound came from!',
+      try6: 'Close your eyes. Ask someone to clap from different places in the room. Can you point to the sound 5 times out of 5?',
+      tryEmoji: '👂',
       age4: {
-        title: 'Dim Blue Twilight and Sonar Pings!',
-        text: 'Down here, sunshine fades into a cool blue twilight! Giant squids grow huge eyes as big as dinner plates to see, and our yellow submarine pings sound waves to spot them.',
+        title: 'The Dim Blue Twilight',
+        text: 'Down here, sunshine fades into a dim blue twilight. Giant squids have huge eyes, as big as dinner plates! Our yellow submarine pings sound waves to find them.',
         fact: 'Every single night, millions of twilight fish and jellies swim up towards the surface for a midnight snack, then swim back down before sunrise!',
         steps: [
           'Step 1: Sunshine fades to dim blue water, too dark for green plants to grow.',
@@ -47,7 +55,7 @@
         ]
       },
       age6: {
-        title: 'Mesopelagic Sonar and the Great Vertical Migration',
+        title: 'Sonar: Finding Things With Sound',
         text: 'Between 200 and 1,000 metres, faint blue light is too weak for photosynthesis. Submarines map this dim world using sonar (bouncing sound pulses), while giant squids have eyes about 27 centimetres wide, as big as a dinner plate, to spot faint glows in the dark.',
         fact: 'The nightly upward swim of twilight sea creatures to feed near the surface is the largest daily animal migration on planet Earth!',
         steps: [
@@ -63,8 +71,12 @@
       subY: 149, frameY: 122, frameH: 54,
       sticker: { id: 'midnight', emoji: '🔦', name: 'Glow Explorer' },
       home: { id: 'pinhole-viewer', label: 'Play With Light (Pinhole Viewer)!' },
+      predict: { q: 'Turn the lights off deep in the dark sea. What can you see?', choices: [['✨', 'Animals that glow'], ['⬛', 'Nothing at all']], answer: 0 },
+      try4: 'Go into a dark room with a grown-up and wait. Can you see more after a little while?',
+      try6: 'Go into a dark room with a grown-up. Count slowly to 60. What can you see now that you could not see at the start?',
+      tryEmoji: '🌑',
       age4: {
-        title: 'Glow in the Dark! The Midnight Zone!',
+        title: 'Animals That Glow in the Dark',
         text: 'Zero sunlight ever reaches down here. It is pitch black all day and all night! Amazing deep-sea animals like the anglerfish make their own magical glowing light.',
         fact: 'A deep-sea anglerfish dangles a glowing fishing lantern right in front of its nose to attract curious snacks in the dark!',
         steps: [
@@ -74,7 +86,7 @@
         ]
       },
       age6: {
-        title: 'Bathypelagic Darkness and Bioluminescence',
+        title: 'Living Light in the Dark',
         text: 'Below 1,000 metres, zero sunlight penetrates and seawater stays near 4 degrees Celsius. Most animals here use bioluminescence, a chemical light reaction or glowing bacteria inside an anglerfish lure, to hunt or signal.',
         fact: 'Bioluminescent light is cold light: it gives off very little heat, and deep-sea animals mostly glow blue-green because blue travels furthest underwater!',
         steps: [
@@ -90,9 +102,13 @@
       subY: 203, frameY: 176, frameH: 54,
       sticker: { id: 'abyss', emoji: '🌋', name: 'Vent Scientist' },
       home: { id: 'volcano', label: 'Fizz and Foam Like a Volcano!' },
+      predict: { q: 'A foam cup rides deep, deep down. What happens to it?', choices: [['🤏', 'It gets squished tiny'], ['🎈', 'It puffs up huge']], answer: 0 },
+      try4: 'Squeeze a sponge under water in the bath or a bowl. Watch the bubbles come out!',
+      try6: 'Hold a dry sponge under water and squeeze it. Where do the bubbles come from? Squeeze it again: are there more bubbles or fewer?',
+      tryEmoji: '🧽',
       age4: {
-        title: 'Hot Chimneys on the Dark Ocean Floor!',
-        text: 'The deep ocean floor is very cold, and the water is heavy enough to squish a foam cup tiny! Yet hot chimneys on the seafloor bubble up mineral soup that feeds giant red tube worms.',
+        title: 'Hot Chimneys on the Seafloor',
+        text: 'The deep seafloor is dark and cold, and the water presses hard enough to squish a foam cup tiny! Hot chimneys there bubble up mineral soup that feeds giant red tube worms.',
         fact: 'Ocean scientists tie decorated foam cups to deep-sea submarines. When the sub comes back up, crushing water pressure has shrunk them into cute mini cups!',
         steps: [
           'Step 1: On the dark ocean floor, tall black smoker chimneys gush hot mineral-rich water!',
@@ -101,8 +117,8 @@
         ]
       },
       age6: {
-        title: 'Hydrothermal Vents, Chemosynthesis and Pressure',
-        text: 'Where tectonic plates pull apart on the seafloor, seawater heated by rock above magma shoots out of hydrothermal vents at around 350 degrees Celsius. Most black smokers are 2,000 to 3,500 metres down, and a few are deeper than 4,000 metres. Special bacteria turn vent chemicals into food through chemosynthesis, feeding giant tube worms without sunlight.',
+        title: 'Life Without Sunlight',
+        text: 'Where plates pull apart on the seafloor, seawater heated by hot rock above magma shoots out of vents at around 350 degrees Celsius. Most vents are 2,000 to 3,500 metres down; a few are deeper than 4,000 metres. Bacteria there turn vent chemicals into food (chemosynthesis), feeding giant tube worms without sunlight.',
         fact: 'At 480 atmospheres of pressure, air bubbles trapped inside a polystyrene foam cup collapse, shrinking the cup to less than half its original size!',
         steps: [
           'Step 1: Magma beneath spreading seafloor plates heats water inside black smoker chimneys.',
@@ -117,9 +133,13 @@
       subY: 258, frameY: 230, frameH: 56,
       sticker: { id: 'trench', emoji: '🕳️', name: 'Trench Champion' },
       home: { id: 'rising-water', label: 'Make the Water Rise with Stones!' },
+      predict: { q: 'Put the tallest mountain into the deepest trench. Does its top poke out?', choices: [['🌊', 'No, it stays under water'], ['🏔️', 'Yes, it pokes out']], answer: 0 },
+      try4: 'Stack blocks as tall as you can. Count them! How tall is your mountain?',
+      try6: 'Build a block tower as tall as you can and count the blocks. Lie down next to it: are you taller than your tower?',
+      tryEmoji: '🧱',
       age4: {
-        title: 'Deepest Place on Earth! Mariana Trench!',
-        text: 'Whoa! If you dropped Mount Everest, the tallest mountain on Earth, into the Mariana Trench, its snowy top would still be more than two kilometres underwater! Only super-strong metal submarines visit the bottom.',
+        title: 'The Deepest Place on Earth',
+        text: 'If you put Mount Everest, the tallest mountain on Earth, into the Mariana Trench, its snowy top would still be more than two kilometres under water! Only super-strong submarines visit the bottom.',
         fact: 'At the bottom of Challenger Deep, the water gives a giant squeeze to everything. That is why brave explorers ride in extra-thick, super-strong submarines!',
         steps: [
           'Step 1: Dive all the way down to Challenger Deep, nearly 11 kilometres below the waves!',
@@ -128,8 +148,8 @@
         ]
       },
       age6: {
-        title: 'Hadal Zone: Challenger Deep and Extreme Survival',
-        text: 'Carved where the Pacific tectonic plate dives under the Mariana plate, Challenger Deep plunges about 10,935 metres, over 2,000 metres deeper than Mount Everest is tall! Snailfish live deeper than 8,000 metres using soft cartilage and no air-filled swim bladder, while tough amphipods and microbes thrive at the very bottom.',
+        title: 'Life at the Very Bottom',
+        text: 'Where the Pacific plate dives under the Mariana plate, Challenger Deep plunges about 10,935 metres: over 2,000 metres deeper than Mount Everest is tall! Snailfish live deeper than 8,000 metres with soft bodies and no air-filled swim bladder, and tiny amphipods live at the very bottom.',
         fact: 'Explorers ride inside thick round titanium spheres because a sphere spreads more than 1,000 atmospheres of pressure evenly all around!',
         steps: [
           'Step 1: Tectonic plate subduction carves the Hadal Trench down to roughly 10,935 metres.',
@@ -140,38 +160,34 @@
     }
   ];
 
+  /* Ocean Detective. Each round plays QUIZ_ROUND of these in a fresh order,
+     with the choices shuffled. hint: a short clue after a wrong pick. */
   const QUIZ = [
-    {
-      target: 'sunlight',
-      q4: 'Where do tiny green ocean plants soak up warm sunshine to make fresh oxygen for us?',
-      q6: 'In which 0 to 200 metre zone do phytoplankton make about half of Earth\'s oxygen?',
-      choices: ['sunlight', 'midnight', 'trench']
-    },
-    {
-      target: 'twilight',
-      q4: 'Which dim blue zone has giant squids with dinner-plate eyes and nightly upward fish swims?',
-      q6: 'In which Mesopelagic zone do submarines use sonar and billions of animals make the Great Vertical Migration?',
-      choices: ['abyss', 'twilight', 'sunlight']
-    },
-    {
-      target: 'midnight',
-      q4: 'Where is it pitch black so deep-sea anglerfish dangle their own glowing fishing lights?',
-      q6: 'Below 1,000 metres, which zone is home to bioluminescent anglerfish and comb jellies?',
-      choices: ['midnight', 'sunlight', 'abyss']
-    },
-    {
-      target: 'abyss',
-      q4: 'Where do hot black smoker chimneys feed giant red tube worms and squish foam cups tiny?',
-      q6: 'In which zone do chemosynthetic bacteria turn hydrothermal vent minerals into food without sunlight?',
-      choices: ['twilight', 'abyss', 'trench']
-    },
-    {
-      target: 'trench',
-      q4: 'Which giant underwater canyon is even deeper than Mount Everest is tall?',
-      q6: 'Which Hadal trench reaches Challenger Deep at roughly 10,935 metres with more than 1,000 atmospheres of pressure?',
-      choices: ['sunlight', 'midnight', 'trench']
-    }
+    { target: 'sunlight', choices: ['sunlight', 'midnight', 'trench'],
+      q4: 'Where do tiny sea plants use sunshine to make oxygen?',
+      q6: 'In which zone, from 0 to 200 metres, do tiny plankton make oxygen?',
+      hint: 'Plants need sunshine. Where is the water brightest?' },
+    { target: 'twilight', choices: ['abyss', 'twilight', 'sunlight'],
+      q4: 'Where is the water dim and blue, with giant squids?',
+      q6: 'In which zone do lots of animals swim up every night to eat?',
+      hint: 'It is a little dark, like the sky just after sunset.' },
+    { target: 'midnight', choices: ['midnight', 'sunlight', 'abyss'],
+      q4: 'Where is it pitch black, so fish make their own light?',
+      q6: 'Below 1,000 metres, where do anglerfish glow in the dark?',
+      hint: 'Its name is a time of night when it is very dark.' },
+    { target: 'abyss', choices: ['twilight', 'abyss', 'trench'],
+      q4: 'Where do hot chimneys on the seafloor feed tube worms?',
+      q6: 'Where do bacteria make food from vent chemicals, with no sunlight?',
+      hint: 'Think of hot chimneys, a bit like little volcanoes.' },
+    { target: 'trench', choices: ['sunlight', 'midnight', 'trench'],
+      q4: 'Which deep place could hide all of Mount Everest?',
+      q6: 'Which trench goes down almost 11 kilometres?',
+      hint: 'It is the deepest place of all.' }
   ];
+  const QUIZ_ROUND = 5;
 
-  window.OCEAN_DATA = { ZONES, QUIZ };
+  // The end of a quiz round leads with something to do off the screen.
+  const QUIZ_REAL = ['🐠', 'Swim like a fish around the room. Now float like a jellyfish, very slowly!'];
+
+  window.OCEAN_DATA = { ZONES, QUIZ, QUIZ_ROUND, QUIZ_REAL };
 })();

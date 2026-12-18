@@ -87,7 +87,7 @@
   (function () {
     'use strict';
     const { $, $$, esc, sfx, say, sayChoices } = WL;
-    const { ZONES, QUIZ } = window.OCEAN_DATA;
+    const { ZONES, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.OCEAN_DATA;
     const app = $('#app');
     const story = WL.storyTimer();
 
@@ -98,10 +98,7 @@
     let view = 'menu';
     let zoneId = 'sunlight';
     let quizIdx = 0;
-    let quizAnswered = false;
-    let quizScore = 0;
     let spotlightOn = false;
-    let labUnlocked = false;
 
     function zoneById(id) { return ZONES.find((z) => z.id === id) || ZONES[0]; }
     function ageCopy(z) { return WL.age() === 6 ? z.age6 : z.age4; }
@@ -168,7 +165,7 @@
           }).join('')}
         </div>`;
       $('#go-dive').onclick = () => { sfx('pop'); navigate('dive'); };
-      $('#go-quiz').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; navigate('quiz'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
       $$('[data-zone]').forEach((b) => {
         b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('splash'); navigate('lab', b.dataset.zone); };
       });
@@ -412,7 +409,7 @@
           </svg>
           <div class="stage-note" data-say>Scientists tie foam cups to deep subs! Strong deep-sea pressure squeezes the trapped air right out.</div>`;
       }
-      return `<div class="stage-bar" id="trench-badge" style="border-color:#c084fc" data-say>🕳️ Challenger Deep is about 10,935 m deep: 2+ km deeper than Mount Everest!</div>
+      return `<div class="stage-bar" id="trench-badge" style="border-color:#c084fc" data-say>🕳️ Challenger Deep: the deepest place in the ocean, about 10,935 m down!</div>
         <svg viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
           <rect x="6" y="6" width="588" height="208" rx="20" fill="#020617" stroke="#c084fc" stroke-width="2"/>
           <rect x="8" y="8" width="584" height="28" rx="12" fill="#0284c7" opacity="0.55"/><text x="128" y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#e0f2fe">🌊 Surface (0 m)</text>
@@ -431,9 +428,45 @@
     function zoneButtons(id) {
       if (id === 'sunlight') return `<button class="btn lab" id="za-1"><span class="emo">🌿</span> Make Oxygen Bubbles!</button><button class="btn" id="za-2"><span class="emo">🐋</span> Whale Song!</button>`;
       if (id === 'twilight') return `<button class="btn" id="za-1"><span class="emo">📡</span> Ping Sonar!</button><button class="btn space" id="za-2"><span class="emo">🌙</span> Night Migration!</button>`;
-      if (id === 'midnight') return `<button class="btn" id="za-1"><span class="emo">✨</span> Glow in Pitch Black!</button><button class="btn sun" id="za-2"><span class="emo">🔦</span> Toggle Headlights!</button>`;
-      if (id === 'abyss') return `<button class="btn dino" id="za-1"><span class="emo">🥤</span> Squish Cup (500 atm)!</button><button class="btn" id="za-2"><span class="emo">⬆️</span> Surface Size (1 atm)</button>`;
-      return `<button class="btn hero" id="za-1"><span class="emo">⛰️</span> Compare Mount Everest!</button><button class="btn pink" id="za-2"><span class="emo">🐟</span> Spot Deep Snailfish!</button>`;
+      if (id === 'midnight') return `<button class="btn space" id="za-1"><span class="emo">🌑</span> Headlights off</button><button class="btn sun" id="za-2"><span class="emo">🔦</span> Headlights on</button>`;
+      if (id === 'abyss') return `<button class="btn dino" id="za-1"><span class="emo">🤿</span> Dive deep</button><button class="btn" id="za-2"><span class="emo">⬆️</span> Back to the top</button>`;
+      return `<button class="btn hero" id="za-1"><span class="emo">⛰️</span> Drop in Everest</button><button class="btn pink" id="za-2"><span class="emo">🐟</span> Look for life</button>`;
+    }
+
+    function runZoneStory(id) {
+      story.cancel();
+      const z = zoneById(id);
+      setStep(0, z);
+      story.at(1600, () => {
+        setStep(1, z);
+        if (id === 'twilight') ['sr-1','sr-2','sr-3'].forEach((k) => { const el = $('#'+k); if (el) el.classList.add('active'); });
+      });
+      story.at(3200, () => {
+        setStep(2, z);
+        if (id === 'twilight') { const m = $('#mig-g'); if (m) m.style.transform = 'translateY(-22px)'; }
+        if (id === 'abyss') { const fc = $('#foam-cup'); if (fc) fc.style.transform = 'scale(0.42)'; const cl = $('#cup-lbl'); if (cl) cl.textContent = 'SQUISHED TINY (about 480 atm)!'; }
+      });
+    }
+
+    // ------------------------------------------------------------ The lab loop
+    // 1. Wonder and guess: Sparky asks (WL.guess); the lab buttons wait for the guess.
+    // 2. Test: "Try every button"; each tried button gets a tick.
+    // 3. Notice and explain: once every button is tried, the guess line, then the
+    //    paragraph is read aloud. 4. Then the sticker. 5. Then "Your turn, for real".
+    // The three-step story is optional, behind "Watch the story", after that.
+    let labRun = 0;              // a new number on every lab screen, so late timers from an old one do nothing
+    let labGuess = null;
+    let labTried = new Set();
+    let labExplained = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+
+    function setCue(text) {
+      const cue = $('#lab-cue');
+      if (!cue) return null;
+      cue.hidden = !text;
+      delete cue.dataset.wrapped;
+      cue.textContent = text || '';
+      return cue;
     }
 
     function setStep(idx, z) {
@@ -447,126 +480,193 @@
       if (t) WL.autoSay(t);
     }
 
+    // The bridge off the screen: the lab's own challenge (age 4 does, age 6 counts or measures).
+    function showReal(z) {
+      const slot = $('#real-slot');
+      if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? z.try6 : z.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: z.tryEmoji, id: 'try-real', link: z.home ? ['../home-lab/index.html#' + z.home.id, '🧪 ' + z.home.label] : null });
+    }
+    function sayReal() {
+      const card = $('#try-real');
+      if (!card) return;
+      card.scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      say([$('#try-real b'), $('#try-real p')]);
+    }
+
+    // The sticker: a Collect button only after guess, test and explain. Owned: shown as earned.
     function refreshEarnSlot(z) {
       const slot = $('#earn-slot');
       if (!slot) return;
-      const got = WL.has('ocean:' + z.id);
-      if (got || labUnlocked) {
-        slot.innerHTML = `<button class="btn sun" id="btn-earn"><span class="emo">⭐</span> ${got ? 'Sticker Earned!' : 'Collect Sticker!'}</button>`;
-        $('#btn-earn').onclick = () => { WL.award('ocean:' + z.id, z.sticker); refreshEarnSlot(z); };
-      } else {
-        slot.innerHTML = `<span class="earn-hint" data-say>🔒 Try a lab button or finish the story to unlock your sticker!</span>`;
+      if (WL.has('ocean:' + z.id)) {
+        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(z.sticker.name)} sticker: earned!</span>`;
+        showReal(z);
+        return;
       }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => {
+        const run = labRun;
+        WL.award('ocean:' + z.id, Object.assign({}, z.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(z); sayReal(); } } }));
+      };
     }
 
-    function unlockLab(z) {
-      if (!labUnlocked) {
-        labUnlocked = true;
-        refreshEarnSlot(z);
-      }
+    function explainLab(z, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line();
+      labGuess.reveal();
+      const bubble = $('#guess-host .bubble');
+      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue('');
+      $('#lab-panel').classList.add('explained');
+      $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain');
+      box.hidden = false;
+      refreshEarnSlot(z);
+      sfx('ding');
+      box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
+      if (WL.has('ocean:' + z.id)) seq.push($('#try-real b'), $('#try-real p'));
+      say(seq);
     }
 
-    function runZoneStory(id) {
-      story.cancel();
-      const z = zoneById(id);
-      setStep(0, z);
-      story.at(1600, () => {
-        setStep(1, z);
-        if (id === 'twilight') ['sr-1','sr-2','sr-3'].forEach((k) => { const el = $('#'+k); if (el) el.classList.add('active'); });
-      });
-      story.at(3200, () => {
-        setStep(2, z);
-        unlockLab(z);
-        if (id === 'twilight') { const m = $('#mig-g'); if (m) m.style.transform = 'translateY(-22px)'; }
-        if (id === 'abyss') { const fc = $('#foam-cup'); if (fc) fc.style.transform = 'scale(0.42)'; const cl = $('#cup-lbl'); if (cl) cl.textContent = 'SQUISHED TINY (500 atm)!'; }
+    // Lab buttons wait for the guess, then tick when tried. All tried: notice and explain.
+    function guardLabButtons(z) {
+      const run = labRun;
+      const btns = $$('#lab-btns .btn');
+      btns.forEach((b) => {
+        const act = b.onclick;
+        b.classList.add('locked');
+        b.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(b, e);
+          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) {
+            labExplained = true;
+            setCue('👀 What did you notice?');
+            WL.wait(2600).then(() => WL.afterSpeech(9000)).then(() => explainLab(z, run));
+          }
+        };
       });
     }
 
     function renderLab() {
       const z = zoneById(zoneId);
       const c = ageCopy(z);
-      labUnlocked = WL.has('ocean:' + z.id);
+      const run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null;
       app.innerHTML = `
         ${backHeader(`${z.emoji} ${z.name}`)}
-        <section class="card panel">
-          <div class="step-banner">
-            <div class="step-top">
-              <div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div>
-              <button class="btn sun" id="btn-replay" style="min-height:48px;font-size:17px"><span class="emo">🔁</span> Watch Again</button>
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${zoneStage(z.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${zoneButtons(z.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
             </div>
-            <p class="step-text" id="step-text" data-say>${esc(c.steps[0])}</p>
-            <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
           </div>
-
-          <div class="stage-box">${zoneStage(z.id)}</div>
-          <div class="stage-actions">${zoneButtons(z.id)}</div>
-
-          <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
-          <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
-          <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
-          <div class="stage-actions">
-            <span id="earn-slot"></span>
-            <button class="btn white" id="btn-read"><span class="emo">🔊</span> Read All</button>
-            <a class="btn lab" href="../home-lab/index.html#${z.home.id}"><span class="emo">🧪</span> ${esc(z.home.label)}</a>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
           </div>
         </section>`;
       bindBack();
-      refreshEarnSlot(z);
-      $('#btn-replay').onclick = () => { sfx('tap'); runZoneStory(z.id); };
-      $('#btn-read').onclick = () => say([$('#lab-title'), $('#lab-copy'), $('#lab-fact')]);
-
-      const b1 = $('#za-1'), b2 = $('#za-2');
-      if (z.id === 'sunlight') {
-        b1.onclick = () => { story.cancel(); unlockLab(z); sfx('splash'); $('#o2-lbl').textContent = '🫧 Puffing O2!'; $('#sun-badge').textContent = '🌿 Tiny Phytoplankton Make About Half of Earth\'s Oxygen!'; say('Whoosh! Tiny phytoplankton puff out fresh oxygen bubbles.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(z); sfx('boing'); $('#sun-badge').textContent = '🐋 Blue Whale Songs Travel Hundreds of Kilometres!'; say('Listen to the giant blue whale! Whales breathe air just like you.'); };
-      } else if (z.id === 'twilight') {
-        b1.onclick = () => { story.cancel(); unlockLab(z); sfx('ding'); ['sr-1','sr-2','sr-3'].forEach((k) => $('#'+k).classList.add('active')); $('#tw-badge').textContent = '📡 Ping! Sonar Echoes Found the Giant Squid!'; say('Ping! Sonar sound waves bounced right off a giant squid!'); };
-        b2.onclick = () => { story.cancel(); unlockLab(z); sfx('splash'); $('#mig-g').style.transform = 'translateY(-26px)'; $('#tw-badge').textContent = '🌙 Up They Swim! Billions Rise at Night to Feed!'; say('Nighttime migration! Millions of twilight creatures swim up towards the surface to eat.'); };
-      } else if (z.id === 'midnight') {
-        b1.onclick = () => { story.cancel(); unlockLab(z); spotlightOn = false; $('#sub-beam').setAttribute('opacity', '0.04'); sfx('sparkle'); $('#mid-badge').textContent = '✨ Living Bioluminescent Glow Shines in Pitch Black!'; say('Wow! Anglerfish and comb jellies make their own cold glowing light in pitch darkness.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(z); spotlightOn = !spotlightOn; $('#sub-beam').setAttribute('opacity', spotlightOn ? '0.32' : '0.04'); sfx('tap'); $('#mid-badge').textContent = spotlightOn ? '🔦 Sub Headlights ON in the Cold Midnight Deep!' : '🌑 Sub Headlights OFF! Watch Glowing Creatures Shine!'; say(spotlightOn ? 'Headlights on!' : 'Headlights off! Look at the glowing fish!'); };
-      } else if (z.id === 'abyss') {
-        b1.onclick = () => { story.cancel(); unlockLab(z); sfx('boom'); $('#foam-cup').style.transform = 'scale(0.42)'; $('#cup-lbl').textContent = 'SQUISHED TINY (500 atm)!'; $('#abyss-badge').textContent = '🥤 Squish! Deep Pressure Shrank the Foam Cup!'; say('Squish! Strong deep-sea pressure squeezed the foam cup tiny!'); };
-        b2.onclick = () => { story.cancel(); unlockLab(z); sfx('pop'); $('#foam-cup').style.transform = 'scale(1)'; $('#cup-lbl').textContent = 'Full Size (1 atm)'; $('#abyss-badge').textContent = '⬆️ Back to Full Size at the Ocean Surface!'; say('Back to full size at the ocean surface!'); };
-      } else {
-        b1.onclick = () => { story.cancel(); unlockLab(z); sfx('ding'); $('#trench-badge').textContent = '⛰️ Mount Everest (8,849 m) Still Has 2+ km of Ocean Above It!'; say('Mount Everest is 8,849 metres tall, yet Challenger Deep is more than 2 kilometres deeper still!'); };
-        b2.onclick = () => { story.cancel(); unlockLab(z); sfx('sparkle'); $('#trench-badge').textContent = '🐟 Mariana Snailfish Swim Past 8,000 m with Soft Flexible Bodies!'; say('Mariana snailfish swim more than 8,000 metres deep with soft, flexible bodies!'); };
-      }
-      runZoneStory(z.id);
+      wireLabButtons(z);
+      guardLabButtons(z);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'ocean:' + z.id, q: z.predict.q, choices: z.predict.choices, answer: z.predict.answer,
+        onPick: () => {
+          if (run !== labRun) return;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
+          const cue = setCue('🔬 Now test it! Try every button.');
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          say(cue);
+        }
+      });
+      $('#btn-story').onclick = () => {
+        sfx('tap');
+        $('#step-banner').hidden = false;
+        $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        runZoneStory(z.id);
+      };
     }
 
-    // ------------------------------------------------------------ Ocean Detective Quiz
+    // Trench lab: Mount Everest is hidden until the child drops it in (the test shows the answer).
+    function everest(show) {
+      const bar = $('#trench-badge'), svg = bar && bar.nextElementSibling;
+      if (!svg) return;
+      const els = Array.from(svg.querySelectorAll('polygon[points^="214,204"], polygon[points^="279,60"], line[x1="279"][y1="36"]'))
+        .concat(Array.from(svg.querySelectorAll('text')).filter((t) => /Everest|8,849/.test(t.textContent)));
+      els.forEach((e) => { e.style.transition = 'opacity .8s ease'; e.style.opacity = show ? '1' : '0'; });
+    }
+
+    function wireLabButtons(z) {
+      if (z.id === 'trench') everest(false);
+      const b1 = $('#za-1'), b2 = $('#za-2');
+      if (z.id === 'sunlight') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#o2-lbl').textContent = '🫧 Puffing O2!'; $('#sun-badge').textContent = '🌿 Tiny Phytoplankton Make About Half of Earth\'s Oxygen!'; say('Whoosh! Tiny phytoplankton puff out fresh oxygen bubbles.'); };
+        b2.onclick = () => { story.cancel(); sfx('boing'); $('#sun-badge').textContent = '🐋 Whales Sing, Then Swim Up to Breathe Air!'; say('Listen to the giant blue whale! Its song travels hundreds of kilometres. Whales swim up to the top to breathe air, just like you.'); };
+      } else if (z.id === 'twilight') {
+        b1.onclick = () => { story.cancel(); sfx('ding'); ['sr-1','sr-2','sr-3'].forEach((k) => $('#'+k).classList.add('active')); $('#tw-badge').textContent = '📡 Ping! Sonar Echoes Found the Giant Squid!'; say('Ping! Sonar sound waves bounced right off a giant squid!'); };
+        b2.onclick = () => { story.cancel(); sfx('splash'); $('#mig-g').style.transform = 'translateY(-26px)'; $('#tw-badge').textContent = '🌙 Up They Swim! Billions Rise at Night to Feed!'; say('Nighttime migration! Millions of twilight creatures swim up towards the surface to eat.'); };
+      } else if (z.id === 'midnight') {
+        b1.onclick = () => { story.cancel(); spotlightOn = false; $('#sub-beam').setAttribute('opacity', '0.04'); sfx('sparkle'); $('#mid-badge').textContent = '✨ Lights Off: Animals Glow in the Dark!'; say('Headlights off! Wow! Anglerfish and comb jellies make their own glowing light in the dark.'); };
+        b2.onclick = () => { story.cancel(); spotlightOn = true; $('#sub-beam').setAttribute('opacity', '0.32'); sfx('tap'); $('#mid-badge').textContent = '🔦 Sub Headlights ON in the Cold Midnight Deep!'; say('Headlights on! Now the glow is hard to see.'); };
+      } else if (z.id === 'abyss') {
+        b1.onclick = () => { story.cancel(); sfx('boom'); $('#foam-cup').style.transform = 'scale(0.42)'; $('#cup-lbl').textContent = 'SQUISHED TINY (about 480 atm)!'; $('#abyss-badge').textContent = '🥤 Squish! Deep Pressure Shrank the Foam Cup!'; say('Squish! Strong deep-sea pressure squeezed the foam cup tiny!'); };
+        b2.onclick = () => { story.cancel(); sfx('pop'); $('#foam-cup').style.transform = 'scale(1)'; $('#cup-lbl').textContent = 'Full Size (1 atm)'; $('#abyss-badge').textContent = '⬆️ Back to Full Size at the Ocean Surface!'; say('Back to full size at the ocean surface!'); };
+      } else {
+        b1.onclick = () => { story.cancel(); everest(true); sfx('ding'); $('#trench-badge').textContent = '⛰️ Mount Everest (8,849 m) Still Has 2+ km of Ocean Above It!'; say('Mount Everest is 8,849 metres tall, yet Challenger Deep is more than 2 kilometres deeper still!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#trench-badge').textContent = '🐟 Mariana Snailfish Swim Past 8,000 m with Soft Flexible Bodies!'; say('Mariana snailfish swim more than 8,000 metres deep with soft, flexible bodies!'); };
+      }
+    }
+
+    // ------------------------------------------------------------ Ocean Detective quiz
+    // A round of QUIZ_ROUND questions in a fresh order, with the choices shuffled.
+    // A wrong pick fades and gives a short clue, and the child tries again. No
+    // stickers here (they come from doing the labs). The end card leads with
+    // something to do off the screen.
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+
     function renderQuiz() {
-      if (quizIdx >= QUIZ.length) {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
         app.innerHTML = `
           ${backHeader('🕵️ Ocean Detective')}
-          <section class="card panel" style="text-align:center;align-items:center">
-            <div style="font-size:84px">🏆</div>
-            <h3 class="display" style="font-size:32px" id="q-done" data-say>Master Ocean Explorer! You solved ${quizScore} of ${QUIZ.length} deep-sea mysteries!</h3>
-            <div class="stage-actions">
-              <button class="btn big lab" id="q-again"><span class="emo">🔁</span> Play Again</button>
-              <button class="btn big white" id="q-home"><span class="emo">🐙</span> Explore Zones</button>
-            </div>
+          <section class="card panel quiz-end">
+            ${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}
+            <h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Ocean Detective!</h3>
+            <div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🐙</span> Back to Ocean Deep</button></div>
           </section>`;
         bindBack();
-        $('#q-again').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; renderQuiz(); };
-        $('#q-home').onclick = () => { sfx('tap'); navigate('menu'); };
-        WL.autoSay($('#q-done'));
+        $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); };
+        WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]);
         return;
       }
-      const q = QUIZ[quizIdx];
+      const q = quizSet[quizIdx];
       const qText = WL.age() === 6 ? q.q6 : q.q4;
+      const last = quizIdx === quizSet.length - 1;
       app.innerHTML = `
-        ${backHeader(`🕵️ Ocean Detective (${quizIdx + 1} of ${QUIZ.length})`)}
+        ${backHeader(`🕵️ Ocean Detective (${quizIdx + 1} of ${quizSet.length})`)}
         <section class="card panel">
           <div class="q-row">
             <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
             <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
           </div>
           <div class="choices" id="q-choices">
-            ${q.choices.map((cid) => {
-              const z = zoneById(cid);
-              return `<button class="choice" data-pick="${z.id}"><span class="emo">${z.emoji}</span><span class="lbl">${esc(z.name)}</span></button>`;
+            ${WL.shuffle(q.choices).map((cid) => {
+              const it = zoneById(cid);
+              return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`;
             }).join('')}
           </div>
           <div id="q-res"></div>
@@ -574,24 +674,26 @@
       bindBack();
       const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
       $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
       $$('#q-choices .choice').forEach((btn) => {
         btn.onclick = () => {
-          if (quizAnswered) return;
-          quizAnswered = true;
-          const right = btn.dataset.pick === q.target;
+          if (solved || btn.disabled) return;
           const ans = zoneById(q.target);
-          $$('#q-choices .choice').forEach((b) => { b.disabled = true; if (b.dataset.pick === q.target) b.classList.add('right'); });
-          btn.classList.add('picked');
-          if (right) { quizScore++; WL.award('ocean:' + ans.id, ans.sticker); }
-          else sfx('boing');
-          const msg = right
-            ? `Spot on! That is the ${ans.name}!`
-            : `Surprise! Scientists love surprises. The answer is the ${ans.name}!`;
-          $('#q-res').innerHTML = `
-            <div class="result-box ${right ? 'win' : 'try'}" id="q-msg" data-say>${esc(msg)}</div>
-            <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">➡️</span> Next Mystery!</button></div>`;
-          $('#q-next').onclick = () => { sfx('pop'); quizIdx++; quizAnswered = false; renderQuiz(); };
-          if (!right) say($('#q-msg'));
+          if (btn.dataset.pick === q.target) {
+            solved = true;
+            $$('#q-choices .choice').forEach((b) => { b.disabled = true; });
+            btn.classList.add('right');
+            sfx('ding');
+            $('#q-res').innerHTML = `
+              <div class="result-box win" id="q-msg" data-say>Yes! the ${esc(ans.name)}!</div>
+              <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else {
+            btn.disabled = true;
+            sfx('pop');
+            $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`;
+          }
+          say($('#q-msg'));
         };
       });
       if (WL.state.settings.autoRead) readAll();
