@@ -85,7 +85,7 @@
   (function () {
     'use strict';
     const { $, $$, esc, sfx, say, sayChoices } = WL;
-    const { STATIONS, QUIZ } = window.WEATHER_DATA;
+    const { STATIONS, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.WEATHER_DATA;
     const app = $('#app');
     const story = WL.storyTimer();
 
@@ -96,9 +96,6 @@
     let view = 'menu';
     let wxId = 'watercycle';
     let quizIdx = 0;
-    let quizAnswered = false;
-    let quizScore = 0;
-    let labUnlocked = false;
 
     function wxById(id) { return STATIONS.find((s) => s.id === id) || STATIONS[0]; }
     function ageCopy(s) { return WL.age() === 6 ? s.age6 : s.age4; }
@@ -165,7 +162,7 @@
           }).join('')}
         </div>`;
       $('#go-station').onclick = () => { sfx('pop'); navigate('station'); };
-      $('#go-quiz').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; navigate('quiz'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
       $$('[data-wx]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.wx); }; });
       $$('[data-hear]').forEach((sp) => {
         const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const s = wxById(sp.dataset.hear); say(`${s.name}. ${ageCopy(s).title}`); };
@@ -267,7 +264,7 @@
             </svg>
             <div class="dash-cards">
               <div class="dash-title" data-say>⚡ Flash vs. 🔊 Boom!</div>
-              <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="Light is super fast! Tap Zap to see an instant flash."><small>1. Light Is Super Fast</small><strong id="th-flash">Tap Zap to see instant flash!</strong></div>
+              <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="Light is super fast! Tap Make lightning to see the flash."><small>1. Light Is Super Fast</small><strong id="th-flash">Tap Make lightning!</strong></div>
               <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="Sound arrives later! Hot air expands with a boom."><small>2. Sound Arrives Later</small><strong id="th-boom">Hot air expands: BOOM!</strong></div>
               <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="Safety: When thunder roars, go indoors!"><small>🛡️ Storm Safety</small><strong>Safety: When thunder roars, go indoors!</strong></div>
             </div>
@@ -343,40 +340,10 @@
 
     function wxButtons(id) {
       if (id === 'watercycle') return `<button class="btn sun" id="wa-1"><span class="emo">☀️</span> Heat Ocean</button><button class="btn space" id="wa-2"><span class="emo">🌧️</span> Make It Rain!</button>`;
-      if (id === 'thunder') return `<button class="btn space" id="wa-1"><span class="emo">🧊</span> Charge Cloud</button><button class="btn sun" id="wa-2"><span class="emo">⚡</span> Zap + Count Thunder!</button>`;
-      if (id === 'rainbow') return `<button class="btn sun" id="wa-1"><span class="emo">☀️</span> Split Sunlight</button><button class="btn pink" id="wa-2"><span class="emo">🌈</span> Full Rainbow!</button>`;
+      if (id === 'thunder') return `<button class="btn space" id="wa-1"><span class="emo">🧊</span> Bump the ice</button><button class="btn sun" id="wa-2"><span class="emo">⚡</span> Make lightning</button>`;
+      if (id === 'rainbow') return `<button class="btn sun" id="wa-1"><span class="emo">☀️</span> Shine into a raindrop</button><button class="btn pink" id="wa-2"><span class="emo">🌦️</span> Lots of raindrops</button>`;
       if (id === 'wind') return `<button class="btn lab" id="wa-1"><span class="emo">🍃</span> Gentle Breeze</button><button class="btn sun" id="wa-2"><span class="emo">💨</span> Strong Gust!</button>`;
-      return `<button class="btn" id="wa-1"><span class="emo">❄️</span> Freeze (-4 C Snow!)</button><button class="btn sun" id="wa-2"><span class="emo">🌧️</span> Warm (+10 C Rain!)</button>`;
-    }
-
-    function setStep(idx, s) {
-      const steps = ageCopy(s).steps;
-      const n = Math.min(idx + 1, steps.length);
-      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
-      if (c) c.textContent = `Step ${n} of ${steps.length}`;
-      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
-      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
-      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
-      if (t) WL.autoSay(t);
-    }
-
-    function refreshEarnSlot(s) {
-      const slot = $('#earn-slot');
-      if (!slot) return;
-      const got = WL.has('weather:' + s.id);
-      if (got || labUnlocked) {
-        slot.innerHTML = `<button class="btn sun" id="btn-earn"><span class="emo">⭐</span> ${got ? 'Sticker Earned!' : 'Collect Sticker!'}</button>`;
-        $('#btn-earn').onclick = () => { WL.award('weather:' + s.id, s.sticker); refreshEarnSlot(s); };
-      } else {
-        slot.innerHTML = `<span class="earn-hint" data-say>🔒 Try a lab button or finish the story to unlock your sticker!</span>`;
-      }
-    }
-
-    function unlockLab(s) {
-      if (!labUnlocked) {
-        labUnlocked = true;
-        refreshEarnSlot(s);
-      }
+      return `<button class="btn" id="wa-1"><span class="emo">🥶</span> Make it very cold</button><button class="btn sun" id="wa-2"><span class="emo">☀️</span> Make it warmer</button>`;
     }
 
     function runWxStory(id) {
@@ -390,7 +357,6 @@
       });
       story.at(3200, () => {
         setStep(2, s);
-        unlockLab(s);
         if (id === 'watercycle') { const r = $('#wc-rain'); if (r) r.setAttribute('opacity', '1'); }
         if (id === 'thunder') { const b = $('#th-boom'); if (b) b.textContent = '🔊 BOOM! Thunder Arrived After Flash!'; }
         if (id === 'rainbow') { const a = $('#rb-arcs'); if (a) a.setAttribute('opacity', '1'); }
@@ -398,97 +364,224 @@
       });
     }
 
+    // ------------------------------------------------------------ The lab loop
+    // 1. Wonder and guess: Sparky asks (WL.guess); the lab buttons wait for the guess.
+    // 2. Test: "Try every button"; each tried button gets a tick.
+    // 3. Notice and explain: once every button is tried, the guess line, then the
+    //    paragraph is read aloud. 4. Then the sticker. 5. Then "Your turn, for real".
+    // The three-step story is optional, behind "Watch the story", after that.
+    let labRun = 0;              // a new number on every lab screen, so late timers from an old one do nothing
+    let labGuess = null;
+    let labTried = new Set();
+    let labExplained = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+
+    function setCue(text) {
+      const cue = $('#lab-cue');
+      if (!cue) return null;
+      cue.hidden = !text;
+      delete cue.dataset.wrapped;
+      cue.textContent = text || '';
+      return cue;
+    }
+
+    function setStep(idx, s) {
+      const steps = ageCopy(s).steps;
+      const n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+
+    // The bridge off the screen: the lab's own challenge (age 4 does, age 6 counts or measures).
+    function showReal(s) {
+      const slot = $('#real-slot');
+      if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? s.try6 : s.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: s.tryEmoji, id: 'try-real', link: s.home ? ['../home-lab/index.html#' + s.home.id, '🧪 ' + s.home.label] : null });
+    }
+    function sayReal() {
+      const card = $('#try-real');
+      if (!card) return;
+      card.scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      say([$('#try-real b'), $('#try-real p')]);
+    }
+
+    // The sticker: a Collect button only after guess, test and explain. Owned: shown as earned.
+    function refreshEarnSlot(s) {
+      const slot = $('#earn-slot');
+      if (!slot) return;
+      if (WL.has('weather:' + s.id)) {
+        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(s.sticker.name)} sticker: earned!</span>`;
+        showReal(s);
+        return;
+      }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => {
+        const run = labRun;
+        WL.award('weather:' + s.id, Object.assign({}, s.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(s); sayReal(); } } }));
+      };
+    }
+
+    function explainLab(s, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line();
+      labGuess.reveal();
+      const bubble = $('#guess-host .bubble');
+      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue('');
+      $('#lab-panel').classList.add('explained');
+      $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain');
+      box.hidden = false;
+      refreshEarnSlot(s);
+      sfx('ding');
+      box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
+      if (WL.has('weather:' + s.id)) seq.push($('#try-real b'), $('#try-real p'));
+      say(seq);
+    }
+
+    // Lab buttons wait for the guess, then tick when tried. All tried: notice and explain.
+    function guardLabButtons(s) {
+      const run = labRun;
+      const btns = $$('#lab-btns .btn');
+      btns.forEach((b) => {
+        const act = b.onclick;
+        b.classList.add('locked');
+        b.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(b, e);
+          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) {
+            labExplained = true;
+            setCue('👀 What did you notice?');
+            WL.wait(2600).then(() => WL.afterSpeech(9000)).then(() => explainLab(s, run));
+          }
+        };
+      });
+    }
+
     function renderLab() {
       const s = wxById(wxId);
       const c = ageCopy(s);
-      labUnlocked = WL.has('weather:' + s.id);
+      const run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null;
       app.innerHTML = `
         ${backHeader(`${s.emoji} ${s.name}`)}
-        <section class="card panel">
-          <div class="step-banner">
-            <div class="step-top">
-              <div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div>
-              <button class="btn sun" id="btn-replay" style="min-height:48px;font-size:17px"><span class="emo">🔁</span> Watch Again</button>
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${wxStage(s.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${wxButtons(s.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
             </div>
-            <p class="step-text" id="step-text" data-say>${esc(c.steps[0])}</p>
-            <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
           </div>
-
-          <div class="stage-box">${wxStage(s.id)}</div>
-          <div class="stage-actions">${wxButtons(s.id)}</div>
-
-          <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
-          <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
-          <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
-          <div class="stage-actions">
-            <span id="earn-slot"></span>
-            <button class="btn white" id="btn-read"><span class="emo">🔊</span> Read All</button>
-            <a class="btn lab" href="../home-lab/index.html#${s.home.id}"><span class="emo">🧪</span> ${esc(s.home.label)}</a>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
           </div>
         </section>`;
       bindBack();
-      refreshEarnSlot(s);
-      $('#btn-replay').onclick = () => { sfx('tap'); runWxStory(s.id); };
-      $('#btn-read').onclick = () => say([$('#lab-title'), $('#lab-copy'), $('#lab-fact')]);
+      wireLabButtons(s);
+      guardLabButtons(s);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'weather:' + s.id, q: s.predict.q, choices: s.predict.choices, answer: s.predict.answer,
+        onPick: () => {
+          if (run !== labRun) return;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
+          const cue = setCue('🔬 Now test it! Try every button.');
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          say(cue);
+        }
+      });
+      $('#btn-story').onclick = () => {
+        sfx('tap');
+        $('#step-banner').hidden = false;
+        $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        runWxStory(s.id);
+      };
+    }
 
+    function wireLabButtons(s) {
+      // Start each lab before the answer: no colours yet, no snow yet (the test shows them).
+      if (s.id === 'rainbow') { $('#rb-rays').setAttribute('opacity', '0'); $('#rb-arcs').setAttribute('opacity', '0'); }
+      if (s.id === 'snow') { $('#sn-flakes').setAttribute('opacity', '0'); $('#sn-crystal').setAttribute('opacity', '0.28'); $('#sn-read').textContent = '? C'; $('#sn-cloud').textContent = 'Cloud'; $('#sn-cap').textContent = '☁️ A cloud high in the sky. Make it cold, or make it warmer!'; }
       const b1 = $('#wa-1'), b2 = $('#wa-2');
       if (s.id === 'watercycle') {
-        b1.onclick = () => { story.cancel(); unlockLab(s); sfx('sparkle'); $('#wc-rain').setAttribute('opacity', '0.25'); $('#wc-badge').textContent = '☀️ Warm Sunshine Turns Ocean Water Into Rising Vapour!'; say('Warm sunshine heats the ocean so invisible water vapour rises up!'); };
-        b2.onclick = () => { story.cancel(); unlockLab(s); sfx('splash'); $('#wc-rain').setAttribute('opacity', '1'); $('#wc-badge').textContent = '🌧️ Pitter Patter! Fresh Rain Flows Back Into Rivers!'; say('Pitter patter! Heavy clouds drop fresh rain back onto the hills and rivers.'); };
+        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#wc-rain').setAttribute('opacity', '0.25'); $('#wc-badge').textContent = '☀️ Warm Sunshine Turns Ocean Water Into Rising Vapour!'; say('Warm sunshine heats the ocean so invisible water vapour rises up!'); };
+        b2.onclick = () => { story.cancel(); sfx('splash'); $('#wc-rain').setAttribute('opacity', '1'); $('#wc-badge').textContent = '🌧️ Pitter Patter! Fresh Rain Flows Back Into Rivers!'; say('Pitter patter! Heavy clouds drop fresh rain back onto the hills and rivers.'); };
       } else if (s.id === 'thunder') {
-        b1.onclick = () => { story.cancel(); unlockLab(s); sfx('whoosh'); $('#th-flash').textContent = 'Cloud fully charged! Ready to zap!'; say('Ice crystals bump inside the storm cloud to build electric charges.'); };
+        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#th-flash').textContent = 'Cloud fully charged! Ready to zap!'; say('Ice crystals bump inside the storm cloud to build electric charges.'); };
         b2.onclick = () => {
-          story.cancel(); unlockLab(s); sfx('sparkle');
+          story.cancel(); sfx('sparkle');
           const b = $('#l-bolt'); b.classList.remove('bolt-zap'); void b.offsetWidth; b.classList.add('bolt-zap');
           $('#th-flash').textContent = '⚡ FLASH SEEN NOW! (300,000 km/s)';
           $('#th-boom').textContent = 'Counting: 1 Mississippi...';
           story.at(1050, () => { sfx('boom'); $('#th-boom').textContent = '🔊 BOOM! Thunder Arrived After Flash!'; say('Boom! Light reached your eyes right away, and the thunder boom arrived later. When thunder roars, go indoors!'); });
         };
       } else if (s.id === 'rainbow') {
-        b1.onclick = () => { story.cancel(); unlockLab(s); sfx('sparkle'); $('#rb-rays').setAttribute('opacity', '1'); $('#rb-badge').textContent = '☀️ One Raindrop Bends White Light Into Seven Colours!'; say('One round raindrop acts like a mini prism, bending sunlight into seven colours!'); };
-        b2.onclick = () => { story.cancel(); unlockLab(s); sfx('fanfare'); $('#rb-rays').setAttribute('opacity', '1'); $('#rb-arcs').setAttribute('opacity', '1'); $('#rb-badge').textContent = '🌈 Full 7-Colour Rainbow! Sun Behind You, Rain Ahead!'; say('Red, orange, yellow, green, blue, indigo, and violet! Look with the Sun behind your back.'); };
+        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#rb-rays').setAttribute('opacity', '1'); $('#rb-badge').textContent = '☀️ One Raindrop Bends White Light Into Seven Colours!'; say('One round raindrop acts like a mini prism, bending sunlight into seven colours!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#rb-rays').setAttribute('opacity', '1'); $('#rb-arcs').setAttribute('opacity', '1'); $('#rb-badge').textContent = '🌈 Full 7-Colour Rainbow! Sun Behind You, Rain Ahead!'; say('Red, orange, yellow, green, blue, indigo, and violet! Look with the Sun behind your back.'); };
       } else if (s.id === 'wind') {
-        b1.onclick = () => { story.cancel(); unlockLab(s); sfx('whoosh'); $('#turb-blades').setAttribute('class', 'turb-slow'); ['wl-1','wl-2','wl-3'].forEach((k) => $('#'+k).setAttribute('class', 'wind-slow')); $('#w-badge').textContent = '🍃 Gentle 14 km/h Breeze! Cool Air Flows Towards Warm Air!'; say('Gentle breeze! Cool air flows smoothly towards warm rising air.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(s); sfx('whoosh'); $('#turb-blades').setAttribute('class', 'turb-fast'); ['wl-1','wl-2','wl-3'].forEach((k) => $('#'+k).setAttribute('class', 'wind-fast')); $('#w-badge').textContent = '💨 Strong 55 km/h Gust! Turbine Spinning Clean Power!'; say('Strong gust! The wind turbine spins fast to make clean electricity.'); };
+        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#turb-blades').setAttribute('class', 'turb-slow'); ['wl-1','wl-2','wl-3'].forEach((k) => $('#'+k).setAttribute('class', 'wind-slow')); $('#w-badge').textContent = '🍃 Gentle 14 km/h Breeze! Cool Air Flows Towards Warm Air!'; say('Gentle breeze! Cool air flows smoothly towards warm rising air.'); };
+        b2.onclick = () => { story.cancel(); sfx('whoosh'); $('#turb-blades').setAttribute('class', 'turb-fast'); ['wl-1','wl-2','wl-3'].forEach((k) => $('#'+k).setAttribute('class', 'wind-fast')); $('#w-badge').textContent = '💨 Strong 55 km/h Gust! Turbine Spinning Clean Power!'; say('Strong gust! The wind turbine spins fast to make clean electricity.'); };
       } else {
-        b1.onclick = () => { story.cancel(); unlockLab(s); sfx('sparkle'); $('#sn-fill').setAttribute('y','10'); $('#sn-fill').setAttribute('height','28'); $('#sn-fill').setAttribute('fill','#38bdf8'); $('#sn-bulb').setAttribute('fill','#38bdf8'); $('#sn-read').textContent = '-4 C Freezing!'; $('#sn-cloud').textContent = 'Snow Cloud'; $('#sn-flakes').setAttribute('opacity','1'); $('#sn-rain').setAttribute('opacity','0'); $('#sn-crystal').setAttribute('opacity','1'); $('#sn-cap').textContent = '❄️ Water molecules lock in 6-sided hexagons!'; say('Freezing below 0 degrees Celsius! Six-sided snowflakes float softly down.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(s); sfx('splash'); $('#sn-fill').setAttribute('y','-26'); $('#sn-fill').setAttribute('height','64'); $('#sn-fill').setAttribute('fill','#f97316'); $('#sn-bulb').setAttribute('fill','#f97316'); $('#sn-read').textContent = '+10 C Warm!'; $('#sn-cloud').textContent = 'Rain Cloud'; $('#sn-flakes').setAttribute('opacity','0'); $('#sn-rain').setAttribute('opacity','1'); $('#sn-crystal').setAttribute('opacity','0.28'); $('#sn-cap').textContent = '🌧️ Too warm for ice: melts into rain!'; say('Above 0 degrees Celsius, ice melts into liquid raindrops!'); };
+        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#sn-fill').setAttribute('y','10'); $('#sn-fill').setAttribute('height','28'); $('#sn-fill').setAttribute('fill','#38bdf8'); $('#sn-bulb').setAttribute('fill','#38bdf8'); $('#sn-read').textContent = '-4 C Freezing!'; $('#sn-cloud').textContent = 'Snow Cloud'; $('#sn-flakes').setAttribute('opacity','1'); $('#sn-rain').setAttribute('opacity','0'); $('#sn-crystal').setAttribute('opacity','1'); $('#sn-cap').textContent = '❄️ Water molecules lock in 6-sided hexagons!'; say('Freezing below 0 degrees Celsius! Six-sided snowflakes float softly down.'); };
+        b2.onclick = () => { story.cancel(); sfx('splash'); $('#sn-fill').setAttribute('y','-26'); $('#sn-fill').setAttribute('height','64'); $('#sn-fill').setAttribute('fill','#f97316'); $('#sn-bulb').setAttribute('fill','#f97316'); $('#sn-read').textContent = '+10 C Warm!'; $('#sn-cloud').textContent = 'Rain Cloud'; $('#sn-flakes').setAttribute('opacity','0'); $('#sn-rain').setAttribute('opacity','1'); $('#sn-crystal').setAttribute('opacity','0.28'); $('#sn-cap').textContent = '🌧️ Too warm for ice: melts into rain!'; say('Above 0 degrees Celsius, ice melts into liquid raindrops!'); };
       }
-      runWxStory(s.id);
     }
 
-    // ------------------------------------------------------------ Weather Detective Quiz
+    // ------------------------------------------------------------ Weather Detective quiz
+    // A round of QUIZ_ROUND questions in a fresh order, with the choices shuffled.
+    // A wrong pick fades and gives a short clue, and the child tries again. No
+    // stickers here (they come from doing the labs). The end card leads with
+    // something to do off the screen.
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+
     function renderQuiz() {
-      if (quizIdx >= QUIZ.length) {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
         app.innerHTML = `
           ${backHeader('🕵️ Weather Detective')}
-          <section class="card panel" style="text-align:center;align-items:center">
-            <div style="font-size:84px">🏆</div>
-            <h3 class="display" style="font-size:32px" id="q-done" data-say>Master Sky Forecaster! You solved ${quizScore} of ${QUIZ.length} weather mysteries!</h3>
-            <div class="stage-actions">
-              <button class="btn big lab" id="q-again"><span class="emo">🔁</span> Play Again</button>
-              <button class="btn big white" id="q-home"><span class="emo">🌈</span> Explore Weather</button>
-            </div>
+          <section class="card panel quiz-end">
+            ${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}
+            <h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Weather Detective!</h3>
+            <div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🌈</span> Back to Weather Makers</button></div>
           </section>`;
         bindBack();
-        $('#q-again').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; renderQuiz(); };
-        $('#q-home').onclick = () => { sfx('tap'); navigate('menu'); };
-        WL.autoSay($('#q-done'));
+        $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); };
+        WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]);
         return;
       }
-      const q = QUIZ[quizIdx];
+      const q = quizSet[quizIdx];
       const qText = WL.age() === 6 ? q.q6 : q.q4;
+      const last = quizIdx === quizSet.length - 1;
       app.innerHTML = `
-        ${backHeader(`🕵️ Weather Detective (${quizIdx + 1} of ${QUIZ.length})`)}
+        ${backHeader(`🕵️ Weather Detective (${quizIdx + 1} of ${quizSet.length})`)}
         <section class="card panel">
           <div class="q-row">
             <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
             <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
           </div>
           <div class="choices" id="q-choices">
-            ${q.choices.map((cid) => {
-              const s = wxById(cid);
-              return `<button class="choice" data-pick="${s.id}"><span class="emo">${s.emoji}</span><span class="lbl">${esc(s.name)}</span></button>`;
+            ${WL.shuffle(q.choices).map((cid) => {
+              const it = wxById(cid);
+              return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`;
             }).join('')}
           </div>
           <div id="q-res"></div>
@@ -496,24 +589,26 @@
       bindBack();
       const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
       $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
       $$('#q-choices .choice').forEach((btn) => {
         btn.onclick = () => {
-          if (quizAnswered) return;
-          quizAnswered = true;
-          const right = btn.dataset.pick === q.target;
+          if (solved || btn.disabled) return;
           const ans = wxById(q.target);
-          $$('#q-choices .choice').forEach((b) => { b.disabled = true; if (b.dataset.pick === q.target) b.classList.add('right'); });
-          btn.classList.add('picked');
-          if (right) { quizScore++; WL.award('weather:' + ans.id, ans.sticker); }
-          else sfx('boing');
-          const msg = right
-            ? `Spot on! ${ans.name} is the right answer!`
-            : `Surprise! Scientists love surprises. The answer is ${ans.name}!`;
-          $('#q-res').innerHTML = `
-            <div class="result-box ${right ? 'win' : 'try'}" id="q-msg" data-say>${esc(msg)}</div>
-            <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">➡️</span> Next Mystery!</button></div>`;
-          $('#q-next').onclick = () => { sfx('pop'); quizIdx++; quizAnswered = false; renderQuiz(); };
-          if (!right) say($('#q-msg'));
+          if (btn.dataset.pick === q.target) {
+            solved = true;
+            $$('#q-choices .choice').forEach((b) => { b.disabled = true; });
+            btn.classList.add('right');
+            sfx('ding');
+            $('#q-res').innerHTML = `
+              <div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div>
+              <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else {
+            btn.disabled = true;
+            sfx('pop');
+            $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`;
+          }
+          say($('#q-msg'));
         };
       });
       if (WL.state.settings.autoRead) readAll();
