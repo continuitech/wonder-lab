@@ -2512,8 +2512,6 @@
         }
         res.className = 'result-box win';
         delete res.dataset.wrapped;
-        res.textContent = msg;
-        delete res.dataset.wrapped;
         res.textContent = `${msg} (${volcState.tested.size} / 4 mixes tested)`;
         if (volcState.tested.size >= 4 && !volcState.explained) {
           // this mix's words first, then the reason, then the sticker
