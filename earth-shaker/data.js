@@ -410,7 +410,7 @@ window.EARTH_DATA = (function () {
       target: 'rift',
       screen: 'stage',
       4: {
-        clue: 'Case 4: Pull two plates apart to make brand-new ocean floor!',
+        clue: 'Case 4: Where does brand-new ocean floor come from? Show me!',
         tip: 'Tap Pull Apart, drag a plate outward, or pick Iceland!',
         win: 'Splash! Hot magma oozes into the gap and cools into new rock!'
       },
@@ -525,6 +525,8 @@ window.EARTH_DATA = (function () {
         ['❄️', 'Antarctica & Europe']
       ],
       answer: 0,
+      hint4: 'Look for a pointy coast that fits snugly into a curvy one.',
+      hint6: 'Look for a pointy coast that fits a curvy one, across the Atlantic Ocean.',
       win4: 'Yes! South America\'s pointy nose snuggles right into Africa\'s curved side! They were joined in Pangaea!',
       win6: 'Spot on! South America and Africa fit together tightly and share fossils of Mesosaurus, proving they were once joined in Pangaea!'
     },
@@ -538,6 +540,8 @@ window.EARTH_DATA = (function () {
         ['🦙', 'South America']
       ],
       answer: 0,
+      hint4: 'This land is home to tigers and elephants. It is joined to Asia now.',
+      hint6: 'This land started near Africa and Antarctica, then moved all the way north to Asia.',
       win4: 'Zoom! India broke away down south, raced across the sea, and slammed into Asia to push up the snowy Himalayas!',
       win6: 'Correct! The Indian Plate raced north at up to 15 to 20 centimetres per year before slamming into Eurasia about 50 million years ago!'
     },
@@ -551,6 +555,8 @@ window.EARTH_DATA = (function () {
         ['🌊', 'Atlantis']
       ],
       answer: 0,
+      hint4: 'Its name means All Earth.',
+      hint6: 'Its name comes from Greek words that mean All Earth.',
       win4: 'Pangaea! It means "All Earth" because every continent was snuggled together in one giant puzzle!',
       win6: 'Pangaea! From the ancient Greek words for "All Earth", surrounded by the giant Panthalassa Ocean!'
     },
@@ -561,9 +567,11 @@ window.EARTH_DATA = (function () {
       choices: [
         ['🌊', 'Atlantic Ocean'],
         ['🏜️', 'Sahara Desert'],
-        ['🏔️', 'Himalaya Sea']
+        ['🐳', 'Pacific Ocean']
       ],
       answer: 0,
+      hint4: 'Look for the ocean between America and Europe.',
+      hint6: 'It is the ocean between the Americas and Europe and Africa, with a long ridge down its middle.',
       win4: 'The Atlantic Ocean! It started as a tiny crack in Pangaea and grows a tiny bit wider every single year!',
       win6: 'The Atlantic Ocean! New basaltic crust forms at the Mid-Atlantic Ridge, slowly pushing the Americas farther from Europe and Africa!'
     }
