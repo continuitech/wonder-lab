@@ -1,15 +1,21 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 18 Dec 2026): full-site engagement and screen-use audit in progress. Live: `ec2d7ea`. No app file has changed yet in this audit.
+**Baton:** Claude Code (taken 18 Dec 2026): engagement overhaul in progress, with agents at work in git worktrees. Live: `ec2d7ea`. `main` is ahead of the live site and NOT pushed.
 
-## Audit in progress (Claude Code, 18 Dec 2026)
+## Engagement overhaul in progress (Claude Code, 18 Dec 2026)
 
 The owner asked for a complete vet and improvement of the site (engaging activities, the child's own initiative, less passive screen use, a firmer grown-up-set play-time limit). **Start with `AUDIT.md`**: findings with evidence, the fix plan with checkboxes, drafted questions and challenges, and the voice research.
 
-- **State:** the audit is written. Fix packages 1 to 5 are not started. Order: 1 (shared kit and play-time limit), 2 (Body, Ocean, Weather lab loop; Faiths gating), 4 (Home Lab and Heroes), then merge the visual branch, then 3 (Dino, Solar, Earth). Commit per package; no push without the owner's go.
-- **Visual-polish agent (Opus) is working in a git worktree**, not on `main`: folder `.claude/worktrees/agent-acb5ba161cf0c53b0`, branch `worktree-agent-acb5ba161cf0c53b0` (now ignored by git and by `tools/check.py`). It is redrawing Sparky (three candidates, the best applied in its branch), replacing the legless astronaut emoji with a full-body drawing, and assessing the look of every world. When it reports: look at its screenshots, merge the branch into `main`, bump the cache, and show the owner the Sparky comparison sheet before any push. Do not use `git add -A` blindly while a worktree exists.
-- **Voice research is finished** (`AUDIT.md` section 8): a more natural voice is possible with narration clips made once on the owner's PC (Azure en-CA voices suggested), device voice as fallback. Waiting for the owner's decision on a small pilot.
-- **Owner decisions pending:** the bigger design choices in `AUDIT.md` section 6, the voice pilot, and the Sparky design once the visual agent reports.
+- **Done on `main` (not pushed):** package 1, the shared kit (`81dd185`). The break nudge is now a play-time limit a grown-up sets (session length, then a rest; two-minute heads-up; goodbye screen at a natural pause with the stickers earned and one thing to do for real; grown-up choices behind the gate). `WL.award` celebrates a sticker once and is quiet on repeats. New helpers: `WL.guess`, `WL.shuffle`, `WL.toast`, `WL.realCard`, `WL.realIdea`, `WL.playPause`. `AGENTS.md` rules 4, 7 and 10 changed and rule 11 is new. Tests: `p1_test.py` in the session scratch folder (70 checks).
+- **Agents at work, each in its own git worktree under `.claude/worktrees/` (ignored by git and by `tools/check.py`). The owner asked for them to run on Fable. None may push or merge; Claude Code reviews and merges each branch into `main`, then bumps `CACHE_NAME`.**
+  - Visual polish: branch `worktree-agent-a02487b6c73954456`. New Sparky (three candidates and a comparison sheet for the owner), the legless astronaut and other emoji actors, the look of every world. It started from an earlier Opus draft on branch `worktree-agent-acb5ba161cf0c53b0` (kept for reference).
+  - Package 2 (Body, Ocean, Weather lab loop; quizzes; Faiths gating; plain titles): branch `worktree-agent-ace51039e09e908fb`.
+  - Package 3 (Dino, Solar, Earth quizzes, builders, detectives, finite rounds): branch `worktree-agent-a5620c97a5e884f9d`.
+  - Package 4 (Home Lab "get your things" and "did you do it for real?"; Heroes; shuffled guesses): branch `worktree-agent-af870900d997fc25d`.
+  - Voice research re-check (read-only, no branch): verifies `AUDIT.md` section 8.
+- **When a branch comes back:** read its hand-back, look at its screenshots, read the diff (facts, faith texts and safety wording above all), run its tests and `tools/check.py`, merge into `main`, bump `CACHE_NAME`, tick the boxes in `AUDIT.md`. Expect small merge conflicts in page style blocks between the polish branch and the package branches.
+- **Owner decisions pending:** the Sparky design (comparison sheet to come), the voice route, the bigger design choices in `AUDIT.md` section 6, and the go to push.
+- **Never run `git add -A` in this repo while worktrees exist.** Add explicit paths.
 
 ## Ocean Deep: the whole ocean drawn to scale (Claude Code, 18 Dec 2026)
 
