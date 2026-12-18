@@ -361,10 +361,12 @@ main [id] { scroll-margin-top: 96px; }
    The lab loop in Body, Ocean and Weather (Dec 2026): guess, test, notice
    and explain, then the sticker and "Your turn, for real". Also the quiz end.
    ========================================================================== */
-/* Before the guess the captions stay hidden (they would give the answer away);
+/* Before the guess the captions stay hidden (they would give the answer away),
+   and so does any part of a stage picture marked .pre-hide (a glow, a label);
    the stage note is part of the explanation, so it waits for that. */
 .lab-loop.pre-guess .stage-box .stage-bar,
-.lab-loop.pre-guess .stage-box .dash-cards { visibility: hidden; }
+.lab-loop.pre-guess .stage-box .dash-cards,
+.lab-loop.pre-guess .stage-box .pre-hide { visibility: hidden; }
 .lab-loop:not(.explained) .stage-box .stage-note { display: none; }
 .lab-test { display: flex; flex-direction: column; gap: 14px; }
 .lab-cue { margin: 0; text-align: center; font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.25; }
