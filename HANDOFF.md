@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 18 Dec 2026). Three owner-reported fixes committed; not pushed yet.
+**Baton:** Claude Code (taken 18 Dec 2026). Three fixes committed (`5fe4e39`, not pushed); now redrawing the Ocean Depth Dive picture.
 
 ## Owner-reported fixes (Claude Code, 18 Dec 2026)
 
