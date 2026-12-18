@@ -7,8 +7,8 @@ window.DINO_DATA = (function () {
     { id: 'feed', emoji: '🍽️', name: 'Dino Feeder', hint: 'Feed 3 dinosaurs the right food!' },
     { id: 'dig', emoji: '⛏️', name: 'Fossil Hunter', hint: 'Brush away rock to uncover a fossil!' },
     { id: 'evolve', emoji: '🧬', name: 'Dino Evolver', hint: 'Build a dino that survives the 66M asteroid!' },
-    { id: 'sort', emoji: '☄️', name: 'Asteroid Expert', hint: 'Sort 4 creatures in the 66M Survival Quiz!' },
-    { id: 'track', emoji: '🐾', name: 'Track Detective', hint: 'Solve a Mystery Footprint!' }
+    { id: 'sort', emoji: '☄️', name: 'Asteroid Expert', hint: 'Think it through in a round of the 66M Survival Quiz!' },
+    { id: 'track', emoji: '🐾', name: 'Track Detective', hint: 'Solve a round of Mystery Footprints!' }
   ];
 
   const STAGE_FOSSILS = [
@@ -353,12 +353,12 @@ window.DINO_DATA = (function () {
       target: 'asteroid',
       screen: 'stage',
       4: {
-        clue: 'Case 3: What ended the giant dinosaurs 66 million years ago? Launch the space asteroid!',
+        clue: 'Case 3: What made the giant dinosaurs die out, long, long ago? Show me!',
         tip: 'Tip: Drag the glowing comet down from the sky, or tap Asteroid Boom!',
         win: 'Kaboom! Thick dust hid the Sun. Giant dinos left fossils while tiny burrowers survived!'
       },
       6: {
-        clue: 'Case 3: Trigger the 66 MYA Chicxulub asteroid impact and K-Pg iridium layer!',
+        clue: 'Case 3: 66 million years ago, the giant dinosaurs died out. Show what scientists think caused it!',
         tip: 'Tip: Pull the space asteroid down into the stage, or tap Asteroid Boom!',
         win: 'Case cracked! Notice the glowing iridium ash stripe and cozy survivor burrow!'
       }
@@ -367,12 +367,12 @@ window.DINO_DATA = (function () {
       target: 'birds',
       screen: 'stage',
       4: {
-        clue: 'Case 4: Did all dinosaurs disappear? Show how feathered dinos flew away as birds!',
+        clue: 'Case 4: Did ALL the dinosaurs disappear? Show me who is still here today!',
         tip: 'Tip: Tap Dinos to Birds below!',
         win: 'Flap, flap, hooray! Eagles, chickens, and backyard birds are real living dinosaurs!'
       },
       6: {
-        clue: 'Case 4: Prove that dinosaurs still live today by tracing feathered theropods to modern birds!',
+        clue: 'Case 4: Some dinosaurs are still alive today. Can you show which ones?',
         tip: 'Tip: Tap Dinos to Birds below!',
         win: 'Outstanding! Over 10,000 species of avian dinosaurs still soar over Earth today!'
       }
@@ -381,12 +381,12 @@ window.DINO_DATA = (function () {
       target: 'pangaea',
       screen: 'map',
       4: {
-        clue: 'Bonus Case 5: Use the Time Machine to zoom back 245 million years to First Dinos on Pangaea!',
+        clue: 'Bonus Case 5: Ride the Time Machine back to when the very first dinosaurs lived!',
         tip: 'Tip: Tap 245M First Dinos on the Time Machine!',
         win: 'Super Dino Detective! You solved every dinosaur mystery and won all 5 gold stars!'
       },
       6: {
-        clue: 'Final Case 5: Rewind the Time Machine 245 million years to the Triassic supercontinent Pangaea!',
+        clue: 'Final Case 5: Rewind the Time Machine to the Triassic, when all the land was one supercontinent!',
         tip: 'Tip: Tap 245M First Dinos or slide the Time Machine bar all the way left!',
         win: 'Master Paleontologist! You traced 245 million years from Pangaea to living birds!'
       }

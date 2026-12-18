@@ -440,6 +440,19 @@
       .big-copy { font-size: 20px; }
       .pill-btn { font-size: 17px; padding: 8px 12px; }
     }
+    /* ---------- Engagement pass (Dec 2026): predict, clue on request, round ends ---------- */
+    .predict-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+    .predict-row .btn { font-size: 24px; padding: 10px 14px; }
+    .round-end { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+    .round-end .round-score { font-size: 30px; margin: 0; }
+    .round-end .big-copy { margin: 0; max-width: 680px; }
+    .track-pad:disabled { opacity: .45; cursor: default; }
+    #detective-real:empty, #evolve-real:empty { display: none; }
+    @media (max-width: 560px) {
+      .predict-row { grid-template-columns: 1fr; }
+      .predict-row .btn { font-size: 22px; }
+      .round-end .round-score { font-size: 25px; }
+    }
   </style>
 </head>
 <body>
@@ -493,9 +506,11 @@
         <p class="big-copy" id="detective-clue-title" data-say></p>
         <p class="hint-copy" id="detective-feedback" data-say></p>
         <div class="pill-row">
+          <button class="btn sun hidden" id="btn-det-clue" type="button" aria-label="Get a clue"><span class="emo">💡</span> Clue</button>
           <button class="btn lab hidden" id="btn-next-case" type="button">➡️ Next Case!</button>
           <button class="btn earth hidden" id="btn-det-goto-map" type="button"><span class="emo">🗺️</span> Open Time Machine</button>
         </div>
+        <div id="detective-real"></div>
       </section>
     </div>
 
@@ -968,7 +983,7 @@
         <div class="pill-row" style="justify-content:space-between">
           <div style="flex:1;min-width:200px">
             <h3 id="dig-site-title" data-say style="font-size:24px"></h3>
-            <p class="hint-copy" id="dig-site-hint" data-say>Rub the rock with your finger or tap Brush More to uncover the fossil!</p>
+            <p class="hint-copy" id="dig-site-hint" data-say>Rub the rock with your finger, like a brush, to uncover the fossil!</p>
           </div>
           <span class="badge-chip" id="dig-percent-badge">🧹 0% Uncovered</span>
         </div>
@@ -986,7 +1001,7 @@
         </div>
 
         <div class="pill-row" style="justify-content:center">
-          <button type="button" class="btn big sun" id="btn-dig-brush"><span class="emo">🧹</span> Brush More!</button>
+          <button type="button" class="btn sun" id="btn-dig-brush"><span class="emo">🧹</span> Brush a little</button>
           <button type="button" class="btn white" id="btn-dig-refill"><span class="emo">🔄</span> Refill Sand</button>
         </div>
 
@@ -1011,7 +1026,7 @@
     <section id="view-evolve" class="hidden" aria-label="Evolve a Dinosaur">
       <div class="panel card">
         <div class="pill-row" style="justify-content:space-between">
-          <p class="big-copy" id="evolve-intro" data-say>Mix body size, feathers, horns and tails, then test against the 66M asteroid!</p>
+          <p class="big-copy" id="evolve-intro" data-say>Build a dinosaur. Then guess: will it live through the giant asteroid?</p>
           <button type="button" class="btn hero" id="btn-evolve-rand"><span class="emo">🎲</span> Surprise Me!</button>
         </div>
 
@@ -1023,9 +1038,13 @@
             </div>
             <svg id="evolve-dino-svg" viewBox="0 0 260 175" aria-label="Your evolved dinosaur"></svg>
             <div class="result-box" id="evolve-test-result" data-say style="width:100%">
-              Pick traits, then tap Test Against the Asteroid!
+              Pick the parts. Then tap your guess to send the asteroid!
             </div>
-            <button type="button" class="btn big dino" id="btn-evolve-test" style="width:100%"><span class="emo">☄️</span> Test Against the 66M Asteroid!</button>
+            <div class="predict-row" role="group" aria-label="Your guess">
+              <button type="button" class="btn big lab" data-evolve-guess="live"><span class="emo">🐣</span> It will live!</button>
+              <button type="button" class="btn big dino" data-evolve-guess="fossil"><span class="emo">🦴</span> It will be a fossil!</button>
+            </div>
+            <div id="evolve-real" style="width:100%"></div>
           </div>
 
           <div class="sub-card">
@@ -1072,11 +1091,10 @@
     <section id="view-sort" class="hidden" aria-label="66 Million Year Survival Quiz">
       <div class="panel card">
         <div class="pill-row" style="justify-content:space-between">
-          <span class="badge-chip" id="sort-score-badge">⭐ 0 / 8</span>
-          <button type="button" class="btn white" id="btn-sort-reset"><span class="emo">🔄</span> Play Again</button>
+          <span class="badge-chip" id="sort-score-badge" data-say>☄️ 1 of 8</span>
         </div>
 
-        <div class="quiz-card">
+        <div class="quiz-card" id="sort-quiz-card">
           <div class="quiz-emo" id="sort-card-emoji">🦖</div>
           <div class="q-row" style="width:100%;max-width:640px;margin:0">
             <div style="flex:1;text-align:left">
@@ -1086,10 +1104,7 @@
             <button type="button" class="btn round sun" id="btn-sort-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
           </div>
 
-          <div class="choices quiz-choices" id="sort-choice-buttons">
-            <button type="button" class="choice" data-sort="extinct"><span class="emo">☄️</span><span class="lbl">Went extinct</span></button>
-            <button type="button" class="choice" data-sort="survived"><span class="emo">🌱</span><span class="lbl">Survived!</span></button>
-          </div>
+          <div class="choices quiz-choices" id="sort-choice-buttons"></div>
 
           <div id="sort-feedback-box" class="result-box hidden" style="width:100%;max-width:640px;text-align:left">
             <p class="big-copy" id="sort-feedback-text" data-say></p>
@@ -1098,6 +1113,8 @@
             </div>
           </div>
         </div>
+
+        <div class="quiz-end round-end hidden" id="sort-end"></div>
       </div>
     </section>
 
@@ -1115,12 +1132,18 @@
           <div class="pill-row" style="flex:1;min-width:220px">
             <div class="track-mud" id="track-mystery-svg-box"></div>
             <div style="flex:1;min-width:180px">
-              <h3 id="track-quiz-prompt" data-say style="font-size:22px;margin-bottom:4px">Whose footprint and sound is this?</h3>
+              <span class="badge-chip" id="track-round-badge" data-say>🐾 Track 1 of 5</span>
+              <h3 id="track-quiz-prompt" data-say style="font-size:22px;margin:6px 0 4px">Whose footprint and sound is this?</h3>
               <p class="hint-copy" id="track-quiz-feedback" data-say></p>
             </div>
           </div>
-          <button type="button" class="btn earth" id="btn-track-replay"><span class="emo">🔊</span> Hear Again</button>
+          <div class="pill-row">
+            <button type="button" class="btn earth" id="btn-track-replay"><span class="emo">🔊</span> Hear Again</button>
+            <button type="button" class="btn sun" id="btn-track-clue" aria-label="Get a clue"><span class="emo">💡</span> Clue</button>
+            <button type="button" class="btn big lab hidden" id="btn-track-next"><span class="emo">➡️</span> Next track</button>
+          </div>
         </div>
+        <div class="quiz-end round-end hidden" id="track-end"></div>
 
         <div class="tracks-grid" id="track-pads-grid"></div>
 
@@ -1247,13 +1270,46 @@
       delete el.dataset.wrapped;
     }
 
-    function earnSticker(key) {
+    function earnSticker(key, onClose) {
       const info = D.STICKERS.find((s) => s.id === key);
       if (!info) return;
       if (!WL.has('dino:' + key)) {
-        WL.award('dino:' + key, { emoji: info.emoji, name: info.name });
+        WL.award('dino:' + key, { emoji: info.emoji, name: info.name, onClose });
         updateMenuStickers();
       }
+    }
+
+    // The score a quiz sticker needs: about 5 of 8 at age 4 and 6 of 8 at
+    // age 6, and always more than tapping one answer every time could reach.
+    function passMark(answers) {
+      const n = answers.length, count = {};
+      answers.forEach((a) => { count[a] = (count[a] || 0) + 1; });
+      const most = Math.max(0, ...Object.values(count));
+      return Math.min(n, Math.max(Math.ceil(n * (WL.age() === 6 ? 0.75 : 0.625)), most + 1));
+    }
+
+    // The end of a finite round: something to do for real comes first, then
+    // the score with warm words, then one main button. Never a fail.
+    function showRoundEnd(host, o) {
+      const passed = o.score >= o.need;
+      host.innerHTML = `
+        ${WL.realCard(o.real[1], { emoji: o.real[0], id: o.id + '-real' })}
+        <h3 class="display round-score" id="${o.id}-line" data-say>${passed ? '🏆' : '🌟'} You got ${o.score} out of ${o.n}!</h3>
+        <p class="big-copy" id="${o.id}-sub" data-say>${esc(passed ? o.passWords : o.tryWords)}</p>
+        <div class="bar-row">
+          ${passed ? '' : `<button type="button" class="btn big lab" id="${o.id}-again"><span class="emo">🔄</span> Try again</button>`}
+          <button type="button" class="btn ${passed ? 'big lab' : 'white'}" id="${o.id}-home"><span class="emo">🦖</span> Back to Dino Roar</button>
+        </div>`;
+      const again = $('#' + o.id + '-again', host);
+      if (again) again.onclick = () => { sfx('pop'); o.again(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+      $('#' + o.id + '-home', host).onclick = () => $('#btn-back-menu').click();
+      if (passed && !WL.has('dino:' + o.sticker)) earnSticker(o.sticker, () => sayRoundEnd(o.id));
+      else sayRoundEnd(o.id);
+    }
+    function sayRoundEnd(id) {
+      const real = $('#' + id + '-real');
+      if (!real) return;
+      say([$('b', real), $('p', real), $('#' + id + '-line'), $('#' + id + '-sub')]);
     }
 
     // =========================================================================
@@ -1355,10 +1411,12 @@
           renderEvolveLab();
           if (!opts.silent) WL.autoSay($('#evolve-intro'));
         } else if (currentView === 'sort') {
+          if (sortIdx >= sortSet.length) startSortRound();
           renderSurvivalSorter();
           if (!opts.silent) speakSurvivalPrompt();
         } else if (currentView === 'track') {
           renderTrackLab();
+          setTrackQuiz(false);
           if (!opts.silent) WL.autoSay($('#track-intro'));
         }
       }
@@ -1375,15 +1433,31 @@
       else if (currentView === 'map') say([$('#map-info-title'), $('#map-info-text'), $('#map-info-geo')]);
       else if (currentView === 'feed') say([$('#feed-dino-name'), $('#feed-teeth-clue'), $('#feed-feedback'), $('#size-fun-fact')]);
       else if (currentView === 'dig') say([$('#dig-site-title'), $('#dig-site-hint')]);
-      else if (currentView === 'evolve') say([$('#evolve-species-name'), $('#evolve-test-result')]);
+      else if (currentView === 'evolve') say([$('#evolve-intro'), $('#evolve-species-name'), $('#evolve-test-result')]);
       else if (currentView === 'sort') speakSurvivalPrompt();
-      else if (currentView === 'track') say(trackQuizActive ? [$('#track-quiz-prompt'), $('#track-quiz-feedback')] : [$('#track-intro'), $('#track-active-fact')]);
+      else if (currentView === 'track') {
+        if (trackQuizActive) say([$('#track-round-badge'), $('#track-quiz-prompt'), $('#track-quiz-feedback')]);
+        else if (!$('#track-end').classList.contains('hidden')) sayRoundEnd('track');
+        else say([$('#track-intro'), $('#track-active-fact')]);
+      }
     };
 
     // =========================================================================
     // 3. DINO DETECTIVE (5 GUIDED CASES ON STAGE & TIME MACHINE)
     // =========================================================================
-    let detectiveActive = false, detectiveCaseIndex = 0, detectiveStars = 0, detectiveSolved = false;
+    // Each case is a small mystery: the child works out which story shows it.
+    // The tip (which button to tap) stays hidden until the child asks for a
+    // clue, or has had one go that did not solve it. Five cases, then an end
+    // card that sends the detective off the screen to find a living dinosaur.
+    let detectiveActive = false, detectiveCaseIndex = 0, detectiveStars = 0, detectiveSolved = false, detectiveHint = false;
+    const DET_ASK = {
+      4: 'What do you think? Try it! Need help? Tap the light bulb.',
+      6: 'Think it through, then try it. Stuck? Tap the light bulb for a clue.'
+    };
+    const DET_REAL = {
+      4: 'Find a bird, outside or through a window. Look at its feet and its beak. It is a real, living dinosaur!',
+      6: 'Watch a bird outside for one minute. Look at its feet: three toes point forward, just like a T. rex footprint!'
+    };
 
     function renderDetectivePanel() {
       const panel = $('#detective-panel');
@@ -1396,19 +1470,24 @@
       $('#detective-stars').textContent = Array.from({ length: 5 }, (_, i) => (i < detectiveStars ? '⭐' : '☆')).join(' ');
       const nextBtn = $('#btn-next-case');
       const mapBtn = $('#btn-det-goto-map');
+      const clueBtn = $('#btn-det-clue');
+      const real = $('#detective-real');
 
       if (detectiveCaseIndex >= D.DETECTIVE_CASES.length) {
         $('#detective-case-badge').textContent = '🏆 All 5 Cases Solved!';
         setCopy($('#detective-clue-title'), age === 4
           ? 'You are a Super Dino Detective! You earned all 5 gold stars!'
           : 'Master Paleontologist! You traced dinosaur evolution, extinction and living birds!');
-        setCopy($('#detective-feedback'), 'Want to play another round or explore the Dino Labs?');
+        setCopy($('#detective-feedback'), 'Now be a detective for real!');
         $('#detective-feedback').className = 'hint-copy detective-win';
-        nextBtn.textContent = '🔄 Play Again!';
+        real.innerHTML = WL.realCard(DET_REAL[age], { emoji: '🐦', id: 'det-real', title: 'Your turn, for real!' });
+        nextBtn.textContent = '✅ All done!';
         nextBtn.classList.remove('hidden');
         mapBtn.classList.add('hidden');
+        clueBtn.classList.add('hidden');
         return;
       }
+      real.innerHTML = '';
 
       const item = D.DETECTIVE_CASES[detectiveCaseIndex];
       const c = item[age];
@@ -1420,10 +1499,12 @@
         nextBtn.textContent = detectiveCaseIndex === D.DETECTIVE_CASES.length - 1 ? '🏆 Claim Trophy!' : '➡️ Next Case!';
         nextBtn.classList.remove('hidden');
         mapBtn.classList.add('hidden');
+        clueBtn.classList.add('hidden');
       } else {
-        setCopy($('#detective-feedback'), c.tip);
+        setCopy($('#detective-feedback'), detectiveHint ? '💡 ' + c.tip : DET_ASK[age]);
         $('#detective-feedback').className = 'hint-copy';
         nextBtn.classList.add('hidden');
+        clueBtn.classList.toggle('hidden', detectiveHint);
         mapBtn.classList.toggle('hidden', !(item.screen === 'map' && currentView !== 'map'));
       }
     }
@@ -1439,35 +1520,44 @@
         renderDetectivePanel();
         say($('#detective-feedback'));
       } else {
+        // A first try that did not solve it earns the clue (never a fail)
         dinoSound('boing');
-        const c = cur[WL.age()];
-        setCopy($('#detective-feedback'), 'Good try! ' + c.tip);
+        detectiveHint = true;
+        renderDetectivePanel();
+        setCopy($('#detective-feedback'), 'Good try! ' + cur[WL.age()].tip);
         say($('#detective-feedback'));
       }
     }
 
+    function sayDetective() {
+      const real = $('#det-real');
+      say([$('#detective-clue-title'), $('#detective-feedback')].concat(real ? [$('b', real), $('p', real)] : []));
+    }
+
     $('#btn-start-detective').onclick = () => {
       sfx('fanfare');
-      detectiveActive = true; detectiveCaseIndex = 0; detectiveStars = 0; detectiveSolved = false;
+      detectiveActive = true; detectiveCaseIndex = 0; detectiveStars = 0; detectiveSolved = false; detectiveHint = false;
       openView('stage', { silent: true });
       renderDetectivePanel();
-      say([$('#detective-clue-title'), $('#detective-feedback')]);
+      sayDetective();
     };
-    $('#btn-det-hear').onclick = () => say([$('#detective-clue-title'), $('#detective-feedback')]);
+    $('#btn-det-hear').onclick = () => sayDetective();
     $('#btn-det-exit').onclick = () => { sfx('tap'); detectiveActive = false; renderDetectivePanel(); };
-    $('#btn-det-goto-map').onclick = () => { sfx('whoosh'); openView('map', { silent: true }); renderDetectivePanel(); say([$('#detective-clue-title'), $('#detective-feedback')]); };
+    $('#btn-det-clue').onclick = () => { sfx('tap'); detectiveHint = true; renderDetectivePanel(); say($('#detective-feedback')); };
+    $('#btn-det-goto-map').onclick = () => { sfx('whoosh'); openView('map', { silent: true }); renderDetectivePanel(); sayDetective(); };
     $('#btn-next-case').onclick = () => {
       sfx('tap');
       if (detectiveCaseIndex >= D.DETECTIVE_CASES.length) {
-        detectiveCaseIndex = 0; detectiveStars = 0; detectiveSolved = false;
-        openView('stage', { silent: true });
-      } else {
-        detectiveCaseIndex++; detectiveSolved = false;
-        const nextItem = D.DETECTIVE_CASES[detectiveCaseIndex];
-        if (nextItem && nextItem.screen !== currentView) openView(nextItem.screen, { silent: true });
+        // The round is over: close the detective (no endless replay loop)
+        detectiveActive = false;
+        renderDetectivePanel();
+        return;
       }
+      detectiveCaseIndex++; detectiveSolved = false; detectiveHint = false;
+      const nextItem = D.DETECTIVE_CASES[detectiveCaseIndex];
+      if (nextItem && nextItem.screen !== currentView) openView(nextItem.screen, { silent: true });
       renderDetectivePanel();
-      say([$('#detective-clue-title'), $('#detective-feedback')]);
+      sayDetective();
     };
 
     // =========================================================================
@@ -2087,7 +2177,7 @@
       digCtx.fillStyle = 'rgba(254, 243, 199, 0.94)';
       digCtx.font = (w < 380 ? '700 15px' : '700 20px') + ' Fredoka, sans-serif';
       digCtx.textAlign = 'center';
-      digCtx.fillText('🧹 Rub here or tap Brush More!', w / 2, h / 2 + 6);
+      digCtx.fillText('🖐️ Rub the rock here!', w / 2, h / 2 + 6);
       $('#dig-percent-badge').textContent = '🧹 0% Uncovered';
       $('#dig-complete-banner').classList.add('hidden');
     }
@@ -2142,9 +2232,15 @@
       const canvas = $('#dig-canvas');
       if (!canvas || !digCtx) return;
       const w = canvas.width, h = canvas.height;
-      const pts = [[0.25, 0.45], [0.5, 0.5], [0.75, 0.45], [0.35, 0.65], [0.65, 0.65], [0.5, 0.3]];
-      const pt = pts[brushTapStep % pts.length]; brushTapStep++;
-      clearDigSpot(w * pt[0], h * pt[1], Math.max(54, w * 0.14));
+      // A small dab in a new spot each time: tapping still works (no dragging
+      // needed), but rubbing the rock with a finger is the quick, natural way.
+      // About 15 dabs uncover a fossil (two or three used to), always on rock
+      // that is still covered, so the button can never get stuck.
+      const left = [];
+      for (let gx = 0; gx * 20 < w; gx++) for (let gy = 0; gy * 20 < h; gy++) if (!digCells.has(gx + ',' + gy)) left.push([gx, gy]);
+      if (!left.length) return;
+      const c = left[Math.floor(Math.random() * left.length)]; brushTapStep++;
+      clearDigSpot(c[0] * 20 + 10, c[1] * 20 + 10, Math.max(20, Math.min(30, w * 0.025)));
     };
     $('#btn-dig-refill').onclick = () => { sfx('tap'); initDigCanvas(true); };
     $('#btn-dig-next').onclick = () => { activeDigIdx = (activeDigIdx + 1) % D.DIG_SITES.length; sfx('pop'); renderDigUI(); initDigCanvas(true); };
@@ -2209,88 +2305,144 @@
       Object.keys(o).forEach((k) => { evolveState[k] = o[k][Math.floor(Math.random() * o[k].length)]; });
       sfx('sparkle'); renderEvolveLab();
     };
-    $('#btn-evolve-test').onclick = () => {
-      const { size, cover, head } = evolveState, age = WL.age();
-      const box = $('#evolve-test-result'), prev = $('#evolve-preview-box');
-      prev.classList.remove('stomping'); void prev.offsetWidth; prev.classList.add('stomping');
-      if (size === 'small' && (cover === 'wings' || cover === 'fuzzy') && head === 'beak') {
-        dinoSound('chirp'); box.className = 'result-box win';
-        setCopy(box, age === 4
-          ? '🎉 You survived the asteroid! Being tiny, feathered, and having a seed beak let your dino stay warm, eat seeds, and become modern birds!'
-          : '🏆 Survivor! Small size, warm feathers, and a toothless seed-cracking beak are the exact traits that let bird dinosaurs survive the 66M asteroid!');
-        if (!WL.has('dino:evolve')) earnSticker('evolve');
-        else say(box);
-      } else {
-        dinoSound('asteroid'); box.className = 'result-box try';
-        const reasons = [];
-        if (size !== 'small') reasons.push(age === 4 ? 'too big to find enough food in the dark dust' : 'large size could not survive when food webs collapsed');
-        if (cover === 'scales') reasons.push(age === 4 ? 'no warm feathers for the cold dark sky' : 'no insulating feathers during impact winter');
-        if (head !== 'beak') reasons.push(age === 4 ? 'teeth cannot crack buried seeds like a beak' : 'needed a toothless beak to eat buried seeds and bugs');
-        setCopy(box, `☄️ Surprise! Your dino became a fossil because: ${reasons.join(', ')}. Try Tiny, Feathers or Wings, and Seed Beak!`);
-        say(box);
+    // The child launches the test with a prediction. A dino that does not make
+    // it gets one clue about one part (why it mattered, as a question), never
+    // the whole recipe: size first, then covering, then mouth.
+    const EVOLVE_CLUES = {
+      size: {
+        4: 'Your dino was too big. Big animals need lots of food, and after the asteroid there was very little. Which size needs less food?',
+        6: 'Big bodies need huge meals. After the impact, plants stopped growing and food ran out. Which body size needs the least food?'
+      },
+      cover: {
+        4: 'Dust hid the Sun, and the world got cold and dark. Every dinosaur that made it had something cozy to keep warm. What could it be?',
+        6: 'Impact winter! Dust blocked the Sun for a long time. Every dinosaur that survived had feathers, which hold in warmth. What could your dino wear?'
+      },
+      head: {
+        4: 'Plants stopped growing, but seeds stayed safe in the ground. Your dino could not crack them open. Which mouth cracks seeds?',
+        6: 'Plants stopped growing, but seeds lay buried in the soil. Scientists think beaks that crack seeds helped birds survive. Which mouth would your dino need?'
       }
     };
+    $$('[data-evolve-guess]').forEach((btn) => {
+      btn.onclick = () => {
+        const { size, cover, head } = evolveState, age = WL.age();
+        const box = $('#evolve-test-result'), prev = $('#evolve-preview-box');
+        prev.classList.remove('stomping'); void prev.offsetWidth; prev.classList.add('stomping');
+        const lives = size === 'small' && (cover === 'wings' || cover === 'fuzzy') && head === 'beak';
+        const predicted = (btn.dataset.evolveGuess === 'live') === lives;
+        const predLine = predicted ? 'You predicted it!' : 'Surprise! Scientists love surprises.';
+        $('#evolve-real').innerHTML = '';
+        if (lives) {
+          dinoSound('chirp'); box.className = 'result-box win';
+          setCopy(box, `🎉 ${predLine} ` + (age === 4
+            ? 'Your dino lived through the asteroid! Tiny dinos with feathers and seed beaks made it. The birds you see today come from dinos like yours!'
+            : 'Survivor! Scientists think being small, feathered and having a toothless beak for seeds helped bird dinosaurs live through the 66M asteroid. Every bird alive today comes from them!'));
+          $('#evolve-real').innerHTML = WL.realCard(age === 4
+            ? 'Curl up small, like a tiny dino in a cozy burrow. Now stretch up tall, like a giant Long-Neck!'
+            : 'Find a bird outside or in a picture book. Does it have teeth or a beak? Count its toes!', { emoji: '🐦', id: 'evolve-try' });
+          if (!WL.has('dino:evolve')) earnSticker('evolve');
+          else say([box, $('#evolve-try b'), $('#evolve-try p')]);
+        } else {
+          dinoSound('asteroid'); box.className = 'result-box try';
+          const part = size !== 'small' ? 'size' : (cover === 'scales' ? 'cover' : 'head');
+          setCopy(box, `☄️ ${predLine} Your dino became a fossil. ${EVOLVE_CLUES[part][age]}`);
+          say(box);
+        }
+      };
+    });
 
     // =========================================================================
     // 9. LAB 4: 66M ASTEROID SURVIVAL QUIZ (USES WL.sayChoices + .choice GLOW)
     // =========================================================================
-    let sortIdx = 0, sortScore = 0, sortAnswered = false;
+    // A round is all 8 creatures in a fresh order, with the two answers in a
+    // fresh order each time, so "always tap the same one" never works. The
+    // score belongs to this round only. The sticker needs a thoughtful score
+    // (passMark); below it the child gets warm words and "Try again?".
+    const SORT_CHOICES = { extinct: ['☄️', 'Went extinct'], survived: ['🌱', 'Survived!'] };
+    let sortSet = [], sortOrder = [], sortIdx = 0, sortScore = 0, sortAnswered = false;
+
+    function startSortRound() {
+      sortSet = WL.shuffle(D.SURVIVAL_CREATURES); sortIdx = 0; sortScore = 0; sortAnswered = false;
+      sortOrder = WL.shuffle(Object.keys(SORT_CHOICES));
+    }
 
     function speakSurvivalPrompt() {
-      if (sortIdx >= D.SURVIVAL_CREATURES.length) { say([$('#sort-card-name'), $('#sort-card-clue')]); return; }
+      if (sortIdx >= sortSet.length) { sayRoundEnd('sort'); return; }
       if (sortAnswered) say($('#sort-feedback-text'));
       else sayChoices([$('#sort-card-name'), $('#sort-card-clue')], $$('#sort-choice-buttons .choice'));
     }
 
     function renderSurvivalSorter() {
-      const age = WL.age();
-      $('#sort-score-badge').textContent = `⭐ ${sortScore} / ${D.SURVIVAL_CREATURES.length}`;
-      const btns = $('#sort-choice-buttons'), fb = $('#sort-feedback-box');
-      if (sortIdx >= D.SURVIVAL_CREATURES.length) {
-        $('#sort-card-emoji').textContent = '🏆';
-        setCopy($('#sort-card-name'), `You got ${sortScore} out of ${D.SURVIVAL_CREATURES.length}!`);
-        setCopy($('#sort-card-clue'), age === 4
-          ? 'You discovered the big secret: small burrowers, swimmers, and beaked birds survived the asteroid!'
-          : 'You mastered K-Pg survival: low food needs, underground or water shelter, and seed diets won!');
-        btns.classList.add('hidden'); fb.classList.add('hidden');
-        return;
-      }
-      const item = D.SURVIVAL_CREATURES[sortIdx];
+      if (!sortSet.length) startSortRound();
+      const age = WL.age(), n = sortSet.length, done = sortIdx >= n;
+      $('#sort-quiz-card').classList.toggle('hidden', done);
+      $('#sort-end').classList.toggle('hidden', !done);
+      if (done) { setCopy($('#sort-score-badge'), `⭐ ${sortScore} of ${n}`); return; }
+      setCopy($('#sort-score-badge'), `☄️ ${sortIdx + 1} of ${n}`);
+      const item = sortSet[sortIdx];
       $('#sort-card-emoji').textContent = item.emoji;
       setCopy($('#sort-card-name'), item.name);
       setCopy($('#sort-card-clue'), age === 4 ? item.clue4 : item.clue6);
+      const btns = $('#sort-choice-buttons'), fb = $('#sort-feedback-box');
+      btns.innerHTML = sortOrder.map((k) => `<button type="button" class="choice" data-sort="${k}"><span class="emo">${SORT_CHOICES[k][0]}</span><span class="lbl">${esc(SORT_CHOICES[k][1])}</span></button>`).join('');
+      $$('[data-sort]', btns).forEach((b) => { b.onclick = () => pickSort(b); });
       btns.classList.toggle('hidden', sortAnswered);
       if (!sortAnswered) fb.classList.add('hidden');
     }
 
-    $$('[data-sort]').forEach((b) => {
-      b.onclick = () => {
-        if (sortAnswered || sortIdx >= D.SURVIVAL_CREATURES.length) return;
-        sortAnswered = true;
-        const item = D.SURVIVAL_CREATURES[sortIdx], age = WL.age(), right = b.dataset.sort === item.answer;
-        const fb = $('#sort-feedback-box'), fbt = $('#sort-feedback-text');
-        if (right) {
-          sortScore++; dinoSound('sparkle'); fb.className = 'result-box win';
-          setCopy(fbt, '✅ Spot on! ' + (age === 4 ? item.why4 : item.why6));
-        } else {
-          dinoSound('boing'); fb.className = 'result-box try';
-          setCopy(fbt, '✨ Surprise! Scientists love surprises! ' + (age === 4 ? item.why4 : item.why6));
-        }
-        $('#btn-sort-next').textContent = sortIdx === D.SURVIVAL_CREATURES.length - 1 ? '🏆 See Score!' : '➡️ Next Creature!';
-        fb.classList.remove('hidden');
-        renderSurvivalSorter();
-        if (sortScore >= 4 && !WL.has('dino:sort')) earnSticker('sort');
-        else say(fbt);
-      };
-    });
-    $('#btn-sort-next').onclick = () => { sfx('tap'); sortIdx++; sortAnswered = false; renderSurvivalSorter(); speakSurvivalPrompt(); };
-    $('#btn-sort-reset').onclick = () => { sfx('tap'); sortIdx = 0; sortScore = 0; sortAnswered = false; renderSurvivalSorter(); speakSurvivalPrompt(); };
+    function pickSort(b) {
+      if (sortAnswered || sortIdx >= sortSet.length) return;
+      sortAnswered = true;
+      const item = sortSet[sortIdx], age = WL.age(), right = b.dataset.sort === item.answer;
+      const fb = $('#sort-feedback-box'), fbt = $('#sort-feedback-text');
+      if (right) {
+        sortScore++; dinoSound('sparkle'); fb.className = 'result-box win';
+        setCopy(fbt, '✅ Spot on! ' + (age === 4 ? item.why4 : item.why6));
+      } else {
+        dinoSound('boing'); fb.className = 'result-box try';
+        setCopy(fbt, '✨ Surprise! Scientists love surprises! ' + (age === 4 ? item.why4 : item.why6));
+      }
+      $('#btn-sort-next').textContent = sortIdx === sortSet.length - 1 ? '🏆 See how you did!' : '➡️ Next Creature!';
+      fb.classList.remove('hidden');
+      renderSurvivalSorter();
+      say(fbt);
+    }
+
+    function finishSortRound() {
+      const age = WL.age();
+      showRoundEnd($('#sort-end'), {
+        id: 'sort', sticker: 'sort', score: sortScore, n: sortSet.length,
+        need: passMark(sortSet.map((c) => c.answer)),
+        passWords: age === 4
+          ? 'Great thinking! Small hiders, swimmers and beaked birds made it. Big, hungry giants did not.'
+          : 'Great thinking! Needing little food, hiding underground or in water, and seed-cracking beaks helped animals survive.',
+        tryWords: age === 4
+          ? 'Good thinking! Want to try again? Listen for the big, hungry giants and the small hiders.'
+          : 'Good thinking! Want to try again? Ask yourself: who needed lots of food, and who could hide?',
+        real: age === 4
+          ? ['🗣️', 'Tell a grown-up: which animals hid from the asteroid?']
+          : ['🗣️', 'Teach someone at home: why did small animals survive the asteroid, but giant dinosaurs did not?'],
+        again: () => { startSortRound(); renderSurvivalSorter(); speakSurvivalPrompt(); }
+      });
+    }
+
+    $('#btn-sort-next').onclick = () => {
+      sfx('tap'); sortIdx++; sortAnswered = false;
+      if (sortIdx >= sortSet.length) { renderSurvivalSorter(); finishSortRound(); return; }
+      sortOrder = WL.shuffle(Object.keys(SORT_CHOICES));
+      renderSurvivalSorter(); speakSurvivalPrompt();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
     $('#btn-sort-hear').onclick = () => speakSurvivalPrompt();
 
     // =========================================================================
     // 10. LAB 5: ROAR & MYSTERY TRACKS
     // =========================================================================
-    let trackQuizActive = false, mysteryTarget = null;
+    // Mystery Tracks is a finite round of 5 footprints in a fresh order. The
+    // child looks and listens, then taps a footprint. The clue waits until he
+    // asks for it or has had one try. He moves on when he is ready (no
+    // auto-advance). The sticker needs a thoughtful score on first tries.
+    const TRACK_ROUND = 5;
+    let trackQuizActive = false, mysteryTarget = null, trackSet = [], trackIdx = 0, trackFirst = 0, trackTries = 0, trackHint = false, trackSolved = false;
 
     function renderTrackLab() {
       const grid = $('#track-pads-grid');
@@ -2302,13 +2454,61 @@
       $$('[data-track-id]', grid).forEach((b) => { b.onclick = () => onTrackPadClick(b.dataset.trackId); });
     }
 
+    function trackClue() { return mysteryTarget ? (WL.age() === 4 ? mysteryTarget.clue4 : mysteryTarget.clue6) : ''; }
+    function refreshTrackFeedback() {
+      if (!trackQuizActive || !mysteryTarget || trackSolved) return;
+      setCopy($('#track-quiz-feedback'), trackHint ? '💡 Clue: ' + trackClue()
+        : (WL.age() === 4 ? 'Look and listen. Who made it? Tap that footprint!' : 'Look at the toes and listen to the sound. Then tap the matching footprint!'));
+      $('#btn-track-clue').classList.toggle('hidden', trackHint);
+    }
+
     function pickMysteryTrack() {
-      const pool = D.TRACK_PADS.filter((p) => !mysteryTarget || p.id !== mysteryTarget.id);
-      mysteryTarget = pool[Math.floor(Math.random() * pool.length)];
+      mysteryTarget = trackSet[trackIdx];
+      trackTries = 0; trackHint = false; trackSolved = false;
+      $$('.track-pad').forEach((p) => { p.disabled = false; p.classList.remove('active'); });
+      setCopy($('#track-round-badge'), `🐾 Track ${trackIdx + 1} of ${trackSet.length}`);
+      setCopy($('#track-quiz-prompt'), 'Whose footprint and sound is this?');
       $('#track-mystery-svg-box').innerHTML = mysteryTarget.svg;
-      setCopy($('#track-quiz-feedback'), '💡 Clue: ' + (WL.age() === 4 ? mysteryTarget.clue4 : mysteryTarget.clue6));
+      $('#btn-track-next').classList.add('hidden');
+      $('#btn-track-replay').classList.remove('hidden');
+      refreshTrackFeedback();
       dinoSound(mysteryTarget.sound);
       setTimeout(() => { if (trackQuizActive) say([$('#track-quiz-prompt'), $('#track-quiz-feedback')]); }, 650);
+    }
+
+    function setTrackQuiz(on) {
+      trackQuizActive = on;
+      $('#track-quiz-banner').classList.toggle('hidden', !on);
+      $('#track-end').classList.add('hidden');
+      $('#btn-track-quiz').innerHTML = on ? '<span class="emo">✖️</span> Stop Quiz' : '<span class="emo">🎯</span> Mystery Track Quiz!';
+      $$('.track-pad').forEach((p) => { p.disabled = false; p.classList.remove('active'); });
+      if (on) {
+        trackSet = WL.shuffle(D.TRACK_PADS).slice(0, TRACK_ROUND); trackIdx = 0; trackFirst = 0;
+        pickMysteryTrack();
+      } else mysteryTarget = null;
+    }
+
+    function finishTrackRound() {
+      const age = WL.age();
+      trackQuizActive = false; mysteryTarget = null;
+      $('#track-quiz-banner').classList.add('hidden');
+      $('#btn-track-quiz').innerHTML = '<span class="emo">🎯</span> Mystery Track Quiz!';
+      const end = $('#track-end');
+      end.classList.remove('hidden');
+      showRoundEnd(end, {
+        id: 'track', sticker: 'track', score: trackFirst, n: trackSet.length,
+        need: passMark(trackSet.map((p) => p.id)),
+        passWords: age === 4
+          ? 'Great looking and listening! You matched them on your first try.'
+          : 'Sharp detective eyes! You read the toes and the sounds on your first try.',
+        tryWords: age === 4
+          ? 'Good tracking! Want to try again? Count the toes before you tap.'
+          : 'Good tracking! Want to try again? Count the toes and check the size before you tap.',
+        real: age === 4
+          ? ['👣', 'Make footprints for real! Step in sand, mud or snow, or press your hand in play dough. Can someone guess whose it is?']
+          : ['👣', 'Make a footprint for real in sand, mud or play dough. Measure it with a ruler. How many of yours fit in a T. rex footprint?'],
+        again: () => { end.classList.add('hidden'); setTrackQuiz(true); }
+      });
     }
 
     function onTrackPadClick(id) {
@@ -2317,30 +2517,43 @@
       dinoSound(pad.sound);
       const age = WL.age();
       setCopy($('#track-active-fact'), `${pad.emoji} ${pad.name} (${pad.size}): ${age === 4 ? pad.clue4 : pad.clue6}`);
-      if (trackQuizActive && mysteryTarget) {
+      if (trackQuizActive && mysteryTarget && !trackSolved) {
+        trackTries++;
         if (id === mysteryTarget.id) {
-          dinoSound('fanfare');
-          setCopy($('#track-quiz-feedback'), `🎉 Yes! That was ${pad.name}! Tap Mystery Track again for a new one!`);
-          if (!WL.has('dino:track')) earnSticker('track');
-          else say($('#track-quiz-feedback'));
-          setTimeout(() => { if (trackQuizActive) pickMysteryTrack(); }, 2200);
+          trackSolved = true;
+          if (trackTries === 1) trackFirst++;
+          dinoSound('sparkle');
+          $$('.track-pad').forEach((p) => { p.classList.toggle('active', p.dataset.trackId === id); });
+          setCopy($('#track-quiz-feedback'), `🎉 Yes! That was ${pad.name}! ${age === 4 ? pad.clue4 : pad.clue6}`);
+          $('#btn-track-clue').classList.add('hidden');
+          const last = trackIdx >= trackSet.length - 1;
+          $('#btn-track-next').innerHTML = last ? '<span class="emo">🏆</span> See how you did!' : '<span class="emo">➡️</span> Next track';
+          $('#btn-track-next').classList.remove('hidden');
+          say($('#track-quiz-feedback'));
         } else {
-          setCopy($('#track-quiz-feedback'), `✨ Good guess! Look closely at the toes. ${age === 4 ? mysteryTarget.clue4 : mysteryTarget.clue6}`);
+          // A try that did not match fades that footprint and earns the clue
+          const btn = $(`[data-track-id="${id}"]`);
+          if (btn) btn.disabled = true;
+          trackHint = true;
+          setCopy($('#track-quiz-feedback'), `✨ Good guess! Here is a clue: ${trackClue()}`);
+          $('#btn-track-clue').classList.add('hidden');
           say($('#track-quiz-feedback'));
         }
-      } else {
+      } else if (!trackQuizActive) {
         setTimeout(() => say($('#track-active-fact')), 450);
       }
     }
 
-    $('#btn-track-quiz').onclick = () => {
-      trackQuizActive = !trackQuizActive; sfx('tap');
-      $('#track-quiz-banner').classList.toggle('hidden', !trackQuizActive);
-      $('#btn-track-quiz').innerHTML = trackQuizActive ? '<span class="emo">✖️</span> Stop Quiz' : '<span class="emo">🎯</span> Mystery Track Quiz!';
-      if (trackQuizActive) pickMysteryTrack();
+    $('#btn-track-quiz').onclick = () => { sfx('tap'); setTrackQuiz(!trackQuizActive); };
+    $('#btn-track-next').onclick = () => {
+      sfx('pop');
+      trackIdx++;
+      if (trackIdx >= trackSet.length) finishTrackRound();
+      else pickMysteryTrack();
     };
+    $('#btn-track-clue').onclick = () => { sfx('tap'); trackHint = true; refreshTrackFeedback(); say($('#track-quiz-feedback')); };
     $('#btn-track-replay').onclick = () => {
-      if (mysteryTarget) { dinoSound(mysteryTarget.sound); setTimeout(() => say($('#track-quiz-feedback')), 550); }
+      if (mysteryTarget) { dinoSound(mysteryTarget.sound); setTimeout(() => say([$('#track-quiz-prompt'), $('#track-quiz-feedback')]), 550); }
     };
 
     // =========================================================================
@@ -2353,9 +2566,7 @@
       else if (currentView === 'feed') renderFeedLab();
       else if (currentView === 'dig') renderDigUI();
       else if (currentView === 'sort') renderSurvivalSorter();
-      else if (currentView === 'track' && trackQuizActive && mysteryTarget) {
-        setCopy($('#track-quiz-feedback'), '💡 Clue: ' + (WL.age() === 4 ? mysteryTarget.clue4 : mysteryTarget.clue6));
-      }
+      else if (currentView === 'track') refreshTrackFeedback();
     });
 
     window.addEventListener('hashchange', () => {
