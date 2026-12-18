@@ -654,7 +654,7 @@ window.EXPERIMENTS = [
   job6: 'Drop from three heights and compare the crater sizes with a ruler.',
   talk: ['Why don\'t craters on the Moon get washed away?', 'What made the splash lines?'],
   safety: 'Do it outside or on a big sheet, and try not to breathe in flour dust. Flour contains wheat. Small balls and marbles are a choking risk. No throwing at people.',
-  more: 'Look at the Moon with binoculars tonight. Can you see craters?', hero: 'apollo'
+  more: 'Look at the Moon with binoculars tonight, and never point them at the Sun. Can you see craters?', hero: 'apollo'
 },
 {
   id: 'soil-wash', cat: 'nature', emoji: '🌳', title: 'Soil Wash-Away',

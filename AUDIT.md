@@ -1,6 +1,6 @@
 # Wonder Lab engagement and screen-use audit (18 Dec 2026)
 
-Status: **packages 1 (shared kit) and 2 (Body, Ocean, Weather, Faiths) done and committed; packages 3 and 4 and the visual polish in progress.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
+Status: **packages 1 (shared kit), 2 (Body, Ocean, Weather, Faiths) and 4 (Home Lab, Heroes) and the visual polish done and committed; package 3 in progress.** This file holds the findings, the fix plan with its status, and drafted content. Update the checkboxes as work lands. Written by Claude Code; Antigravity can pick up any unticked item.
 
 ## 1. The brief
 
@@ -174,12 +174,12 @@ New lab loop (same in all three worlds; their code shares one structure: `render
 - [ ] Optional if time allows: a guess before each stage story ("What will the land do when the plates push together?").
 
 ### Package 4: Home Lab and Science Heroes
-- [ ] Shuffle guess choices (Home Lab and Heroes).
-- [ ] Rewrite the lines that give the answer away (5 Home Lab `kid` lines; 4 hero stories).
-- [ ] Home Lab "Get your things" step before the guess: the child taps each material as they fetch it; a "put the tablet where you can see it" cue; the play-time count pauses during steps.
-- [ ] Home Lab result: an honest question, "Did you do it for real?" Yes gives the gold sticker and completes the mission. "Not yet, I just looked" gives no gold sticker and a warm "Do it for real to win the gold sticker!".
-- [ ] Fix the award firing after navigation; use `autoSay` for guess, steps and result.
-- [ ] End cards lead with the off-screen step; "Next" does not pulse.
+- [x] Shuffle guess choices (Home Lab and Heroes).
+- [x] Rewrite the lines that give the answer away (done 18 Dec, wider than planned: 12 kid lines, 7 hero stories and 11 titles) (5 Home Lab `kid` lines; 4 hero stories).
+- [x] Home Lab "Get your things" step before the guess: the child taps each material as they fetch it; a "put the tablet where you can see it" cue; the play-time count pauses during steps.
+- [x] Home Lab result (done 18 Dec, asked after the last step and before "What happened?", so a child who only looked is not invited to claim an observation): an honest question, "Did you do it for real?" Yes gives the gold sticker and completes the mission. "Not yet, I just looked" gives no gold sticker and a warm "Do it for real to win the gold sticker!".
+- [x] Fix the award firing after navigation; use `autoSay` for guess, steps and result.
+- [x] End cards lead with the off-screen step; "Next" does not pulse; the last hero goes back to the timeline.
 
 ### Package 5: hub
 - [x] Grown-up corner settings and note (with package 1).
