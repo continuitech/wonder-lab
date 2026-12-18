@@ -98,7 +98,7 @@
   (function () {
     'use strict';
     const { $, $$, esc, sfx, say, sayChoices } = WL;
-    const { ORGANS, QUIZ } = window.BODY_DATA;
+    const { ORGANS, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.BODY_DATA;
     const app = $('#app');
     const story = WL.storyTimer();
 
@@ -109,9 +109,6 @@
     let view = 'menu';
     let organId = 'heart';
     let quizIdx = 0;
-    let quizAnswered = false;
-    let quizScore = 0;
-    let labUnlocked = false;
 
     const MAP_STATS = {
       heart: [
@@ -226,7 +223,7 @@
           }).join('')}
         </div>`;
       $('#go-map').onclick = () => { sfx('pop'); navigate('map'); };
-      $('#go-quiz').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; navigate('quiz'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
       $$('[data-organ]').forEach((btn) => {
         btn.onclick = (e) => {
           if (e.target.closest('[data-hear]')) return;
@@ -510,7 +507,7 @@
     }
 
     function labButtons(id) {
-      if (id === 'heart') return `<button class="btn" id="act-1"><span class="emo">😴</span> Rest (95 BPM)</button><button class="btn pink" id="act-2"><span class="emo">🏃</span> Run Fast (155 BPM)</button>`;
+      if (id === 'heart') return `<button class="btn" id="act-1"><span class="emo">😴</span> Rest</button><button class="btn pink" id="act-2"><span class="emo">🏃</span> Run fast</button>`;
       if (id === 'lungs') return `<button class="btn" id="act-1"><span class="emo">🌬️</span> Breathe IN</button><button class="btn pink" id="act-2"><span class="emo">😮‍💨</span> Breathe OUT</button>`;
       if (id === 'brain') return `<button class="btn" id="act-1"><span class="emo">🧊</span> Touch Cold Ice</button><button class="btn hero" id="act-2"><span class="emo">⚽</span> Catch a Ball</button>`;
       if (id === 'senses') return `<button class="btn sun" id="act-1"><span class="emo">☀️</span> Bright Sun</button><button class="btn space" id="act-2"><span class="emo">🌙</span> Dark Room</button><button class="btn lab" id="act-3"><span class="emo">👂</span> Ring Bell</button>`;
@@ -518,36 +515,6 @@
       if (id === 'teeth') return `<button class="btn dino" id="act-1"><span class="emo">🍬</span> Sticky Snack</button><button class="btn lab" id="act-2"><span class="emo">🪥</span> Brush Clean!</button>`;
       if (id === 'stomach') return `<button class="btn dino" id="act-1"><span class="emo">🍎</span> Eat Apple</button><button class="btn lab" id="act-2"><span class="emo">🥦</span> Eat Broccoli</button>`;
       return `<button class="btn pink" id="act-1"><span class="emo">💪</span> Flex Arm UP!</button><button class="btn" id="act-2"><span class="emo">🫱</span> Stretch Straight!</button>`;
-    }
-
-    function setStep(idx, org) {
-      const steps = ageCopy(org).steps;
-      const n = Math.min(idx + 1, steps.length);
-      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
-      if (c) c.textContent = `Step ${n} of ${steps.length}`;
-      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
-      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
-      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
-      if (t) WL.autoSay(t);
-    }
-
-    function refreshEarnSlot(o) {
-      const slot = $('#earn-slot');
-      if (!slot) return;
-      const got = WL.has('body:' + o.id);
-      if (got || labUnlocked) {
-        slot.innerHTML = `<button class="btn sun" id="btn-earn"><span class="emo">⭐</span> ${got ? 'Sticker Earned!' : 'Collect Sticker!'}</button>`;
-        $('#btn-earn').onclick = () => { WL.award('body:' + o.id, o.sticker); refreshEarnSlot(o); };
-      } else {
-        slot.innerHTML = `<span class="earn-hint" data-say>🔒 Try a lab button or finish the story to unlock your sticker!</span>`;
-      }
-    }
-
-    function unlockLab(o) {
-      if (!labUnlocked) {
-        labUnlocked = true;
-        refreshEarnSlot(o);
-      }
     }
 
     function runOrganStory(id) {
@@ -563,7 +530,6 @@
       });
       story.at(3200, () => {
         setStep(2, org);
-        unlockLab(org);
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.remove('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; }
         if (id === 'immune') { const g = $('#germs-g'); if (g) g.style.opacity = '0'; const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '0'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(300px, 102px)'; }
         if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '0'); const b = $('#teeth-badge'); if (b) b.textContent = '✨ 100% Sparkling Clean Enamel!'; }
@@ -571,57 +537,170 @@
       });
     }
 
+    // ------------------------------------------------------------ The lab loop
+    // 1. Wonder and guess: Sparky asks (WL.guess); the lab buttons wait for the guess.
+    // 2. Test: "Try every button"; each tried button gets a tick.
+    // 3. Notice and explain: once every button is tried, the guess line, then the
+    //    paragraph is read aloud. 4. Then the sticker. 5. Then "Your turn, for real".
+    // The three-step story is optional, behind "Watch the story", after that.
+    let labRun = 0;              // a new number on every lab screen, so late timers from an old one do nothing
+    let labGuess = null;
+    let labTried = new Set();
+    let labExplained = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+
+    function setCue(text) {
+      const cue = $('#lab-cue');
+      if (!cue) return null;
+      cue.hidden = !text;
+      delete cue.dataset.wrapped;
+      cue.textContent = text || '';
+      return cue;
+    }
+
+    function setStep(idx, o) {
+      const steps = ageCopy(o).steps;
+      const n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+
+    // The bridge off the screen: the lab's own challenge (age 4 does, age 6 counts or measures).
+    function showReal(o) {
+      const slot = $('#real-slot');
+      if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? o.try6 : o.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: o.tryEmoji, id: 'try-real', link: o.home ? ['../home-lab/index.html#' + o.home.id, '🧪 ' + o.home.label] : null });
+    }
+    function sayReal() {
+      const card = $('#try-real');
+      if (!card) return;
+      card.scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      say([$('#try-real b'), $('#try-real p')]);
+    }
+
+    // The sticker: a Collect button only after guess, test and explain. Owned: shown as earned.
+    function refreshEarnSlot(o) {
+      const slot = $('#earn-slot');
+      if (!slot) return;
+      if (WL.has('body:' + o.id)) {
+        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(o.sticker.name)} sticker: earned!</span>`;
+        showReal(o);
+        return;
+      }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => {
+        const run = labRun;
+        WL.award('body:' + o.id, Object.assign({}, o.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(o); sayReal(); } } }));
+      };
+    }
+
+    function explainLab(o, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line();
+      labGuess.reveal();
+      const bubble = $('#guess-host .bubble');
+      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue('');
+      $('#lab-panel').classList.add('explained');
+      $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain');
+      box.hidden = false;
+      refreshEarnSlot(o);
+      sfx('ding');
+      box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
+      if (WL.has('body:' + o.id)) seq.push($('#try-real b'), $('#try-real p'));
+      say(seq);
+    }
+
+    // Lab buttons wait for the guess, then tick when tried. All tried: notice and explain.
+    function guardLabButtons(o) {
+      const run = labRun;
+      const btns = $$('#lab-btns .btn');
+      btns.forEach((b) => {
+        const act = b.onclick;
+        b.classList.add('locked');
+        b.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(b, e);
+          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) {
+            labExplained = true;
+            setCue('👀 What did you notice?');
+            WL.wait(2600).then(() => WL.afterSpeech(9000)).then(() => explainLab(o, run));
+          }
+        };
+      });
+    }
+
     function renderLab() {
       const o = organById(organId);
       const c = ageCopy(o);
-      labUnlocked = WL.has('body:' + o.id);
+      const run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null;
       app.innerHTML = `
         ${backHeader(`${o.emoji} ${o.name}`)}
-        <section class="card panel">
-          <div class="step-banner">
-            <div class="step-top">
-              <div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div>
-              <button class="btn sun" id="btn-replay" style="min-height:48px;font-size:17px"><span class="emo">🔁</span> Watch Again</button>
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${labStage(o.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${labButtons(o.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
             </div>
-            <p class="step-text" id="step-text" data-say>${esc(c.steps[0])}</p>
-            <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
           </div>
-
-          <div class="stage-box">${labStage(o.id)}</div>
-          <div class="stage-actions">${labButtons(o.id)}</div>
-
-          <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
-          <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
-          <div class="secret-box">
-            <span style="font-size:32px" aria-hidden="true">💡</span>
-            <p id="lab-fact" data-say>${esc(c.fact)}</p>
-          </div>
-          <div class="stage-actions">
-            <span id="earn-slot"></span>
-            <button class="btn white" id="btn-read"><span class="emo">🔊</span> Read All</button>
-            ${o.home ? `<a class="btn lab" href="../home-lab/index.html#${o.home.id}"><span class="emo">🧪</span> ${esc(o.home.label)}</a>` : ''}
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
           </div>
         </section>`;
       bindBack();
-      refreshEarnSlot(o);
-      $('#btn-replay').onclick = () => { sfx('tap'); runOrganStory(o.id); };
-      $('#btn-read').onclick = () => say([$('#lab-title'), $('#lab-copy'), $('#lab-fact')]);
       wireLabButtons(o);
-      runOrganStory(o.id);
+      guardLabButtons(o);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'body:' + o.id, q: o.predict.q, choices: o.predict.choices, answer: o.predict.answer,
+        onPick: () => {
+          if (run !== labRun) return;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
+          const cue = setCue('🔬 Now test it! Try every button.');
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          say(cue);
+        }
+      });
+      $('#btn-story').onclick = () => {
+        sfx('tap');
+        $('#step-banner').hidden = false;
+        $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        runOrganStory(o.id);
+      };
     }
 
     function wireLabButtons(o) {
       const id = o.id;
       const b1 = $('#act-1'), b2 = $('#act-2'), b3 = $('#act-3');
       if (id === 'heart') {
-        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#cutaway-heart').setAttribute('class', 'heart-slow'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-stream')); $('#heart-badge').textContent = '❤️ 95 Beats/Min (Calm Kid Heartbeat)'; say('Calm resting heartbeat! About 95 beats every minute.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('boing'); $('#cutaway-heart').setAttribute('class', 'heart-fast'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-fast')); $('#heart-badge').textContent = '🏃 155 Beats/Min (Running Fast!)'; say('Running fast! Your heart speeds up to 155 beats a minute to bring extra oxygen.'); };
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#cutaway-heart').setAttribute('class', 'heart-slow'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-stream')); $('#heart-badge').textContent = '❤️ 95 Beats/Min (Calm Kid Heartbeat)'; say('Calm resting heartbeat! About 95 beats every minute.'); };
+        b2.onclick = () => { story.cancel(); sfx('boing'); $('#cutaway-heart').setAttribute('class', 'heart-fast'); ['hb-1','hb-2','hb-3','hb-4'].forEach((k) => $('#'+k).setAttribute('class', 'blood-fast')); $('#heart-badge').textContent = '🏃 155 Beats/Min (Running Fast!)'; say('Running fast! Your heart speeds up to 155 beats a minute to bring extra oxygen.'); };
       } else if (id === 'lungs') {
-        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#lungs-svg').classList.add('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Pulls DOWN (Air Rushes In!)'; $('#alveoli-lbl').textContent = 'Fresh O2!'; say('Deep breath in! Your diaphragm pulls down to fill your lungs.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#lungs-svg').classList.remove('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; $('#alveoli-lbl').textContent = 'CO2 Out!'; say('Gentle breath out! Your diaphragm relaxes up.'); };
+        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#lungs-svg').classList.add('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Pulls DOWN (Air Rushes In!)'; $('#alveoli-lbl').textContent = 'Fresh O2!'; say('Deep breath in! Your diaphragm pulls down to fill your lungs.'); };
+        b2.onclick = () => { story.cancel(); sfx('whoosh'); $('#lungs-svg').classList.remove('lungs-in'); $('#diaphragm-lbl').textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; $('#alveoli-lbl').textContent = 'CO2 Out!'; say('Gentle breath out! Your diaphragm relaxes up.'); };
       } else if (id === 'brain') {
         const fire = (kind) => {
-          story.cancel(); unlockLab(o); sfx('sparkle');
+          story.cancel(); sfx('sparkle');
           const d = $('#nerve-dot'); d.setAttribute('opacity', '1');
           $('#stim-emo').textContent = kind === 'ice' ? '🧊' : '⚽';
           $('#hand-emo').textContent = '✋'; $('#hand-lbl').textContent = 'Signal Up!';
@@ -634,27 +713,27 @@
         b1.onclick = () => fire('ice');
         b2.onclick = () => fire('ball');
       } else if (id === 'senses') {
-        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('sparkle'); $('#eye-pupil').style.transform = 'scale(0.6, 0.48)'; $('#eye-emo').textContent = '☀️'; $('#eye-lbl').textContent = 'Bright Sun'; $('#senses-banner').textContent = '☀️ Bright Light: Tiny Protective Pupil!'; say('Bright sunshine! Your pupil shrinks small to protect your eye.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#eye-pupil').style.transform = 'scale(1.15, 1.48)'; $('#eye-emo').textContent = '🌙'; $('#eye-lbl').textContent = 'Dark Room'; $('#senses-banner').textContent = '🌙 Dark Room: Pupil Opens WIDE!'; say('Dark room! Your pupil opens wide to catch every bit of light.'); };
-        b3.onclick = () => { story.cancel(); unlockLab(o); sfx('ding'); $('#senses-banner').textContent = '👂 Sound Waves Shake Your Tiny Eardrum!'; say('Ding! Sound waves travel into your ear and wiggle your tiny eardrum.'); };
+        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#eye-pupil').style.transform = 'scale(0.6, 0.48)'; $('#eye-emo').textContent = '☀️'; $('#eye-lbl').textContent = 'Bright Sun'; $('#senses-banner').textContent = '☀️ Bright Light: Tiny Protective Pupil!'; say('Bright sunshine! Your pupil shrinks small to protect your eye.'); };
+        b2.onclick = () => { story.cancel(); sfx('pop'); $('#eye-pupil').style.transform = 'scale(1.15, 1.48)'; $('#eye-emo').textContent = '🌙'; $('#eye-lbl').textContent = 'Dark Room'; $('#senses-banner').textContent = '🌙 Dark Room: Pupil Opens WIDE!'; say('Dark room! Your pupil opens wide to catch every bit of light.'); };
+        b3.onclick = () => { story.cancel(); sfx('ding'); $('#senses-banner').textContent = '👂 Sound Waves Shake Your Tiny Eardrum!'; say('Ding! Sound waves travel into your ear and wiggle your tiny eardrum.'); };
       } else if (id === 'immune') {
-        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('boing'); $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(152px, 102px)'; $('#immune-badge').textContent = '🦠 Uh-oh! Some Green Germs Came In!'; say('Uh-oh! Some germs came in. Tap Send White Blood Cells!'); };
+        b1.onclick = () => { story.cancel(); sfx('boing'); $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(152px, 102px)'; $('#immune-badge').textContent = '🦠 Uh-oh! Some Green Germs Came In!'; say('Uh-oh! Some germs came in. Tap Send White Blood Cells!'); };
         b2.onclick = () => {
-          story.cancel(); unlockLab(o); sfx('sparkle');
+          story.cancel(); sfx('sparkle');
           $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '1'); $('#wbc-hero').style.transform = 'translate(390px, 102px)'; $('#immune-badge').textContent = '🛡️ Y-Antibodies Tag Germs and White Blood Cell Gobbles Them!';
           story.at(1500, () => { $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(300px, 102px)'; $('#immune-badge').textContent = '⭐ Germs Cleared! Memory Shield Ready!'; sfx('fanfare'); say('Hooray! Your white blood cells cleared the germs and remembered them!'); });
         };
-        b3.onclick = () => { story.cancel(); unlockLab(o); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
+        b3.onclick = () => { story.cancel(); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
       } else if (id === 'teeth') {
-        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky Sugar Plaque! Time to Brush!'; say('Oh! Sticky snack left yellow plaque. Tap Brush Clean!'); };
+        b1.onclick = () => { story.cancel(); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky Sugar Plaque! Time to Brush!'; say('Oh! Sticky snack left yellow plaque. Tap Brush Clean!'); };
         b2.onclick = () => {
-          story.cancel(); unlockLab(o); sfx('fizz');
+          story.cancel(); sfx('fizz');
           $('#brush-g').setAttribute('opacity', '1'); $('#brush-g').classList.add('brush-go'); $('#teeth-badge').textContent = '🪥 Swish, Swish! Sweeping Plaque Away!';
           story.at(1600, () => { $('#plaque-g').setAttribute('opacity', '0'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '✨ 100% Sparkling Clean Enamel!'; sfx('fanfare'); say('Sparkling clean! Brushing morning and bedtime keeps your enamel super strong!'); });
         };
       } else if (id === 'stomach') {
         const feed = (emo, col, name) => {
-          story.cancel(); unlockLab(o); sfx('pop');
+          story.cancel(); sfx('pop');
           const d = $('#bolus-dot'); $('#food-emo').textContent = emo; d.setAttribute('fill', col); d.setAttribute('opacity', '1'); d.setAttribute('cx', '102'); d.setAttribute('cy', '56');
           $('#stomach-badge').textContent = `${emo} Following your crunchy ${name} into energy!`;
           story.at(500, () => { d.setAttribute('cx', '220'); d.setAttribute('cy', '144'); sfx('splash'); });
@@ -664,43 +743,48 @@
         b1.onclick = () => feed('🍎', '#ef4444', 'apple');
         b2.onclick = () => feed('🥦', '#22c55e', 'broccoli');
       } else {
-        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#arm-forearm').style.transform = 'rotate(-74deg)'; $('#biceps-m').style.transform = 'scale(0.72, 1.6)'; $('#biceps-m').setAttribute('fill', '#dc2626'); $('#triceps-m').style.transform = 'scale(1.1, 0.7)'; $('#triceps-m').setAttribute('fill', '#fecdd3'); $('#muscle-badge').textContent = '💪 Biceps Pulls Short and Thick to Lift Arm UP!'; say('Flex! Your front biceps muscle pulls short and thick to lift your arm up.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#arm-forearm').style.transform = 'rotate(0deg)'; $('#biceps-m').style.transform = 'scale(1.1, 0.75)'; $('#biceps-m').setAttribute('fill', '#fca5a5'); $('#triceps-m').style.transform = 'scale(0.74, 1.5)'; $('#triceps-m').setAttribute('fill', '#e11d48'); $('#muscle-badge').textContent = '🫱 Triceps Buddy Pulls Arm Straight Again!'; say('Stretch! Your back triceps muscle pulls your arm straight again.'); };
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#arm-forearm').style.transform = 'rotate(-74deg)'; $('#biceps-m').style.transform = 'scale(0.72, 1.6)'; $('#biceps-m').setAttribute('fill', '#dc2626'); $('#triceps-m').style.transform = 'scale(1.1, 0.7)'; $('#triceps-m').setAttribute('fill', '#fecdd3'); $('#muscle-badge').textContent = '💪 Biceps Pulls Short and Thick to Lift Arm UP!'; say('Flex! Your front biceps muscle pulls short and thick to lift your arm up.'); };
+        b2.onclick = () => { story.cancel(); sfx('whoosh'); $('#arm-forearm').style.transform = 'rotate(0deg)'; $('#biceps-m').style.transform = 'scale(1.1, 0.75)'; $('#biceps-m').setAttribute('fill', '#fca5a5'); $('#triceps-m').style.transform = 'scale(0.74, 1.5)'; $('#triceps-m').setAttribute('fill', '#e11d48'); $('#muscle-badge').textContent = '🫱 Triceps Buddy Pulls Arm Straight Again!'; say('Stretch! Your back triceps muscle pulls your arm straight again.'); };
       }
     }
 
-    // ------------------------------------------------------------ Body Detective Quiz
+    // ------------------------------------------------------------ Body Detective quiz
+    // A round of QUIZ_ROUND questions in a fresh order, with the choices shuffled.
+    // A wrong pick fades and gives a short clue, and the child tries again. No
+    // stickers here (they come from doing the labs). The end card leads with
+    // something to do off the screen.
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+
     function renderQuiz() {
-      if (quizIdx >= QUIZ.length) {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
         app.innerHTML = `
           ${backHeader('🩺 Body Detective')}
-          <section class="card panel" style="text-align:center;align-items:center">
-            <div style="font-size:84px">🏆</div>
-            <h3 class="display" style="font-size:32px" id="q-done" data-say>Amazing Body Detective! You solved ${quizScore} of ${QUIZ.length} mysteries!</h3>
-            <div class="stage-actions">
-              <button class="btn big lab" id="q-again"><span class="emo">🔁</span> Play Again</button>
-              <button class="btn big white" id="q-home"><span class="emo">🫀</span> Explore Organs</button>
-            </div>
+          <section class="card panel quiz-end">
+            ${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}
+            <h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Body Detective!</h3>
+            <div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🫀</span> Back to Body Heroes</button></div>
           </section>`;
         bindBack();
-        $('#q-again').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; renderQuiz(); };
-        $('#q-home').onclick = () => { sfx('tap'); navigate('menu'); };
-        WL.autoSay($('#q-done'));
+        $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); };
+        WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]);
         return;
       }
-      const q = QUIZ[quizIdx];
+      const q = quizSet[quizIdx];
       const qText = WL.age() === 6 ? q.q6 : q.q4;
+      const last = quizIdx === quizSet.length - 1;
       app.innerHTML = `
-        ${backHeader(`🩺 Body Detective (${quizIdx + 1} of ${QUIZ.length})`)}
+        ${backHeader(`🩺 Body Detective (${quizIdx + 1} of ${quizSet.length})`)}
         <section class="card panel">
           <div class="q-row">
             <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
             <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
           </div>
           <div class="choices" id="q-choices">
-            ${q.choices.map((cid) => {
-              const o = organById(cid);
-              return `<button class="choice" data-pick="${o.id}"><span class="emo">${o.emoji}</span><span class="lbl">${esc(o.name)}</span></button>`;
+            ${WL.shuffle(q.choices).map((cid) => {
+              const it = organById(cid);
+              return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`;
             }).join('')}
           </div>
           <div id="q-res"></div>
@@ -708,30 +792,26 @@
       bindBack();
       const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
       $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
       $$('#q-choices .choice').forEach((btn) => {
         btn.onclick = () => {
-          if (quizAnswered) return;
-          quizAnswered = true;
-          const pick = btn.dataset.pick;
-          const right = pick === q.target;
+          if (solved || btn.disabled) return;
           const ans = organById(q.target);
-          $$('#q-choices .choice').forEach((b) => {
-            b.disabled = true;
-            if (b.dataset.pick === q.target) b.classList.add('right');
-          });
-          btn.classList.add('picked');
-          if (right) { quizScore++; WL.award('body:' + ans.id, ans.sticker); }
-          else { sfx('boing'); }
-          const msg = right
-            ? `Spot on! ${ans.name} is the right body hero!`
-            : `Surprise! Scientists love surprises. The answer is ${ans.name}!`;
-          $('#q-res').innerHTML = `
-            <div class="result-box ${right ? 'win' : 'try'}" id="q-msg" data-say>${esc(msg)}</div>
-            <div class="stage-actions" style="margin-top:12px">
-              <button class="btn big lab" id="q-next"><span class="emo">➡️</span> Next Mystery!</button>
-            </div>`;
-          $('#q-next').onclick = () => { sfx('pop'); quizIdx++; quizAnswered = false; renderQuiz(); };
-          if (!right) say($('#q-msg'));
+          if (btn.dataset.pick === q.target) {
+            solved = true;
+            $$('#q-choices .choice').forEach((b) => { b.disabled = true; });
+            btn.classList.add('right');
+            sfx('ding');
+            $('#q-res').innerHTML = `
+              <div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div>
+              <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else {
+            btn.disabled = true;
+            sfx('pop');
+            $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`;
+          }
+          say($('#q-msg'));
         };
       });
       if (WL.state.settings.autoRead) readAll();
