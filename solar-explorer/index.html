@@ -280,7 +280,10 @@
     .round-end .big-copy { margin: 0; max-width: 680px; }
     #stage-guess { scroll-margin-top: 90px; }
     #stage-guess .guess-line { margin: 10px 0 0; }
-    #stage-guess:empty, #detective-real:empty, #rocket-real:empty, #jump-guess:empty, #jump-explain:empty, #moon-explain:empty { display: none; }
+    #stage-guess:empty, #detective-real:empty, #rocket-real:empty, #jump-guess:empty, #jump-explain:empty, #moon-guess:empty, #moon-explain:empty { display: none; }
+    /* Before the Moon guess, the shape's words stay hidden: they would answer it */
+    #moon-panel.pre-guess #moon-phase-desc { visibility: hidden; }
+    .pill-btn[data-mval].locked { filter: grayscale(.7); opacity: .5; }
     #jump-explain, #moon-explain { display: flex; flex-direction: column; gap: 10px; }
     #moon-explain { max-width: 760px; margin: 0 auto; width: 100%; }
     #size-riddle-opts .choice:disabled:not(.right) { opacity: .45; }
@@ -737,7 +740,8 @@
     <!-- VIEW 5: LAB 3 - MOON PHASES DIAL                                    -->
     <!-- =================================================================== -->
     <section id="view-moon" class="hidden" aria-label="Moon Phases Dial">
-      <div class="panel card">
+      <div class="panel card" id="moon-panel">
+        <div id="moon-guess"></div>
         <div class="moon-sky">
           <svg id="moon-phase-svg" viewBox="0 0 160 160" aria-label="Moon phase illustration"></svg>
           <h3 id="moon-phase-name" data-say style="font-size:28px;color:#fef08a">🌕 Full Moon (Day 15)</h3>
@@ -942,7 +946,7 @@
       stage:  { title: '🚀 Space Mission Stage', emoji: '🚀', color: '#dc2626', desc: 'Blast off, land on Mars, and fly past Saturn!', say: 'Space Mission Stage! Blast off rockets and land on Mars!' },
       jump:   { title: '🦘 Gravity Jump Lab', emoji: '🦘', color: '#7c3aed', desc: 'Leap 6 times higher on the Moon!', say: 'Gravity Jump Lab! Test how high you can jump on different worlds!', sticker: 'jump' },
       rocket: { title: '🛠️ Rocket Builder', emoji: '🛠️', color: '#ea580c', desc: 'Pick nose cone, boosters and heat shield!', say: 'Rocket Builder! Build a space rocket and launch it to orbit!', sticker: 'rocket' },
-      moon:   { title: '🌗 Moon Phases Dial', emoji: '🌕', color: '#d97706', desc: 'See why the Moon grows into a full circle!', say: 'Moon Phases Dial! Spin the Moon to see New Moon and Full Moon!', sticker: 'moon' },
+      moon:   { title: '🌗 Moon Phases Dial', emoji: '🌕', color: '#d97706', desc: 'Find all 4 Moon shapes!', say: 'Moon Phases Dial! Spin the Moon to see New Moon and Full Moon!', sticker: 'moon' },
       temp:   { title: '🌡️ Hot or Freezing?', emoji: '🌡️', color: '#0284c7', desc: 'Guess which planets are Hot, Just Right, or Cold!', say: 'Hot or Freezing Quiz! Guess the temperature of each world!', sticker: 'temp' },
       size:   { title: '📏 Space Size Riddles', emoji: '☀️', color: '#16a34a', desc: 'Compare giant Jupiter and the Sun!', say: 'Space Size Riddles! Compare giant worlds and solve space riddles!', sticker: 'size' }
     };
@@ -1029,7 +1033,8 @@
           if (!opts.silent) WL.autoSay($('#rocket-intro'));
         } else if (currentView === 'moon') {
           updateMoonPhase($('#moon-slider').value, true);
-          if (!opts.silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
+          if (!moonGuessed()) setupMoonGuess();
+          else if (!opts.silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
         } else if (currentView === 'temp') {
           if (tIdx >= tSet.length) startTempRound();
           renderTempSorter();
@@ -1053,7 +1058,7 @@
       else if (currentView === 'stage') say([$('#info-title'), $('#info-text'), $('#space-fact-text')]);
       else if (currentView === 'jump') say([$('#jump-world-title'), $('#jump-fact-text')]);
       else if (currentView === 'rocket') say([$('#rocket-intro'), $('#rocket-test-text')]);
-      else if (currentView === 'moon') say([$('#moon-phase-name'), $('#moon-phase-desc')]);
+      else if (currentView === 'moon') { if (moonGuessed()) say([$('#moon-phase-name'), $('#moon-phase-desc')]); else moonGuess.hear(); }
       else if (currentView === 'temp') speakTempPrompt();
       else if (currentView === 'size') speakSizePrompt();
     };
@@ -1690,17 +1695,48 @@
     // =========================================================================
     // 8. LAB 3: MOON PHASES DIAL (SLIDER + BIG TAP BUTTONS)
     // =========================================================================
-    // A shape counts as visited only when the child moves the dial or taps a
-    // shape himself (opening the screen shows the Full Moon but visits
-    // nothing). All four shapes earn the explanation, the sticker and a card
-    // that sends him to look at the real Moon.
+    // Guess first (does the Moon really change its shape?), then find all
+    // four shapes. A shape counts only when the child settles on it: lets go
+    // of the dial there, or taps a shape button. Sliding past shapes while
+    // dragging counts nothing, so one sweep of the dial is not a test.
+    // Opening the screen shows the Full Moon but visits nothing. After the
+    // fourth shape's own words are read, the guess is revealed, the reason
+    // is read, and the sticker and a card that sends him to look at the real
+    // Moon follow.
     const visitedMoon = new Set();
     const MOON_SHAPES = { 0: 'new', 24: 'crescent', 50: 'full', 76: 'shrinking' };
-    let moonExplained = false;
+    let moonExplained = false, moonGuess = null, moonFinishing = false;
 
+    function moonGuessed() { return !!moonGuess && moonGuess.picked() >= 0; }
+    function setupMoonGuess() {
+      const age = WL.age();
+      $('#moon-panel').classList.add('pre-guess');
+      $$('[data-mval]').forEach((b) => b.classList.add('locked'));
+      moonGuess = WL.guess($('#moon-guess'), {
+        id: 'solar:moon',
+        q: 'Does the Moon really change its shape?',
+        choices: age === 4
+          ? [['🌗', 'No, it only looks different'], ['🌙', 'Yes, it grows and shrinks']]
+          : [['🌗', 'No, we see more or less of its sunny side'], ['🌙', 'Yes, it grows and shrinks']],
+        answer: 0,
+        onPick: () => {
+          $('#moon-panel').classList.remove('pre-guess');
+          $$('[data-mval]').forEach((b) => b.classList.remove('locked'));
+          setCopy($('#moon-count'), 'Now test it! Find all 4 Moon shapes.');
+          say($('#moon-count'));
+        }
+      });
+    }
+    function moonGuessFirst() {
+      sfx('boing'); WL.toast('Guess first!');
+      say('Guess first! Does the Moon really change its shape?');
+    }
+
+    let moonShown = 50;
     function updateMoonPhase(val, silent, byChild) {
       const v = Number(val), age = WL.age();
       $('#moon-slider').value = String(v);
+      moonShown = v;
       const day = Math.round((v / 100) * 29);
       let name = '🌕 Full Moon', desc4 = 'The whole round face of the Moon glows brightly with reflected sunlight!', desc6 = 'The Moon is on the far side of Earth from the Sun, so its whole sunlit side faces us!';
       let maskOffset = 150, phaseKey = 50;
@@ -1719,7 +1755,7 @@
         desc4 = 'The glowing Moon slowly shrinks back into a thin crescent before starting over!';
         desc6 = 'The sunlit part shrinks each night as the Moon finishes its 29.5-day cycle of phases.';
       }
-      if (byChild) visitedMoon.add(MOON_SHAPES[phaseKey]);
+      if (byChild && moonGuessed()) visitedMoon.add(MOON_SHAPES[phaseKey]);
       $$('[data-mval]').forEach((b) => {
         const seen = visitedMoon.has(MOON_SHAPES[b.dataset.mval]);
         b.classList.toggle('active', Number(b.dataset.mval) === phaseKey);
@@ -1736,27 +1772,45 @@
         <circle cx="102" cy="96" r="15" fill="#eab308" opacity="0.3"/>
         <circle cx="96" cy="52" r="7" fill="#eab308" opacity="0.35"/>
         <circle cx="${80 + maskOffset}" cy="80" r="65" fill="#0f172a" clip-path="url(#mClip)"/>`;
-      if (visitedMoon.size >= 4 && !moonExplained) explainMoon();
-      else if (!silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
+      if (visitedMoon.size >= 4 && !moonExplained && !moonFinishing) {
+        // the fourth shape's own words first, then the reason and the sticker
+        moonFinishing = true;
+        say([$('#moon-phase-name'), $('#moon-phase-desc')]).then(explainMoon);
+      } else if (!silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
     }
 
     function explainMoon() {
+      if (moonExplained) return;
       moonExplained = true;
       const age = WL.age();
+      moonGuess.reveal();
       $('#moon-explain').innerHTML = `
+        <p class="guess-line" id="moon-line" data-say>${esc(moonGuess.line())}</p>
         <p class="big-copy" id="moon-why" data-say>${esc(age === 4
           ? 'You found all 4 shapes! The Moon does not really change. The Sun always lights half of it. As the Moon goes around Earth, we see more or less of the bright half.'
           : 'You found all 4 shapes! The Sun always lights half of the Moon. As the Moon orbits Earth, about once a month, we see different amounts of that sunlit half: new, crescent, full, and back again.')}</p>
         ${WL.realCard(age === 4
           ? 'Tonight, look for the Moon with a grown-up. What shape is it? Draw it! If it is hiding, try the next night.'
           : 'Look for the Moon tonight and draw its shape. Look again in 3 nights. Did the bright part grow or shrink? If it is hiding, try the next night.', { emoji: '🌙', id: 'moon-try' })}`;
-      const words = [$('#moon-why'), $('#moon-try b'), $('#moon-try p')];
+      const words = [$('#moon-line'), $('#moon-why'), $('#moon-try b'), $('#moon-try p')];
       if (!WL.has('solar:moon')) earnSticker('moon', () => say(words));
       else say(words);
     }
-    $('#moon-slider').oninput = (e) => updateMoonPhase(e.target.value, true, true);
-    $('#moon-slider').onchange = (e) => updateMoonPhase(e.target.value, false, true);
-    $$('[data-mval]').forEach((b) => { b.onclick = () => { sfx('pop'); updateMoonPhase(b.dataset.mval, false, true); }; });
+    // Dragging shows each shape but counts none; letting go counts the one he stopped on.
+    $('#moon-slider').oninput = (e) => {
+      if (!moonGuessed()) { e.target.value = String(moonShown); return; }
+      updateMoonPhase(e.target.value, true, false);
+    };
+    $('#moon-slider').onchange = (e) => {
+      if (!moonGuessed()) { e.target.value = String(moonShown); moonGuessFirst(); return; }
+      updateMoonPhase(e.target.value, false, true);
+    };
+    $$('[data-mval]').forEach((b) => {
+      b.onclick = () => {
+        if (!moonGuessed()) { moonGuessFirst(); return; }
+        sfx('pop'); updateMoonPhase(b.dataset.mval, false, true);
+      };
+    });
 
     // =========================================================================
     // 9. LAB 4: HOT, JUST RIGHT, OR FREEZING QUIZ (WL.sayChoices + .choice GLOW)
@@ -1954,7 +2008,7 @@
       else if (currentView === 'orrery') { updatePlanetUI(); renderDetectivePanel(); }
       else if (currentView === 'stage') { updateStageCard(); renderDetectivePanel(); }
       else if (currentView === 'jump') { if (jumpGuess && jumpGuess.picked() < 0) jumpGuess = null; renderJumpLab(); renderDetectivePanel(); }
-      else if (currentView === 'moon') updateMoonPhase($('#moon-slider').value, true);
+      else if (currentView === 'moon') { if (!moonGuessed()) setupMoonGuess(); updateMoonPhase($('#moon-slider').value, true); }
       else if (currentView === 'temp') renderTempSorter();
     });
 
