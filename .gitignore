@@ -5,3 +5,6 @@ home-experiments-for-kids.html
 # Local test output
 __pycache__/
 *.pyc
+
+# Temporary git worktrees made by Claude Code agents
+.claude/worktrees/

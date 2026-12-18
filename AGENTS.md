@@ -18,6 +18,7 @@ A family Progressive Web App of science play for **two boys aged 4 and 6**. A gr
 | `tools/render_icons.py` | Rebuilds the PNG icons from `icon.svg` |
 | `HANDOFF.md` | The baton: who is working, current state, next steps |
 | `BACKLOG.md` | Prioritized work list |
+| `AUDIT.md` | Engagement and screen-use audit (Dec 2026): findings, fix plan with status, drafted content, voice research |
 
 No build step, no framework, no npm. Plain HTML, CSS and JavaScript that runs straight from the folder.
 

@@ -1,6 +1,15 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 18 Dec 2026) for a full-site engagement and screen-use audit (owner request). Live: `ec2d7ea`.
+**Baton:** Claude Code (taken 18 Dec 2026): full-site engagement and screen-use audit in progress. Live: `ec2d7ea`. No app file has changed yet in this audit.
+
+## Audit in progress (Claude Code, 18 Dec 2026)
+
+The owner asked for a complete vet and improvement of the site (engaging activities, the child's own initiative, less passive screen use, a firmer grown-up-set play-time limit). **Start with `AUDIT.md`**: findings with evidence, the fix plan with checkboxes, drafted questions and challenges, and the voice research.
+
+- **State:** the audit is written. Fix packages 1 to 5 are not started. Order: 1 (shared kit and play-time limit), 2 (Body, Ocean, Weather lab loop; Faiths gating), 4 (Home Lab and Heroes), then merge the visual branch, then 3 (Dino, Solar, Earth). Commit per package; no push without the owner's go.
+- **Visual-polish agent (Opus) is working in a git worktree**, not on `main`: folder `.claude/worktrees/agent-acb5ba161cf0c53b0`, branch `worktree-agent-acb5ba161cf0c53b0` (now ignored by git and by `tools/check.py`). It is redrawing Sparky (three candidates, the best applied in its branch), replacing the legless astronaut emoji with a full-body drawing, and assessing the look of every world. When it reports: look at its screenshots, merge the branch into `main`, bump the cache, and show the owner the Sparky comparison sheet before any push. Do not use `git add -A` blindly while a worktree exists.
+- **Voice research is finished** (`AUDIT.md` section 8): a more natural voice is possible with narration clips made once on the owner's PC (Azure en-CA voices suggested), device voice as fallback. Waiting for the owner's decision on a small pilot.
+- **Owner decisions pending:** the bigger design choices in `AUDIT.md` section 6, the voice pilot, and the Sparky design once the visual agent reports.
 
 ## Ocean Deep: the whole ocean drawn to scale (Claude Code, 18 Dec 2026)
 
