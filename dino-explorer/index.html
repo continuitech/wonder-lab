@@ -447,7 +447,9 @@
     .round-end .round-score { font-size: 30px; margin: 0; }
     .round-end .big-copy { margin: 0; max-width: 680px; }
     .track-pad:disabled { opacity: .45; cursor: default; }
-    #detective-real:empty, #evolve-real:empty { display: none; }
+    #detective-real:empty, #evolve-real:empty, #stage-guess:empty { display: none; }
+    #stage-guess { scroll-margin-top: 90px; }
+    #stage-guess .guess-line { margin: 10px 0 0; }
     @media (max-width: 560px) {
       .predict-row { grid-template-columns: 1fr; }
       .predict-row .btn { font-size: 22px; }
@@ -519,6 +521,7 @@
     <!-- =================================================================== -->
     <section id="view-stage" class="hidden" aria-label="Dino Story Stage">
       <div class="panel card">
+        <div id="stage-guess"></div>
         <!-- High-Contrast Step Story Bar -->
         <div id="stage-step-banner" class="step-banner hidden">
           <div class="step-banner-top">
@@ -1772,11 +1775,45 @@
       if (checkGame) checkDetectiveAttempt(type);
     }
 
+    // Before a story's first showing, the child predicts what will happen
+    // (WL.guess). The story is the test; when it ends, the guess is revealed.
+    // Replays, the dragged asteroid and detective cases skip the guess.
+    const STORY_GUESS = {
+      evolve: { end: 6500, q: 'The first dinosaurs were small. What happened to some of them, over millions of years?', choices: [['🦕', 'They grew into giants'], ['🐜', 'They shrank to ant size']] },
+      cretaceous: { end: 6200, q: 'T. rex comes roaring at Triceratops. What does Triceratops have to keep safe?', choices: [['🛡️', 'Horns and a bony frill'], ['🪽', 'Big wings to fly away']] },
+      asteroid: { end: 8000, q: 'A giant space rock hits Earth. Who do you think lives through it?', choices: [['🐭', 'Small animals that hide'], ['🦖', 'The biggest dinosaurs']] },
+      birds: { end: 6400, q: 'Some dinosaurs had feathers. What did some of them become?', choices: [['🐦', 'Birds'], ['🐟', 'Fish']] }
+    };
+    const storyGuessed = new Set();
+    let storyGuessRun = 0;
+    function runStory(type) {
+      if (!D.HOTSPOTS[activeHotspotKey] || D.HOTSPOTS[activeHotspotKey].event !== type) activeHotspotKey = DEFAULT_SPOT[type];
+      triggerEvent(type, true);
+    }
     $$('[data-story]').forEach((b) => {
       b.onclick = () => {
-        const type = b.dataset.story;
-        if (!D.HOTSPOTS[activeHotspotKey] || D.HOTSPOTS[activeHotspotKey].event !== type) activeHotspotKey = DEFAULT_SPOT[type];
-        triggerEvent(type, true);
+        const type = b.dataset.story, host = $('#stage-guess'), G = STORY_GUESS[type];
+        const run = ++storyGuessRun;
+        host.innerHTML = '';
+        if (detectiveActive || storyGuessed.has(type) || !G) { runStory(type); return; }
+        WL.stop(); clearAnimations();
+        const g = WL.guess(host, {
+          id: 'dino:story-' + type, q: G.q, choices: G.choices, answer: 0,
+          onPick: () => {
+            storyGuessed.add(type);
+            runStory(type);
+            story.at(G.end, () => {
+              if (run !== storyGuessRun) return;
+              g.reveal();
+              const p = document.createElement('p');
+              p.className = 'guess-line'; p.id = 'stage-guess-line'; p.setAttribute('data-say', '');
+              p.textContent = g.line();
+              g.el.appendChild(p);
+              say(p);
+            });
+          }
+        });
+        host.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
     });
     $('#btn-replay-stage').onclick = () => { if (['evolve', 'cretaceous', 'asteroid', 'birds'].includes(currentEvent)) triggerEvent(currentEvent, false); };
