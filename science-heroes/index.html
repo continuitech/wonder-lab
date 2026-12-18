@@ -69,6 +69,10 @@
       .stop .disc { width: 92px; height: 92px; font-size: 46px; }
       .story p { font-size: 20px; }
     }
+    /* Package 4 (Dec 2026): the line after the guess */
+    .go-line { font-family: var(--font-display); font-size: 24px; font-weight: 600; margin: 14px 0 0; line-height: 1.25; }
+    #panel .real-card { margin-top: 16px; }
+    #panel .real-card .btn { min-height: 84px; font-size: 24px; }
   </style>
 </head>
 <body>
@@ -85,6 +89,8 @@
     const app = $('#app');
     let current = null;      // hero object on screen
     let step = 'story';
+    let nav = 0;             // goes up on every new screen, so a late animation or narration can tell the child has moved on
+    let guessUI = null;      // the WL.guess on screen
 
     WL.mountTopbar({ title: 'Science Heroes', logo: '⏳', root: '../' });
     WL.registerSW('../');
@@ -95,7 +101,7 @@
 
     // ------------------------------------------------------------ timeline
     function renderTimeline() {
-      current = null;
+      current = null; nav++;
       document.title = 'Science Heroes Time Machine | Wonder Lab';
       const got = HEROES.filter((h) => WL.has('hero:' + h.id)).length;
       app.innerHTML = `
@@ -141,7 +147,9 @@
       const h = HEROES.find((x) => x.id === id);
       if (!h) { renderTimeline(); return; }
       WL.stop();
+      const my = ++nav;
       await timeTravel(h);
+      if (my !== nav) return;            // the child went somewhere else during the time travel
       current = h; step = 'story';
       document.title = h.name + ' | Science Heroes';
       app.innerHTML = `
@@ -175,79 +183,76 @@
           <div class="story">${lines.map((l) => `<p data-say>${esc(l)}</p>`).join('')}</div>
           <div class="actions">
             <button class="btn white" id="again"><span class="emo">🔊</span> Hear it</button>
-            <button class="btn big hero pulse" id="toGuess"><span class="emo">🤔</span> Let's guess!</button>
+            <button class="btn big hero" id="toGuess"><span class="emo">🤔</span> Let's guess!</button>
           </div>`;
         $('#again').onclick = () => say($$('.story p', panel));
         $('#toGuess').onclick = () => { sfx('pop'); step = 'guess'; renderStep(); };
         WL.autoSay($$('.story p', panel));
       }
       if (step === 'guess') {
-        panel.innerHTML = `
-          ${WL.sparky('What do you think? Make a guess!', 'g-say')}
-          <div class="q-row">
-            <h3 data-say id="g-q">${esc(h.predict.q)}</h3>
-            <button class="btn round white" id="g-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
-          </div>
-          <div class="choices">${h.predict.choices.map((c, i) => `<button class="choice" data-i="${i}"><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>`;
-        $$('.choice', panel).forEach((b) => b.onclick = () => pick(+b.dataset.i));
-        $('#g-hear', panel).onclick = () => { sfx('tap'); WL.sayChoices([$('#g-q', panel)], $$('.choice', panel)); };
-        WL.sayChoices([$('#g-q', panel)], $$('.choice', panel));
+        nav++;
+        panel.innerHTML = `<div id="g-host"></div><div id="g-after"></div>`;
+        // Shuffled choices, read aloud when the grown-up setting allows, remembered in state.guesses
+        guessUI = WL.guess($('#g-host', panel), {
+          id: 'hero:' + h.id, q: h.predict.q, choices: h.predict.choices, answer: h.predict.answer,
+          onPick: (i) => pick(i)
+        });
       }
     }
 
     async function pick(i) {
-      const h = current;
-      WL.state.guesses['hero:' + h.id] = i; WL.save();
-      sfx('pop');
-      $$('.choice').forEach((b) => { b.disabled = true; b.classList.toggle('picked', +b.dataset.i === i); });
-      const panel = $('#panel');
-      const hint = document.createElement('div');
-      hint.style.marginTop = '16px';
-      const bubble = $('#g-say');
-      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = 'Good guess! Now let\'s find out. ' + h.doIt; }
-      hint.innerHTML = `${scene.tap ? '<p class="display" style="font-size:24px;margin:12px 0 0">👈 Look at the picture!</p>' : `<div class="actions"><button class="btn big sun pulse" id="doIt"><span class="emo">▶️</span> ${esc(h.doIt)}</button></div>`}`;
-      panel.appendChild(hint);
-      hint.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      if (bubble) say(bubble);
+      const h = current, my = nav;
+      const after = $('#g-after');
+      const narrow = window.innerWidth < 900;
+      after.innerHTML = scene.tap
+        ? `<p class="go-line" data-say id="g-go">Good guess! Now let's find out. ${narrow ? '👆' : '👈'} ${esc(h.doIt)}</p>`
+        : `<p class="go-line" data-say id="g-go">Good guess! Now let's find out.</p>
+           <div class="actions"><button class="btn big sun" id="doIt"><span class="emo">▶️</span> ${esc(h.doIt)}</button></div>`;
+      after.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      WL.autoSay($('#g-go'));
       if (scene.tap) {
-        if (window.innerWidth < 900) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (narrow) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
         await scene.run();
-        reveal(i);
+        if (my === nav) reveal(i);
       } else {
         $('#doIt').onclick = async () => {
-          $('#doIt').disabled = true; $('#doIt').classList.remove('pulse');
+          $('#doIt').disabled = true;
           WL.stop();
-          if (window.innerWidth < 900) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          if (narrow) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
           await scene.run();
-          reveal(i);
+          if (my === nav) reveal(i);      // only if the child is still watching this scene
         };
       }
     }
 
-    async function reveal(i) {
+    function reveal(i) {
       step = 'reveal';
-      const h = current, ans = h.predict.answer, big = WL.age() === 6;
+      const h = current, ans = h.predict.answer, big = WL.age() === 6, my = ++nav;
       const right = i === ans;
       const panel = $('#panel');
       const ex = exp(h.home);
-      const idx = HEROES.indexOf(h), next = HEROES[(idx + 1) % HEROES.length];
+      // the choices stay in the shuffled order the child guessed from
+      const order = $$('#g-host .choice', panel).map((b) => +b.dataset.i);
+      const idx = HEROES.indexOf(h), next = idx < HEROES.length - 1 ? HEROES[idx + 1] : null;
       panel.innerHTML = `
         <div class="feedback" data-say id="fb">${right ? '🎉 You guessed it!' : '😮 Surprise! Scientists love surprises.'}</div>
-        <div class="choices" style="margin-bottom:12px">${h.predict.choices.map((c, k) => `<button class="choice ${k === ans ? 'right' : ''} ${k === i ? 'picked' : ''}" disabled><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`).join('')}</div>
+        <div class="choices" style="margin-bottom:12px">${(order.length ? order : h.predict.choices.map((c, k) => k)).map((k) => { const c = h.predict.choices[k]; return `<button class="choice ${k === ans ? 'right' : ''} ${k === i ? 'picked' : ''}" disabled><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`; }).join('')}</div>
         <p class="reveal" data-say id="rv">${esc(big ? h.reveal6 : h.reveal4)}</p>
-        ${ex ? `<a class="home-link" href="../home-lab/index.html#${ex.id}"><span class="e">${ex.emoji}</span><span><small style="font-weight:800">🧪 Try it at home!</small><b>${esc(ex.title)}</b></span></a>` : ''}
+        ${ex ? WL.realCard(`Do the ${ex.title} experiment at home, with a grown-up!`, { emoji: ex.emoji, id: 'rv-real', link: ['../home-lab/index.html#' + ex.id, '🧪 Let\'s do it for real'] }) : ''}
         <div class="actions">
           <button class="btn white" id="replay"><span class="emo">🔁</span> Again</button>
-          <button class="btn hero" id="next"><span class="emo">⏩</span> Next: ${esc(next.name)}</button>
-          <button class="btn white" id="road"><span class="emo">🗺️</span> All heroes</button>
+          ${next ? `<button class="btn white" id="next"><span class="emo">⏩</span> Next: ${esc(next.name)}</button>` : ''}
+          <button class="btn white" id="road"><span class="emo">🗺️</span> ${next ? 'All heroes' : 'Back to the time machine'}</button>
         </div>`;
       sfx(right ? 'ding' : 'boing');
-      if (right) WL.confetti(['⭐', '✨', h.emoji]);
       $('#replay').onclick = () => { sfx('tap'); WL.stop(); buildScene(); step = 'guess'; renderStep(); };
-      $('#next').onclick = () => { sfx('tap'); location.hash = next.id; };
+      if (next) $('#next').onclick = () => { sfx('tap'); location.hash = next.id; };
       $('#road').onclick = () => { sfx('tap'); location.hash = ''; };
-      await say([$('#fb'), $('#rv')]);
-      if (!WL.has('hero:' + h.id)) WL.award('hero:' + h.id, { emoji: h.emoji, name: h.name });
+      // The sticker comes now, on this screen (never after a wait, when the child may have moved on).
+      // The explanation and the step off the screen are read once the pop-up closes.
+      const talk = () => { if (my === nav) WL.autoSay([$('#fb'), $('#rv'), $('#rv-real b'), $('#rv-real p')]); };
+      if (WL.has('hero:' + h.id)) talk();
+      else WL.award('hero:' + h.id, { emoji: h.emoji, name: h.name, onClose: talk });
     }
 
     document.addEventListener('wl:age', () => {
@@ -260,6 +265,7 @@
     });
 
     function route() {
+      nav++;
       const id = decodeURIComponent(location.hash.slice(1));
       if (id && HEROES.some((h) => h.id === id)) openHero(id); else renderTimeline();
     }

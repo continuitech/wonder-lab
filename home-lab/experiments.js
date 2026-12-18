@@ -24,7 +24,7 @@ window.LAB_CATS = {
 window.EXPERIMENTS = [
 {
   id: 'volcano', cat: 'fizz', emoji: '🌋', title: 'Fizzing Volcano',
-  kid: 'Make a foamy volcano erupt with baking soda and vinegar!',
+  kid: 'Build a little volcano from a cup. What will baking soda and vinegar do?',
   time: '15 min', mess: 3,
   mats: [['🥄', 'Baking soda'], ['🍶', 'Vinegar'], ['🥤', 'A cup or small bottle'], ['🧴', 'Dish soap'], ['🎨', 'Food colouring'], ['🍽️', 'A tray']],
   predict: { q: 'What will happen when we pour vinegar on the baking soda?', choices: [['🫧', 'Big foamy bubbles'], ['💧', 'Nothing, just wet'], ['🧊', 'It turns to ice']], answer: 0 },
@@ -46,10 +46,10 @@ window.EXPERIMENTS = [
 },
 {
   id: 'raisins', cat: 'fizz', emoji: '🍇', title: 'Dancing Raisins',
-  kid: 'Drop raisins into fizzy water and watch them dance!',
+  kid: 'Can raisins dance? Try them in fizzy water and in plain water!',
   time: '10 min', mess: 1,
   mats: [['🥛', 'Two clear glasses'], ['🫧', 'Fizzy water or clear soda'], ['🍇', 'Raisins'], ['💧', 'Plain water']],
-  predict: { q: 'What will the raisins do in fizzy water?', choices: [['💃', 'Go up and down'], ['⬇️', 'Just sink'], ['🛟', 'Float on top']], answer: 0 },
+  predict: { q: 'Which glass will make the raisins dance?', choices: [['🫧', 'The fizzy water'], ['💧', 'The plain water'], ['🤝', 'Both the same']], answer: 0 },
   steps: [
     ['🥛', 'Fill one glass with fizzy water and one with plain water.'],
     ['🍇', 'Drop five raisins into each glass.'],
@@ -67,7 +67,7 @@ window.EXPERIMENTS = [
 },
 {
   id: 'magic-milk', cat: 'fizz', emoji: '🎆', title: 'Magic Milk Fireworks',
-  kid: 'Make colours explode in a plate of milk with one drop of soap!',
+  kid: 'Drop colours into milk, then touch it with soap. What will happen?',
   time: '10 min', mess: 2,
   mats: [['🥛', 'Whole milk'], ['🍽️', 'A plate'], ['🎨', 'Food colouring'], ['🧴', 'Dish soap'], ['🖌️', 'A cotton swab or paintbrush']],
   predict: { q: 'What will the colours do when soap touches the milk?', choices: [['🎆', 'Zoom and swirl'], ['😴', 'Stay still'], ['⬛', 'Turn black']], answer: 0 },
@@ -89,7 +89,7 @@ window.EXPERIMENTS = [
 },
 {
   id: 'invisible-ink', cat: 'fizz', emoji: '🕵️', title: 'Secret Agent Ink',
-  kid: 'Write a secret message with lemon juice, then make it appear!',
+  kid: 'Write a secret message with lemon juice. Then a grown-up warms it. What will happen?',
   time: '20 min', mess: 1,
   mats: [['🍋', 'Lemon juice'], ['🖌️', 'A cotton swab or paintbrush'], ['📄', 'White paper'], ['♨️', 'An iron (or a hair dryer), for the grown-up']],
   predict: { q: 'What will happen to the lemon writing when a grown-up warms it?', choices: [['🟫', 'It turns brown and appears'], ['🫥', 'It stays invisible'], ['🌈', 'It turns rainbow']], answer: 0 },
@@ -109,8 +109,8 @@ window.EXPERIMENTS = [
   more: 'Make a treasure hunt where each invisible clue leads to the next.', hero: null
 },
 {
-  id: 'walking-water', cat: 'water', emoji: '🌈', title: 'Walking Water Rainbow',
-  kid: 'Watch coloured water climb up paper and mix into new colours!',
+  id: 'walking-water', cat: 'water', emoji: '🧻', title: 'Walking Water',
+  kid: 'Join cups of coloured water with paper towel bridges. What will happen to the empty cups?',
   time: '10 min, then watch', mess: 2,
   mats: [['🥛', 'Three to six clear cups'], ['🧻', 'Paper towels'], ['🎨', 'Red, yellow and blue colouring'], ['💧', 'Water']],
   predict: { q: 'What will happen to the empty cups?', choices: [['🌈', 'New colours fill them'], ['🫙', 'They stay empty']], answer: 0 },
@@ -151,8 +151,8 @@ window.EXPERIMENTS = [
   more: 'Try an egg in plain water, then in very salty water.', hero: 'archimedes'
 },
 {
-  id: 'rising-water', cat: 'water', emoji: '🥤', title: 'Rising Water Race',
-  kid: 'Drop stones into a glass and watch the water climb, just like Archimedes!',
+  id: 'rising-water', cat: 'water', emoji: '🥤', title: 'Stone Drop Challenge',
+  kid: 'Drop stones into a glass of water, just like Archimedes. What will the water do?',
   time: '10 min', mess: 2,
   mats: [['🥛', 'A tall clear glass'], ['💧', 'Water'], ['🪨', 'Small stones'], ['🏷️', 'Tape'], ['🍽️', 'A tray']],
   predict: { q: 'When we drop stones in, what will the water do?', choices: [['⬆️', 'Go up'], ['⬇️', 'Go down'], ['😐', 'Stay the same']], answer: 0 },
@@ -173,10 +173,10 @@ window.EXPERIMENTS = [
 },
 {
   id: 'scaredy-pepper', cat: 'water', emoji: '🧂', title: 'Scaredy Pepper',
-  kid: 'Make pepper run away from your finger like magic!',
+  kid: 'Shake pepper on water. Then touch it with a clean finger, and with a soapy finger!',
   time: '5 min', mess: 1,
   mats: [['🍽️', 'A plate'], ['💧', 'Water'], ['🧂', 'Black pepper'], ['🧴', 'Dish soap']],
-  predict: { q: 'What will the pepper do when a soapy finger touches the water?', choices: [['🏃', 'Rush away'], ['🧲', 'Stick to my finger'], ['😴', 'Nothing']], answer: 0 },
+  predict: { q: 'Which finger will make the pepper rush away?', choices: [['🧴', 'The soapy finger'], ['👆', 'The clean finger'], ['🤝', 'Both of them']], answer: 0 },
   steps: [
     ['🍽️', 'Put a little water on the plate.'],
     ['🧂', 'Shake pepper all over the top.'],
@@ -342,7 +342,7 @@ window.EXPERIMENTS = [
 },
 {
   id: 'balloon-rocket', cat: 'fly', emoji: '🚀', title: 'Balloon Rocket',
-  kid: 'Make a balloon zoom along a string like a rocket!',
+  kid: 'Make a rocket from a balloon, a straw and a string. Which way will it go?',
   time: '15 min', mess: 1,
   mats: [['🧵', 'Long string'], ['🥤', 'A drinking straw'], ['🎈', 'A balloon'], ['🩹', 'Tape'], ['🪑', 'Two chairs']],
   predict: { q: 'The air rushes out of the back. Which way will the balloon go?', choices: [['⏩', 'Forward, the other way'], ['⏪', 'Backward, with the air'], ['🛑', 'Nowhere']], answer: 0 },
@@ -405,8 +405,8 @@ window.EXPERIMENTS = [
   more: 'Move the books further apart. Does the winner still win?', hero: null
 },
 {
-  id: 'balloon-bottle', cat: 'fly', emoji: '🎈', title: 'Hot-Air Balloon in a Bottle',
-  kid: 'Blow up a balloon without blowing! Warm air does it for you.',
+  id: 'balloon-bottle', cat: 'fly', emoji: '🎈', title: 'Balloon on a Bottle',
+  kid: 'Stretch a balloon over an empty bottle. What will warm water do to it?',
   time: '15 min', mess: 1,
   mats: [['🧴', 'A big empty plastic bottle (2 litres works best)'], ['🎈', 'A balloon'], ['🥣', 'A bowl of hot tap water, for the grown-up'], ['🧊', 'A bowl of cold water']],
   predict: { q: 'When the bottle sits in warm water, what will the balloon do?', choices: [['🎈', 'Puff up'], ['🫥', 'Stay flat']], answer: 0 },
@@ -468,8 +468,8 @@ window.EXPERIMENTS = [
   more: 'Join three cups to one middle point. Can you make a party line?', hero: null
 },
 {
-  id: 'floating-ball', cat: 'fly', emoji: '🏓', title: 'The Floating Ball',
-  kid: 'Make a ball float in the air with a hair dryer!',
+  id: 'floating-ball', cat: 'fly', emoji: '🏓', title: 'The Hair Dryer Ball',
+  kid: 'Hold a ping-pong ball in the air from a hair dryer. What will it do?',
   time: '10 min', mess: 1,
   mats: [['💨', 'A hair dryer, for the grown-up'], ['🏓', 'A ping-pong ball']],
   predict: { q: 'What will the ball do in the stream of air?', choices: [['🎈', 'Float and wobble'], ['🚀', 'Fly away'], ['⬇️', 'Fall down']], answer: 0 },
@@ -489,8 +489,8 @@ window.EXPERIMENTS = [
   more: 'Hold a sheet of paper under your lip and blow across the top. Which way does it move?', hero: null
 },
 {
-  id: 'rainbow-glass', cat: 'light', emoji: '🌈', title: 'Make a Rainbow',
-  kid: 'Use a glass of water and sunshine to make your own rainbow!',
+  id: 'rainbow-glass', cat: 'light', emoji: '🥛', title: 'Sunshine in a Glass',
+  kid: 'Shine sunlight through a glass of water. What will you see?',
   time: '10 min', mess: 1,
   mats: [['🥛', 'A clear glass of water'], ['☀️', 'A sunny window'], ['📄', 'White paper']],
   predict: { q: 'Sunlight goes through the water. What will we see on the paper?', choices: [['🌈', 'A rainbow'], ['⬜', 'Just white light'], ['🌑', 'A dark shadow']], answer: 0 },
@@ -510,8 +510,8 @@ window.EXPERIMENTS = [
   more: 'With the Sun behind you, spray a fine mist from a garden hose. Can you make a rainbow outside?', hero: 'newton'
 },
 {
-  id: 'pinhole-viewer', cat: 'light', emoji: '🙃', title: 'Upside-Down Viewer',
-  kid: 'Make a viewer that shows the world upside down!',
+  id: 'pinhole-viewer', cat: 'light', emoji: '📽️', title: 'Pinhole Viewer',
+  kid: 'Make a viewer from a paper cup. What will the world look like inside it?',
   time: '20 min', mess: 1,
   mats: [['🥤', 'A paper cup'], ['📌', 'A pin, for the grown-up'], ['🧻', 'Baking paper'], ['🩹', 'Tape or a rubber band']],
   predict: { q: 'What will the picture inside the viewer look like?', choices: [['🙂', 'The right way up'], ['🙃', 'Upside down']], answer: 1 },
@@ -532,7 +532,7 @@ window.EXPERIMENTS = [
 },
 {
   id: 'static-balloon', cat: 'light', emoji: '⚡', title: 'Balloon Zap Magic',
-  kid: 'Rub a balloon on your hair and make paper jump!',
+  kid: 'Rub a balloon on your hair. What can it do to tiny bits of paper?',
   time: '15 min', mess: 1,
   mats: [['🎈', 'A balloon'], ['📄', 'Tiny bits of tissue paper'], ['🚰', 'A tap'], ['🥫', 'An empty can']],
   predict: { q: 'After rubbing, what will the balloon do to tiny bits of paper?', choices: [['🧲', 'Pick them up'], ['💨', 'Blow them away'], ['😴', 'Nothing']], answer: 0 },
