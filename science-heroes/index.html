@@ -203,11 +203,12 @@
       const panel = $('#panel');
       const hint = document.createElement('div');
       hint.style.marginTop = '16px';
-      hint.innerHTML = `${WL.sparky('Good guess! Now let\'s find out. ' + h.doIt, 'do-say')}
-        ${scene.tap ? '<p class="display" style="font-size:24px;margin:12px 0 0">👈 Look at the picture!</p>' : `<div class="actions"><button class="btn big sun pulse" id="doIt"><span class="emo">▶️</span> ${esc(h.doIt)}</button></div>`}`;
+      const bubble = $('#g-say');
+      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = 'Good guess! Now let\'s find out. ' + h.doIt; }
+      hint.innerHTML = `${scene.tap ? '<p class="display" style="font-size:24px;margin:12px 0 0">👈 Look at the picture!</p>' : `<div class="actions"><button class="btn big sun pulse" id="doIt"><span class="emo">▶️</span> ${esc(h.doIt)}</button></div>`}`;
       panel.appendChild(hint);
       hint.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      say($('#do-say'));
+      if (bubble) say(bubble);
       if (scene.tap) {
         if (window.innerWidth < 900) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
         await scene.run();

@@ -559,7 +559,7 @@
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.add('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Pulls DOWN (Air Rushes In!)'; }
         if (id === 'immune') { const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '1'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(390px, 102px)'; }
         if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '1'); const b = $('#teeth-badge'); if (b) b.textContent = '🍬 Sticky Sugar Plaque on Enamel!'; }
-        if (id === 'bones') { const a = $('#arm-forearm'); if (a) a.style.transform = 'rotate(-72deg)'; const bi = $('#biceps-m'); if (bi) bi.style.transform = 'scale(1.35, 0.85)'; }
+        if (id === 'bones') { const a = $('#arm-forearm'); if (a) a.style.transform = 'rotate(-72deg)'; const bi = $('#biceps-m'); if (bi) bi.style.transform = 'scale(0.72, 1.6)'; const tri = $('#triceps-m'); if (tri) tri.style.transform = 'scale(1.1, 0.7)'; }
       });
       story.at(3200, () => {
         setStep(2, org);
@@ -567,7 +567,7 @@
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.remove('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; }
         if (id === 'immune') { const g = $('#germs-g'); if (g) g.style.opacity = '0'; const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '0'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(300px, 102px)'; }
         if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '0'); const b = $('#teeth-badge'); if (b) b.textContent = '✨ 100% Sparkling Clean Enamel!'; }
-        if (id === 'bones') { const a = $('#arm-forearm'); if (a) a.style.transform = 'rotate(0deg)'; const bi = $('#biceps-m'); if (bi) bi.style.transform = 'scale(0.95, 1)'; }
+        if (id === 'bones') { const a = $('#arm-forearm'); if (a) a.style.transform = 'rotate(0deg)'; const bi = $('#biceps-m'); if (bi) bi.style.transform = 'scale(1.1, 0.75)'; const tri = $('#triceps-m'); if (tri) tri.style.transform = 'scale(0.74, 1.5)'; }
       });
     }
 
@@ -664,8 +664,8 @@
         b1.onclick = () => feed('🍎', '#ef4444', 'apple');
         b2.onclick = () => feed('🥦', '#22c55e', 'broccoli');
       } else {
-        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#arm-forearm').style.transform = 'rotate(-74deg)'; $('#biceps-m').style.transform = 'scale(1.38, 0.84)'; $('#biceps-m').setAttribute('fill', '#dc2626'); $('#triceps-m').style.transform = 'scale(0.84, 1.08)'; $('#muscle-badge').textContent = '💪 Biceps Pulls Short and Thick to Lift Arm UP!'; say('Flex! Your front biceps muscle pulls short and thick to lift your arm up.'); };
-        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#arm-forearm').style.transform = 'rotate(0deg)'; $('#biceps-m').style.transform = 'scale(0.9, 1.05)'; $('#biceps-m').setAttribute('fill', '#f87171'); $('#triceps-m').style.transform = 'scale(1.34, 0.86)'; $('#muscle-badge').textContent = '🫱 Triceps Buddy Pulls Arm Straight Again!'; say('Stretch! Your back triceps muscle pulls your arm straight again.'); };
+        b1.onclick = () => { story.cancel(); unlockLab(o); sfx('pop'); $('#arm-forearm').style.transform = 'rotate(-74deg)'; $('#biceps-m').style.transform = 'scale(0.72, 1.6)'; $('#biceps-m').setAttribute('fill', '#dc2626'); $('#triceps-m').style.transform = 'scale(1.1, 0.7)'; $('#triceps-m').setAttribute('fill', '#fecdd3'); $('#muscle-badge').textContent = '💪 Biceps Pulls Short and Thick to Lift Arm UP!'; say('Flex! Your front biceps muscle pulls short and thick to lift your arm up.'); };
+        b2.onclick = () => { story.cancel(); unlockLab(o); sfx('whoosh'); $('#arm-forearm').style.transform = 'rotate(0deg)'; $('#biceps-m').style.transform = 'scale(1.1, 0.75)'; $('#biceps-m').setAttribute('fill', '#fca5a5'); $('#triceps-m').style.transform = 'scale(0.74, 1.5)'; $('#triceps-m').setAttribute('fill', '#e11d48'); $('#muscle-badge').textContent = '🫱 Triceps Buddy Pulls Arm Straight Again!'; say('Stretch! Your back triceps muscle pulls your arm straight again.'); };
       }
     }
 

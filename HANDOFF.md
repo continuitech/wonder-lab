@@ -1,6 +1,12 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 18 Dec 2026) to fix the arm muscle picture and the double Sparky in Science Heroes.
+**Baton:** nobody (released by Claude Code, 18 Dec 2026). Three owner-reported fixes committed; not pushed yet.
+
+## Owner-reported fixes (Claude Code, 18 Dec 2026)
+
+- **Body Heroes arm was backwards:** on Flex the biceps grew longer and thinner. Now the contracting muscle gets short and fat and its partner long and thin (Flex: biceps short and thick, triceps stretched; Straighten: the reverse), in both the buttons and the story steps.
+- **Two Sparkys in Science Heroes:** after a guess, a second robot appeared with "Good guess! Now let's find out." Sparky now answers in the same bubble (`pick()` in `science-heroes/index.html`). Checked on Pasteur, Archimedes and Maathai: one Sparky.
+- **Pasteur's swan neck:** the dust fell through the glass. The neck now rises, goes over a hump, down into a U-bend and up to the open end; dust falls in at the open end and settles in the bottom of the U (`S.pasteur` in `scenes.js`). The story now says what a flask is (age 4: "two round glass bottles. Scientists call them flasks"; age 6: "a glass bottle that scientists use, often with a round bottom and a long, thin neck").
 
 ## Memory Games made substantially harder (Claude Code, 17 Dec 2026)
 

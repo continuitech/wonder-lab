@@ -643,7 +643,9 @@
   S.pasteur = (stage, api) => {
     let dust = '';
     for (let i = 0; i < 6; i++) dust += `<circle class="dA" cx="${118 + (i % 3) * 4}" cy="${6 + i * 6}" r="3" fill="#64748b" opacity="0"/>`;
-    for (let i = 0; i < 6; i++) dust += `<circle class="dB" cx="${296 + (i % 3) * 4}" cy="${6 + i * 6}" r="3" fill="#64748b" opacity="0"/>`;
+    // Swan neck: up, over a hump, down into a U-bend, then up to the open end. Dust falls in
+    // at the open end and settles in the bottom of the U, so it never reaches the soup.
+    for (let i = 0; i < 6; i++) dust += `<circle class="dB" cx="${368 + (i % 3) * 4}" cy="${6 + i * 6}" r="3" fill="#64748b" opacity="0"/>`;
     const svg = draw(stage, `
       <rect width="400" height="260" fill="#f1f5f9"/>
       <rect y="214" width="400" height="46" fill="#b45309"/>
@@ -651,8 +653,8 @@
       <circle cx="119" cy="176" r="38" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/>
       <circle id="soupA" cx="119" cy="184" r="28" fill="#fde68a"/>
       <g id="germsA" opacity="0" fill="#65a30d"><circle cx="108" cy="182" r="5"/><circle cx="126" cy="190" r="6"/><circle cx="118" cy="174" r="4"/><circle cx="132" cy="176" r="4"/></g>
-      <path d="M300 150 Q300 110 270 100 Q240 90 262 66 Q284 44 300 30" stroke="#0f172a" stroke-width="22" fill="none" stroke-linecap="round"/>
-      <path d="M300 150 Q300 110 270 100 Q240 90 262 66 Q284 44 300 30" stroke="#e0f2fe" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M300 140 L300 70 Q300 38 322 40 Q342 42 342 80 L342 100 Q342 122 357 121 Q372 120 372 96 L372 52" stroke="#0f172a" stroke-width="22" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M300 140 L300 70 Q300 38 322 40 Q342 42 342 80 L342 100 Q342 122 357 121 Q372 120 372 96 L372 52" stroke="#e0f2fe" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="300" cy="176" r="38" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/>
       <circle cx="300" cy="184" r="28" fill="#fde68a"/>
       ${dust}
@@ -667,7 +669,14 @@
         for (let d = 1; d <= 3; d++) {
           day.textContent = 'Day ' + d; api.sfx('tick'); api.say('Day ' + d);
           dA.slice((d - 1) * 2, d * 2).forEach((c, i) => { c.setAttribute('opacity', '1'); A(c, [{ transform: 'translateY(0)' }, { transform: `translateY(${170 - i * 6}px)` }], { duration: 1100, easing: 'ease-in' }); });
-          dB.slice((d - 1) * 2, d * 2).forEach((c, i) => { c.setAttribute('opacity', '1'); A(c, [{ transform: 'translate(0,0)' }, { transform: `translate(-34px,${88 + i * 4}px)` }], { duration: 1100, easing: 'ease-in' }); });
+          dB.slice((d - 1) * 2, d * 2).forEach((c, i) => {
+            // Down the open end, then round into the bottom of the U-bend, and stop there.
+            const k = (d - 1) * 2 + i;
+            const cx = +c.getAttribute('cx'), cy = +c.getAttribute('cy');
+            const tx = 350 + (k % 3) * 6, ty = 116 - Math.floor(k / 3) * 4;
+            c.setAttribute('opacity', '1');
+            A(c, [{ transform: 'translate(0,0)' }, { transform: `translate(${372 - cx}px,${100 - cy}px)`, offset: 0.6 }, { transform: `translate(${tx - cx}px,${ty - cy}px)` }], { duration: 1100, easing: 'ease-in', fill: 'forwards' });
+          });
           A($(svg, '#soupA'), [{ fill: d === 1 ? '#fde68a' : d === 2 ? '#d9c76e' : '#a3a356' }, { fill: d === 1 ? '#d9c76e' : d === 2 ? '#a3a356' : '#6b7d3a' }], { duration: 1100 });
           await api.wait(1300);
         }
