@@ -59,6 +59,13 @@
     .dove-glide { transform-box: fill-box; transform-origin: center; animation: wingGlide 2.2s ease-in-out infinite; }
     @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
     @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+    /* Chapter: shine one light, then hear the Golden Rule in other windows (Dec 2026) */
+    .win-pane path { transition: opacity .5s ease, stroke .5s ease; }
+    .win-pane.dim path { opacity: .4; }
+    .win-pane.lit path { opacity: 1; stroke: #fde047; stroke-width: 4; }
+    .win-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+    .win-btn { color: #fff; }
+    .pill-h { margin: 6px 0 -4px; text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -70,7 +77,7 @@
   (function () {
     'use strict';
     const { $, $$, esc, sfx, say, sayChoices } = WL;
-    const { FAITHS, QUIZ } = window.FAITHS_DATA;
+    const { FAITHS, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.FAITHS_DATA;
     const app = $('#app');
 
     WL.mountTopbar({ title: 'One World, Many Lights!', logo: '🕊️', root: '../' });
@@ -80,9 +87,6 @@
     let view = 'menu';
     let faithId = 'bahai';
     let quizIdx = 0;
-    let quizAnswered = false;
-    let quizScore = 0;
-    let labUnlocked = false;
 
     function faithById(id) { return FAITHS.find((f) => f.id === id) || FAITHS[0]; }
     function ageCopy(f) { return WL.age() === 6 ? f.age6 : f.age4; }
@@ -126,7 +130,7 @@
     function renderMenu() {
       const got = FAITHS.filter((f) => WL.has('faith:' + f.id)).length;
       const greet = WL.age() === 6
-        ? 'Welcome! From a Baháʼí perspective, the world\'s great religions are chapters of one loving book. Explore the Tree of One Light, the 9-Door Temple, or play Unity Detective!'
+        ? 'Welcome! From a Baháʼí perspective, the world\'s great religions are chapters of one loving book. Explore One Sun, Many Mornings, the 9-Door Temple, or play Unity Detective!'
         : 'Welcome to One World, Many Lights! Like colourful flowers in one garden, all great faiths teach love and kindness. Pick a picture to explore!';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
@@ -150,7 +154,7 @@
         </div>`;
       $('#go-tree').onclick = () => { sfx('pop'); navigate('tree'); };
       $('#go-temple').onclick = () => { sfx('pop'); navigate('temple'); };
-      $('#go-quiz').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; navigate('quiz'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
       $$('[data-faith]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('sparkle'); navigate('chapter', b.dataset.faith); }; });
       $$('[data-hear]').forEach((sp) => {
         const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const f = faithById(sp.dataset.hear); say(`${f.name}. ${ageCopy(f).title}`); };
@@ -277,25 +281,21 @@
       WL.autoSay($('#tree-copy'));
     }
 
-    function refreshFaithEarn(slotId, f, label, hintText) {
-      const slot = $('#' + slotId);
-      if (!slot) return;
-      const got = WL.has('faith:' + f.id);
-      if (got || labUnlocked) {
-        slot.innerHTML = `<button class="btn sun" id="${slotId}-btn"><span class="emo">⭐</span> ${got ? 'Sticker Earned!' : label}</button>`;
-        $('#' + slotId + '-btn').onclick = () => { WL.award('faith:' + f.id, f.sticker); refreshFaithEarn(slotId, f, label, hintText); };
-      } else {
-        slot.innerHTML = `<span class="earn-hint" data-say>${esc(hintText)}</span>`;
-      }
-    }
-
     // ------------------------------------------------------------ 9-Door Bahai House of Worship Lab
     function renderTemple() {
       const f = faithById('bahai');
       const c = ageCopy(f);
-      labUnlocked = WL.has('faith:bahai');
-      const hint = '🔒 Tap a temple button above to unlock your Unity Star!';
-      const unlock = () => { if (!labUnlocked) { labUnlocked = true; refreshFaithEarn('t-earn-slot', f, 'Collect Unity Star!', hint); } };
+      // No sticker here: each faith's sticker comes from its own chapter. Trying all
+      // three buttons opens a "Your turn, for real" card.
+      const tried = new Set();
+      const unlock = (id) => {
+        $('#' + id).classList.add('tried');
+        tried.add(id);
+        if (tried.size === 3 && !$('#t-real').childElementCount) {
+          $('#t-real').innerHTML = WL.realCard('Draw a house with nine doors, and a friend at every door!', { emoji: '🖍️', id: 't-real-card', link: ['../home-lab/index.html#rainbow-glass', '🧪 Make One Light Into Many Colours!'] });
+          WL.afterSpeech(9000).then(() => { if (view === 'temple' && $('#t-real-card')) { $('#t-real-card').scrollIntoView({ block: 'nearest', behavior: WL.reducedMotion() ? 'auto' : 'smooth' }); say([$('#t-real-card b'), $('#t-real-card p')]); } });
+        }
+      };
       app.innerHTML = `
         ${backHeader('🏛️ 9-Door House of Worship')}
         <section class="card panel">
@@ -341,26 +341,26 @@
           </div>
           <p class="big-copy" id="t-copy" data-say>${esc(c.text)}</p>
           <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="t-fact" data-say>${esc(c.fact)}</p></div>
-          <div class="stage-actions">
-            <span id="t-earn-slot"></span>
-            <a class="btn lab" href="../home-lab/index.html#rainbow-glass"><span class="emo">🧪</span> Make One Light Into Many Colours!</a>
-          </div>
+          <div id="t-real"></div>
         </section>`;
       bindBack();
-      refreshFaithEarn('t-earn-slot', f, 'Collect Unity Star!', hint);
-      $('#t-doors').onclick = () => { unlock(); sfx('fanfare'); $('#t-paths').setAttribute('opacity', '1'); $('#t-cap').textContent = '🚪 All 9 doors open wide to welcome every friend!'; WL.confetti(['🌟','🕊️','✨','💛']); say('All nine doors open wide! People of every religion are welcome inside.'); };
-      $('#t-wings').onclick = () => { unlock(); sfx('ding'); $('#t-cap').textContent = '🕊️ Science and religion fly together in harmony!'; say('Science and religion are like two wings of one bird. A bird needs both wings to fly high!'); };
-      $('#t-roses').onclick = () => { unlock(); sfx('sparkle'); $('#t-cap').textContent = '🌹 Happy Riḍván, the Garden Festival!'; WL.confetti(['🌹','🌷','🌸','✨']); say('Happy Riḍván! Baháʼís celebrate this joyful festival for twelve days in April and May, remembering a garden full of roses.'); };
+      $('#t-doors').onclick = () => { unlock('t-doors'); sfx('fanfare'); $('#t-paths').setAttribute('opacity', '1'); $('#t-cap').textContent = '🚪 All 9 doors open wide to welcome every friend!'; WL.confetti(['🌟','🕊️','✨','💛']); say('All nine doors open wide! People of every religion are welcome inside.'); };
+      $('#t-wings').onclick = () => { unlock('t-wings'); sfx('ding'); $('#t-cap').textContent = '🕊️ Science and religion fly together in harmony!'; say('Science and religion are like two wings of one bird. A bird needs both wings to fly high!'); };
+      $('#t-roses').onclick = () => { unlock('t-roses'); sfx('sparkle'); $('#t-cap').textContent = '🌹 Happy Riḍván, the Garden Festival!'; WL.confetti(['🌹','🌷','🌸','✨']); say('Happy Riḍván! Baháʼís celebrate this joyful festival for twelve days in April and May, remembering a garden full of roses.'); };
       WL.autoSay($('#t-copy'));
     }
 
-    // ------------------------------------------------------------ Faith Chapter View (One Light Windows + Progressive Book)
+    // ------------------------------------------------------------ Faith Chapter: one light, many windows
+    // The one route to this faith's sticker: shine the light into this faith's window,
+    // then tap two more windows to hear their Golden Rules, and notice that they all
+    // teach kindness. No sticker for reading or for one tap. Then "Your turn, for real".
+    let chRun = 0;
     function renderChapter() {
       const f = faithById(faithId);
       const c = ageCopy(f);
-      labUnlocked = WL.has('faith:' + f.id);
-      const hint = '🔒 Tap Shine One Light or Read All to unlock your sticker!';
-      const unlock = () => { if (!labUnlocked) { labUnlocked = true; refreshFaithEarn('ch-earn-slot', f, 'Collect Sticker!', hint); } };
+      const run = ++chRun;
+      let shone = false, noticed = false;
+      const heard = new Set();
       app.innerHTML = `
         ${backHeader(`${f.emoji} ${f.name}`)}
         <section class="card panel">
@@ -371,76 +371,128 @@
                 ${WINDOWS.map((w, i) => `<line x1="300" y1="54" x2="${48 + i * 72}" y2="96"/>`).join('')}
               </g>
               ${WINDOWS.map(([id, lbl], i) => [id, 48 + i * 72, faithById(id).colour, faithById(id).emoji, lbl]).map(([id, x, col, emo, lbl]) => `
-                <g class="faith-pin" role="button" tabindex="0" data-win="${id}" transform="translate(${x}, 130)" aria-label="${esc(faithById(id).name)}">
+                <g class="faith-pin win-pane" role="button" tabindex="0" data-win="${id}" transform="translate(${x}, 130)" aria-label="${esc(faithById(id).name)}">
                   <path d="M-31,42 L-31,-12 A31,31 0 0,1 31,-12 L31,42 Z" fill="${col}" stroke="${id === faithId ? '#fde047' : '#ffffff'}" stroke-width="${id === faithId ? 4 : 2}"/>
                   <text y="0" text-anchor="middle" font-size="24">${emo}</text>
                   <text y="29" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">${lbl}</text>
                 </g>`).join('')}
             </svg>
-            <div class="stage-bar" id="win-bar" data-say>💛 ${esc(f.name)} Golden Rule: ${esc(f.golden)}</div>
+            <div class="stage-bar" id="win-bar" data-say>☀️ One Sun, eight windows. Tap Shine One Light!</div>
           </div>
-          <div class="pill-row">
-            ${FAITHS.map((item) => `<button class="btn ${item.id === faithId ? 'sun' : 'white'}" data-cbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
+          <div class="stage-actions"><button class="btn big sun" id="w-shine"><span class="emo">☀️</span> Shine One Light!</button></div>
+          <p class="lab-cue" id="ch-cue" data-say hidden></p>
+          <div class="win-row" id="win-row" hidden>
+            ${WINDOWS.filter(([id]) => id !== f.id).map(([id]) => `<button class="btn win-btn" style="--c:${faithById(id).colour}" data-wbtn="${id}"><span class="emo">${faithById(id).emoji}</span> ${esc(faithById(id).short)}</button>`).join('')}
           </div>
-          <div class="stage-actions">
-            <button class="btn sun" id="w-shine"><span class="emo">☀️</span> Shine One Light!</button>
-            <button class="btn space" id="w-temple"><span class="emo">🏛️</span> Visit 9-Door Temple</button>
-          </div>
+          <div class="stage-actions" id="ch-earn-slot"></div>
+          <div id="ch-real"></div>
           <h3 class="display" style="font-size:26px" id="ch-title" data-say>${esc(c.title)}</h3>
           <p class="big-copy" id="ch-copy" data-say>${esc(c.text)}</p>
           <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="ch-fact" data-say>${esc(c.fact)}</p></div>
-          <div class="stage-actions">
-            <span id="ch-earn-slot"></span>
-            <button class="btn white" id="ch-read"><span class="emo">🔊</span> Read All</button>
-            <a class="btn lab" href="../home-lab/index.html#${f.home.id}"><span class="emo">🧪</span> ${esc(f.home.label)}</a>
+          <div class="stage-actions"><button class="btn space" id="w-temple"><span class="emo">🏛️</span> Visit 9-Door Temple</button></div>
+          <p class="pill-h" data-say>📖 Visit another faith:</p>
+          <div class="pill-row">
+            ${FAITHS.map((item) => `<button class="btn ${item.id === faithId ? 'sun' : 'white'}" data-cbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
           </div>
         </section>`;
       bindBack();
-      refreshFaithEarn('ch-earn-slot', f, 'Collect Sticker!', hint);
+      const setBar = (text) => { const b = $('#win-bar'); delete b.dataset.wrapped; b.textContent = text; return b; };
+      const setCue = (text) => { const q = $('#ch-cue'); delete q.dataset.wrapped; q.textContent = text; q.hidden = !text; return q; };
+      const lightWin = (id) => { const g = $(`[data-win="${id}"]`); if (g) g.classList.add('lit'); };
+      const golden = (id) => { const x = faithById(id); return `💛 ${x.name}: ${x.golden}`; };
+      const showReal = () => {
+        if ($('#ch-real').childElementCount) return;
+        $('#ch-real').innerHTML = WL.realCard(f.deed[1], { emoji: f.deed[0], id: 'ch-real-card', link: ['../home-lab/index.html#' + f.home.id, '🧪 ' + f.home.label] });
+      };
+      const sayReal = () => { const card = $('#ch-real-card'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: WL.reducedMotion() ? 'auto' : 'smooth' }); say([$('#ch-real-card b'), $('#ch-real-card p')]); };
+      const refreshEarn = () => {
+        const slot = $('#ch-earn-slot');
+        if (WL.has('faith:' + f.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(f.sticker.name)} sticker: earned!</span>`; showReal(); return; }
+        slot.innerHTML = `<button class="btn big sun" id="ch-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+        $('#ch-earn').onclick = () => { WL.award('faith:' + f.id, Object.assign({}, f.sticker, { onClose: () => { if (run === chRun) { refreshEarn(); sayReal(); } } })); };
+      };
+      const notice = () => {
+        if (run !== chRun) return;
+        const cue = setCue('💛 Did you hear? They all teach us to treat other people with kindness!');
+        refreshEarn();
+        sfx('ding');
+        cue.scrollIntoView({ block: 'start', behavior: WL.reducedMotion() ? 'auto' : 'smooth' });
+        const seq = [cue];
+        if (WL.has('faith:' + f.id)) seq.push($('#ch-real-card b'), $('#ch-real-card p'));
+        say(seq);
+      };
+      const hearWindow = (id) => {
+        if (!shone) { sfx('tap'); say(`${faithById(id).name}. Tap Shine One Light first!`); return; }
+        sfx('sparkle');
+        lightWin(id);
+        const btn = $(`[data-wbtn="${id}"]`);
+        if (btn) btn.classList.add('tried');
+        say(setBar(golden(id)));
+        if (id !== f.id) heard.add(id);
+        if (!noticed && heard.size >= 2) {
+          noticed = true;
+          WL.wait(1200).then(() => WL.afterSpeech(12000)).then(notice);
+        }
+      };
+      $('#w-shine').onclick = () => {
+        if (shone) return;
+        shone = true;
+        sfx('sparkle');
+        $('#w-shine').parentElement.hidden = true;
+        $$('.win-pane').forEach((g) => g.classList.add('dim'));
+        lightWin(f.id);
+        setBar(golden(f.id));
+        const cue = setCue('Every window has a Golden Rule. Tap two more windows and listen!');
+        $('#win-row').hidden = false;
+        say([$('#win-bar'), cue]);
+      };
       $$('[data-win]').forEach((g) => {
-        const pick = () => { sfx('sparkle'); navigate('chapter', g.dataset.win); };
-        g.onclick = pick;
-        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } };
+        g.onclick = () => hearWindow(g.dataset.win);
+        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hearWindow(g.dataset.win); } };
       });
+      $$('[data-wbtn]').forEach((b) => { b.onclick = () => hearWindow(b.dataset.wbtn); });
       $$('[data-cbtn]').forEach((b) => { b.onclick = () => { sfx('sparkle'); navigate('chapter', b.dataset.cbtn); }; });
-      $('#w-shine').onclick = () => { unlock(); sfx('fanfare'); $('#win-bar').textContent = '☀️ One Golden Sun shines through every colourful stained-glass window!'; WL.confetti(['☀️','✨','🕊️','💛']); say('One golden Sun shines through every colourful window! Every faith teaches love, honesty, and the Golden Rule.'); };
       $('#w-temple').onclick = () => { sfx('pop'); navigate('temple'); };
-      $('#ch-read').onclick = () => { unlock(); say([$('#ch-title'), $('#ch-copy'), $('#ch-fact')]); };
       WL.autoSay([$('#ch-title'), $('#ch-copy')]);
     }
 
-    // ------------------------------------------------------------ Unity Detective Quiz
+    // ------------------------------------------------------------ Unity Detective quiz
+    // A round of QUIZ_ROUND questions in a fresh order, with the choices shuffled.
+    // A wrong pick fades and gives a short clue, and the child tries again. No
+    // stickers here (they come from doing the labs). The end card leads with
+    // something to do off the screen.
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+
     function renderQuiz() {
-      if (quizIdx >= QUIZ.length) {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
         app.innerHTML = `
           ${backHeader('🕵️ Unity Detective')}
-          <section class="card panel" style="text-align:center;align-items:center">
-            <div style="font-size:84px">🏆</div>
-            <h3 class="display" style="font-size:32px" id="q-done" data-say>Peacemaker Champion! You solved ${quizScore} of ${QUIZ.length} Unity mysteries!</h3>
-            <div class="stage-actions">
-              <button class="btn big lab" id="q-again"><span class="emo">🔁</span> Play Again</button>
-              <button class="btn big white" id="q-home"><span class="emo">🕊️</span> Explore Faiths</button>
-            </div>
+          <section class="card panel quiz-end">
+            ${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}
+            <h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Unity Detective!</h3>
+            <div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🕊️</span> Back to Many Lights</button></div>
           </section>`;
         bindBack();
-        $('#q-again').onclick = () => { sfx('pop'); quizIdx = 0; quizAnswered = false; quizScore = 0; renderQuiz(); };
-        $('#q-home').onclick = () => { sfx('tap'); navigate('menu'); };
-        WL.autoSay($('#q-done'));
+        $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); };
+        WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]);
         return;
       }
-      const q = QUIZ[quizIdx];
+      const q = quizSet[quizIdx];
       const qText = WL.age() === 6 ? q.q6 : q.q4;
+      const last = quizIdx === quizSet.length - 1;
       app.innerHTML = `
-        ${backHeader(`🕵️ Unity Detective (${quizIdx + 1} of ${QUIZ.length})`)}
+        ${backHeader(`🕵️ Unity Detective (${quizIdx + 1} of ${quizSet.length})`)}
         <section class="card panel">
           <div class="q-row">
             <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
             <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
           </div>
           <div class="choices" id="q-choices">
-            ${q.choices.map((cid) => {
-              const f = faithById(cid);
-              return `<button class="choice" data-pick="${f.id}"><span class="emo">${f.emoji}</span><span class="lbl">${esc(f.name)}</span></button>`;
+            ${WL.shuffle(q.choices).map((cid) => {
+              const it = faithById(cid);
+              return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`;
             }).join('')}
           </div>
           <div id="q-res"></div>
@@ -448,24 +500,26 @@
       bindBack();
       const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
       $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
       $$('#q-choices .choice').forEach((btn) => {
         btn.onclick = () => {
-          if (quizAnswered) return;
-          quizAnswered = true;
-          const right = btn.dataset.pick === q.target;
+          if (solved || btn.disabled) return;
           const ans = faithById(q.target);
-          $$('#q-choices .choice').forEach((b) => { b.disabled = true; if (b.dataset.pick === q.target) b.classList.add('right'); });
-          btn.classList.add('picked');
-          if (right) { quizScore++; WL.award('faith:' + ans.id, ans.sticker); }
-          else sfx('boing');
-          const msg = right
-            ? `Wonderful! That is ${ans.name}!`
-            : `Surprise! Scientists and explorers love surprises. The answer is ${ans.name}!`;
-          $('#q-res').innerHTML = `
-            <div class="result-box ${right ? 'win' : 'try'}" id="q-msg" data-say>${esc(msg)}</div>
-            <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">➡️</span> Next Mystery!</button></div>`;
-          $('#q-next').onclick = () => { sfx('pop'); quizIdx++; quizAnswered = false; renderQuiz(); };
-          if (!right) say($('#q-msg'));
+          if (btn.dataset.pick === q.target) {
+            solved = true;
+            $$('#q-choices .choice').forEach((b) => { b.disabled = true; });
+            btn.classList.add('right');
+            sfx('ding');
+            $('#q-res').innerHTML = `
+              <div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div>
+              <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else {
+            btn.disabled = true;
+            sfx('pop');
+            $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`;
+          }
+          say($('#q-msg'));
         };
       });
       if (WL.state.settings.autoRead) readAll();
