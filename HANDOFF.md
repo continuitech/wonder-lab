@@ -1,6 +1,18 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 18 Dec 2026). Three fixes committed (`5fe4e39`, not pushed); now redrawing the Ocean Depth Dive picture.
+**Baton:** nobody (released by Claude Code, 18 Dec 2026). Committed, not pushed: the three fixes below (`5fe4e39`) and the new ocean depth picture.
+
+## Ocean Deep: the whole ocean drawn to scale (Claude Code, 18 Dec 2026)
+
+Owner asked for a much more beautiful, bigger, more realistic depth picture showing the full depth of the ocean. The Submarine Depth Dive chart (five equal stripes) is now one tall cross-section **drawn to scale** from the surface to the Challenger Deep, 10,935 m (`DIVE`, `diveSvg()`, `diveNote()` in `ocean-explorer/index.html`):
+- The sunlit zone is a thin strip at the top (200 m of 11 km), with sun rays fading below; the water darkens to near black. A kilometre ruler runs down the left.
+- Seafloor in true depths: shelf, slope, a mid-ocean ridge with a black smoker at about 2,600 m (most vents are 2,000 to 3,500 m), the abyssal plain at about 4,800 m, and the trench to 10,935 m.
+- Life at real depths: scuba diver and reef near the top, blue whale about 150 m, giant squid 600 m, sperm whale 1,250 m, a glowing anglerfish 1,900 m, glowing dots 300 to 3,200 m, snailfish 8,200 m, amphipod at the bottom; marine snow throughout.
+- A ghost outline of Mount Everest stands in the trench, its summit at 2,086 m: "Everest would fit, with 2 km of sea on top!"
+- The yellow submarine moves to the chosen zone (headlight below 200 m); the chosen zone is lightly highlighted and its label turns yellow. Zone buttons and gauges unchanged.
+- A read-aloud note: drawn to scale, the sunny part is a thin skin, and most of the deep ocean has never been seen by people.
+- Full size: about 330 x 644 on a phone, 550 x 1073 on a tablet (the child scrolls down through the depths; the gauges stay in view beside it). No errors, no sideways scroll.
+- Not to scale sideways (only depth is). The sunlit creatures are small because the zone is thin; the zone buttons and lab pages show them large.
 
 ## Owner-reported fixes (Claude Code, 18 Dec 2026)
 

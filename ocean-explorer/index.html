@@ -66,6 +66,12 @@
     @keyframes bioPulse { 0%,100%{opacity:0.55;transform:scale(0.92)} 50%{opacity:1;transform:scale(1.15)} }
     .bio-glow { transform-box: fill-box; transform-origin: center; animation: bioPulse 1.8s ease-in-out infinite; }
     @keyframes ventSmoke { 0%{transform:translateY(0) scale(0.75);opacity:0.9} 100%{transform:translateY(-72px) scale(1.7);opacity:0} }
+    .dive-svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+    .dive-split { grid-template-columns: 1.25fr 1fr; align-items: start; }
+    .dive-split .dash-cards { position: sticky; top: 96px; }
+    @media (max-width: 680px) { .dive-split { grid-template-columns: 1fr; } .dive-split .dash-cards { position: static; } }
+    @keyframes diveSmoke { 0%{transform:translateY(0) scale(0.7);opacity:0.85} 100%{transform:translateY(-26px) scale(1.6);opacity:0} }
+    .dive-smoke { transform-box: fill-box; transform-origin: center; animation: diveSmoke 2.2s ease-out infinite; }
     .vent-puff { transform-box: fill-box; transform-origin: center; animation: ventSmoke 2.1s ease-out infinite; }
     #foam-cup { transform-box: fill-box; transform-origin: center bottom; transition: transform 0.85s cubic-bezier(.34,1.4,.64,1); }
     @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
@@ -175,6 +181,116 @@
     }
 
     // ------------------------------------------------------------ Depth Dive Dashboard
+    // ------------------------------------------------------------ The Deep Ocean, drawn to scale
+    // One picture of the whole ocean from the surface to the Challenger Deep (10,935 m), drawn
+    // to scale, so the sunlit zone is only a thin strip at the top. Seafloor: shelf, slope, a
+    // mid-ocean ridge with a black smoker (most are 2,000 to 3,500 m deep), the abyssal plain,
+    // and a trench. Everest's outline stands in the trench to show how deep it is.
+    const DIVE = {
+      top: 64, px: 700 / 11000, // y = top + metres * px
+      zones: [
+        { id: 'sunlight', from: 0, to: 200 },
+        { id: 'twilight', from: 200, to: 1000 },
+        { id: 'midnight', from: 1000, to: 4000 },
+        { id: 'abyss', from: 4000, to: 6000 },
+        { id: 'trench', from: 6000, to: 11000 }
+      ],
+      // where the submarine waits in each zone (x, metres) and its size
+      sub: { sunlight: [120, 25, 0.55], twilight: [205, 600, 0.6], midnight: [262, 2500, 0.6], abyss: [258, 4450, 0.6], trench: [337, 10400, 0.5] }
+    };
+    function dy(m) { return +(DIVE.top + m * DIVE.px).toFixed(1); }
+
+    function diveSvg(z) {
+      const W = 400, H = 780;
+      const sel = DIVE.zones.find((q) => q.id === z.id);
+      // seafloor outline: [x, metres]
+      const floor = [[44, 0], [44, 80], [70, 140], [84, 1200], [104, 4400], [136, 4800], [158, 3700], [178, 2600], [196, 3700], [220, 4800], [282, 4850], [292, 6000], [320, 10935], [354, 10935], [383, 6000], [400, 5600]];
+      const floorPath = 'M' + floor.map(([x, m]) => `${x},${dy(m)}`).join(' L') + ` L${W},${H} L44,${H} Z`;
+      const r = (() => { let s = 7; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; })();
+      let snow = ''; for (let i = 0; i < 70; i++) { const x = 40 + r() * 356, y = dy(150) + r() * (dy(10800) - dy(150)); snow += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + r() * 0.9).toFixed(1)}" fill="#e2e8f0" opacity="${(0.15 + r() * 0.25).toFixed(2)}"/>`; }
+      let glow = ''; for (let i = 0; i < 26; i++) { const x = 130 + r() * 260, y = dy(300) + r() * (dy(3200) - dy(300)); const col = ['#22d3ee', '#4ade80', '#a5f3fc', '#60a5fa'][i % 4]; glow += `<circle class="bio-glow" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.2 + r() * 1.4).toFixed(1)}" fill="${col}" style="animation-delay:${(r() * 2).toFixed(2)}s"/>`; }
+      const ticks = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((k) => `<line x1="36" y1="${dy(k * 1000)}" x2="44" y2="${dy(k * 1000)}" stroke="#bae6fd" stroke-width="1.5"/>${k ? `<text x="34" y="${dy(k * 1000) + 4}" text-anchor="end" font-family="Nunito,sans-serif" font-size="11" font-weight="800" fill="#e0f2fe">${k} km</text>` : ''}`).join('');
+      const bounds = [200, 1000, 4000, 6000].map((m) => `<line x1="44" y1="${dy(m)}" x2="${W}" y2="${dy(m)}" stroke="#e0f2fe" stroke-width="1" stroke-dasharray="4 5" opacity="0.4"/>`).join('');
+      const label = (x, y, t, anchor, size, col) => `<text x="${x}" y="${y}" text-anchor="${anchor || 'start'}" font-family="Fredoka,sans-serif" font-size="${size || 12.5}" font-weight="700" fill="${col || '#e0f2fe'}" stroke="#0f172a" stroke-width="3" paint-order="stroke">${t}</text>`;
+      const zoneLabel = (id, x, y, t, anchor) => label(x, y, t, anchor, 13, id === z.id ? '#fde047' : '#e0f2fe');
+      const [sx, sm, ss] = DIVE.sub[z.id];
+      const deep = sm > 200;
+      const subG = `<g transform="translate(${sx}, ${dy(sm)}) scale(${ss})" pointer-events="none"><g class="sub-bob">
+          ${deep ? '<polygon points="26,-2 92,-26 92,26 26,2" fill="#fef08a" opacity="0.35"/>' : ''}
+          <rect x="-8" y="-17" width="16" height="8" rx="3" fill="#f59e0b"/>
+          <rect x="-28" y="-12" width="56" height="24" rx="12" fill="#facc15" stroke="#fef9c3" stroke-width="2"/>
+          <circle cx="-10" cy="0" r="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/><circle cx="8" cy="0" r="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>
+        </g></g>`;
+      return `<svg class="dive-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="The whole ocean drawn to scale, from the sunny surface down to the Challenger Deep, almost 11 kilometres down">
+        <defs>
+          <linearGradient id="dvSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient>
+          <linearGradient id="dvSea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/><stop offset="2%" stop-color="#0ea5e9"/><stop offset="8%" stop-color="#075985"/>
+            <stop offset="22%" stop-color="#0c2d57"/><stop offset="48%" stop-color="#071630"/><stop offset="100%" stop-color="#01030a"/>
+          </linearGradient>
+          <linearGradient id="dvRay" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef9c3" stop-opacity="0.55"/><stop offset="100%" stop-color="#fef9c3" stop-opacity="0"/></linearGradient>
+          <linearGradient id="dvRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#57534e"/><stop offset="40%" stop-color="#292524"/><stop offset="100%" stop-color="#0c0a09"/></linearGradient>
+          <clipPath id="dvClip"><rect x="0" y="0" width="${W}" height="${H}" rx="18"/></clipPath>
+        </defs>
+        <g clip-path="url(#dvClip)">
+          <rect width="${W}" height="${DIVE.top}" fill="url(#dvSky)"/>
+          <circle cx="352" cy="22" r="13" fill="#fde047"/>
+          <text x="392" y="50" text-anchor="end" font-family="Fredoka,sans-serif" font-size="11.5" font-weight="700" fill="${z.id === 'sunlight' ? '#b45309' : '#0c4a6e'}">Sunlight zone: just this thin top layer! ⬇</text>
+          <rect x="0" y="${DIVE.top}" width="${W}" height="${H - DIVE.top}" fill="url(#dvSea)"/>
+          <g pointer-events="none">
+            <polygon points="150,${DIVE.top} 186,${DIVE.top} 176,${dy(700)} 130,${dy(700)}" fill="url(#dvRay)"/>
+            <polygon points="250,${DIVE.top} 282,${DIVE.top} 276,${dy(600)} 236,${dy(600)}" fill="url(#dvRay)"/>
+          </g>
+          ${DIVE.zones.map((q) => `<g class="zone-row" role="button" tabindex="0" data-zrow="${q.id}" aria-label="Dive to ${esc(zoneById(q.id).name)}"><rect x="44" y="${dy(q.from)}" width="${W - 44}" height="${(dy(q.to) - dy(q.from)).toFixed(1)}" fill="${q.id === sel.id ? 'rgba(125,211,252,0.12)' : 'transparent'}"/></g>`).join('')}
+          ${bounds}
+          <g pointer-events="none">${snow}${glow}</g>
+          <path d="M0,${DIVE.top} Q25,${DIVE.top - 4} 50,${DIVE.top} T100,${DIVE.top} T150,${DIVE.top} T200,${DIVE.top} T250,${DIVE.top} T300,${DIVE.top} T350,${DIVE.top} T400,${DIVE.top}" fill="none" stroke="#e0f2fe" stroke-width="2.5" pointer-events="none"/>
+          <g transform="translate(112, ${DIVE.top - 2})" pointer-events="none"><path d="M-22,-8 L22,-8 L15,2 L-15,2 Z" fill="#f8fafc" stroke="#334155" stroke-width="2"/><rect x="-6" y="-18" width="12" height="10" fill="#ef4444" stroke="#334155" stroke-width="2"/></g>
+          <path d="${floorPath}" fill="url(#dvRock)" stroke="#78716c" stroke-width="2" pointer-events="none"/>
+          <g transform="translate(178, ${dy(2600)})" pointer-events="none">
+            <rect x="-5" y="-16" width="10" height="16" fill="#292524" stroke="#a8a29e" stroke-width="1.5"/>
+            <circle class="dive-smoke" cx="0" cy="-20" r="6" fill="#78716c"/><circle class="dive-smoke" cx="0" cy="-20" r="5" fill="#78716c" style="animation-delay:1s"/>
+            <path d="M-12,0 L-12,-8 M-9,0 L-9,-10 M10,0 L10,-9 M13,0 L13,-7" stroke="#ef4444" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+          <g pointer-events="none">
+            <path d="M276,${dy(10935)} L304,${dy(7600)} L318,${dy(5600)} L328,${dy(3600)} L337,${dy(2086)} L348,${dy(3300)} L360,${dy(5200)} L374,${dy(7400)} L398,${dy(10935)} Z" fill="#f8fafc" opacity="0.1"/>
+            <path d="M331.6,${dy(3000)} L337,${dy(2086)} L345.3,${dy(3000)} L341,${dy(2780)} L337.5,${dy(3000)} L334.5,${dy(2780)} Z" fill="#f8fafc" opacity="0.6"/>
+            <path d="M276,${dy(10935)} L304,${dy(7600)} L318,${dy(5600)} L328,${dy(3600)} L337,${dy(2086)} L348,${dy(3300)} L360,${dy(5200)} L374,${dy(7400)} L398,${dy(10935)}" fill="none" stroke="#f8fafc" stroke-width="1.8" stroke-dasharray="6 5" opacity="0.8"/>
+          </g>
+          <g pointer-events="none" font-family="Nunito,sans-serif">
+            <text x="100" y="${DIVE.top + 12}" text-anchor="middle" font-size="12">🤿</text>
+            <text x="46" y="${DIVE.top + 10}" font-size="11">🐠</text>
+            <text x="150" y="${dy(150) + 6}" font-size="15">🐋</text>
+            <text x="300" y="${dy(600) + 6}" font-size="16">🦑</text>
+            <text x="222" y="${dy(1250) + 6}" font-size="17">🐳</text>
+            <text x="250" y="${dy(1900) + 6}" font-size="14">🐟</text><circle class="bio-glow" cx="248" cy="${dy(1900) - 6}" r="2.5" fill="#fde047"/>
+            <text x="336" y="${dy(8200) + 6}" text-anchor="middle" font-size="13">🐟</text>
+            <text x="337" y="${dy(10935) - 3}" text-anchor="middle" font-size="11">🦐</text>
+          </g>
+          ${subG}
+          <rect x="0" y="${DIVE.top}" width="44" height="${H - DIVE.top}" fill="#0f172a" opacity="0.7" pointer-events="none"/>
+          <g pointer-events="none">${ticks}</g>
+          <g pointer-events="none">
+            ${zoneLabel('twilight', 396, dy(200) + 17, 'Twilight zone', 'end')}
+            ${zoneLabel('midnight', 396, dy(1000) + 18, 'Midnight zone', 'end')}
+            ${zoneLabel('abyss', 396, dy(4000) + 18, 'Abyss', 'end')}
+            ${zoneLabel('trench', 337, dy(6800), 'Trench', 'middle')}
+            ${label(140, dy(2600) + 22, 'Hot vents', 'middle', 11.5, '#fecaca')}
+            ${label(396, dy(2086) - 4, '⛰️ Everest would fit,', 'end', 11.5, '#f8fafc')}
+            ${label(396, dy(2086) + 10, 'with 2 km of sea on top!', 'end', 11.5, '#f8fafc')}
+            ${label(337, dy(10935) + 14, '10,935 m', 'middle', 11.5, '#fde047')}
+          </g>
+        </g>
+        <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="18" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      </svg>`;
+    }
+
+    function diveNote() {
+      return WL.age() === 6
+        ? 'This picture is drawn to scale. Sunlight reaches only the top 200 metres, a thin skin on the ocean. Below that it is dark all the way down, almost 11 kilometres. Most of the deep ocean has never been seen by people: it is still full of mysteries!'
+        : 'This picture is drawn to size! Sunshine only reaches the thin top layer. Below it, the ocean is dark, cold and very, very deep.';
+    }
+
     function renderDive() {
       const z = zoneById(zoneId);
       const c = ageCopy(z);
@@ -182,26 +298,8 @@
         ${backHeader('🤿 Submarine Depth Dive')}
         <section class="card panel">
           <div class="stage-box">
-            <div class="dash-split">
-              <svg viewBox="0 0 376 300" style="width:100%;height:auto;display:block" role="img" aria-label="5 Ocean Zones Submarine Dive Chart">
-                <defs><linearGradient id="seaCol" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="24%" stop-color="#0284c7"/><stop offset="50%" stop-color="#1e3a8a"/><stop offset="76%" stop-color="#0f172a"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs>
-                <rect x="8" y="10" width="360" height="280" rx="18" fill="url(#seaCol)" stroke="#38bdf8" stroke-width="2"/>
-                ${ZONES.map((item, i) => `
-                  <g class="zone-row" role="button" tabindex="0" data-zrow="${item.id}" aria-label="Dive to ${esc(item.name)}">
-                    <rect x="10" y="${item.frameY}" width="356" height="${item.frameH}" rx="${i === 0 || i === 4 ? 14 : 0}" fill="rgba(15,23,42,${i * 0.12})" stroke="${item.id === zoneId ? '#fde047' : 'transparent'}" stroke-width="3"/>
-                    <text x="114" y="${item.frameY + 24}" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#ffffff">${i + 1}. ${esc(item.name)}</text>
-                    <text x="114" y="${item.frameY + 42}" font-family="Nunito,sans-serif" font-size="12.5" font-weight="800" fill="#bae6fd">${esc(item.depthLabel)}</text>
-                    <text x="344" y="${item.frameY + 35}" text-anchor="middle" font-size="22">${item.emoji}</text>
-                  </g>`).join('')}
-                <line x1="62" y1="24" x2="62" y2="274" stroke="rgba(254,240,138,0.35)" stroke-width="2.5" stroke-dasharray="5 5" pointer-events="none"/>
-                <g id="sub-pos" transform="translate(62, ${z.subY})" pointer-events="none"><g class="sub-bob">
-                  <polygon points="28,-4 76,-20 76,20 28,4" fill="#fef08a" opacity="0.45"/>
-                  <rect x="-8" y="-17" width="16" height="8" rx="3" fill="#f59e0b"/>
-                  <rect x="-28" y="-12" width="56" height="24" rx="12" fill="#facc15" stroke="#fef9c3" stroke-width="2"/>
-                  <circle cx="-10" cy="0" r="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>
-                  <circle cx="8" cy="0" r="5" fill="#38bdf8" stroke="#0c4a6e" stroke-width="1.8"/>
-                </g></g>
-              </svg>
+            <div class="dash-split dive-split">
+              ${diveSvg(z)}
               <div class="dash-cards">
                 <div class="dash-title" data-say>🚤 Submarine Gauges: ${esc(z.name)}</div>
                 <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="Depth. ${esc(z.depthShort)}"><small>📏 Depth</small><strong>${esc(z.depthShort)}</strong></div>
@@ -210,6 +308,7 @@
                 <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="Water pressure. ${esc(z.pressure)}"><small>🛡️ Water Pressure</small><strong>${esc(z.pressure)}</strong></div>
               </div>
             </div>
+            <div class="stage-note" id="dive-note" data-say>${esc(diveNote())}</div>
           </div>
           <div class="pill-row">
             ${ZONES.map((item) => `<button class="btn ${item.id === zoneId ? 'sun' : 'white'}" data-zbtn="${item.id}"><span class="emo">${item.emoji}</span> ${esc(item.short)}</button>`).join('')}
