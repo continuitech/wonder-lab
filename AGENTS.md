@@ -10,7 +10,7 @@ A family Progressive Web App of science play for **two boys aged 4 and 6**. A gr
 |---|---|
 | `index.html` | Hub: splash, Sparky the robot, Wonder of the Day, world tiles, sticker book, grown-up corner (behind a sum) |
 | `shared/wonder.css`, `shared/wonder.js` | The shared kit: look, voice with read-along highlight, sounds, stickers, age switch, top bar, grown-up gate, play-time limit, guess-first helper, "your turn, for real" card |
-| `home-lab/` | 31 real experiments to do at home (`experiments.js` is the data) |
+| `home-lab/` | 32 real experiments to do at home (`experiments.js` is the data) |
 | `science-heroes/` | Time machine of 15 famous experiments (`heroes.js` data, `scenes.js` interactive SVG scenes) |
 | `dino-explorer/`, `solar-explorer/`, `earth-shaker/`, `body-explorer/`, `ocean-explorer/`, `weather-explorer/`, `faiths-explorer/`, `memory-games/`, `town-explorer/`, `nature-explorer/`, `echo-explorer/`, `machines-explorer/`, `plant-explorer/`, `waves-explorer/`, `builders-explorer/`, `magnet-explorer/` | The explorer and game worlds, each an `index.html` plus a `data.js`, all on the shared kit. `faiths-explorer` presents world religions from a Baháʼí perspective: say "Baháʼís believe" for Baháʼí views and describe each faith as its own followers would |
 | `sw.js`, `manifest.webmanifest`, `icon*` | PWA: offline cache, install, icons |

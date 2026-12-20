@@ -531,6 +531,27 @@ window.EXPERIMENTS = [
   more: 'Make a bigger viewer from a shoebox with a pinhole at one end.', hero: 'alhaytham'
 },
 {
+  id: 'mirror-peek', cat: 'light', emoji: '🪞', title: 'Mirror Peek',
+  kid: 'Stand behind a door with a mirror. What can a mirror help you see?',
+  time: '10 min', mess: 0,
+  mats: [['🪞', 'A small plastic mirror, or a glass one the grown-up holds'], ['🧸', 'A toy'], ['🚪', 'An open doorway']],
+  predict: { q: 'You stay behind the door and hold the mirror past the edge. What will you see in it?', choices: [['🧸', 'The toy round the corner'], ['🙂', 'Only my own face'], ['⬛', 'Nothing at all']], answer: 0 },
+  steps: [
+    ['🧸', 'A grown-up puts a toy in the next room, where you cannot see it.'],
+    ['🚪', 'Stand behind the door frame. No peeking round it!'],
+    ['🪞', 'Hold the mirror just past the edge of the door frame.'],
+    ['↔️', 'Slowly tilt the mirror until you can see the toy.'],
+    ['👋', 'Ask the grown-up to wave. Can you see the wave in the mirror?']
+  ],
+  why4: 'Light bounces off a mirror like a ball bouncing off a wall. Light from the toy bounces off the mirror and into your eyes, so you can see round the corner!',
+  why6: 'Light travels in straight lines, and a mirror bounces it away at the same angle it came in, like a ball off a wall. Tilt the mirror and you choose where the light goes. A periscope uses two mirrors to see over a wall. Ibn al-Haytham studied how mirrors bounce light about a thousand years ago.',
+  job4: 'Tell your grown-up what the toy is, without looking round the door.',
+  job6: 'Draw the doorway, the mirror and the toy. Add arrows for the light: from the toy, to the mirror, to your eye.',
+  talk: ['Where do people use mirrors to see round corners?', 'Why do cars have mirrors?'],
+  safety: 'Use a plastic mirror, or a grown-up holds a glass one. Never point a mirror at the Sun or shine bright light into anyone\'s eyes.',
+  more: 'With a grown-up, look at the mirrors on a parked car. What can the driver see in them?', hero: 'alhaytham'
+},
+{
   id: 'static-balloon', cat: 'light', emoji: '⚡', title: 'Balloon Zap Magic',
   kid: 'Rub a balloon on your hair. What can it do to tiny bits of paper?',
   time: '15 min', mess: 1,

@@ -175,7 +175,7 @@ window.WAVES_DATA = (function () {
       tryEmoji: '🪞',
       try4: 'Hold a small unbreakable hand mirror with a grown-up and peek around the corner of a doorway without stepping out! Never point a mirror at the Sun.',
       try6: 'Stand beside a mirror with a friend or grown-up: move until you can see their eyes in the mirror. Can they see your eyes at the exact same moment? Yes, because light bounces both ways along the same path!',
-      home: { id: 'pinhole-viewer', label: 'Try Pinhole Viewer!' }
+      home: { id: 'mirror-peek', label: 'Try Mirror Peek at Home!' }
     },
     {
       id: 'colourlight',
