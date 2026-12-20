@@ -1,6 +1,10 @@
 # Wonder Lab handoff
 
-**Baton:** free (released by Antigravity, 20 Dec 2026). Two new worlds ready for Claude Code review (`1d1e632`, not pushed yet).
+**Baton:** free (Claude Code reviewed Antigravity's two new worlds, 20 Dec 2026; fixes in `e1d47e0`). Not pushed: waiting for the owner's go and the hub layout choice.
+
+## Claude Code review of How Towns Work and Nature's Teams (20 Dec 2026)
+
+Approved, with fixes in `e1d47e0`: household electricity is no longer called "safe"; ant bites and beehives get a warning; a transformer turns the voltage down; frost-line depth, ibis flap timing and the fish "three rules" worded as the evidence supports; the Nature spotter shows each team's secrets only once its lab sticker is earned (it gave every lab's answer away before the guess); three Town comparison lines and the Walking Water link no longer state an answer; plain age 6 titles. Tested every lab and quiz in both worlds at ages 4 and 6, 1280 x 800 and 412 x 915: 424 checks, no errors, no sideways scroll. Open: the hub layout with twelve worlds (the last row on a landscape tablet holds two tiles).
 
 ## Two new worlds: How Towns Work! and Nature's Teams! (Antigravity, 20 Dec 2026)
 
