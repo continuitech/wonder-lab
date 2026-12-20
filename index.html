@@ -41,10 +41,18 @@
     .wotd .explain { flex-basis: 100%; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
     .wotd .explain p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.45; }
     .wotd .explain[hidden] { display: none; }
-    /* Twelve worlds: Home Lab and Science Heroes (the real-world pair) lead as two wide tiles,
-       followed by ten explorer worlds (4 + 4 + 2 on a landscape tablet; two even columns on portrait tablet; one column on a phone). */
+    /* Twelve worlds, no half-empty row: Home Lab and Science Heroes (the real-world pair) lead as two wide tiles,
+       then two rows of five on a landscape tablet (owner's choice, 20 Dec); two even columns on a portrait tablet;
+       one column on a phone. Speaker buttons stay 64 px. */
     .worlds { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
-    @media (min-width: 1000px) { .worlds { grid-template-columns: repeat(4, 1fr); } .worlds > .tile:nth-child(-n+2) { grid-column: span 2; } }
+    @media (min-width: 1000px) {
+      .worlds { grid-template-columns: repeat(10, 1fr); gap: 14px; }
+      .worlds > .tile { grid-column: span 2; }
+      .worlds > .tile:nth-child(-n+2) { grid-column: span 5; }
+      .worlds > .tile:nth-child(n+3) .art { min-height: 130px; font-size: 72px; }
+      .worlds > .tile:nth-child(n+3) .label h2 { font-size: 20px; }
+      .worlds > .tile:nth-child(n+3) .art .d2 { right: 58px; }
+    }
     @media (max-width: 560px) { .worlds { grid-template-columns: 1fr; } }
     .tile .art { min-height: 170px; font-size: 96px; }
     .tile .art .deco { position: absolute; font-size: 38px; opacity: .95; }
