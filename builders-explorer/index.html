@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Animal Builders! | Wonder Lab</title>
+  <meta name="description" content="Explore nature's master architects: Zambian termite air-conditioning mounds, Canadian beaver dams and lodges, weaverbird hanging nests, spider silk webs, and honeycomb hexagons.">
+  <meta name="theme-color" content="#b45309">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #fef3c7 0%, #dcfce7 55%, #e0f2fe 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .sub-nav #btn-back { --c: var(--sun); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .step-banner { background: #0f172a; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-dots { color: #fde047; font-size: 20px; letter-spacing: 4px; font-weight: 800; }
+    .step-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #fef08a; margin: 0; line-height: 1.3; }
+    .step-bar { width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .step-bar-fill { height: 100%; background: linear-gradient(90deg, #d97706, #16a34a, #38bdf8); border-radius: 999px; transition: width .6s ease; }
+    .stage-box { border-radius: 24px; border: 4px solid var(--line); background: #1c1917; overflow: hidden; padding: 10px; }
+    .stage-bar { background: rgba(28, 25, 23, 0.92); border: 2px solid #f59e0b; border-radius: 16px; color: #fef08a; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-align: center; padding: 8px 12px; margin-bottom: 8px; line-height: 1.3; cursor: pointer; }
+    .dash-split { display: grid; gap: 12px; grid-template-columns: 1.06fr 1fr; align-items: center; }
+    .dash-cards { display: flex; flex-direction: column; gap: 8px; }
+    .dash-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fef08a; text-align: center; margin: 0 0 2px; cursor: pointer; }
+    .dash-card { border-radius: 16px; border: 2px solid var(--dc, #f59e0b); background: rgba(28, 25, 23, 0.88); padding: 9px 14px; color: #fff; cursor: pointer; }
+    .dash-card small { display: block; font-size: 13px; font-weight: 800; color: var(--dl, #fde68a); letter-spacing: 0.03em; text-transform: uppercase; }
+    .dash-card strong { display: block; font-family: var(--font-display); font-size: 18px; line-height: 1.26; margin-top: 2px; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .bd-pin { cursor: pointer; outline: none; }
+    .bd-pin:focus-visible rect { stroke: #fde047; stroke-width: 3; }
+    @media (hover: hover) { .bd-pin:hover { filter: brightness(1.14); } }
+    .pre-guess .pre-hide { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .pre-hide { transition: opacity .45s ease; }
+
+    @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
+    .map-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.7s ease-in-out infinite; }
+    @keyframes airVent { 0%{stroke-dashoffset:48} 100%{stroke-dashoffset:0} }
+    .vent-go { stroke-dasharray: 10 8; animation: airVent 1.1s linear infinite; }
+    @keyframes swayNest { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
+    .nest-sway { transform-box: fill-box; transform-origin: top center; animation: swayNest 2.4s ease-in-out infinite; }
+    @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
+    @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices } = WL;
+    const { BUILDERS, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.BUILDERS_DATA;
+    const app = $('#app');
+    const story = WL.storyTimer();
+
+    WL.mountTopbar({ title: 'Animal Builders!', logo: '🐾', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    let view = 'menu';
+    let bdId = 'termites';
+    let quizIdx = 0;
+
+    function bdById(id) { return BUILDERS.find((b) => b.id === id) || BUILDERS[0]; }
+    function ageCopy(b) { return WL.age() === 6 ? b.age6 : b.age4; }
+
+    function navigate(nextView, nextBd, fromHistory) {
+      story.cancel();
+      WL.stop();
+      view = nextView;
+      if (nextBd) bdId = nextBd;
+      const hash = view === 'menu' ? '' : (view === 'lab' ? '#lab-' + bdId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, bdId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'wild' || h === 'quiz') view = h;
+      else if (h.startsWith('lab-')) {
+        const id = h.slice(4);
+        if (BUILDERS.some((b) => b.id === id)) { view = 'lab'; bdId = id; }
+        else view = 'menu';
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { story.cancel(); render(); });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> Animal Builders</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    function renderMenu() {
+      const got = BUILDERS.filter((b) => WL.has('builders:' + b.id)).length;
+      const greet = WL.age() === 6
+        ? 'Welcome to Animal Builders! Explore how Zambian termite mounds work like living air conditioners, how Canadian beavers engineer ponds, how weaverbirds knot baskets, how spiders spin two silks, and why bees build hexagons!'
+        : 'Welcome to Animal Builders! Tap a picture to explore termite towers in Zambia, beaver ponds in Canada, weaverbird baskets, spider webs, and bee honeycombs!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn big sun" id="go-wild"><span class="emo">🗺️</span> Wild Builders Map</button>
+          <button class="btn big hero" id="go-quiz"><span class="emo">🕵️</span> Builder Detective</button>
+        </div>
+        <div class="sec-h"><span class="emo">🐾</span><h2 data-say>Pick an animal builder lab! (${got} / ${BUILDERS.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${BUILDERS.map((b) => {
+            const has = WL.has('builders:' + b.id);
+            return `<button class="tile" data-bd="${b.id}" style="--c:${b.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${b.id}" aria-label="Hear ${esc(b.name)}">🔊</span>
+              <div class="art"><span class="bob">${b.emoji}</span></div>
+              <div class="label"><h2>${esc(b.name)}</h2></div>
+              <div class="sub">${esc(has ? ageCopy(b).title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $('#go-wild').onclick = () => { sfx('pop'); navigate('wild'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
+      $$('[data-bd]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.bd); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const b = bdById(sp.dataset.hear); say(`${b.name}. ${WL.has('builders:' + b.id) ? ageCopy(b).title : 'Guess and test!'}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    function renderWild() {
+      const b = bdById(bdId);
+      const has = WL.has('builders:' + b.id);
+      const c = ageCopy(b);
+      app.innerHTML = `
+        ${backHeader('🗺️ Wild Builders Map')}
+        <section class="card panel">
+          <div class="stage-box">
+            <div class="dash-split">
+              <svg viewBox="0 0 380 300" style="width:100%;height:auto;display:block" role="img" aria-label="Wild builders blueprint showing 5 animal architects">
+                <rect x="6" y="8" width="368" height="284" rx="18" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
+                <g stroke="#44403c" stroke-width="1"><line x1="6" y1="150" x2="374" y2="150"/><line x1="190" y1="8" x2="190" y2="292"/></g>
+                <g transform="translate(${b.pinX}, ${b.pinY})" pointer-events="none"><circle class="map-halo" r="30" fill="none" stroke="#fde047" stroke-width="4"/></g>
+                ${BUILDERS.map((it) => {
+                  const act = it.id === bdId;
+                  return `<g class="bd-pin" role="button" tabindex="0" data-pin="${it.id}" aria-label="${esc(it.name)}">
+                    <rect x="${it.pinX - 76}" y="${it.pinY - 21}" width="152" height="42" rx="20" fill="${act ? '#facc15' : '#1c1917'}" stroke="${act ? '#ffffff' : it.colour}" stroke-width="2.5"/>
+                    <text x="${it.pinX}" y="${it.pinY + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="${act ? '#0f172a' : '#ffffff'}">${it.emoji} ${esc(it.short)}</text>
+                  </g>`;
+                }).join('')}
+              </svg>
+              <div class="dash-cards">
+                <div class="dash-title" data-say>${b.emoji} ${esc(b.name)}</div>
+                <div class="dash-card" style="--dc:#f59e0b;--dl:#fde68a" data-say="${esc(has ? 'What they build: ' + b.job : 'Guess and test in the lab to unlock!')}"><small>🏗️ Amazing Structure</small><strong>${esc(has ? b.job : '🔒 Guess & test in the lab!')}</strong></div>
+                <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="${esc(has ? 'Where in the world: ' + b.where : 'Finish the lab to unlock!')}"><small>🌍 Where in the World</small><strong>${esc(has ? b.where : '🔒 Finish the lab to unlock!')}</strong></div>
+                <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="${esc(has ? 'Secret trick: ' + b.secret : 'Try every button in the lab!')}"><small>💡 Engineering Trick</small><strong>${esc(has ? b.secret : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(has ? b.cool : 'Earn the sticker to reveal!')}"><small>🌟 Fun Fact</small><strong>${esc(has ? b.cool : '⭐ Earn sticker to reveal!')}</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row">
+            ${BUILDERS.map((it) => `<button class="btn ${it.id === bdId ? 'sun' : 'white'}" data-bbtn="${it.id}"><span class="emo">${it.emoji}</span> ${esc(it.short)}</button>`).join('')}
+          </div>
+          <p class="big-copy" id="wd-copy" data-say>${esc(has ? c.text : 'How does this wild animal build such a clever home? Guess first, then test it in the lab!')}</p>
+          <div class="stage-actions">
+            <button class="btn big lab" id="open-blab"><span class="emo">${b.emoji}</span> Test ${esc(b.short)} Lab!</button>
+            <button class="btn white" id="hear-wd"><span class="emo">🔊</span> Hear it</button>
+          </div>
+        </section>`;
+      bindBack();
+      const pick = (id) => { sfx('pop'); bdId = id; renderWild(); };
+      $$('[data-pin]').forEach((g) => { g.onclick = () => pick(g.dataset.pin); g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.pin); } }; });
+      $$('[data-bbtn]').forEach((btn) => { btn.onclick = () => pick(btn.dataset.bbtn); });
+      $('#open-blab').onclick = () => { sfx('whoosh'); navigate('lab', bdId); };
+      $('#hear-wd').onclick = () => say($('#wd-copy'));
+      WL.autoSay($('#wd-copy'));
+    }
+
+    function bdStage(id) {
+      if (id === 'termites') {
+        return `<div class="stage-bar" id="tm-badge" style="border-color:#f59e0b" data-say>🐜 Peek inside a giant Zambian termite mound! Test its natural airflow!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="6" y="152" width="588" height="56" rx="14" fill="#7c2d12"/>
+            <!-- Tall Red Clay Termite Mound -->
+            <path d="M180,154 C196,112 222,70 248,30 C266,18 292,18 308,34 C332,68 358,112 384,154 Z" fill="#b45309" stroke="#fcd34d" stroke-width="3"/>
+            <!-- Underground Nest & Fungus Garden -->
+            <ellipse cx="282" cy="180" rx="74" ry="20" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="282" y="185" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">🐜 Underground Nest</text>
+            <!-- Warm Stale Air Rising -->
+            <path id="tm-warm" d="M282,162 L282,36" fill="none" stroke="#fb7185" stroke-width="6" opacity="0"/>
+            <!-- Cool Fresh Air Flowing In -->
+            <g id="tm-cool" opacity="0" style="transition:opacity .5s ease">
+              <path class="vent-go" d="M210,126 Q236,144 248,166" fill="none" stroke="#38bdf8" stroke-width="5"/>
+              <path class="vent-go" d="M356,126 Q328,144 316,166" fill="none" stroke="#38bdf8" stroke-width="5"/>
+              <text x="112" y="128" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#7dd3fc">❄️ Cool Air In</text>
+              <text x="468" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fda4af">🌡️ Warm Air Out</text>
+            </g>
+          </svg>`;
+      }
+      if (id === 'beavers') {
+        return `<div class="stage-bar" id="bv-badge" style="border-color:#2dd4bf" data-say>🦫 A shallow Canadian creek rushes by! Build the dam and cozy lodge!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e293b" stroke="#2dd4bf" stroke-width="2"/>
+            <rect x="6" y="156" width="588" height="52" rx="14" fill="#3f6212"/>
+            <!-- Stream / Rising Pond Water -->
+            <rect id="bv-water" x="6" y="144" width="386" height="26" fill="#0284c7" style="transition:all .7s ease"/>
+            <rect x="392" y="150" width="202" height="20" fill="#0369a1"/>
+            <!-- Stick Dam -->
+            <g id="bv-dam" opacity="0.18" style="transition:opacity .5s ease">
+              <polygon points="366,170 390,88 416,170" fill="#78350f" stroke="#fcd34d" stroke-width="3"/>
+              <text x="488" y="124" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fde68a">🪵 Stick &amp; Mud Dam</text>
+            </g>
+            <!-- Cozy Lodge + Underwater Tunnel -->
+            <g id="bv-lodge" opacity="0" style="transition:opacity .55s ease">
+              <path d="M110,126 C120,68 230,68 240,126 Z" fill="#92400e" stroke="#fde68a" stroke-width="3"/>
+              <ellipse cx="175" cy="108" rx="34" ry="15" fill="#fef3c7"/>
+              <text x="175" y="114" text-anchor="middle" font-size="22">🦫</text>
+              <path d="M175,122 L175,160 L256,160" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+              <text x="176" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#7dd3fc">💧 Secret Underwater Door!</text>
+            </g>
+          </svg>`;
+      }
+      if (id === 'weavers') {
+        return `<div class="stage-bar" id="wv-badge" style="border-color:#facc15" data-say>🐦 A thin branch hangs over the river! Weave the grass basket nest!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#facc15" stroke-width="2"/>
+            <rect x="6" y="176" width="588" height="32" rx="14" fill="#0284c7"/>
+            <!-- Slender Bending Branch -->
+            <path d="M18,54 Q180,32 346,72" fill="none" stroke="#78350f" stroke-width="10" stroke-linecap="round"/>
+            <text x="108" y="42" text-anchor="middle" font-size="26">🐍</text>
+            <text x="108" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fca5a5">Too bouncy for snakes!</text>
+            <!-- Hanging Grass Nest -->
+            <g transform="translate(342, 72)">
+              <g id="wv-nest" opacity="0.2" style="transition:opacity .5s ease">
+                <ellipse cx="0" cy="46" rx="38" ry="44" fill="#eab308" stroke="#fef08a" stroke-width="3"/>
+                <path d="M-26,34 L26,54 M-26,54 L26,34 M-18,18 L20,72" stroke="#854d0e" stroke-width="3"/>
+                <rect x="-12" y="76" width="24" height="22" rx="6" fill="#a16207"/>
+                <text x="0" y="54" text-anchor="middle" font-size="26">🐦</text>
+              </g>
+            </g>
+            <text id="wv-safe" x="492" y="114" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac" opacity="0" style="transition:opacity .5s ease">Safe Bottom Door!</text>
+          </svg>`;
+      }
+      if (id === 'spiders') {
+        return `<div class="stage-bar" id="sp-badge" style="border-color:#a78bfa" data-say>🕷️ Watch how a spider spins TWO kinds of silk to build its web!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+            <!-- Dry Frame Spokes -->
+            <g id="sp-spokes" opacity="0.2" stroke="#e2e8f0" stroke-width="3" style="transition:opacity .5s ease">
+              <line x1="300" y1="108" x2="300" y2="20"/><line x1="300" y1="108" x2="300" y2="196"/>
+              <line x1="300" y1="108" x2="180" y2="108"/><line x1="300" y1="108" x2="420" y2="108"/>
+              <line x1="300" y1="108" x2="215" y2="38"/><line x1="300" y1="108" x2="385" y2="178"/>
+              <line x1="300" y1="108" x2="385" y2="38"/><line x1="300" y1="108" x2="215" y2="178"/>
+            </g>
+            <!-- Sticky Catch Spiral -->
+            <g id="sp-spiral" opacity="0" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4" style="transition:opacity .55s ease">
+              <circle cx="300" cy="108" r="28"/><circle cx="300" cy="108" r="54"/><circle cx="300" cy="108" r="78"/>
+            </g>
+            <text x="300" y="118" text-anchor="middle" font-size="30">🕷️</text>
+            <text x="102" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">Dry Spokes</text>
+            <text x="500" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Sticky Spiral</text>
+          </svg>`;
+      }
+      const hex = (cx, cy, r) => {
+        let pts = [];
+        for (let i = 0; i < 6; i++) { const a = (Math.PI / 3) * i; pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`); }
+        return pts.join(' ');
+      };
+      return `<div class="stage-bar" id="hc-badge" style="border-color:#f59e0b" data-say>🐝 Compare round circle cups vs. six-sided honeycomb hexagons!</div>
+        <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+          <rect x="6" y="6" width="588" height="202" rx="20" fill="#292524" stroke="#f59e0b" stroke-width="2"/>
+          <!-- Circles with Wasted Gaps (Left) -->
+          <g id="hc-circ" opacity="0.9" style="transition:opacity .45s ease">
+            <circle cx="136" cy="76" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
+            <circle cx="192" cy="76" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
+            <circle cx="164" cy="126" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
+            <circle cx="164" cy="94" r="6" fill="#ef4444"/>
+            <text x="164" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fca5a5">Circles: Wasted Gaps!</text>
+          </g>
+          <!-- Hexagons with Zero Gaps (Right) -->
+          <g id="hc-hex" opacity="0.22" style="transition:opacity .45s ease">
+            <polygon points="${hex(384, 78, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+            <polygon points="${hex(430, 104, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+            <polygon points="${hex(384, 130, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+            <polygon points="${hex(476, 78, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+            <polygon points="${hex(476, 130, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
+            <text x="430" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">Hexagons: Zero Gaps!</text>
+          </g>
+        </svg>`;
+    }
+
+    function bdButtons(id) {
+      if (id === 'termites') return `<button class="btn pink" id="ba-1"><span class="emo">🌡️</span> Vent Warm Air Out</button><button class="btn space" id="ba-2"><span class="emo">❄️</span> Pull Cool Air In!</button>`;
+      if (id === 'beavers') return `<button class="btn sun" id="ba-1"><span class="emo">🪵</span> Build Stick Dam</button><button class="btn space" id="ba-2"><span class="emo">🏠</span> Build Underwater Lodge!</button>`;
+      if (id === 'weavers') return `<button class="btn sun" id="ba-1"><span class="emo">🌿</span> Knot Grass Basket</button><button class="btn lab" id="ba-2"><span class="emo">🌬️</span> Test Bouncy Twig!</button>`;
+      if (id === 'spiders') return `<button class="btn white" id="ba-1"><span class="emo">🕸️</span> Spin Dry Spokes</button><button class="btn sun" id="ba-2"><span class="emo">✨</span> Add Sticky Spiral!</button>`;
+      return `<button class="btn pink" id="ba-1"><span class="emo">⭕</span> Try Round Circles</button><button class="btn sun" id="ba-2"><span class="emo">🍯</span> Lock Six-Sided Hexagons!</button>`;
+    }
+
+    function runBdStory(id) {
+      story.cancel();
+      const b = bdById(id);
+      setStep(0, b);
+      story.at(1600, () => {
+        setStep(1, b);
+        if (id === 'termites') { const w = $('#tm-warm'); if (w) { w.setAttribute('opacity', '1'); w.setAttribute('class', 'vent-go'); } }
+        if (id === 'beavers') { const d = $('#bv-dam'), w = $('#bv-water'); if (d) d.setAttribute('opacity', '1'); if (w) { w.setAttribute('y', '104'); w.setAttribute('height', '66'); } }
+        if (id === 'weavers') { const n = $('#wv-nest'); if (n) n.setAttribute('opacity', '1'); }
+        if (id === 'spiders') { const s = $('#sp-spokes'); if (s) s.setAttribute('opacity', '1'); }
+        if (id === 'honeycomb') { const c = $('#hc-circ'); if (c) c.setAttribute('opacity', '1'); }
+      });
+      story.at(3200, () => {
+        setStep(2, b);
+        if (id === 'termites') { const cl = $('#tm-cool'); if (cl) cl.setAttribute('opacity', '1'); }
+        if (id === 'beavers') { const l = $('#bv-lodge'); if (l) l.setAttribute('opacity', '1'); }
+        if (id === 'weavers') { const n = $('#wv-nest'), s = $('#wv-safe'); if (n) n.setAttribute('class', 'nest-sway'); if (s) s.setAttribute('opacity', '1'); }
+        if (id === 'spiders') { const sp = $('#sp-spiral'); if (sp) sp.setAttribute('opacity', '1'); }
+        if (id === 'honeycomb') { const h = $('#hc-hex'); if (h) h.setAttribute('opacity', '1'); }
+      });
+    }
+
+    let labRun = 0, labGuess = null, labTried = new Set(), labExplained = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+    function setCue(text) { const cue = $('#lab-cue'); if (!cue) return null; cue.hidden = !text; delete cue.dataset.wrapped; cue.textContent = text || ''; return cue; }
+    function setStep(idx, b) {
+      const steps = ageCopy(b).steps, n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+    function showReal(b) {
+      const slot = $('#real-slot'); if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? b.try6 : b.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: b.tryEmoji, id: 'try-real', link: b.home ? ['../home-lab/index.html#' + b.home.id, '🧪 ' + b.home.label] : null });
+    }
+    function sayReal() { const card = $('#try-real'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
+    function refreshEarnSlot(b) {
+      const slot = $('#earn-slot'); if (!slot) return;
+      if (WL.has('builders:' + b.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(b.sticker.name)} sticker: earned!</span>`; showReal(b); return; }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => { const run = labRun; WL.award('builders:' + b.id, Object.assign({}, b.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(b); sayReal(); } } })); };
+    }
+    function explainLab(b, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line(); labGuess.reveal();
+      const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue(''); $('#lab-panel').classList.add('explained'); $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain'); box.hidden = false; refreshEarnSlot(b); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')]; if (WL.has('builders:' + b.id)) seq.push($('#try-real b'), $('#try-real p')); say(seq);
+    }
+    function guardLabButtons(b) {
+      const run = labRun, btns = $$('#lab-btns .btn');
+      btns.forEach((btn) => {
+        const act = btn.onclick; btn.classList.add('locked');
+        btn.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(btn, e);
+          if (!labTried.has(btn.id)) { labTried.add(btn.id); btn.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) { labExplained = true; setCue('👀 What did you notice?'); WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(b, run)); }
+        };
+      });
+    }
+
+    function renderLab() {
+      const b = bdById(bdId), c = ageCopy(b), run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null;
+      app.innerHTML = `
+        ${backHeader(`${b.emoji} ${b.name}`)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${bdStage(b.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${bdButtons(b.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#f59e0b;color:#0f172a;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
+            </div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
+          </div>
+        </section>`;
+      bindBack(); wireLabButtons(b); guardLabButtons(b);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'builders:' + b.id, q: b.predict.q, choices: b.predict.choices, answer: b.predict.answer,
+        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((btn) => btn.classList.remove('locked')); const cue = setCue('🔬 Now test it! Try every button.'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
+      });
+      $('#btn-story').onclick = () => { sfx('tap'); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runBdStory(b.id); };
+    }
+
+    function wireLabButtons(b) {
+      const b1 = $('#ba-1'), b2 = $('#ba-2');
+      if (b.id === 'termites') {
+        b1.onclick = () => { story.cancel(); sfx('whoosh'); const w = $('#tm-warm'); w.setAttribute('opacity', '1'); w.setAttribute('class', 'vent-go'); $('#tm-badge').textContent = '🌡️ Warm stale air floats straight up the tall clay chimney!'; say('Whoosh! Warm, stale air from the underground termite nest floats up through the tall clay chimney!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#tm-cool').setAttribute('opacity', '1'); $('#tm-badge').textContent = '❄️ Cool fresh air flows through tiny wall pores, cooling the whole nest!'; say('Cool fresh air slips in through tiny pores in the clay walls, acting like a natural air conditioner!'); };
+      } else if (b.id === 'beavers') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#bv-dam').setAttribute('opacity', '1'); const w = $('#bv-water'); w.setAttribute('y', '104'); w.setAttribute('height', '66'); $('#bv-badge').textContent = '🪵 Sticks and mud dam the stream, filling a deep calm beaver pond!'; say('Splash! Stacking sticks and mud across the stream backs up water into a deep, calm beaver pond!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#bv-dam').setAttribute('opacity', '1'); const w = $('#bv-water'); w.setAttribute('y', '104'); w.setAttribute('height', '66'); $('#bv-lodge').setAttribute('opacity', '1'); $('#bv-badge').textContent = '🏠 Cozy dry dome lodge above water with secret underwater doors!'; say('Cozy and safe! The beavers build a dry lodge in the pond with secret underwater tunnels to keep predators out!'); };
+      } else if (b.id === 'weavers') {
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#wv-nest').setAttribute('opacity', '1'); $('#wv-badge').textContent = '🌿 Over, under, knot! Green grass blades weave into a tight hanging basket!'; say('Over, under, knot! The weaverbird weaves long grass strips into a strong upside-down basket!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); const n = $('#wv-nest'); n.setAttribute('opacity', '1'); n.setAttribute('class', 'nest-sway'); $('#wv-safe').setAttribute('opacity', '1'); $('#wv-badge').textContent = '🌬️ Swinging on a skinny twig tip keeps snakes away and rain out!'; say('Swinging safely! Heavy snakes cannot reach out along the thin bouncy twig, and the bottom doorway keeps rain out!'); };
+      } else if (b.id === 'spiders') {
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#sp-spokes').setAttribute('opacity', '1'); $('#sp-badge').textContent = '🕸️ First, tough DRY spokes build a strong frame the spider can walk on!'; say('First, the spider spins strong, dry spoke lines so it can tiptoe around without ever getting stuck!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#sp-spokes').setAttribute('opacity', '1'); $('#sp-spiral').setAttribute('opacity', '1'); $('#sp-badge').textContent = '✨ Next, stretchy STICKY spirals trap buzzing insects like a net!'; say('Next, the spider adds stretchy spiral silk dotted with tiny glue beads to catch flying insects!'); };
+      } else {
+        b1.onclick = () => { story.cancel(); sfx('oops'); $('#hc-circ').setAttribute('opacity', '1'); $('#hc-hex').setAttribute('opacity', '0.22'); $('#hc-badge').textContent = '⭕ Round circle cups leave empty red gaps and waste precious wax!'; say('Look closely! Packing round circles leaves wasted empty gaps between every cup.'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#hc-circ').setAttribute('opacity', '0.35'); $('#hc-hex').setAttribute('opacity', '1'); $('#hc-badge').textContent = '🍯 Six-sided hexagons share walls tightly with ZERO wasted gaps!'; say('Genius! Six-sided hexagons fit wall to wall with zero wasted space, holding the most honey using the least wax!'); };
+      }
+    }
+
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+    function renderQuiz() {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
+        app.innerHTML = `${backHeader('🕵️ Builder Detective')}<section class="card panel quiz-end">${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}<h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Builder Detective!</h3><div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🐾</span> Back to Animal Builders</button></div></section>`;
+        bindBack(); $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); }; WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]); return;
+      }
+      const q = quizSet[quizIdx], qText = WL.age() === 6 ? q.q6 : q.q4, last = quizIdx === quizSet.length - 1;
+      app.innerHTML = `${backHeader(`🕵️ Builder Detective (${quizIdx + 1} of ${quizSet.length})`)}<section class="card panel"><div class="q-row"><h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3><button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button></div><div class="choices" id="q-choices">${WL.shuffle(q.choices).map((cid) => { const it = bdById(cid); return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`; }).join('')}</div><div id="q-res"></div></section>`;
+      bindBack(); const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice')); $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
+      $$('#q-choices .choice').forEach((btn) => {
+        btn.onclick = () => {
+          if (solved || btn.disabled) return;
+          const ans = bdById(q.target);
+          if (btn.dataset.pick === q.target) {
+            solved = true; $$('#q-choices .choice').forEach((x) => { x.disabled = true; }); btn.classList.add('right'); sfx('ding');
+            $('#q-res').innerHTML = `<div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div><div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else { btn.disabled = true; sfx('pop'); $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`; }
+          say($('#q-msg'));
+        };
+      });
+      if (WL.state.settings.autoRead) readAll();
+    }
+
+    function render() { if (view === 'wild') renderWild(); else if (view === 'lab') renderLab(); else if (view === 'quiz') renderQuiz(); else renderMenu(); }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>

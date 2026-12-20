@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sound &amp; Light! | Wonder Lab</title>
+  <meta name="description" content="Explore how sound and light travel: vibrating strings and pitch, loud vs. quiet drum waves, growing shadows, mirrors and periscopes, and mixing coloured light.">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #ede9fe 0%, #fce7f3 55%, #e0f2fe 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .sub-nav #btn-back { --c: var(--hero); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .step-banner { background: #0f172a; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-dots { color: #fde047; font-size: 20px; letter-spacing: 4px; font-weight: 800; }
+    .step-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #fef08a; margin: 0; line-height: 1.3; }
+    .step-bar { width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .step-bar-fill { height: 100%; background: linear-gradient(90deg, #8b5cf6, #ec4899, #facc15); border-radius: 999px; transition: width .6s ease; }
+    .stage-box { border-radius: 24px; border: 4px solid var(--line); background: #0f172a; overflow: hidden; padding: 10px; }
+    .stage-bar { background: rgba(15, 23, 42, 0.92); border: 2px solid #a78bfa; border-radius: 16px; color: #fef08a; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-align: center; padding: 8px 12px; margin-bottom: 8px; line-height: 1.3; cursor: pointer; }
+    .dash-split { display: grid; gap: 12px; grid-template-columns: 1.06fr 1fr; align-items: center; }
+    .dash-cards { display: flex; flex-direction: column; gap: 8px; }
+    .dash-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fef08a; text-align: center; margin: 0 0 2px; cursor: pointer; }
+    .dash-card { border-radius: 16px; border: 2px solid var(--dc, #a78bfa); background: rgba(15, 23, 42, 0.88); padding: 9px 14px; color: #fff; cursor: pointer; }
+    .dash-card small { display: block; font-size: 13px; font-weight: 800; color: var(--dl, #ddd6fe); letter-spacing: 0.03em; text-transform: uppercase; }
+    .dash-card strong { display: block; font-family: var(--font-display); font-size: 18px; line-height: 1.26; margin-top: 2px; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .wv-pin { cursor: pointer; outline: none; }
+    .wv-pin:focus-visible rect { stroke: #fde047; stroke-width: 3; }
+    @media (hover: hover) { .wv-pin:hover { filter: brightness(1.14); } }
+    .pre-guess .pre-hide { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .pre-hide { transition: opacity .45s ease; }
+
+    @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
+    .map-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.7s ease-in-out infinite; }
+    @keyframes vibSlow { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(2.2)} }
+    @keyframes vibFast { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(2.6)} }
+    .str-slow { transform-box: fill-box; transform-origin: center; animation: vibSlow 0.36s ease-in-out infinite; }
+    .str-fast { transform-box: fill-box; transform-origin: center; animation: vibFast 0.12s ease-in-out infinite; }
+    @keyframes rayFlow { 0%{stroke-dashoffset:48} 100%{stroke-dashoffset:0} }
+    .ray-go { stroke-dasharray: 12 8; animation: rayFlow 0.85s linear infinite; }
+    @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
+    @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices } = WL;
+    const { WAVES, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.WAVES_DATA;
+    const app = $('#app');
+    const story = WL.storyTimer();
+
+    WL.mountTopbar({ title: 'Sound & Light!', logo: '🎵', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    /* Gentle musical notes for Pitch & Drum labs (respects WL sound toggle) */
+    let localCtx = null;
+    function playNote(freq, dur, vol, type) {
+      if (!WL.state.sound) return;
+      try {
+        if (!localCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) localCtx = new C(); }
+        if (!localCtx) return;
+        if (localCtx.state === 'suspended') localCtx.resume();
+        const now = localCtx.currentTime, o = localCtx.createOscillator(), g = localCtx.createGain();
+        o.type = type || 'triangle';
+        o.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.exponentialRampToValueAtTime(vol || 0.16, now + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        o.connect(g); g.connect(localCtx.destination);
+        o.start(now); o.stop(now + dur + 0.04);
+      } catch (e) {}
+    }
+
+    let view = 'menu';
+    let wvId = 'pitch';
+    let quizIdx = 0;
+
+    function wvById(id) { return WAVES.find((w) => w.id === id) || WAVES[0]; }
+    function ageCopy(w) { return WL.age() === 6 ? w.age6 : w.age4; }
+
+    function navigate(nextView, nextWv, fromHistory) {
+      story.cancel();
+      WL.stop();
+      view = nextView;
+      if (nextWv) wvId = nextWv;
+      const hash = view === 'menu' ? '' : (view === 'lab' ? '#lab-' + wvId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, wvId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'studio' || h === 'quiz') view = h;
+      else if (h.startsWith('lab-')) {
+        const id = h.slice(4);
+        if (WAVES.some((w) => w.id === id)) { view = 'lab'; wvId = id; }
+        else view = 'menu';
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { story.cancel(); render(); });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> Sound &amp; Light</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    function renderMenu() {
+      const got = WAVES.filter((w) => WL.has('waves:' + w.id)).length;
+      const greet = WL.age() === 6
+        ? 'Welcome to the Sound and Light Studio! Test how string vibration speed changes pitch, how drum energy changes wave height, how straight light rays shape shadows, how periscopes bounce light, and how RGB spotlights mix into white!'
+        : 'Welcome to Sound and Light! Tap a picture to pluck strings, beat drums, stretch shadows, peek through mirrors, and mix glowing rainbow light!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn big hero" id="go-studio"><span class="emo">🎛️</span> Wave Studio Map</button>
+          <button class="btn big sun" id="go-quiz"><span class="emo">🕵️</span> Wave Detective</button>
+        </div>
+        <div class="sec-h"><span class="emo">🎵</span><h2 data-say>Pick a sound or light lab! (${got} / ${WAVES.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${WAVES.map((w) => {
+            const has = WL.has('waves:' + w.id);
+            return `<button class="tile" data-wv="${w.id}" style="--c:${w.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${w.id}" aria-label="Hear ${esc(w.name)}">🔊</span>
+              <div class="art"><span class="bob">${w.emoji}</span></div>
+              <div class="label"><h2>${esc(w.name)}</h2></div>
+              <div class="sub">${esc(has ? ageCopy(w).title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $('#go-studio').onclick = () => { sfx('pop'); navigate('studio'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
+      $$('[data-wv]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.wv); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const w = wvById(sp.dataset.hear); say(`${w.name}. ${WL.has('waves:' + w.id) ? ageCopy(w).title : 'Guess and test!'}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    function renderStudio() {
+      const w = wvById(wvId);
+      const has = WL.has('waves:' + w.id);
+      const c = ageCopy(w);
+      app.innerHTML = `
+        ${backHeader('🎛️ Wave Studio Map')}
+        <section class="card panel">
+          <div class="stage-box">
+            <div class="dash-split">
+              <svg viewBox="0 0 380 300" style="width:100%;height:auto;display:block" role="img" aria-label="Sound and Light studio showing 5 wave labs">
+                <rect x="6" y="8" width="368" height="284" rx="18" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+                <path d="M18,150 Q70,104 124,150 T232,150 T362,150" fill="none" stroke="#4c1d95" stroke-width="4"/>
+                <g transform="translate(${w.pinX}, ${w.pinY})" pointer-events="none"><circle class="map-halo" r="30" fill="none" stroke="#fde047" stroke-width="4"/></g>
+                ${WAVES.map((it) => {
+                  const act = it.id === wvId;
+                  return `<g class="wv-pin" role="button" tabindex="0" data-pin="${it.id}" aria-label="${esc(it.name)}">
+                    <rect x="${it.pinX - 76}" y="${it.pinY - 21}" width="152" height="42" rx="20" fill="${act ? '#facc15' : '#0f172a'}" stroke="${act ? '#ffffff' : it.colour}" stroke-width="2.5"/>
+                    <text x="${it.pinX}" y="${it.pinY + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="${act ? '#0f172a' : '#ffffff'}">${it.emoji} ${esc(it.short)}</text>
+                  </g>`;
+                }).join('')}
+              </svg>
+              <div class="dash-cards">
+                <div class="dash-title" data-say>${w.emoji} ${esc(w.name)}</div>
+                <div class="dash-card" style="--dc:#a78bfa;--dl:#ddd6fe" data-say="${esc(has ? 'How it works: ' + w.job : 'Guess and test in the lab to unlock!')}"><small>🎵 Wave Rule</small><strong>${esc(has ? w.job : '🔒 Guess & test in the lab!')}</strong></div>
+                <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="${esc(has ? 'Where to notice it: ' + w.where : 'Finish the lab to unlock!')}"><small>👀 Where to Spot It</small><strong>${esc(has ? w.where : '🔒 Finish the lab to unlock!')}</strong></div>
+                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(has ? 'Secret trick: ' + w.secret : 'Try every button in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? w.secret : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#f472b6;--dl:#fbcfe8" data-say="${esc(has ? w.cool : 'Earn the sticker to reveal!')}"><small>🌟 Fun Fact</small><strong>${esc(has ? w.cool : '⭐ Earn sticker to reveal!')}</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row">
+            ${WAVES.map((it) => `<button class="btn ${it.id === wvId ? 'hero' : 'white'}" data-wbtn="${it.id}"><span class="emo">${it.emoji}</span> ${esc(it.short)}</button>`).join('')}
+          </div>
+          <p class="big-copy" id="st-copy" data-say>${esc(has ? c.text : 'How does this sound or light wave behave? Guess first, then test it in the lab!')}</p>
+          <div class="stage-actions">
+            <button class="btn big lab" id="open-wlab"><span class="emo">${w.emoji}</span> Test ${esc(w.short)} Lab!</button>
+            <button class="btn white" id="hear-st"><span class="emo">🔊</span> Hear it</button>
+          </div>
+        </section>`;
+      bindBack();
+      const pick = (id) => { sfx('pop'); wvId = id; renderStudio(); };
+      $$('[data-pin]').forEach((g) => { g.onclick = () => pick(g.dataset.pin); g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.pin); } }; });
+      $$('[data-wbtn]').forEach((b) => { b.onclick = () => pick(b.dataset.wbtn); });
+      $('#open-wlab').onclick = () => { sfx('whoosh'); navigate('lab', wvId); };
+      $('#hear-st').onclick = () => say($('#st-copy'));
+      WL.autoSay($('#st-copy'));
+    }
+
+    function wvStage(id) {
+      if (id === 'pitch') {
+        return `<div class="stage-bar" id="pt-badge" style="border-color:#a78bfa" data-say>🎸 Two strings sit on a sound box! Pluck long vs. short and listen!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e1b4b" stroke="#a78bfa" stroke-width="2"/>
+            <rect x="44" y="34" width="512" height="146" rx="18" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
+            <circle cx="300" cy="107" r="46" fill="#1e1b4b" stroke="#f59e0b" stroke-width="3"/>
+            <!-- Long String (Top) -->
+            <rect x="76" y="60" width="12" height="28" rx="4" fill="#fef08a"/><rect x="512" y="60" width="12" height="28" rx="4" fill="#fef08a"/>
+            <g transform="translate(300, 74)">
+              <path id="pt-long" d="M-212,0 Q-106,-10 0,0 T212,0" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+            </g>
+            <text x="160" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Long String (Slow)</text>
+            <!-- Short String (Bottom) -->
+            <rect x="200" y="128" width="12" height="28" rx="4" fill="#fef08a"/><rect x="388" y="128" width="12" height="28" rx="4" fill="#fef08a"/>
+            <g transform="translate(300, 142)">
+              <path id="pt-short" d="M-88,0 Q-44,-8 0,0 T88,0" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <text x="300" y="172" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fbcfe8">Short String (Fast)</text>
+          </svg>`;
+      }
+      if (id === 'volume') {
+        return `<div class="stage-bar" id="vl-badge" style="border-color:#f472b6" data-say>🥁 Compare a gentle tap vs. a firm drum hit to see wave height!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0f172a" stroke="#f472b6" stroke-width="2"/>
+            <!-- Drum on Left -->
+            <rect x="46" y="56" width="110" height="102" rx="14" fill="#be185d" stroke="#fbcfe8" stroke-width="3"/>
+            <ellipse id="vl-skin" cx="156" cy="107" rx="16" ry="51" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
+            <text x="100" y="114" text-anchor="middle" font-size="34">🥁</text>
+            <!-- Quiet Short Wave -->
+            <path id="vl-quiet" d="M190,107 Q220,93 250,107 T310,107 T370,107 T430,107 T490,107 T550,107" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.25" style="transition:opacity .4s ease"/>
+            <!-- Loud Tall Wave -->
+            <path id="vl-loud" d="M190,107 Q220,38 250,107 T310,107 T370,107 T430,107 T490,107 T550,107" fill="none" stroke="#facc15" stroke-width="7" opacity="0" style="transition:opacity .4s ease"/>
+            <text id="vl-lbl" x="374" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fde68a">Watch the Sound Wave Height!</text>
+          </svg>`;
+      }
+      if (id === 'shadows') {
+        return `<div class="stage-bar" id="sh-badge" style="border-color:#facc15" data-say>🔦 Move the lamp LOW vs. HIGH to see what happens to the shadow!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
+            <rect x="6" y="164" width="588" height="44" rx="14" fill="#334155"/>
+            <!-- Lamp Position -->
+            <g id="sh-lamp" style="transform:translate(106px, 98px);transition:transform .65s ease">
+              <circle r="24" fill="#facc15" stroke="#fef9c3" stroke-width="3"/>
+              <text y="8" text-anchor="middle" font-size="22">☀️</text>
+            </g>
+            <!-- Shadow on Ground -->
+            <ellipse id="sh-cast" cx="378" cy="176" rx="116" ry="12" fill="#020617" opacity="0.82" style="transition:all .65s ease"/>
+            <!-- Tree Blocking Light -->
+            <rect x="256" y="114" width="16" height="58" rx="4" fill="#92400e"/>
+            <circle cx="264" cy="96" r="32" fill="#16a34a" stroke="#86efac" stroke-width="2.5"/>
+            <text id="sh-txt" x="424" y="148" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">Shadow Length</text>
+          </svg>`;
+      }
+      if (id === 'mirrors') {
+        return `<div class="stage-bar" id="mr-badge" style="border-color:#38bdf8" data-say>🪞 A tall wall blocks the view! Bounce light through the periscope mirrors!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
+            <!-- Tall Brick Wall -->
+            <rect x="254" y="62" width="44" height="144" rx="6" fill="#9a3412" stroke="#fed7aa" stroke-width="2"/>
+            <!-- Sailboat Above Wall -->
+            <text x="116" y="66" text-anchor="middle" font-size="44">⛵</text>
+            <text x="116" y="92" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Ship Above</text>
+            <!-- Periscope Tube -->
+            <path d="M220,30 L380,30 L380,174 L478,174 L478,136 L418,136 L418,68 L220,68 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+            <!-- Two 45-degree Mirrors -->
+            <line id="mr-m1" x1="362" y1="34" x2="414" y2="66" stroke="#bae6fd" stroke-width="7" stroke-linecap="round"/>
+            <line id="mr-m2" x1="384" y1="138" x2="434" y2="170" stroke="#bae6fd" stroke-width="7" stroke-linecap="round"/>
+            <!-- Light Ray Path -->
+            <polyline id="mr-ray1" points="148,50 388,50" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
+            <polyline id="mr-ray2" points="388,50 398,154 494,154" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
+            <text x="526" y="164" text-anchor="middle" font-size="34">👀</text>
+          </svg>`;
+      }
+      return `<div class="stage-bar" id="cl-badge" style="border-color:#fb7185" data-say>🌈 Mix glowing Red, Green, and Blue spotlights on the dark stage!</div>
+        <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+          <rect x="6" y="6" width="588" height="202" rx="20" fill="#020617" stroke="#fb7185" stroke-width="2"/>
+          <g style="isolation:isolate">
+            <circle id="cl-r" cx="264" cy="96" r="56" fill="#ff0000" opacity="0.2" style="mix-blend-mode:screen;transition:opacity .5s ease"/>
+            <circle id="cl-g" cx="336" cy="96" r="56" fill="#00ff00" opacity="0.2" style="mix-blend-mode:screen;transition:opacity .5s ease"/>
+            <circle id="cl-b" cx="300" cy="144" r="56" fill="#0000ff" opacity="0.1" style="mix-blend-mode:screen;transition:opacity .5s ease"/>
+          </g>
+          <text x="152" y="102" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fca5a5">Red Beam</text>
+          <text x="448" y="102" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">Green Beam</text>
+          <text x="446" y="162" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#93c5fd">Blue Beam</text>
+          <text id="cl-mid" class="pre-hide" x="300" y="114" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#0f172a">WHITE!</text>
+        </svg>`;
+    }
+
+    function wvButtons(id) {
+      if (id === 'pitch') return `<button class="btn space" id="wa-1"><span class="emo">🎸</span> Pluck Long String</button><button class="btn pink" id="wa-2"><span class="emo">🎻</span> Pluck Short String!</button>`;
+      if (id === 'volume') return `<button class="btn space" id="wa-1"><span class="emo">🤏</span> Gentle Drum Tap</button><button class="btn sun" id="wa-2"><span class="emo">🥁</span> Big Drum Hit!</button>`;
+      if (id === 'shadows') return `<button class="btn sun" id="wa-1"><span class="emo">🌅</span> Low Morning Light</button><button class="btn space" id="wa-2"><span class="emo">🕛</span> High Noon Light!</button>`;
+      if (id === 'mirrors') return `<button class="btn sun" id="wa-1"><span class="emo">🔦</span> Hit Top Mirror</button><button class="btn lab" id="wa-2"><span class="emo">👀</span> Bounce to Eye!</button>`;
+      return `<button class="btn sun" id="wa-1"><span class="emo">🔴</span> Mix Red + Green</button><button class="btn space" id="wa-2"><span class="emo">🔵</span> Add Blue Beam!</button>`;
+    }
+
+    function runWvStory(id) {
+      story.cancel();
+      const w = wvById(id);
+      setStep(0, w);
+      story.at(1600, () => {
+        setStep(1, w);
+        if (id === 'pitch') { const l = $('#pt-long'); if (l) l.setAttribute('class', 'str-slow'); playNote(220, 0.5, 0.16, 'triangle'); }
+        if (id === 'volume') { const q = $('#vl-quiet'); if (q) q.setAttribute('opacity', '1'); playNote(160, 0.22, 0.06, 'sine'); }
+        if (id === 'shadows') { const lm = $('#sh-lamp'), c = $('#sh-cast'); if (lm) lm.style.transform = 'translate(90px, 134px)'; if (c) { c.setAttribute('cx', '396'); c.setAttribute('rx', '142'); } }
+        if (id === 'mirrors') { const r1 = $('#mr-ray1'); if (r1) { r1.setAttribute('opacity', '1'); r1.setAttribute('class', 'ray-go'); } }
+        if (id === 'colourlight') { const r = $('#cl-r'), g = $('#cl-g'); if (r) r.setAttribute('opacity', '1'); if (g) g.setAttribute('opacity', '1'); }
+      });
+      story.at(3200, () => {
+        setStep(2, w);
+        if (id === 'pitch') { const s = $('#pt-short'); if (s) s.setAttribute('class', 'str-fast'); playNote(660, 0.45, 0.14, 'triangle'); }
+        if (id === 'volume') { const l = $('#vl-loud'); if (l) l.setAttribute('opacity', '1'); playNote(160, 0.42, 0.24, 'sine'); }
+        if (id === 'shadows') { const lm = $('#sh-lamp'), c = $('#sh-cast'); if (lm) lm.style.transform = 'translate(264px, 34px)'; if (c) { c.setAttribute('cx', '264'); c.setAttribute('rx', '40'); } }
+        if (id === 'mirrors') { const r2 = $('#mr-ray2'); if (r2) { r2.setAttribute('opacity', '1'); r2.setAttribute('class', 'ray-go'); } }
+        if (id === 'colourlight') { const b = $('#cl-b'); if (b) b.setAttribute('opacity', '1'); }
+      });
+    }
+
+    let labRun = 0, labGuess = null, labTried = new Set(), labExplained = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+    function setCue(text) { const cue = $('#lab-cue'); if (!cue) return null; cue.hidden = !text; delete cue.dataset.wrapped; cue.textContent = text || ''; return cue; }
+    function setStep(idx, w) {
+      const steps = ageCopy(w).steps, n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+    function showReal(w) {
+      const slot = $('#real-slot'); if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? w.try6 : w.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: w.tryEmoji, id: 'try-real', link: w.home ? ['../home-lab/index.html#' + w.home.id, '🧪 ' + w.home.label] : null });
+    }
+    function sayReal() { const card = $('#try-real'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
+    function refreshEarnSlot(w) {
+      const slot = $('#earn-slot'); if (!slot) return;
+      if (WL.has('waves:' + w.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(w.sticker.name)} sticker: earned!</span>`; showReal(w); return; }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => { const run = labRun; WL.award('waves:' + w.id, Object.assign({}, w.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(w); sayReal(); } } })); };
+    }
+    function explainLab(w, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line(); labGuess.reveal();
+      const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue(''); $('#lab-panel').classList.add('explained'); $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain'); box.hidden = false; refreshEarnSlot(w); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')]; if (WL.has('waves:' + w.id)) seq.push($('#try-real b'), $('#try-real p')); say(seq);
+    }
+    function guardLabButtons(w) {
+      const run = labRun, btns = $$('#lab-btns .btn');
+      btns.forEach((b) => {
+        const act = b.onclick; b.classList.add('locked');
+        b.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(b, e);
+          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) { labExplained = true; setCue('👀 What did you notice?'); WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(w, run)); }
+        };
+      });
+    }
+
+    function renderLab() {
+      const w = wvById(wvId), c = ageCopy(w), run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null;
+      app.innerHTML = `
+        ${backHeader(`${w.emoji} ${w.name}`)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${wvStage(w.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${wvButtons(w.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#a78bfa;color:#0f172a;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
+            </div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
+          </div>
+        </section>`;
+      bindBack(); wireLabButtons(w); guardLabButtons(w);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'waves:' + w.id, q: w.predict.q, choices: w.predict.choices, answer: w.predict.answer,
+        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Try every button.'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
+      });
+      $('#btn-story').onclick = () => { sfx('tap'); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runWvStory(w.id); };
+    }
+
+    function wireLabButtons(w) {
+      const b1 = $('#wa-1'), b2 = $('#wa-2');
+      if (w.id === 'pitch') {
+        b1.onclick = () => { story.cancel(); playNote(220, 0.55, 0.18, 'triangle'); $('#pt-long').setAttribute('class', 'str-slow'); $('#pt-short').setAttribute('class', ''); $('#pt-badge').textContent = '🎸 Booom! The long string wiggles slower and plays a LOW note!'; say('Boom! The long string vibrates slowly and plays a deep, low note!'); };
+        b2.onclick = () => { story.cancel(); playNote(660, 0.5, 0.16, 'triangle'); $('#pt-short').setAttribute('class', 'str-fast'); $('#pt-long').setAttribute('class', ''); $('#pt-badge').textContent = '🎻 Ping! The short string wiggles super fast and plays a HIGH note!'; say('Ping! The short string vibrates super fast and plays a bright, high note!'); };
+      } else if (w.id === 'volume') {
+        b1.onclick = () => { story.cancel(); playNote(160, 0.22, 0.06, 'sine'); $('#vl-quiet').setAttribute('opacity', '1'); $('#vl-loud').setAttribute('opacity', '0'); $('#vl-badge').textContent = '🤏 Gentle tap! Small vibrations make short, quiet sound waves.'; say('Gentle tap! Small vibrations make short, quiet waves in the air.'); };
+        b2.onclick = () => { story.cancel(); playNote(160, 0.48, 0.26, 'sine'); $('#vl-quiet').setAttribute('opacity', '0.25'); $('#vl-loud').setAttribute('opacity', '1'); $('#vl-badge').textContent = '🥁 BOOM! Big drum hit makes tall, booming sound waves!'; say('Boom! A firm drum hit makes big vibrations and tall, loud sound waves!'); };
+      } else if (w.id === 'shadows') {
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#sh-lamp').style.transform = 'translate(90px, 134px)'; $('#sh-cast').setAttribute('cx', '396'); $('#sh-cast').setAttribute('rx', '142'); $('#sh-badge').textContent = '🌅 Low light stretches the shadow super LONG across the ground!'; say('Whoa! When the light sits low, the shadow stretches super long!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#sh-lamp').style.transform = 'translate(264px, 34px)'; $('#sh-cast').setAttribute('cx', '264'); $('#sh-cast').setAttribute('rx', '40'); $('#sh-badge').textContent = '🕛 High overhead light shrinks the shadow SHORT right underneath!'; say('Look at that! When the light shines from straight overhead, the shadow shrinks short!'); };
+      } else if (w.id === 'mirrors') {
+        b1.onclick = () => { story.cancel(); sfx('pop'); const r1 = $('#mr-ray1'); r1.setAttribute('opacity', '1'); r1.setAttribute('class', 'ray-go'); $('#mr-badge').textContent = '🔦 Straight light rays from the ship hit the top angled mirror!'; say('Light from the ship zooms straight into the periscope and hits the top angled mirror!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); const r1 = $('#mr-ray1'), r2 = $('#mr-ray2'); r1.setAttribute('opacity', '1'); r1.setAttribute('class', 'ray-go'); r2.setAttribute('opacity', '1'); r2.setAttribute('class', 'ray-go'); $('#mr-badge').textContent = '👀 Bounce! Both angled mirrors reflect the ship right into your eyes!'; say('Bounce, bounce! Two angled mirrors reflect light around the wall so you can see the ship!'); };
+      } else {
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#cl-r').setAttribute('opacity', '1'); $('#cl-g').setAttribute('opacity', '1'); $('#cl-b').setAttribute('opacity', '0.1'); $('#cl-badge').textContent = '✨ Surprise! Red light + Green light overlap to glow bright YELLOW!'; say('Surprise! Mixing glowing red and green light makes bright yellow!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#cl-r').setAttribute('opacity', '1'); $('#cl-g').setAttribute('opacity', '1'); $('#cl-b').setAttribute('opacity', '1'); $('#cl-badge').textContent = '🌈 All three! Red + Green + Blue light mix into brilliant WHITE!'; say('Magic! Red, green, and blue light beams add together right in the middle to shine pure white!'); };
+      }
+    }
+
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+    function renderQuiz() {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
+        app.innerHTML = `${backHeader('🕵️ Wave Detective')}<section class="card panel quiz-end">${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}<h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Wave Detective!</h3><div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🎵</span> Back to Sound &amp; Light</button></div></section>`;
+        bindBack(); $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); }; WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]); return;
+      }
+      const q = quizSet[quizIdx], qText = WL.age() === 6 ? q.q6 : q.q4, last = quizIdx === quizSet.length - 1;
+      app.innerHTML = `${backHeader(`🕵️ Wave Detective (${quizIdx + 1} of ${quizSet.length})`)}<section class="card panel"><div class="q-row"><h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3><button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button></div><div class="choices" id="q-choices">${WL.shuffle(q.choices).map((cid) => { const it = wvById(cid); return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`; }).join('')}</div><div id="q-res"></div></section>`;
+      bindBack(); const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice')); $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
+      $$('#q-choices .choice').forEach((btn) => {
+        btn.onclick = () => {
+          if (solved || btn.disabled) return;
+          const ans = wvById(q.target);
+          if (btn.dataset.pick === q.target) {
+            solved = true; $$('#q-choices .choice').forEach((b) => { b.disabled = true; }); btn.classList.add('right'); sfx('ding');
+            $('#q-res').innerHTML = `<div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div><div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else { btn.disabled = true; sfx('pop'); $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`; }
+          say($('#q-msg'));
+        };
+      });
+      if (WL.state.settings.autoRead) readAll();
+    }
+
+    function render() { if (view === 'studio') renderStudio(); else if (view === 'lab') renderLab(); else if (view === 'quiz') renderQuiz(); else renderMenu(); }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>

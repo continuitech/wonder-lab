@@ -20,12 +20,11 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Later
 
-- [ ] Plant Magic explorer (seeds, roots, bees and rainforests).
-- [ ] Sound and Music Lab (vibrations, pitch and waves).
 - [ ] Record-your-own-voice option for a parent to narrate a story.
 
 ## Done
 
+- [x] **Five new shared-kit worlds: Simple Machines! (`machines-explorer/`), Plant Magic! (`plant-explorer/`), Sound & Light! (`waves-explorer/`), Animal Builders! (`builders-explorer/`), and Magnets & Circuits! (`magnet-explorer/`)** (25 new Scientist-Loop labs across levers/pulleys/gears/ramps/wings, seeds/Zambian baobabs & Canadian maples/photosynthesis/pollinators/compost, pitch/drum amplitude/shadows/periscopes/RGB light mixing, Zambian termite air-conditioning mounds/Canadian beaver dams/weaverbirds/spiders/honeycomb hexagons, and magnetic poles/Earth compass & auroras/safe AA circuits/conductors & insulators/electromagnet crane; non-giveaway dashboards, 5 shuffled Detective quizzes, Hub 18-tile grid (2 wide + 4x4) + 5 Sticker Book grids, `shared/wonder.js` pronunciation assists, `sw.js` `wonder-lab-v31-2026-12-20`) (20 Dec 2026, Antigravity)
 - [x] **Radar & Sonar! world (`echo-explorer/`) plus upgraded Digestion Journey and Dental Cavity Formation labs in Body Heroes (`body-explorer/`)** (5 radar/sonar/echolocation Scientist-Loop labs + non-giveaway Wave & Echo Scanner + Echo Detective, interactive 3-step cavity formation & fluoride shield lab, full 5-stop digestion journey lab from mouth & saliva to large intestine, Hub 13-tile grid + Sticker Book, `shared/wonder.js` pronunciation assists, `sw.js` `wonder-lab-v30-2026-12-20`) (20 Dec 2026, Antigravity)
 - [x] **Two new worlds on the shared kit: How Towns Work! (civil infrastructure, Zambia vs. Canada/US) and Nature's Teams! (natural phenomena & collective behaviour)** (`town-explorer/` and `nature-explorer/`, each with `index.html` + `data.js`, full Scientist Loop `WL.guess()` -> test all buttons -> explain -> earned stickers -> `WL.realCard()`, interactive dashboards, 5-question shuffled Detective quizzes, Hub tiles + Sticker Book grids, pronunciation assists in `shared/wonder.js`, and `sw.js` `wonder-lab-v27-2026-12-20`) (20 Dec 2026, Antigravity)
 - [x] **Memory Games world on the shared kit** (`memory-games/index.html` + `memory-games/data.js`: Picture Pair Flip across 3 science decks, Sparky's Colour and Sound Echo musical pattern memory, and What's Missing Tray with off-screen tea-towel game idea; age 4 and age 6 scaling, 5 stickers earned only on completion, zero fail states/timers, Hub tile + Sticker Book grid, `sw.js` `wonder-lab-v11-2026-12-17`) (17 Dec 2026, Antigravity)

@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plant Magic! | Wonder Lab</title>
+  <meta name="description" content="Explore how plants grow and feed our world: waking seeds, drinking trees like baobabs and maples, sun-cooking leaves, busy pollinators, and worms building living soil.">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #dcfce7 0%, #fef9c3 55%, #ecfdf5 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .sub-nav #btn-back { --c: var(--lab); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .step-banner { background: #0f172a; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-dots { color: #fde047; font-size: 20px; letter-spacing: 4px; font-weight: 800; }
+    .step-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #fef08a; margin: 0; line-height: 1.3; }
+    .step-bar { width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .step-bar-fill { height: 100%; background: linear-gradient(90deg, #16a34a, #84cc16, #facc15); border-radius: 999px; transition: width .6s ease; }
+    .stage-box { border-radius: 24px; border: 4px solid var(--line); background: #052e16; overflow: hidden; padding: 10px; }
+    .stage-bar { background: rgba(5, 46, 22, 0.92); border: 2px solid #4ade80; border-radius: 16px; color: #fef08a; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-align: center; padding: 8px 12px; margin-bottom: 8px; line-height: 1.3; cursor: pointer; }
+    .dash-split { display: grid; gap: 12px; grid-template-columns: 1.06fr 1fr; align-items: center; }
+    .dash-cards { display: flex; flex-direction: column; gap: 8px; }
+    .dash-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fef08a; text-align: center; margin: 0 0 2px; cursor: pointer; }
+    .dash-card { border-radius: 16px; border: 2px solid var(--dc, #4ade80); background: rgba(5, 46, 22, 0.88); padding: 9px 14px; color: #fff; cursor: pointer; }
+    .dash-card small { display: block; font-size: 13px; font-weight: 800; color: var(--dl, #bbf7d0); letter-spacing: 0.03em; text-transform: uppercase; }
+    .dash-card strong { display: block; font-family: var(--font-display); font-size: 18px; line-height: 1.26; margin-top: 2px; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .pl-pin { cursor: pointer; outline: none; }
+    .pl-pin:focus-visible rect { stroke: #fde047; stroke-width: 3; }
+    @media (hover: hover) { .pl-pin:hover { filter: brightness(1.14); } }
+    .pre-guess .pre-hide { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .pre-hide { transition: opacity .45s ease; }
+
+    @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
+    .map-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.7s ease-in-out infinite; }
+    @keyframes riseFlow { 0%{stroke-dashoffset:48} 100%{stroke-dashoffset:0} }
+    .xylem-go { stroke-dasharray: 10 8; animation: riseFlow 1.1s linear infinite; }
+    @keyframes floatUp { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+    .o2-bob { transform-box: fill-box; transform-origin: center; animation: floatUp 1.8s ease-in-out infinite; }
+    @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
+    @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices } = WL;
+    const { PLANTS, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.PLANT_DATA;
+    const app = $('#app');
+    const story = WL.storyTimer();
+
+    WL.mountTopbar({ title: 'Plant Magic!', logo: '🌱', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    let view = 'menu';
+    let plId = 'seeds';
+    let quizIdx = 0;
+
+    function plById(id) { return PLANTS.find((p) => p.id === id) || PLANTS[0]; }
+    function ageCopy(p) { return WL.age() === 6 ? p.age6 : p.age4; }
+
+    function navigate(nextView, nextPl, fromHistory) {
+      story.cancel();
+      WL.stop();
+      view = nextView;
+      if (nextPl) plId = nextPl;
+      const hash = view === 'menu' ? '' : (view === 'lab' ? '#lab-' + plId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, plId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'garden' || h === 'quiz') view = h;
+      else if (h.startsWith('lab-')) {
+        const id = h.slice(4);
+        if (PLANTS.some((p) => p.id === id)) { view = 'lab'; plId = id; }
+        else view = 'menu';
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { story.cancel(); render(); });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> Plant Magic</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    function renderMenu() {
+      const got = PLANTS.filter((p) => WL.has('plant:' + p.id)).length;
+      const greet = WL.age() === 6
+        ? 'Welcome to Plant Magic! Explore how seeds germinate, how Zambian baobabs and Canadian maples drink through xylem tubes, how leaves cook with sunlight, and how pollinators and worms help gardens thrive!'
+        : 'Welcome to Plant Magic! Tap a picture to wake up seeds, help trees drink, cook with sunlight, visit bees, and meet wiggly worms!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn big lab" id="go-garden"><span class="emo">🌻</span> Secret Garden Map</button>
+          <button class="btn big hero" id="go-quiz"><span class="emo">🕵️</span> Plant Detective</button>
+        </div>
+        <div class="sec-h"><span class="emo">🌱</span><h2 data-say>Pick a plant lab! (${got} / ${PLANTS.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${PLANTS.map((p) => {
+            const has = WL.has('plant:' + p.id);
+            return `<button class="tile" data-pl="${p.id}" style="--c:${p.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${p.id}" aria-label="Hear ${esc(p.name)}">🔊</span>
+              <div class="art"><span class="bob">${p.emoji}</span></div>
+              <div class="label"><h2>${esc(p.name)}</h2></div>
+              <div class="sub">${esc(has ? ageCopy(p).title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $('#go-garden').onclick = () => { sfx('pop'); navigate('garden'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
+      $$('[data-pl]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.pl); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const p = plById(sp.dataset.hear); say(`${p.name}. ${WL.has('plant:' + p.id) ? ageCopy(p).title : 'Guess and test!'}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    function renderGarden() {
+      const p = plById(plId);
+      const has = WL.has('plant:' + p.id);
+      const c = ageCopy(p);
+      app.innerHTML = `
+        ${backHeader('🌻 Secret Garden Map')}
+        <section class="card panel">
+          <div class="stage-box">
+            <div class="dash-split">
+              <svg viewBox="0 0 380 300" style="width:100%;height:auto;display:block" role="img" aria-label="Garden map showing 5 plant wonders">
+                <rect x="6" y="8" width="368" height="284" rx="18" fill="#064e3b" stroke="#4ade80" stroke-width="2"/>
+                <rect x="6" y="200" width="368" height="92" rx="14" fill="#451a03" opacity="0.65"/>
+                <g transform="translate(${p.pinX}, ${p.pinY})" pointer-events="none"><circle class="map-halo" r="30" fill="none" stroke="#fde047" stroke-width="4"/></g>
+                ${PLANTS.map((it) => {
+                  const act = it.id === plId;
+                  return `<g class="pl-pin" role="button" tabindex="0" data-pin="${it.id}" aria-label="${esc(it.name)}">
+                    <rect x="${it.pinX - 74}" y="${it.pinY - 21}" width="148" height="42" rx="20" fill="${act ? '#facc15' : '#052e16'}" stroke="${act ? '#ffffff' : it.colour}" stroke-width="2.5"/>
+                    <text x="${it.pinX}" y="${it.pinY + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="${act ? '#0f172a' : '#ffffff'}">${it.emoji} ${esc(it.short)}</text>
+                  </g>`;
+                }).join('')}
+              </svg>
+              <div class="dash-cards">
+                <div class="dash-title" data-say>${p.emoji} ${esc(p.name)}</div>
+                <div class="dash-card" style="--dc:#4ade80;--dl:#bbf7d0" data-say="${esc(has ? 'What it does: ' + p.job : 'Guess and test in the lab to unlock!')}"><small>🌱 Plant Superpower</small><strong>${esc(has ? p.job : '🔒 Guess & test in the lab!')}</strong></div>
+                <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="${esc(has ? 'Where to see it: ' + p.where : 'Finish the lab to unlock!')}"><small>🌍 Where to See It</small><strong>${esc(has ? p.where : '🔒 Finish the lab to unlock!')}</strong></div>
+                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(has ? 'Secret trick: ' + p.secret : 'Try every button in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? p.secret : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(has ? p.cool : 'Earn the sticker to reveal!')}"><small>🌟 Fun Fact</small><strong>${esc(has ? p.cool : '⭐ Earn sticker to reveal!')}</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row">
+            ${PLANTS.map((it) => `<button class="btn ${it.id === plId ? 'lab' : 'white'}" data-pbtn="${it.id}"><span class="emo">${it.emoji}</span> ${esc(it.short)}</button>`).join('')}
+          </div>
+          <p class="big-copy" id="gd-copy" data-say>${esc(has ? c.text : 'What magic happens inside this plant? Guess first, then test it in the lab!')}</p>
+          <div class="stage-actions">
+            <button class="btn big sun" id="open-plab"><span class="emo">${p.emoji}</span> Test ${esc(p.short)} Lab!</button>
+            <button class="btn white" id="hear-gd"><span class="emo">🔊</span> Hear it</button>
+          </div>
+        </section>`;
+      bindBack();
+      const pick = (id) => { sfx('pop'); plId = id; renderGarden(); };
+      $$('[data-pin]').forEach((g) => { g.onclick = () => pick(g.dataset.pin); g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.pin); } }; });
+      $$('[data-pbtn]').forEach((b) => { b.onclick = () => pick(b.dataset.pbtn); });
+      $('#open-plab').onclick = () => { sfx('whoosh'); navigate('lab', plId); };
+      $('#hear-gd').onclick = () => say($('#gd-copy'));
+      WL.autoSay($('#gd-copy'));
+    }
+
+    function plStage(id) {
+      if (id === 'seeds') {
+        return `<div class="stage-bar" id="sd-badge" style="border-color:#4ade80" data-say>🫘 A tiny seed sleeps in dry soil! Add water and sunlight to watch!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#4ade80" stroke-width="2"/>
+            <rect x="6" y="114" width="588" height="94" rx="14" fill="#78350f"/>
+            <rect x="6" y="108" width="588" height="12" fill="#22c55e"/>
+            <!-- Sun & Raindrops -->
+            <circle id="sd-sun" cx="520" cy="48" r="24" fill="#facc15" opacity="0.25" style="transition:opacity .45s ease"/>
+            <g id="sd-rain" opacity="0" style="transition:opacity .45s ease" fill="#38bdf8">
+              <circle cx="250" cy="46" r="6"/><circle cx="290" cy="64" r="6"/><circle cx="330" cy="44" r="6"/><circle cx="310" cy="84" r="6"/>
+            </g>
+            <!-- Growing Root (Down) -->
+            <g id="sd-root" opacity="0" style="transition:opacity .55s ease">
+              <path d="M300,146 C300,168 290,180 284,196 M300,158 C308,174 318,184 326,196 M300,148 L300,198" fill="none" stroke="#fef3c7" stroke-width="5" stroke-linecap="round"/>
+              <text x="392" y="182" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">⬇️ Root grows DOWN!</text>
+            </g>
+            <!-- Growing Shoot (Up) -->
+            <g id="sd-shoot" opacity="0" style="transition:opacity .55s ease">
+              <path d="M300,136 C300,104 300,74 300,52" fill="none" stroke="#4ade80" stroke-width="8" stroke-linecap="round"/>
+              <ellipse cx="276" cy="58" rx="22" ry="11" transform="rotate(-24 276 58)" fill="#22c55e" stroke="#bbf7d0" stroke-width="2"/>
+              <ellipse cx="324" cy="58" rx="22" ry="11" transform="rotate(24 324 58)" fill="#22c55e" stroke="#bbf7d0" stroke-width="2"/>
+              <text x="166" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">⬆️ Shoot grows UP!</text>
+            </g>
+            <!-- Seed -->
+            <ellipse cx="300" cy="144" rx="20" ry="14" fill="#d97706" stroke="#fde68a" stroke-width="3"/>
+          </svg>`;
+      }
+      if (id === 'roots') {
+        return `<div class="stage-bar" id="rt-badge" style="border-color:#2dd4bf" data-say>🌳 Compare how tall trees drink water up from the ground!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
+            <rect x="6" y="156" width="588" height="52" rx="14" fill="#78350f"/>
+            <!-- Zambian Baobab (Left) -->
+            <g id="rt-baobab" opacity="0.95" style="transition:opacity .4s ease">
+              <path d="M140,156 C134,116 144,86 154,68 L194,68 C204,86 214,116 208,156 Z" fill="#92400e" stroke="#fcd34d" stroke-width="2.5"/>
+              <ellipse cx="174" cy="52" rx="58" ry="26" fill="#16a34a" stroke="#86efac" stroke-width="2"/>
+              <path id="rt-f1" d="M174,192 L174,64" fill="none" stroke="#38bdf8" stroke-width="6" opacity="0"/>
+              <text x="174" y="196" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fde68a">Zambian Baobab</text>
+            </g>
+            <!-- Canadian Maple (Right) -->
+            <g id="rt-maple" opacity="0.95" style="transition:opacity .4s ease">
+              <rect x="410" y="72" width="32" height="84" rx="8" fill="#7c2d12" stroke="#fdba74" stroke-width="2.5"/>
+              <circle cx="426" cy="54" r="36" fill="#ea580c" stroke="#fed7aa" stroke-width="2"/>
+              <path id="rt-f2" d="M426,192 L426,64" fill="none" stroke="#38bdf8" stroke-width="6" opacity="0"/>
+              <text x="426" y="196" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fed7aa">Canadian Maple</text>
+            </g>
+            <text id="rt-mid" class="pre-hide" x="300" y="114" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#7dd3fc">🥤 Xylem Straws Pull Water UP!</text>
+          </svg>`;
+      }
+      if (id === 'leaves') {
+        return `<div class="stage-bar" id="lf-badge" style="border-color:#84cc16" data-say>🍃 A green leaf waits in the shade! Turn on sunlight and water!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e293b" stroke="#84cc16" stroke-width="2"/>
+            <!-- Sun Rays -->
+            <g id="lf-sun" opacity="0.18" style="transition:opacity .5s ease">
+              <circle cx="88" cy="52" r="28" fill="#facc15"/>
+              <line x1="124" y1="68" x2="216" y2="96" stroke="#fde047" stroke-width="5" stroke-dasharray="10 6"/>
+              <line x1="116" y1="84" x2="206" y2="114" stroke="#fde047" stroke-width="5" stroke-dasharray="10 6"/>
+              <text x="88" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">☀️ Sunlight</text>
+            </g>
+            <!-- Big Leaf Kitchen -->
+            <path d="M196,122 C240,56 364,56 418,116 C364,174 240,174 196,122 Z" fill="#16a34a" stroke="#bbf7d0" stroke-width="3.5"/>
+            <line x1="172" y1="126" x2="394" y2="116" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/>
+            <text x="306" y="122" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#ffffff">Green Leaf Kitchen</text>
+            <!-- Oxygen + Sugar Output -->
+            <g id="lf-out" opacity="0" style="transition:opacity .5s ease">
+              <g class="o2-bob">
+                <circle cx="496" cy="66" r="26" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
+                <text x="496" y="72" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#0f172a">O2 Air!</text>
+              </g>
+              <rect x="434" y="126" width="132" height="44" rx="14" fill="#facc15" stroke="#fff" stroke-width="2.5"/>
+              <text x="500" y="154" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#0f172a">🍬 Plant Food!</text>
+            </g>
+          </svg>`;
+      }
+      if (id === 'pollinators') {
+        return `<div class="stage-bar" id="po-badge" style="border-color:#f59e0b" data-say>🌼 Two bright flowers wait in the garden! Fly the bee from flower to flower!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#064e3b" stroke="#f59e0b" stroke-width="2"/>
+            <!-- Flower 1 (Left) -->
+            <line x1="142" y1="120" x2="142" y2="196" stroke="#22c55e" stroke-width="8"/>
+            <circle cx="142" cy="86" r="24" fill="#f472b6"/><circle cx="116" cy="108" r="22" fill="#f472b6"/><circle cx="168" cy="108" r="22" fill="#f472b6"/><circle cx="142" cy="130" r="22" fill="#f472b6"/>
+            <circle cx="142" cy="108" r="18" fill="#facc15" stroke="#fef08a" stroke-width="3"/>
+            <text x="142" y="182" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Flower 1</text>
+            <!-- Flower 2 (Right) -->
+            <line x1="454" y1="120" x2="454" y2="196" stroke="#22c55e" stroke-width="8"/>
+            <circle cx="454" cy="86" r="24" fill="#fb923c"/><circle cx="428" cy="108" r="22" fill="#fb923c"/><circle cx="480" cy="108" r="22" fill="#fb923c"/><circle cx="454" cy="130" r="22" fill="#fb923c"/>
+            <circle cx="454" cy="108" r="18" fill="#fde047" stroke="#fff" stroke-width="3"/>
+            <g id="po-fruit" opacity="0" style="transition:opacity .5s ease">
+              <circle cx="516" cy="148" r="24" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
+              <text x="516" y="156" text-anchor="middle" font-size="24">🍎</text>
+              <text x="516" y="192" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#86efac">Fruit Grows!</text>
+            </g>
+            <!-- Bee -->
+            <g id="po-bee" style="transform:translate(296px, 64px);transition:transform .8s cubic-bezier(.34,1.3,.64,1)">
+              <text text-anchor="middle" font-size="38">🐝</text>
+              <circle id="po-dust" cx="6" cy="12" r="8" fill="#facc15" opacity="0" style="transition:opacity .4s ease"/>
+            </g>
+          </svg>`;
+      }
+      return `<div class="stage-bar" id="co-badge" style="border-color:#d97706" data-say>🍂 Fallen brown leaves lie on top of the soil! Send worms to recycle them!</div>
+        <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+          <rect x="6" y="6" width="588" height="202" rx="20" fill="#0f172a" stroke="#d97706" stroke-width="2"/>
+          <rect x="6" y="96" width="588" height="112" rx="14" fill="#78350f"/>
+          <!-- Fallen Leaves on Top -->
+          <g id="co-leaves" style="transition:opacity .6s ease">
+            <text x="150" y="90" font-size="28">🍂</text><text x="240" y="92" font-size="28">🍁</text><text x="340" y="90" font-size="28">🍂</text><text x="430" y="92" font-size="28">🍁</text>
+          </g>
+          <!-- Worm Tunnels -->
+          <g id="co-tunnels" opacity="0" style="transition:opacity .55s ease">
+            <path d="M160,104 C170,136 140,160 180,188 M310,104 C330,136 286,158 320,192 M448,104 C432,142 466,164 438,190" fill="none" stroke="#451a03" stroke-width="14" stroke-linecap="round"/>
+            <text x="172" y="156" font-size="28">🪱</text><text x="314" y="168" font-size="28">🪱</text><text x="436" y="156" font-size="28">🪱</text>
+          </g>
+          <!-- New Sprouts from Rich Compost -->
+          <g id="co-sprouts" opacity="0" style="transition:opacity .55s ease">
+            <text x="180" y="88" font-size="34">🌱</text><text x="300" y="88" font-size="38">🌿</text><text x="420" y="88" font-size="34">🌱</text>
+            <text x="300" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#86efac">✨ Rich Compost Feeds New Sprouts!</text>
+          </g>
+        </svg>`;
+    }
+
+    function plButtons(id) {
+      if (id === 'seeds') return `<button class="btn space" id="pa-1"><span class="emo">💧</span> Add Water &amp; Warmth</button><button class="btn sun" id="pa-2"><span class="emo">☀️</span> Shine Sunlight!</button>`;
+      if (id === 'roots') return `<button class="btn sun" id="pa-1"><span class="emo">🌍</span> Drink: Zambian Baobab</button><button class="btn pink" id="pa-2"><span class="emo">🍁</span> Drink: Canadian Maple</button>`;
+      if (id === 'leaves') return `<button class="btn space" id="pa-1"><span class="emo">☁️</span> Stay in Shade</button><button class="btn sun" id="pa-2"><span class="emo">☀️</span> Turn On Sunlight!</button>`;
+      if (id === 'pollinators') return `<button class="btn sun" id="pa-1"><span class="emo">🐝</span> Sip Flower 1</button><button class="btn lab" id="pa-2"><span class="emo">🍎</span> Visit Flower 2!</button>`;
+      return `<button class="btn sun" id="pa-1"><span class="emo">🪱</span> Dig Worm Tunnels</button><button class="btn lab" id="pa-2"><span class="emo">🌱</span> Grow From Compost!</button>`;
+    }
+
+    function runPlStory(id) {
+      story.cancel();
+      const p = plById(id);
+      setStep(0, p);
+      story.at(1600, () => {
+        setStep(1, p);
+        if (id === 'seeds') { const r = $('#sd-rain'), rt = $('#sd-root'); if (r) r.setAttribute('opacity', '1'); if (rt) rt.setAttribute('opacity', '1'); }
+        if (id === 'roots') { const f1 = $('#rt-f1'); if (f1) { f1.setAttribute('opacity', '1'); f1.setAttribute('class', 'xylem-go'); } }
+        if (id === 'leaves') { const s = $('#lf-sun'); if (s) s.setAttribute('opacity', '1'); }
+        if (id === 'pollinators') { const b = $('#po-bee'), d = $('#po-dust'); if (b) b.style.transform = 'translate(142px, 86px)'; if (d) d.setAttribute('opacity', '1'); }
+        if (id === 'compost') { const t = $('#co-tunnels'); if (t) t.setAttribute('opacity', '1'); }
+      });
+      story.at(3200, () => {
+        setStep(2, p);
+        if (id === 'seeds') { const s = $('#sd-sun'), sh = $('#sd-shoot'); if (s) s.setAttribute('opacity', '1'); if (sh) sh.setAttribute('opacity', '1'); }
+        if (id === 'roots') { const f2 = $('#rt-f2'); if (f2) { f2.setAttribute('opacity', '1'); f2.setAttribute('class', 'xylem-go'); } }
+        if (id === 'leaves') { const o = $('#lf-out'); if (o) o.setAttribute('opacity', '1'); }
+        if (id === 'pollinators') { const b = $('#po-bee'), f = $('#po-fruit'); if (b) b.style.transform = 'translate(454px, 86px)'; if (f) f.setAttribute('opacity', '1'); }
+        if (id === 'compost') { const sp = $('#co-sprouts'), lv = $('#co-leaves'); if (sp) sp.setAttribute('opacity', '1'); if (lv) lv.setAttribute('opacity', '0.2'); }
+      });
+    }
+
+    let labRun = 0, labGuess = null, labTried = new Set(), labExplained = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+    function setCue(text) { const cue = $('#lab-cue'); if (!cue) return null; cue.hidden = !text; delete cue.dataset.wrapped; cue.textContent = text || ''; return cue; }
+    function setStep(idx, p) {
+      const steps = ageCopy(p).steps, n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+    function showReal(p) {
+      const slot = $('#real-slot'); if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? p.try6 : p.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: p.tryEmoji, id: 'try-real', link: p.home ? ['../home-lab/index.html#' + p.home.id, '🧪 ' + p.home.label] : null });
+    }
+    function sayReal() { const card = $('#try-real'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
+    function refreshEarnSlot(p) {
+      const slot = $('#earn-slot'); if (!slot) return;
+      if (WL.has('plant:' + p.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(p.sticker.name)} sticker: earned!</span>`; showReal(p); return; }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => { const run = labRun; WL.award('plant:' + p.id, Object.assign({}, p.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(p); sayReal(); } } })); };
+    }
+    function explainLab(p, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line(); labGuess.reveal();
+      const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue(''); $('#lab-panel').classList.add('explained'); $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain'); box.hidden = false; refreshEarnSlot(p); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')]; if (WL.has('plant:' + p.id)) seq.push($('#try-real b'), $('#try-real p')); say(seq);
+    }
+    function guardLabButtons(p) {
+      const run = labRun, btns = $$('#lab-btns .btn');
+      btns.forEach((b) => {
+        const act = b.onclick; b.classList.add('locked');
+        b.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(b, e);
+          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) { labExplained = true; setCue('👀 What did you notice?'); WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(p, run)); }
+        };
+      });
+    }
+
+    function renderLab() {
+      const p = plById(plId), c = ageCopy(p), run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null;
+      app.innerHTML = `
+        ${backHeader(`${p.emoji} ${p.name}`)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${plStage(p.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${plButtons(p.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#4ade80;color:#052e16;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
+            </div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
+          </div>
+        </section>`;
+      bindBack(); wireLabButtons(p); guardLabButtons(p);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'plant:' + p.id, q: p.predict.q, choices: p.predict.choices, answer: p.predict.answer,
+        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Try every button.'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
+      });
+      $('#btn-story').onclick = () => { sfx('tap'); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runPlStory(p.id); };
+    }
+
+    function wireLabButtons(p) {
+      const b1 = $('#pa-1'), b2 = $('#pa-2');
+      if (p.id === 'seeds') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#sd-rain').setAttribute('opacity', '1'); $('#sd-root').setAttribute('opacity', '1'); $('#sd-badge').textContent = '💧 Splash! Water wakes the seed, and its root pokes DOWN first!'; say('Splash! Water wakes the sleeping seed, and its root grows downward first to drink!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#sd-sun').setAttribute('opacity', '1'); $('#sd-shoot').setAttribute('opacity', '1'); $('#sd-badge').textContent = '☀️ Pop! A green shoot pushes UP through the soil toward the Sun!'; say('Pop! Now a green shoot reaches upward toward the warm sunshine and opens its baby leaves!'); };
+      } else if (p.id === 'roots') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); const f1 = $('#rt-f1'); f1.setAttribute('opacity', '1'); f1.setAttribute('class', 'xylem-go'); $('#rt-badge').textContent = '🌍 Whoosh! Zambian baobab roots pump water up xylem tubes into its giant trunk!'; say('Whoosh! The Zambian baobab drinks through its roots and stores thousands of litres of water inside its wide trunk!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); const f2 = $('#rt-f2'); f2.setAttribute('opacity', '1'); f2.setAttribute('class', 'xylem-go'); $('#rt-badge').textContent = '🍁 Up it goes! Canadian maples pull water and sweet sap up tiny xylem straws!'; say('Up it goes! Canadian maple trees pull water and sweet spring sap up tiny xylem straws all the way to the top leaves!'); };
+      } else if (p.id === 'leaves') {
+        b1.onclick = () => { story.cancel(); sfx('tap'); $('#lf-sun').setAttribute('opacity', '0.18'); $('#lf-out').setAttribute('opacity', '0'); $('#lf-badge').textContent = '☁️ In the dark shade, the leaf solar kitchen waits for sunshine.'; say('In the shade, the leaf kitchen rests because it needs sunlight to cook food.'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#lf-sun').setAttribute('opacity', '1'); $('#lf-out').setAttribute('opacity', '1'); $('#lf-badge').textContent = '☀️ Photosynthesis! Sunlight + water + CO2 make plant food and fresh O2 air!'; say('Photosynthesis! Bright sunshine powers the green leaf to cook sweet plant food and puff out fresh oxygen for us to breathe!'); };
+      } else if (p.id === 'pollinators') {
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#po-bee').style.transform = 'translate(142px, 86px)'; $('#po-dust').setAttribute('opacity', '1'); $('#po-badge').textContent = '🐝 Buzz! Yellow pollen sticks to the fuzzy bee while it sips Flower 1!'; say('Buzz! As the bee sips sweet nectar from Flower 1, golden pollen dust sticks to its fuzzy legs!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#po-bee').style.transform = 'translate(454px, 86px)'; $('#po-dust').setAttribute('opacity', '1'); $('#po-fruit').setAttribute('opacity', '1'); $('#po-badge').textContent = '🍎 Pollen reaches Flower 2, and a juicy apple begins to grow!'; say('Delivery complete! Pollen rubs onto Flower 2, helping the plant grow juicy fruit and brand new seeds!'); };
+      } else {
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#co-tunnels').setAttribute('opacity', '1'); $('#co-badge').textContent = '🪱 Wiggle! Earthworms dig rain tunnels and pull fallen leaves underground!'; say('Wiggle! Earthworms dig tunnels for rain and air while munching fallen leaves underground!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#co-tunnels').setAttribute('opacity', '1'); $('#co-sprouts').setAttribute('opacity', '1'); $('#co-leaves').setAttribute('opacity', '0.2'); $('#co-badge').textContent = '🌱 Recycled leaves become rich dark compost that feeds brand new sprouts!'; say('Amazing! Worms and tiny decomposers turn old leaves into rich compost so brand new green plants can sprout!'); };
+      }
+    }
+
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+    function renderQuiz() {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
+        app.innerHTML = `${backHeader('🕵️ Plant Detective')}<section class="card panel quiz-end">${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}<h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Plant Detective!</h3><div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🌱</span> Back to Plant Magic</button></div></section>`;
+        bindBack(); $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); }; WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]); return;
+      }
+      const q = quizSet[quizIdx], qText = WL.age() === 6 ? q.q6 : q.q4, last = quizIdx === quizSet.length - 1;
+      app.innerHTML = `${backHeader(`🕵️ Plant Detective (${quizIdx + 1} of ${quizSet.length})`)}<section class="card panel"><div class="q-row"><h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3><button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button></div><div class="choices" id="q-choices">${WL.shuffle(q.choices).map((cid) => { const it = plById(cid); return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`; }).join('')}</div><div id="q-res"></div></section>`;
+      bindBack(); const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice')); $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
+      $$('#q-choices .choice').forEach((btn) => {
+        btn.onclick = () => {
+          if (solved || btn.disabled) return;
+          const ans = plById(q.target);
+          if (btn.dataset.pick === q.target) {
+            solved = true; $$('#q-choices .choice').forEach((b) => { b.disabled = true; }); btn.classList.add('right'); sfx('ding');
+            $('#q-res').innerHTML = `<div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div><div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else { btn.disabled = true; sfx('pop'); $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`; }
+          say($('#q-msg'));
+        };
+      });
+      if (WL.state.settings.autoRead) readAll();
+    }
+
+    function render() { if (view === 'garden') renderGarden(); else if (view === 'lab') renderLab(); else if (view === 'quiz') renderQuiz(); else renderMenu(); }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>

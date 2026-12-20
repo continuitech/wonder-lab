@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Wonder Lab! Science for Little Explorers</title>
-  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, radar and sonar, how towns work, nature's teams, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
+  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, simple machines, plant magic, sound and light, animal builders, magnets and circuits, radar and sonar, how towns work, nature's teams, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
   <meta name="theme-color" content="#0284c7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -41,14 +41,13 @@
     .wotd .explain { flex-basis: 100%; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
     .wotd .explain p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.45; }
     .wotd .explain[hidden] { display: none; }
-    /* Thirteen worlds, zero half-empty rows: Home Lab and Science Heroes lead as two wide tiles (span 6 each),
-       then 4 + 4 + 3 on a 12-column landscape tablet (last 3 span 4 each); two columns on portrait tablet; one on phone. */
+    /* Eighteen worlds, zero half-empty rows: Home Lab and Science Heroes lead as two wide tiles (span 6 each),
+       then 4 + 4 + 4 + 4 on a 12-column landscape tablet (16 explorers at span 3 each); two columns on portrait tablet (9 full rows); one on phone. */
     .worlds { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 1000px) {
       .worlds { grid-template-columns: repeat(12, 1fr); gap: 16px; }
       .worlds > .tile { grid-column: span 3; }
       .worlds > .tile:nth-child(-n+2) { grid-column: span 6; }
-      .worlds > .tile:nth-child(n+11) { grid-column: span 4; }
       .worlds > .tile:nth-child(n+3) .art { min-height: 144px; font-size: 80px; }
       .worlds > .tile:nth-child(n+3) .label h2 { font-size: 22px; }
       .worlds > .tile:nth-child(n+3) .art .d2 { right: 64px; }
@@ -195,13 +194,63 @@
       { id: 'bats', emoji: '🦇', name: 'Night Echo Tracker' }
     ];
 
+    const MACHINES_STICKERS = [
+      { id: 'levers', emoji: '⚖️', name: 'Lever Lifter' },
+      { id: 'pulleys', emoji: '🪣', name: 'Crane Captain' },
+      { id: 'gears', emoji: '⚙️', name: 'Gear Master' },
+      { id: 'ramps', emoji: '📐', name: 'Ramp Racer' },
+      { id: 'wings', emoji: '✈️', name: 'Flight Engineer' }
+    ];
+
+    const PLANT_STICKERS = [
+      { id: 'seeds', emoji: '🌱', name: 'Seed Waker' },
+      { id: 'roots', emoji: '🌳', name: 'Tree Drinker' },
+      { id: 'leaves', emoji: '🍃', name: 'Sun Chef' },
+      { id: 'pollinators', emoji: '🐝', name: 'Pollen Helper' },
+      { id: 'compost', emoji: '🪱', name: 'Soil Friend' }
+    ];
+
+    const WAVES_STICKERS = [
+      { id: 'pitch', emoji: '🎸', name: 'Pitch Player' },
+      { id: 'volume', emoji: '🥁', name: 'Wave Drummer' },
+      { id: 'shadows', emoji: '🔦', name: 'Shadow Shaper' },
+      { id: 'mirrors', emoji: '🪞', name: 'Light Bouncer' },
+      { id: 'colourlight', emoji: '🌈', name: 'Light Mixer' }
+    ];
+
+    const BUILDERS_STICKERS = [
+      { id: 'termites', emoji: '🐜', name: 'Mound Engineer' },
+      { id: 'beavers', emoji: '🦫', name: 'Dam Builder' },
+      { id: 'weavers', emoji: '🐦', name: 'Nest Weaver' },
+      { id: 'spiders', emoji: '🕷️', name: 'Silk Weaver' },
+      { id: 'honeycomb', emoji: '🐝', name: 'Hexagon Master' }
+    ];
+
+    const MAGNET_STICKERS = [
+      { id: 'poles', emoji: '🧲', name: 'Pole Pro' },
+      { id: 'compass', emoji: '🧭', name: 'Compass Captain' },
+      { id: 'circuit', emoji: '💡', name: 'Circuit Spark' },
+      { id: 'conductors', emoji: '🛡️', name: 'Safety Wire Pro' },
+      { id: 'electromagnet', emoji: '🏗️', name: 'Magnet Crane Boss' }
+    ];
+
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
     const WORLDS = [
       { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e',
         prog: () => `🧪 ${X.filter((x) => WL.has('lab:' + x.id)).length} / ${X.length} done` },
       { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6',
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
-      { id: 'echo', title: 'Radar & Sonar!', say: 'Radar and Sonar! Bounce invisible radio waves off airplanes and storms, and sound echoes off seafloors, dolphins, and bats!', emoji: '📡', deco: ['✈️', '🐬'], url: './echo-explorer/index.html', color: '#0369a1', ribbon: 'NEW',
+      { id: 'machines', title: 'Simple Machines!', say: 'Simple Machines! Lift heavy boulders with levers, hoist buckets with pulleys, spin toothed gears, roll up gentle ramps, and fly airplane wings!', emoji: '⚙️', deco: ['⚖️', '✈️'], url: './machines-explorer/index.html', color: '#d97706', ribbon: 'NEW',
+        prog: () => `⭐ ${MACHINES_STICKERS.filter((s) => WL.has('machines:' + s.id)).length} / ${MACHINES_STICKERS.length} stickers` },
+      { id: 'plant', title: 'Plant Magic!', say: 'Plant Magic! Wake sleeping seeds, watch Zambian baobabs and Canadian maples drink, cook food with sunlight, help busy pollinators, and meet wiggly soil worms!', emoji: '🌱', deco: ['🌳', '🐝'], url: './plant-explorer/index.html', color: '#16a34a', ribbon: 'NEW',
+        prog: () => `⭐ ${PLANT_STICKERS.filter((s) => WL.has('plant:' + s.id)).length} / ${PLANT_STICKERS.length} stickers` },
+      { id: 'waves', title: 'Sound & Light!', say: 'Sound and Light! Pluck high and low strings, beat loud and quiet drum waves, stretch shadows, bounce light through periscopes, and mix glowing rainbow light!', emoji: '🎵', deco: ['🎸', '🪞'], url: './waves-explorer/index.html', color: '#7c3aed', ribbon: 'NEW',
+        prog: () => `⭐ ${WAVES_STICKERS.filter((s) => WL.has('waves:' + s.id)).length} / ${WAVES_STICKERS.length} stickers` },
+      { id: 'builders', title: 'Animal Builders!', say: 'Animal Builders! Explore Zambian termite air-conditioning mounds, Canadian beaver dams, weaverbird baskets, spider silk webs, and honeycomb hexagons!', emoji: '🐾', deco: ['🦫', '🍯'], url: './builders-explorer/index.html', color: '#b45309', ribbon: 'NEW',
+        prog: () => `⭐ ${BUILDERS_STICKERS.filter((s) => WL.has('builders:' + s.id)).length} / ${BUILDERS_STICKERS.length} stickers` },
+      { id: 'magnet', title: 'Magnets & Circuits!', say: 'Magnets and Circuits! Test push and pull poles, spin a compass with Earth\'s giant magnet, light an AA battery bulb, test safe wire coats, and run a magnet crane!', emoji: '🧲', deco: ['🧭', '💡'], url: './magnet-explorer/index.html', color: '#e11d48', ribbon: 'NEW',
+        prog: () => `⭐ ${MAGNET_STICKERS.filter((s) => WL.has('magnet:' + s.id)).length} / ${MAGNET_STICKERS.length} stickers` },
+      { id: 'echo', title: 'Radar & Sonar!', say: 'Radar and Sonar! Bounce invisible radio waves off airplanes and storms, and sound echoes off seafloors, dolphins, and bats!', emoji: '📡', deco: ['✈️', '🐬'], url: './echo-explorer/index.html', color: '#0369a1',
         prog: () => `⭐ ${ECHO_STICKERS.filter((s) => WL.has('echo:' + s.id)).length} / ${ECHO_STICKERS.length} stickers` },
       { id: 'town', title: 'How Towns Work!', say: 'How Towns Work! Explore power grids, home solar, drinking water, stormwater, sewers, septic tanks, and bridges in Zambia, Canada, and the US!', emoji: '🏗️', deco: ['⚡', '🚰'], url: './town-explorer/index.html', color: '#0f766e',
         prog: () => `⭐ ${TOWN_STICKERS.filter((s) => WL.has('town:' + s.id)).length} / ${TOWN_STICKERS.length} stickers` },
@@ -472,6 +521,11 @@
       const townGot = TOWN_STICKERS.filter((s) => WL.has('town:' + s.id)).length;
       const natureGot = NATURE_STICKERS.filter((s) => WL.has('nature:' + s.id)).length;
       const echoGot = ECHO_STICKERS.filter((s) => WL.has('echo:' + s.id)).length;
+      const machinesGot = MACHINES_STICKERS.filter((s) => WL.has('machines:' + s.id)).length;
+      const plantGot = PLANT_STICKERS.filter((s) => WL.has('plant:' + s.id)).length;
+      const wavesGot = WAVES_STICKERS.filter((s) => WL.has('waves:' + s.id)).length;
+      const buildersGot = BUILDERS_STICKERS.filter((s) => WL.has('builders:' + s.id)).length;
+      const magnetGot = MAGNET_STICKERS.filter((s) => WL.has('magnet:' + s.id)).length;
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
@@ -479,6 +533,16 @@
         <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
         <h3>🦸 Science Heroes (${heroGot} / ${H.length})</h3>
         <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
+        <h3>⚙️ Simple Machines! (${machinesGot} / ${MACHINES_STICKERS.length})</h3>
+        <div class="sticker-grid">${MACHINES_STICKERS.map((s) => { const got = WL.has('machines:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🌱 Plant Magic! (${plantGot} / ${PLANT_STICKERS.length})</h3>
+        <div class="sticker-grid">${PLANT_STICKERS.map((s) => { const got = WL.has('plant:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🎵 Sound &amp; Light! (${wavesGot} / ${WAVES_STICKERS.length})</h3>
+        <div class="sticker-grid">${WAVES_STICKERS.map((s) => { const got = WL.has('waves:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🐾 Animal Builders! (${buildersGot} / ${BUILDERS_STICKERS.length})</h3>
+        <div class="sticker-grid">${BUILDERS_STICKERS.map((s) => { const got = WL.has('builders:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🧲 Magnets &amp; Circuits! (${magnetGot} / ${MAGNET_STICKERS.length})</h3>
+        <div class="sticker-grid">${MAGNET_STICKERS.map((s) => { const got = WL.has('magnet:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>📡 Radar &amp; Sonar! (${echoGot} / ${ECHO_STICKERS.length})</h3>
         <div class="sticker-grid">${ECHO_STICKERS.map((s) => { const got = WL.has('echo:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🏗️ How Towns Work! (${townGot} / ${TOWN_STICKERS.length})</h3>
