@@ -211,10 +211,13 @@
               </svg>
               <div class="dash-cards">
                 <div class="dash-title" data-say>${p.emoji} ${esc(p.name)}</div>
+                ${has ? `
                 <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="Team superpower: ${esc(p.power)}"><small>✨ Team Superpower</small><strong>${esc(p.power)}</strong></div>
                 <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="Who is the boss? ${esc(p.boss)}"><small>👑 Who Is Boss?</small><strong>${esc(p.boss)}</strong></div>
                 <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="How they signal: ${esc(p.signal)}"><small>📡 How They Signal</small><strong>${esc(p.signal)}</strong></div>
-                <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(p.cool)}"><small>🌟 Cool Nature Clue</small><strong>${esc(p.cool)}</strong></div>
+                <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(p.cool)}"><small>🌟 Cool Nature Clue</small><strong>${esc(p.cool)}</strong></div>` : `
+                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(p.predict.q)}"><small>🤔 Wonder</small><strong>${esc(p.predict.q)}</strong></div>
+                <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="Guess, then test it in the lab. Then this card fills up with the team's secrets!"><small>🔒 Team Secrets</small><strong>Guess and test it in the lab to fill this in!</strong></div>`}
               </div>
             </div>
           </div>

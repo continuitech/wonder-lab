@@ -10,7 +10,7 @@
       power: 'Free lift from wingtip upwash',
       boss: 'They take turns leading!',
       signal: 'Watching wingbeats + feeling rising air',
-      cool: 'Geese and ibises even time their flaps to catch rising air!',
+      cool: 'Ibises even time their flaps to catch the rising air!',
       sticker: { id: 'vflight', emoji: '🦢', name: 'Sky Flock Pilot' },
       home: { id: 'paper-planes', label: 'Test Gliding Wings with Paper Planes!' },
       predict: { q: 'Why do big birds like geese fly in a V shape on long trips?', choices: [['💨', 'To ride rising air and save energy'], ['✏️', 'To draw the letter V in the sky']], answer: 0 },
@@ -20,7 +20,7 @@
       age4: {
         title: 'Surfing Invisible Wing Wind!',
         text: 'When a big bird flaps down, swirling air curls up off its wingtips like a tiny invisible ramp! The bird flying just behind rides that rising air so flapping feels much easier. When the front bird gets tired, they trade places!',
-        fact: 'Flying in a staggered V also lets every single bird see clearly straight ahead so nobody bumps wings!',
+        fact: 'Scientists think a V shape also helps every bird see ahead, so nobody bumps wings!',
         steps: [
           'Step 1: The front bird flaps down and pushes swirling air upward off both wingtips.',
           'Step 2: Birds flying slightly behind and to the side surf that rising upwash to save energy!',
@@ -28,7 +28,7 @@
         ]
       },
       age6: {
-        title: 'Wingtip Upwash and Sharing the Lead',
+        title: 'Riding the Air and Taking Turns',
         text: 'As a large bird flaps downward, air curling off its wingtips creates rising vortices called upwash. A bird flying just behind and slightly outboard catches that rising air for free lift. Scientists tracking northern bald ibises even found they time their wingbeats to match the upwash wave!',
         fact: 'Because the front bird gets no upwash lift, it works the hardest. Flockmates regularly rotate leaders so the whole flock can migrate thousands of kilometres together.',
         steps: [
@@ -62,8 +62,8 @@
         ]
       },
       age6: {
-        title: 'The Lateral Line and Simple Local Rules',
-        text: 'A school of sardines or herring moves as one organism without any leader. Each fish uses three local rules: stay near neighbours, align with their direction, and avoid collisions. Alongside sharp eyes, a sensory strip called the lateral line detects tiny pressure ripples in water faster than blinking!',
+        title: 'How a Fish Feels the Water',
+        text: 'A school of sardines or herring moves as one organism without any leader. Scientists explain it with three simple rules: stay near neighbours, align with their direction, and avoid collisions. Alongside sharp eyes, a sensory strip called the lateral line detects tiny pressure ripples in water faster than blinking!',
         fact: 'Scientists call the shimmering safety trick the confusion effect: when hundreds of identical fish flash and split together, a predator struggles to lock onto a single target.',
         steps: [
           'Step 1: Local rules: every fish watches and aligns only with its closest neighbours.',
@@ -116,13 +116,13 @@
       sticker: { id: 'ants', emoji: '🐜', name: 'Trail Tracker' },
       home: { id: 'bug-hunt', label: 'Watch Real Outdoor Trails on Bug Detective!' },
       predict: { q: 'How do hundreds of ants march along the exact same path to a dropped crumb?', choices: [['👃', 'They follow invisible scent trails'], ['🗺️', 'They read a tiny paper map']], answer: 0 },
-      try4: 'Go outside with a grown-up and look quietly on the ground for ants. Watch them without touching or hurting them! Are they walking in a neat line?',
-      try6: 'Find an outdoor ant trail with a grown-up and watch quietly for one minute. Do ants walk in BOTH directions on the highway? Gently leave them undisturbed!',
+      try4: 'Go outside with a grown-up and look quietly on the ground for ants. Watch them, but never touch: some ants bite! Are they walking in a neat line?',
+      try6: 'Find an outdoor ant trail with a grown-up and watch quietly for one minute. Do ants walk in BOTH directions on the highway? Stand back, because some ants bite!',
       tryEmoji: '🐜',
       age4: {
         title: 'Invisible Scent Roads!',
         text: 'When a tiny scout ant finds yummy food, it taps invisible scent drops along the ground all the way home! Other ants sniff the scent with their feelers, follow the trail, and add more drops too!',
-        fact: 'Ants walk in neat two-way lanes, tapping feelers as they pass to say hello and check the scent!',
+        fact: 'Many ants walk in two-way lanes, tapping feelers as they pass to say hello and check the scent!',
         steps: [
           'Step 1: A scout ant finds a tasty crumb and leaves invisible scent drops on its way home.',
           'Step 2: Other ants sniff the scent with their antennae and follow the trail, adding more scent!',
@@ -130,7 +130,7 @@
         ]
       },
       age6: {
-        title: 'Pheromone Trails and Finding the Shortest Path',
+        title: 'Scent Trails Find the Shortest Way',
         text: 'Foraging ants solve mazes without any traffic boss. A scout returning with food deposits tiny chemical scent markers called pheromones. Because ants finish a shorter route sooner, scent builds up faster there than on a long detour, pulling the whole colony onto the shortest path!',
         fact: 'When the food is all carried home, ants stop laying new pheromones, the scent evaporates into the air, and the highway naturally disappears.',
         steps: [
@@ -150,13 +150,13 @@
       sticker: { id: 'bees', emoji: '🐝', name: 'Waggle Dancer' },
       home: { id: 'bug-hunt', label: 'Spot Pollinators Safely on Bug Detective!' },
       predict: { q: 'A honeybee waggles for a LONG time during her dance. What is she telling the hive?', choices: [['🌻', 'The flowers are far away'], ['😴', 'It is time for a hive nap']], answer: 0 },
-      try4: 'Do a bee waggle dance! Wiggle straight ahead in a little line, loop around left, wiggle again, then loop around right! Remember: always watch real bees calmly from a distance.',
+      try4: 'Do a bee waggle dance! Wiggle straight ahead in a little line, loop around left, wiggle again, then loop around right! Remember: watch real bees calmly from a distance, and never go near a beehive.',
       try6: 'Hide a toy in the room and give a friend a waggle clue: point your waggle line towards the toy, and waggle 2 seconds if it is close or 6 seconds if it is far!',
       tryEmoji: '🐝',
       age4: {
         title: 'A Secret Map Made of Dancing!',
         text: 'Inside a dark beehive, a honeybee tells her friends where yummy flowers are by doing a figure-eight waggle dance! The way she waggles points the direction, and a longer wiggle means the flowers are farther away!',
-        fact: 'Bees are gentle garden helpers that help flowers grow fruit and seeds. Watch them calmly from a safe distance and never swat at them!',
+        fact: 'Bees are gentle garden helpers that help flowers grow fruit and seeds. Watch them calmly from a safe distance, never swat at them, and never go near a hive!',
         steps: [
           'Step 1: A scout honeybee finds bright flowers full of sweet nectar and flies home.',
           'Step 2: Inside the dark hive, she dances a figure-eight and waggles down the middle.',
@@ -198,7 +198,7 @@
         ]
       },
       age6: {
-        title: 'Spontaneous Synchronization Without a Conductor',
+        title: 'Blinking in Time With No Leader',
         text: 'Fireflies glow using bioluminescence, a cool chemical reaction in their abdomen. In rare species such as Southeast Asian mangrove fireflies and Smoky Mountain fireflies, each insect resets its own internal rhythm slightly whenever it sees neighbours flash, pulling thousands into lockstep synchronization!',
         fact: 'Scientists study synchronized fireflies to understand how other rhythms lock together too, including pacemaker cells keeping your own heart beating steadily!',
         steps: [

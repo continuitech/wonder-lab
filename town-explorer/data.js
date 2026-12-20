@@ -13,28 +13,28 @@
       naDetail: 'Canada and the US mix water dams (like Niagara), wind, solar, natural gas, and nuclear plants across linked grids. Snowy neighbourhoods often bury wires underground to guard against ice storms!',
       sticker: { id: 'power', emoji: '⚡', name: 'Power Grid Engineer' },
       home: { id: 'static-balloon', label: 'Make Static Electric Zaps at Home!' },
-      predict: { q: 'Electricity starts super strong at a big dam far away. What makes it safe before it comes into your house?', choices: [['📦', 'A transformer lowers its power'], ['🎈', 'A giant balloon slows it down']], answer: 0 },
+      predict: { q: 'Electricity starts super strong at a big dam far away. What makes it safe before it comes into your house?', choices: [['📦', 'A transformer turns it down'], ['🎈', 'A giant balloon slows it down']], answer: 0 },
       try4: 'Look outside with a grown-up. Do the power wires near your home hang high on poles, or hide underground? Remember: never touch poles, wires, or outlets!',
       try6: 'On a walk with a grown-up, spot power poles or green ground transformer boxes near your street. Count how many you see, and always stay well back from them!',
       tryEmoji: '⚡',
       age4: {
         title: 'From Spinning Water to Your Lights!',
-        text: 'Rushing water at a giant dam spins big wheels called turbines to make electricity. The electricity zips along high wires, then a transformer box lowers it so it can safely turn on your lights!',
+        text: 'Rushing water at a giant dam spins big wheels called turbines to make electricity. The electricity zips along high wires, then a transformer box turns it down so it can run your lights!',
         fact: 'Never touch wall sockets, wires, or transformer boxes. Grown-ups handle plugs and switches so everyone stays safe!',
         steps: [
           'Step 1: Rushing water at a giant dam spins big turbines to make strong electricity!',
           'Step 2: Tall metal towers carry electricity a long way across the countryside.',
-          'Step 3: A neighbourhood transformer steps the power down so it safely lights your home!'
+          'Step 3: A neighbourhood transformer turns the power down to the right level for your home!'
         ]
       },
       age6: {
         title: 'How Electricity Travels Across a Country',
-        text: 'Power plants spin generators using falling river water, wind, or steam. High-voltage lines carry electricity hundreds of kilometres with less energy lost as heat. Near homes, transformers step the voltage down to a safe level for lights and fridges.',
+        text: 'Power plants spin generators using falling river water, wind, or steam. High-voltage lines carry electricity hundreds of kilometres with less energy lost as heat. Near homes, transformers step the voltage down to the level that lights and fridges use. It is still strong enough to hurt, so only grown-ups handle plugs and wires.',
         fact: 'In Zambia, giant hydroelectric dams like Kariba and Kafue Gorge make most of the grid power, so dry seasons can bring load shedding. In Canada and the US, grids blend hydro, wind, solar, gas, and nuclear plants, and many cold towns bury wires underground away from heavy ice.',
         steps: [
           'Step 1: Falling water, wind, or heat spins a generator to produce electricity.',
           'Step 2: High-voltage transmission lines carry power efficiently over hundreds of kilometres.',
-          'Step 3: Local transformers step voltage down so household outlets stay safe to use.'
+          'Step 3: Local transformers step the voltage down to the level home wiring is built for.'
         ]
       }
     },
@@ -42,7 +42,7 @@
       id: 'solar', emoji: '☀️', name: 'Home Solar', short: 'Solar', colour: '#ea580c',
       pinX: 292, pinY: 74,
       zmTitle: 'Sunny roofs + big backup batteries',
-      zmDetail: 'With bright sunshine most of the year in Zambia, many homes pair rooftop solar panels with an inverter and big batteries so lights, fridges, and water pumps stay on at night or during power cuts!',
+      zmDetail: 'With bright sunshine most of the year in Zambia, many homes pair rooftop solar panels with an inverter and big batteries so lights, fridges, and water pumps keep going during power cuts!',
       naTitle: 'Grid-tied panels + steep snow roofs',
       naDetail: 'In Canada and the US, home solar is often tied to the town grid (net metering): sending extra summer sunshine to neighbours and pulling power back on dark, snowy winter nights!',
       sticker: { id: 'solar', emoji: '☀️', name: 'Solar Power Pro' },
@@ -62,7 +62,7 @@
         ]
       },
       age6: {
-        title: 'Photovoltaic Panels, Inverters, and Batteries',
+        title: 'Turning Sunshine Into Electricity',
         text: 'Solar panels use thin silicon cells that turn sunlight directly into direct-current (DC) electricity. An inverter changes DC into alternating current (AC) for home appliances, while a battery bank stores extra sunshine for nighttime or cloudy hours.',
         fact: 'In sunny Zambia, many homes rely on hybrid solar-and-battery systems to sail smoothly through grid power cuts. In Canada and the US, many rooftop systems share extra summer electricity with the public grid and tilt steeply so winter snow slides off!',
         steps: [
@@ -76,11 +76,11 @@
       id: 'water', emoji: '🚰', name: 'Drinking Water', short: 'Water', colour: '#0284c7',
       pinX: 88, pinY: 162,
       zmTitle: 'Boreholes + tall yard tanks',
-      zmDetail: 'Alongside city water plants, many homes in Zambia pump deep underground water from a borehole up into a tall backyard storage tank, using gravity so taps still run if town water pauses!',
+      zmDetail: 'Alongside city water plants, many homes in Zambia pump deep underground water from a borehole up into a tall backyard storage tank, so taps still run if town water pauses!',
       naTitle: 'Town water towers + frost-proof pipes',
       naDetail: 'Most Canadian and US town homes get pressured treated water from big municipal plants and giant water towers, through pipes buried deep below the winter frost line so they never freeze!',
       sticker: { id: 'water', emoji: '🚰', name: 'Clean Water Keeper' },
-      home: { id: 'walking-water', label: 'Watch Water Climb with Walking Water!' },
+      home: { id: 'walking-water', label: 'Try Walking Water at Home!' },
       predict: { q: 'Why do engineers put big clean water tanks up high on towers or tall stands?', choices: [['⬇️', 'Gravity pushes water to taps'], ['☁️', 'To scoop water from clouds']], answer: 0 },
       try4: 'Turn a tap on just a tiny trickle, then turn it off right away. Ask a grown-up: where does the clean water in our house come from?',
       try6: 'With a grown-up, trace the water in your home: can you spot a water tank, a water meter, or the main pipe entering the house? Check how high the tank sits!',
@@ -98,7 +98,7 @@
       age6: {
         title: 'From Aquifer or River to Your Glass',
         text: 'Water engineers collect raw water from surface rivers or deep underground aquifers via boreholes and wells. Settling basins drop heavy dirt, sand filters trap fine particles, and gentle disinfection (like chlorine or UV light) removes harmful microbes before high storage tanks pressurize the pipes.',
-        fact: 'In Zambia, many urban and rural homes pair deep private boreholes with elevated yard tanks so gravity keeps water flowing anytime. In northern Canada and the US, town water mains must be buried up to 2 metres deep so winter frost cannot freeze and burst the pipes!',
+        fact: 'In Zambia, many urban and rural homes pair deep private boreholes with elevated yard tanks so gravity keeps water flowing anytime. In northern Canada and the US, town water mains are often buried about 2 metres deep or more, so winter frost cannot freeze and burst the pipes!',
         steps: [
           'Step 1: Collection: pumps pull raw water from an underground aquifer (borehole) or river.',
           'Step 2: Treatment: settling, sand filtration, and disinfection make the water safe to drink.',
@@ -155,7 +155,7 @@
       tryEmoji: '🧼',
       age4: {
         title: 'Where Does Used Water Go?',
-        text: 'Soapy bath water and toilet water travel down separate dark pipes, never touching clean drinking water! They go either to a big cleaning plant or to a buried home septic tank, where helpful good bacteria help clean it!',
+        text: 'Soapy bath water and toilet water travel away in their own pipes, never touching clean drinking water! They go either to a big cleaning plant or to a buried home septic tank, where helpful good bacteria help clean it!',
         fact: 'Only flush pee, poo, and toilet paper! Wipes, cooking grease, and toys can clog both town sewers and home septic tanks.',
         steps: [
           'Step 1: Used water from sinks, tubs, and toilets flows away in its own sealed drain pipe.',
@@ -164,7 +164,7 @@
         ]
       },
       age6: {
-        title: 'Municipal Sewers vs. Home Septic Systems',
+        title: 'Sewers and Septic Tanks',
         text: 'Sanitary wastewater must stay strictly separate from drinking water. Municipal sewers pipe used water from whole towns to a treatment plant (with screens, settling tanks, and helpful microbes). Homes without town sewers use a buried watertight septic tank where solids settle and bacteria digest waste, then liquid trickles through gravel and soil in a soakaway or drainfield for final natural filtering.',
         fact: 'In warm Zambia, municipal plants often use shallow sunlit stabilization ponds where sunshine, algae, and bacteria work together, while suburban homes rely on septic tanks and soakaways placed safely far away from boreholes. In cold Canada and the US, urban treatment happens inside heated buildings and rural homes use buried frost-protected septic drainfields.',
         steps: [
@@ -180,7 +180,7 @@
       zmTitle: 'Hot-sun tarmac + rainy-season culverts',
       zmDetail: 'Engineers in Zambia build roads to handle hot sunshine and heavy tropical rains, with deep drainage culverts and sturdy river bridges, plus packed red laterite gravel roads in rural areas!',
       naTitle: 'Freeze-thaw roads + expansion bridges',
-      naDetail: 'In Canada and the US, water freezes inside tiny road cracks in winter and pops open potholes in spring! Bridges use metal teeth (expansion joints) to grow in summer and shrink in winter!',
+      naDetail: 'In Canada and the US, cold winters and spring thaws break roads into bumpy potholes! Bridges use metal teeth (expansion joints) to grow in summer and shrink in winter!',
       sticker: { id: 'roads', emoji: '🌉', name: 'Bridge Builder' },
       home: { id: 'paper-bridge', label: 'Build a Real Paper Bridge at Home!' },
       predict: { q: 'Water gets into a tiny road crack and freezes into ice in winter. What happens to the crack?', choices: [['💥', 'Ice expands and pushes it wider'], ['🧊', 'Ice shrinks and seals it shut']], answer: 0 },
@@ -190,7 +190,7 @@
       age4: {
         title: 'Layer-Cake Roads and Triangle Bridges!',
         text: 'A strong road is built like a layer cake: packed dirt on the bottom, bumpy gravel in the middle so rain drains away, and smooth black top! Bridges use strong triangles and arches to hold heavy trucks!',
-        fact: 'A triangle is the strongest building shape because its sides cannot squish sideways like a square can!',
+        fact: 'Triangles make super strong bridges, because a triangle cannot squish out of shape the way a square can!',
         steps: [
           'Step 1: Builders pack down firm earth and crushed gravel so rainwater drains under the road.',
           'Step 2: Smooth tarmac or concrete seals the top so bikes, buses, and trucks roll smoothly.',
