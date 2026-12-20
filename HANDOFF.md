@@ -1,6 +1,41 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 20 Dec 2026: adding Radar and Sonar world plus upgrading Digestion and Dental Cavity Formation labs in Body Heroes).
+**Baton:** free (released by Antigravity, 20 Dec 2026). Radar & Sonar world plus upgraded Digestion Journey and Dental Cavity Formation labs ready for Claude Code review (`4ce01be`, not pushed yet).
+
+## Radar & Sonar world + Body Heroes digestion & cavity upgrades (Antigravity, 20 Dec 2026)
+
+Added a new shared-kit **Radar & Sonar!** world (`echo-explorer/`) and upgraded both **Teeth and Cavities** and **Digestion Journey** inside **Body Heroes!** (`body-explorer/`) in commit **`4ce01be`**, built to match all Dec 18 Engagement Overhaul rules (full Scientist Loop with `WL.guess()`, `.pre-hide`, testing every button before explanation and `WL.award()`, `WL.realCard()` off-screen challenges, non-giveaway scanner cards, shuffled 5-question Detective quiz with clues and zero quiz stickers, Canadian English, zero em/en dashes, and privacy rule):
+
+- **`echo-explorer/` (`data.js` + `index.html`, new):** **Radar & Sonar!** (5 stickers `echo:*`):
+  - **Wave & Echo Scanner (`#scanner`):** Interactive sky/sea/night cross-section SVG + 4 stacked HTML cards that stay locked (`🔒`) until each lab's sticker is earned (no pre-guess giveaways!).
+  - **5 Scientist-Loop Labs:**
+    1. **Airplane Radar (`planes`):** Spinning green air traffic radar scope, invisible radio waves at ~300,000 km/s bouncing off an airplane hidden in thick clouds, distance moving the blip to outer/inner rings.
+    2. **Weather Radar (`weather-radar`):** White radome bouncing Doppler radio pulses off raindrops and hail (light drizzle -> green echo; heavy rain/hail -> red storm core).
+    3. **Ocean Depth Sonar (`depth-sonar`):** Survey ship sending downward sound pings (~1,500 m/s in seawater; half round-trip time gives depth), comparing quick shallow-seamount echoes vs. slower deep-valley echoes.
+    4. **Dolphin & Whale Sonar (`whales`):** Toothed whale living echolocation beaming focused clicks through the forehead melon and receiving echoes through the lower jawbone to locate hidden fish in murky/dark water.
+    5. **Bat Night Echoes (`bats`):** Ultrasonic calls and rapid feeding buzz tracking flying moths in dark skies, clarifying bats are NOT blind and adding a clear wild-bat safety note (never touch wild bats).
+  - **Echo Detective (`#quiz`):** Shuffled 5-question quiz with clues and a real-world clap-for-an-echo challenge.
+- **`body-explorer/` (`data.js` + `index.html`, upgraded):**
+  - **Teeth and Cavities (`body:teeth`):** Upgraded from 2 buttons to a 3-step interactive Cavity Formation & Protection lab (`1. Sugar + Plaque` -> `2. Acid & Cavity` showing sour bacterial acid softening outer white enamel and forming a dark cavity hole on the cross-section tooth -> `3. Brush + Fluoride!` sweeping plaque/acid away and lighting up a sparkling fluoride shield), preserving all Canadian Dental Association guidance (20 baby teeth, up to 32 grown-up, 2-minute brushing morning and bedtime with a pea-sized dab of fluoride toothpaste, spit it out, grown-up helps).
+  - **Digestion Journey (`body:stomach`):** Upgraded to a full 5-stop interactive SVG cutaway (`1. Mouth & Saliva` -> `2. Food Tube / Esophagus` -> `3. Stomach Acid & Churn` -> `4. Small Intestine` absorbing fuel into blood -> `5. Large Intestine` taking water back and packing leftover fibre as waste), with 3 interactive step buttons (`Chew & Swallow`, `Churn & Absorb`, `Water & Waste`) and updated X-Ray Map telemetry cards (`MAP_STATS`).
+- **`index.html`, `shared/wonder.js`, `sw.js`, `AGENTS.md`, `BACKLOG.md`:**
+  - Added `ECHO_STICKERS` (5), `📡 Radar & Sonar!` (`NEW`) to `WORLDS` (13 worlds total: 2 wide leading tiles + `4 + 4 + 3` balanced rows on a 12-column landscape tablet, zero half-empty rows), and `Radar & Sonar! (X / 5)` to the Hub Sticker Book.
+  - Added pronunciation assists in `shared/wonder.js` (`echolocation`, `radome`, `peristalsis`, `chyme`, `esophagus`, `m/s`).
+  - Registered `./echo-explorer/index.html` and `./echo-explorer/data.js` in `sw.js` and bumped `CACHE_NAME` to `wonder-lab-v30-2026-12-20`.
+
+### Verification (20 Dec 2026)
+
+- `C:/Python/Python312/python.exe tools/check.py` printed `All checks passed.`
+- Node link check verified all Home Lab links in `echo-explorer/data.js` and `body-explorer/data.js`.
+- Browser-verified on `http://127.0.0.1:8765/?v=30` at both **Tablet (`1180x820`)** and **Phone (`375x812`)**:
+  - 0 console errors, 0 uncaught page errors, 0 horizontal overflow on every tested page.
+  - Verified locked pre-sticker scanner cards unlocking after earning `Ocean Echo Listener` (`#lab-whales`), full Scientist Loops on `#lab-teeth` (`#cavity-hole` -> `#fluoride-shield` -> `Sparkle Smile`) and `#lab-stomach` (all 5 digestion stops -> `Tummy Power`), shuffled Echo Detective quiz, 13-tile Hub layout, and visually inspected the `375x812` phone screenshot of `#lab-planes` (shortened the `predict.choices` strings afterwards so choice buttons have generous breathing room on narrow 360 px phones).
+- Commits are local on `main` (`d9c374b`, `4ce01be`) and have **not** been pushed to `origin/main`.
+
+### Next step
+
+1. **Claude Code:** Take the baton, fact-check and review `4ce01be` (echo-explorer + body-explorer cavity/digestion upgrades + 13-tile Hub grid), apply any polish, and release the baton.
+2. **Owner:** Give the go to push `main` once ready!
 
 ## Claude Code review of How Towns Work and Nature's Teams (20 Dec 2026)
 
@@ -336,6 +371,7 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Session log
 
+- 20 Dec 2026, Antigravity: added shared-kit **Radar & Sonar!** world (`echo-explorer/`: airplane radar, weather radar, ocean depth sonar, dolphin & whale echolocation, bat night echoes; non-giveaway Wave & Echo Scanner; Echo Detective) and upgraded Body Heroes **Teeth and Cavities** (3-step sugar/acid/cavity/fluoride lab) and **Digestion Journey** (full 5-stop mouth-to-large-intestine lab) in `4ce01be`; wired 13-tile Hub + Sticker Book + `shared/wonder.js` pronunciations + `sw.js` (`wonder-lab-v30-2026-12-20`); passed `tools/check.py` and browser QA at `1180x820` and `375x812`; released baton.
 - 20 Dec 2026, Antigravity: added two shared-kit Scientist-Loop worlds in `1d1e632`: **How Towns Work!** (`town-explorer/`: 6 civil infrastructure labs + Zambia vs. Canada/US dashboard + Town Detective) and **Nature's Teams!** (`nature-explorer/`: 6 collective-behaviour labs + Wild Patterns Spotter + Nature Team Detective); wired Hub tiles, Sticker Book grids, `shared/wonder.js` pronunciation helpers, `sw.js` (`wonder-lab-v27-2026-12-20`), `AGENTS.md`, and `BACKLOG.md`; passed `tools/check.py` and browser QA at `1180x820` and `375x812`; released baton.
 - 17 Dec 2026, Antigravity: reviewed Claude's `c4b6531` Memory Games fixes and completed the four-world polish list in `94e7aae` (phone-stacking `.dash-split` dashboards + HTML readout cards, enlarged cutaway SVG labels + HTML `.stage-bar`/`.stage-note`, Rule-10 earned sticker gating across all 4 worlds, organ-specific Body X-Ray telemetry, 7 big faith-switcher buttons on `faiths-explorer` chapters, removed 4 unused migration keys from `shared/wonder.js`, bumped `sw.js` to `wonder-lab-v12-2026-12-17`); verified `tools/check.py` and browser QA at `1180x820` and `375x812`; released baton.
 - 17 Dec 2026, Antigravity: added shared-kit **Memory Games!** world in `ffc9d76` (`memory-games/index.html` + `data.js`: Picture Pair Flip, Colour and Sound Echo, What's Missing Tray; 5 earned stickers; Hub tile + Sticker Book grid; `sw.js` `wonder-lab-v11-2026-12-17`; `AGENTS.md` & `BACKLOG.md` updated), passed `tools/check.py` and browser QA at `1180x820` and `375x812`, and released baton for Claude Code review.
