@@ -146,7 +146,7 @@
       ],
       stomach: [
         { k: '👄 Start of Trip', v: 'Teeth chop + wet saliva softens food', c: '#fb923c', l: '#fed7aa' },
-        { k: '🥣 Stomach & Small', v: 'Churns into soup, then soaks up fuel', c: '#facc15', l: '#fef08a' },
+        { k: '🥣 Tummy and Gut', v: 'Churns into soup, then soaks up fuel', c: '#facc15', l: '#fef08a' },
         { k: '💧 Large Intestine', v: 'Takes water back and packs leftover waste', c: '#34d399', l: '#6ee7b7' }
       ],
       bones: [
@@ -446,7 +446,7 @@
           </svg>`;
       }
       if (id === 'teeth') {
-        return `<div class="stage-bar" id="teeth-badge" style="border-color:#fda4af" data-say>✨ Strong White Enamel! Test how a cavity starts and how brushing stops it!</div>
+        return `<div class="stage-bar" id="teeth-badge" style="border-color:#fda4af" data-say>✨ Strong white enamel! Test how a cavity starts, and what brushing does!</div>
           <svg viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
             <g transform="translate(152, 116)">
               <text x="0" y="-90" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">🔍 TOOTH LAYERS</text>
@@ -464,6 +464,7 @@
                 <path d="M16,-72 Q26,-62 34,-68 Q30,-48 18,-50 Q12,-60 16,-72 Z" fill="#451a03" stroke="#92400e" stroke-width="2"/>
                 <text x="56" y="-44" text-anchor="start" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fca5a5">Cavity!</text>
               </g>
+              <text id="dentist-note" x="0" y="101" opacity="0" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#7dd3fc" style="transition:opacity .5s ease">🧑‍⚕️ A dentist fixes the hole</text>
               <text x="-66" y="-52" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">Enamel</text>
               <text x="-66" y="-18" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fde68a">Dentin</text>
               <text x="-66" y="16" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fda4af">Pulp</text>
@@ -539,7 +540,7 @@
       if (id === 'brain') return `<button class="btn" id="act-1"><span class="emo">🧊</span> Touch Cold Ice</button><button class="btn hero" id="act-2"><span class="emo">⚽</span> Catch a Ball</button>`;
       if (id === 'senses') return `<button class="btn sun" id="act-1"><span class="emo">☀️</span> Bright Sun</button><button class="btn space" id="act-2"><span class="emo">🌙</span> Dark Room</button><button class="btn lab" id="act-3"><span class="emo">👂</span> Ring Bell</button>`;
       if (id === 'immune') return `<button class="btn dino" id="act-1"><span class="emo">🦠</span> Germs Sneak In</button><button class="btn lab" id="act-2"><span class="emo">🛡️</span> Send White Blood Cells</button><button class="btn" id="act-3"><span class="emo">🧼</span> Wash Hands!</button>`;
-      if (id === 'teeth') return `<button class="btn dino" id="act-1"><span class="emo">🍬</span> 1. Sugar + Plaque</button><button class="btn pink" id="act-2"><span class="emo">🧪</span> 2. Acid &amp; Cavity</button><button class="btn lab" id="act-3"><span class="emo">🪥</span> 3. Brush + Fluoride!</button>`;
+      if (id === 'teeth') return `<button class="btn dino" id="act-1"><span class="emo">🍬</span> 1. Sugar + Plaque</button><button class="btn pink" id="act-2"><span class="emo">🕒</span> 2. Wait a While</button><button class="btn lab" id="act-3"><span class="emo">🪥</span> 3. Brush + Fluoride!</button>`;
       if (id === 'stomach') return `<button class="btn dino" id="act-1"><span class="emo">🍎</span> 1. Chew &amp; Swallow</button><button class="btn sun" id="act-2"><span class="emo">🥣</span> 2. Churn &amp; Absorb</button><button class="btn space" id="act-3"><span class="emo">💧</span> 3. Water &amp; Waste</button>`;
       return `<button class="btn pink" id="act-1"><span class="emo">💪</span> Flex Arm UP!</button><button class="btn" id="act-2"><span class="emo">🫱</span> Stretch Straight!</button>`;
     }
@@ -559,7 +560,7 @@
         setStep(2, org);
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.remove('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; }
         if (id === 'immune') { const g = $('#germs-g'); if (g) g.style.opacity = '0'; const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '0'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(300px, 102px)'; }
-        if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '0'); const ca = $('#cavity-acid'); if (ca) ca.setAttribute('opacity', '0'); const ch = $('#cavity-hole'); if (ch) ch.setAttribute('opacity', '0'); const fs = $('#fluoride-shield'); if (fs) fs.setAttribute('opacity', '1'); const b = $('#teeth-badge'); if (b) b.textContent = '✨ Clean Enamel + Fluoride Shield!'; }
+        if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '0'); const ca = $('#cavity-acid'); if (ca) ca.setAttribute('opacity', '0'); const dn = $('#dentist-note'); if (dn) dn.setAttribute('opacity', '1'); const fs = $('#fluoride-shield'); if (fs) fs.setAttribute('opacity', '1'); const b = $('#teeth-badge'); if (b) b.textContent = '✨ Plaque brushed away! A dentist fixes the little hole.'; }
         if (id === 'bones') { const a = $('#arm-forearm'); if (a) a.style.transform = 'rotate(0deg)'; const bi = $('#biceps-m'); if (bi) bi.style.transform = 'scale(1.1, 0.75)'; const tri = $('#triceps-m'); if (tri) tri.style.transform = 'scale(0.74, 1.5)'; }
       });
     }
@@ -752,12 +753,17 @@
         };
         b3.onclick = () => { story.cancel(); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
       } else if (id === 'teeth') {
-        b1.onclick = () => { story.cancel(); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#cavity-acid').setAttribute('opacity', '0'); $('#cavity-hole').setAttribute('opacity', '0'); $('#fluoride-shield').setAttribute('opacity', '0'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky sugar plaque clings to teeth! Mouth bacteria love sugar.'; say('Sticky snack! Yellow plaque clings to the teeth where tiny mouth bacteria feast on leftover sugar.'); };
-        b2.onclick = () => { story.cancel(); sfx('oops'); $('#plaque-g').setAttribute('opacity', '1'); $('#cavity-acid').setAttribute('opacity', '1'); $('#cavity-hole').setAttribute('opacity', '1'); $('#fluoride-shield').setAttribute('opacity', '0'); $('#teeth-badge').textContent = '🧪 Bacteria make sour acid that softens enamel and starts a cavity!'; say('Uh-oh! Mouth bacteria turn sugar into sour acid. Repeated acid softens enamel and starts a tiny cavity hole!'); };
+        b1.onclick = () => { story.cancel(); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#cavity-acid').setAttribute('opacity', '0'); $('#cavity-hole').setAttribute('opacity', '0'); $('#dentist-note').setAttribute('opacity', '0'); $('#fluoride-shield').setAttribute('opacity', '0'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky sugar plaque clings to teeth! Mouth bacteria love sugar.'; say('Sticky snack! Yellow plaque clings to the teeth where tiny mouth bacteria feast on leftover sugar.'); };
+        b2.onclick = () => { story.cancel(); sfx('oops'); $('#plaque-g').setAttribute('opacity', '1'); $('#cavity-acid').setAttribute('opacity', '1'); $('#cavity-hole').setAttribute('opacity', '1'); $('#dentist-note').setAttribute('opacity', '0'); $('#fluoride-shield').setAttribute('opacity', '0'); $('#teeth-badge').textContent = '🧪 Bacteria make sour acid that softens enamel and starts a cavity!'; say('Uh-oh! Mouth bacteria turn sugar into sour acid. Repeated acid softens enamel and starts a tiny cavity hole!'); };
         b3.onclick = () => {
           story.cancel(); sfx('fizz');
           $('#brush-g').setAttribute('opacity', '1'); $('#brush-g').classList.add('brush-go'); $('#teeth-badge').textContent = '🪥 Brushing sweeps plaque and acid away!';
-          story.at(1500, () => { $('#plaque-g').setAttribute('opacity', '0'); $('#cavity-acid').setAttribute('opacity', '0'); $('#cavity-hole').setAttribute('opacity', '0'); $('#fluoride-shield').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '✨ Brushed Clean + Fluoride Shield Protects Enamel!'; sfx('fanfare'); say('Sparkling clean! Brushing with a pea-sized dab of fluoride toothpaste helps protect enamel before cavities can form!'); });
+          story.at(1500, () => {
+            const hole = $('#cavity-hole').getAttribute('opacity') === '1';
+            $('#plaque-g').setAttribute('opacity', '0'); $('#cavity-acid').setAttribute('opacity', '0'); $('#dentist-note').setAttribute('opacity', hole ? '1' : '0'); $('#fluoride-shield').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); sfx('fanfare');
+            $('#teeth-badge').textContent = hole ? '✨ Plaque brushed away! A dentist can fix the little hole.' : '✨ Brushed clean! Fluoride helps keep enamel strong.';
+            say(hole ? 'Clean! Brushing sweeps plaque away, and fluoride keeps enamel strong. Brushing cannot fill a hole, so a dentist fixes it. Brushing every day stops new holes!' : 'Sparkling clean! Brushing with a pea-sized dab of fluoride toothpaste sweeps plaque away and helps stop holes before they start!');
+          });
         };
       } else if (id === 'stomach') {
         b1.onclick = () => {

@@ -137,8 +137,8 @@
     function renderMenu() {
       const got = SCANNERS.filter((s) => WL.has('echo:' + s.id)).length;
       const greet = WL.age() === 6
-        ? 'Welcome to Radar and Sonar! Discover how invisible radio waves track airplanes and rainstorms, and how sound echoes map the deep ocean and help dolphins and bats see in the dark!'
-        : 'Welcome to Radar and Sonar! Tap a picture to bounce invisible waves and echoes off airplanes, rainclouds, seafloors, dolphins, and bats!';
+        ? 'Welcome to Radar and Sonar! Discover how we find airplanes hidden in clouds, spot rainstorms, and map the deep ocean, and how dolphins and bats hunt in the dark!'
+        : 'Welcome to Radar and Sonar! Tap a picture to find hidden airplanes, rainstorms, seafloors, fish, and bugs!';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
         <div class="pill-row" style="margin-bottom:16px">
@@ -338,11 +338,11 @@
               <ellipse rx="36" ry="18" fill="#38bdf8" stroke="#fef08a" stroke-width="3"/>
               <polygon points="34,0 54,-16 54,16" fill="#0ea5e9"/>
               <circle cx="-18" cy="-4" r="4" fill="#0f172a"/>
-              <text y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🐟 Fish Found!</text>
+              <text class="pre-hide" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🐟 Fish Found!</text>
             </g>
           </svg>`;
       }
-      return `<div class="stage-bar" id="bt-badge" style="border-color:#a5b4fc" data-say>🦇 Pitch-black night sky! Tap both buttons to track a flying moth!</div>
+      return `<div class="stage-bar" id="bt-badge" style="border-color:#a5b4fc" data-say>🦇 Pitch-black night sky! Tap both buttons to track a flying bug!</div>
         <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
           <rect x="6" y="6" width="588" height="202" rx="20" fill="#020617" stroke="#818cf8" stroke-width="2"/>
           <circle cx="534" cy="44" r="18" fill="#fef08a" opacity="0.85"/>
@@ -359,18 +359,18 @@
           </g>
           <!-- Flying Moth on Right -->
           <g id="bt-moth" style="transform:translate(476px, 112px);transition:transform .65s ease">
-            <text y="12" text-anchor="middle" font-size="36">🦋</text>
-            <text y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Night Moth</text>
+            <text y="12" text-anchor="middle" font-size="36">🦟</text>
+            <text y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Night Bug</text>
           </g>
         </svg>
         <div class="stage-note" data-say>Bats are helpful bug-eaters and NOT blind, but always watch wild bats quietly from far away and never touch one!</div>`;
     }
 
     function scButtons(id) {
-      if (id === 'planes') return `<button class="btn lab" id="ea-1"><span class="emo">📡</span> Send Radar Sweep</button><button class="btn sun" id="ea-2"><span class="emo">✈️</span> Fly Plane Farther</button>`;
+      if (id === 'planes') return `<button class="btn lab" id="ea-1"><span class="emo">🔄</span> Send Radar Sweep</button><button class="btn sun" id="ea-2"><span class="emo">✈️</span> Fly Plane Farther</button>`;
       if (id === 'weather-radar') return `<button class="btn lab" id="ea-1"><span class="emo">🌦️</span> Scan Light Drizzle</button><button class="btn pink" id="ea-2"><span class="emo">⛈️</span> Scan Heavy Storm</button>`;
       if (id === 'depth-sonar') return `<button class="btn lab" id="ea-1"><span class="emo">⛰️</span> Ping Shallow Hill</button><button class="btn space" id="ea-2"><span class="emo">🕳️</span> Ping Deep Valley</button>`;
-      if (id === 'whales') return `<button class="btn" id="ea-1"><span class="emo">🔊</span> Beam Forehead Clicks</button><button class="btn sun" id="ea-2"><span class="emo">🐟</span> Catch Jaw Echo!</button>`;
+      if (id === 'whales') return `<button class="btn" id="ea-1"><span class="emo">🎯</span> Beam from Forehead</button><button class="btn sun" id="ea-2"><span class="emo">🦴</span> Catch with Jaw</button>`;
       return `<button class="btn space" id="ea-1"><span class="emo">🔊</span> Call in the Dark</button><button class="btn sun" id="ea-2"><span class="emo">⚡</span> Fast Buzz Track</button>`;
     }
 
@@ -563,8 +563,8 @@
         b1.onclick = () => { story.cancel(); sfx('tick'); $('#wh-melon').setAttribute('opacity', '1'); $('#wh-clicks').setAttribute('opacity', '1'); $('#wh-badge').textContent = '🔊 Dolphin focuses underwater clicks through its forehead melon!'; say('Click, click, click! The dolphin focuses sound waves through its forehead melon into the dark water.'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#wh-clicks').setAttribute('opacity', '1'); $('#wh-echo').setAttribute('opacity', '1'); $('#wh-jaw').setAttribute('opacity', '1'); $('#wh-fish').setAttribute('opacity', '1'); $('#wh-badge').textContent = '🐟 Echo bounces off the fish straight back to the dolphin\'s jawbone!'; say('Found it! The echo bounces off the fish back to the dolphin\'s lower jawbone, showing right where it swims!'); };
       } else {
-        b1.onclick = () => { story.cancel(); sfx('tick'); $('#bt-r1').setAttribute('opacity', '1'); $('#bt-r1').setAttribute('class', 'ping-go'); $('#bt-r2').setAttribute('opacity', '0'); $('#bt-moth').style.transform = 'translate(476px, 112px)'; $('#bt-badge').textContent = '🔊 Bat sends ultrasonic calls into the night and hears a distant echo!'; say('The bat sends super-high calls into the dark night and hears a tiny echo bounce off a moth!'); };
-        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#bt-r1').setAttribute('opacity', '1'); $('#bt-r1').setAttribute('class', 'ping-fast'); $('#bt-r2').setAttribute('opacity', '1'); $('#bt-r2').setAttribute('class', 'ping-fast'); $('#bt-moth').style.transform = 'translate(328px, 112px)'; $('#bt-badge').textContent = '⚡ Feeding buzz! Rapid clicks pinpoint the fluttering moth in pitch dark!'; say('Fast feeding buzz! As the moth gets closer, the bat clicks super fast to track every turn.'); };
+        b1.onclick = () => { story.cancel(); sfx('tick'); $('#bt-r1').setAttribute('opacity', '1'); $('#bt-r1').setAttribute('class', 'ping-go'); $('#bt-r2').setAttribute('opacity', '0'); $('#bt-moth').style.transform = 'translate(476px, 112px)'; $('#bt-badge').textContent = '🔊 Bat sends ultrasonic calls into the night and hears a distant echo!'; say('The bat sends super-high calls into the dark night and hears a tiny echo bounce off a bug!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#bt-r1').setAttribute('opacity', '1'); $('#bt-r1').setAttribute('class', 'ping-fast'); $('#bt-r2').setAttribute('opacity', '1'); $('#bt-r2').setAttribute('class', 'ping-fast'); $('#bt-moth').style.transform = 'translate(328px, 112px)'; $('#bt-badge').textContent = '⚡ Feeding buzz! Rapid clicks pinpoint the flying bug in pitch dark!'; say('Fast feeding buzz! As the bug gets closer, the bat clicks super fast to track every turn.'); };
       }
     }
 

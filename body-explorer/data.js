@@ -158,28 +158,28 @@
       sticker: { id: 'teeth', emoji: '🦷', name: 'Sparkle Smile' },
       pinX: 150, pinY: 66,
       home: { id: 'glitter-germs', label: 'Glitter Germs: see why scrubbing works!' },
-      predict: { q: 'Mouth bacteria eat leftover sugar on teeth. What do they make that can wear a tiny hole (a cavity) in enamel?', choices: [['🧪', 'Sour acid'], ['❄️', 'Cold snow']], answer: 0 },
+      predict: { q: 'Tiny germs in your mouth eat sugar. What do they make that can wear a hole in your teeth?', choices: [['🧪', 'Sour acid'], ['❄️', 'Cold snow']], answer: 0 },
       try4: 'Look in a mirror with a grown-up. Can you count your front biting teeth and your flat back chewing teeth?',
       try6: 'Count your teeth in a mirror. How many are baby teeth and how many are bigger grown-up teeth? Then practise brushing every surface for 2 minutes with a grown-up!',
       tryEmoji: '🪞',
       age4: {
-        title: 'How Cavities Form and How Brushing Stops Them',
-        text: 'Shiny white enamel is super-hard armour on your teeth! When sticky sugar stays on teeth, tiny mouth bacteria eat it and make sour acid. Over time, that acid can wear a tiny hole called a cavity! Brushing morning and bedtime sweeps plaque away before a hole can start.',
+        title: 'Why Teeth Get Holes',
+        text: 'Shiny white enamel is super-hard armour on your teeth! When sticky sugar stays on teeth, tiny mouth bacteria eat it and make sour acid. Over time, that acid can wear a tiny hole called a cavity! Brushing morning and bedtime sweeps plaque away before a hole can start. Brushing cannot fill a hole, so a dentist fixes it.',
         fact: 'Children grow 20 baby teeth, and grown-ups can have up to 32! A grown-up helps you brush for 2 minutes with a pea-sized dab of fluoride toothpaste, and you spit it out.',
         steps: [
           'Step 1: Sticky snacks leave yellow plaque where tiny mouth bacteria love to eat sugar.',
           'Step 2: Those bacteria make sour acid that softens enamel and can slowly wear a tiny cavity hole!',
-          'Step 3: Swish, swish! Brushing for 2 minutes with fluoride toothpaste (spit it out!) sweeps plaque away and helps keep enamel strong.'
+          'Step 3: Swish, swish! Brushing for 2 minutes with fluoride toothpaste (spit it out!) sweeps plaque away and helps keep enamel strong. A hole that has started needs a dentist.'
         ]
       },
       age6: {
-        title: 'Enamel Armour and Cavity Formation',
+        title: 'How a Cavity Starts',
         text: 'Tooth enamel is the hardest material in your whole body, even harder than bone. Yet when bacteria living in sticky plaque feed on sugars and starches, they produce acid that pulls minerals out of enamel. Repeated acid attacks wear a tiny hole called a cavity, which can reach softer yellow dentin and sensitive pink pulp if not stopped early.',
         fact: 'Saliva helps wash away acid, and brushing twice a day with a pea-sized dab of fluoride toothpaste (with a grown-up helping, always spitting it out) helps rebuild enamel minerals. Regular dentist visits catch tiny cavities early!',
         steps: [
           'Step 1: Plaque bacteria feed on leftover sugars and starches clinging to tooth surfaces.',
           'Step 2: Acid demineralizes outer enamel, starting a tiny cavity that can deepen towards dentin and pulp.',
-          'Step 3: Brushing twice daily with fluoride toothpaste, drinking water, and dentist checkups keep enamel tough!'
+          'Step 3: Brushing twice daily with fluoride toothpaste, drinking water, and dentist checkups keep enamel tough. Brushing cannot fill a cavity: a dentist does that.'
         ]
       }
     },
@@ -188,18 +188,18 @@
       sticker: { id: 'stomach', emoji: '🍎', name: 'Tummy Power' },
       pinX: 164, pinY: 168,
       home: null,
-      predict: { q: 'You swallow a bite of apple. Where does it go through your body?', choices: [['⬇️', 'Down to belly'], ['⬆️', 'Up to head']], answer: 0 },
+      predict: { q: 'You swallow a bite of apple. Which way does it go?', choices: [['⬇️', 'Down to belly'], ['⬆️', 'Up to head']], answer: 0 },
       try4: 'Ask a grown-up if you can put your ear on their tummy. Can you hear it gurgle? That is digestion at work!',
       try6: 'At your next snack, count your chews before swallowing and notice how wet saliva softens the bite right in your mouth!',
       tryEmoji: '👂',
       age4: {
         title: 'The Five-Stop Food Journey',
         text: 'Digestion starts right in your mouth! Teeth chop food and wet spit (saliva) softens it. A food tube squeezes it down to your stretchy tummy, where warm juices mash it into soup. Your small intestine soaks up energy to grow and play, and your large intestine takes water back and packs the leftovers as poo!',
-        fact: 'Your stomach sits mostly on the left side under your ribs, and wave-like muscle squeezes push food down your food tube even if you are lying down!',
+        fact: 'Your stomach sits mostly on the left side under your ribs. Muscles squeeze food down your food tube, so astronauts can swallow even while floating in space!',
         steps: [
           'Step 1: Mouth and food tube! Teeth chop food, saliva softens it, and muscles squeeze it down to your stomach.',
           'Step 2: Stomach and small intestine! Warm juices mix soft soup and your long coiled intestine soaks up energy!',
-          'Step 3: Large intestine! Your body takes precious water back out and packs leftover fibre cleanly as waste.'
+          'Step 3: Large intestine! Your body takes water back, and the leftovers become poo.'
         ]
       },
       age6: {
@@ -209,7 +209,7 @@
         steps: [
           'Step 1: Mouth and esophagus: chewing and saliva start digestion; peristalsis pushes food down to the stomach.',
           'Step 2: Stomach and small intestine: stomach acid and enzymes churn food; the small intestine absorbs nutrients into blood.',
-          'Step 3: Large intestine: water is absorbed back into the body and leftover fibre exits cleanly as waste!'
+          'Step 3: Large intestine: water is absorbed back into the body, and leftover fibre and bacteria leave as waste.'
         ]
       }
     },
