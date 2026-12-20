@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How Towns Work! | Wonder Lab</title>
+  <meta name="description" content="Explore how towns work: power grids, home solar, clean drinking water, stormwater drains, municipal sewers and septic tanks, and roads and bridges in Zambia vs. Canada and the US.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #ccfbf1 0%, #e0f2fe 52%, #fef3c7 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .sub-nav #btn-back { --c: var(--sun); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    @media (min-width: 960px) { .menu-grid { grid-template-columns: repeat(3, 1fr); } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .step-banner { background: #0f172a; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-dots { color: #fde047; font-size: 20px; letter-spacing: 4px; font-weight: 800; }
+    .step-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #fef08a; margin: 0; line-height: 1.3; }
+    .step-bar { width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .step-bar-fill { height: 100%; background: linear-gradient(90deg, #14b8a6, #facc15, #38bdf8); border-radius: 999px; transition: width .6s ease; }
+    .stage-box { border-radius: 24px; border: 4px solid var(--line); background: #0f172a; overflow: hidden; padding: 10px; }
+    .stage-bar { background: rgba(15, 23, 42, 0.92); border: 2px solid #2dd4bf; border-radius: 16px; color: #fef08a; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-align: center; padding: 8px 12px; margin-bottom: 8px; line-height: 1.3; cursor: pointer; }
+    .stage-note { background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(45, 212, 191, 0.55); border-radius: 14px; color: #ccfbf1; font-size: 16px; font-weight: 800; text-align: center; padding: 8px 12px; margin-top: 8px; line-height: 1.35; cursor: pointer; }
+    .dash-split { display: grid; gap: 12px; grid-template-columns: 1.04fr 1fr; align-items: center; }
+    .dash-cards { display: flex; flex-direction: column; gap: 10px; }
+    .dash-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fef08a; text-align: center; margin: 0 0 2px; cursor: pointer; }
+    .dash-card { border-radius: 16px; border: 2px solid var(--dc, #2dd4bf); background: rgba(15, 23, 42, 0.88); padding: 10px 14px; color: #fff; cursor: pointer; }
+    .dash-card small { display: block; font-size: 13px; font-weight: 800; color: var(--dl, #99f6e4); letter-spacing: 0.03em; text-transform: uppercase; }
+    .dash-card strong { display: block; font-family: var(--font-display); font-size: 18px; line-height: 1.28; margin-top: 2px; }
+    .dash-card p { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: #e2e8f0; line-height: 1.35; }
+    .dash-card.hi { box-shadow: 0 0 0 3px #fde047; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .town-pin { cursor: pointer; outline: none; }
+    .town-pin:focus-visible rect { stroke: #fde047; stroke-width: 3; }
+    @media (hover: hover) { .town-pin:hover { filter: brightness(1.14); } }
+    .pre-guess .pre-hide { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .pre-hide { transition: opacity .45s ease; }
+
+    /* Safari-safe animations nested inside static outer translate groups */
+    @keyframes flowDash { 0%{stroke-dashoffset:40} 100%{stroke-dashoffset:0} }
+    .flow-fast { stroke-dasharray: 10 8; animation: flowDash 0.8s linear infinite; }
+    .flow-slow { stroke-dasharray: 10 8; animation: flowDash 1.9s linear infinite; }
+    @keyframes spinWheel { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+    .wheel-go { transform-box: fill-box; transform-origin: center; animation: spinWheel 1.6s linear infinite; }
+    @keyframes rainDrop { 0%{transform:translateY(-8px);opacity:0} 25%{opacity:1} 100%{transform:translateY(52px);opacity:0} }
+    .drop-go { animation: rainDrop 1.1s linear infinite; }
+    @keyframes bubbleUp { 0%{transform:translateY(10px);opacity:0} 40%{opacity:1} 100%{transform:translateY(-22px);opacity:0} }
+    .bub-go { animation: bubbleUp 1.8s ease-out infinite; }
+    @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
+    .map-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.7s ease-in-out infinite; }
+    @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
+    @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices } = WL;
+    const { SYSTEMS, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.TOWN_DATA;
+    const app = $('#app');
+    const story = WL.storyTimer();
+
+    WL.mountTopbar({ title: 'How Towns Work!', logo: '🏗️', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    let view = 'menu';
+    let sysId = 'power';
+    let place = 'zm'; // 'zm' or 'na'
+    let quizIdx = 0;
+
+    function sysById(id) { return SYSTEMS.find((s) => s.id === id) || SYSTEMS[0]; }
+    function ageCopy(s) { return WL.age() === 6 ? s.age6 : s.age4; }
+
+    function navigate(nextView, nextSys, fromHistory) {
+      story.cancel();
+      WL.stop();
+      view = nextView;
+      if (nextSys) sysId = nextSys;
+      const hash = view === 'menu' ? '' : (view === 'lab' ? '#lab-' + sysId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, sysId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'compare' || h === 'quiz') view = h;
+      else if (h.startsWith('lab-')) {
+        const id = h.slice(4);
+        if (SYSTEMS.some((s) => s.id === id)) { view = 'lab'; sysId = id; }
+        else view = 'menu';
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { story.cancel(); render(); });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> How Towns Work</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    // ------------------------------------------------------------ Menu
+    function renderMenu() {
+      const got = SYSTEMS.filter((s) => WL.has('town:' + s.id)).length;
+      const greet = WL.age() === 6
+        ? 'Welcome, civil engineer! Peek under roads and roofs to see how power, solar, clean water, stormwater, sewers, septic tanks, and bridges work in Zambia and in Canada and the US!'
+        : 'Welcome to How Towns Work! Tap a picture to see where lights, tap water, rain drains, and bridges come from!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn big sun" id="go-compare"><span class="emo">🌍</span> Zambia vs. Canada &amp; US</button>
+          <button class="btn big hero" id="go-quiz"><span class="emo">🕵️</span> Town Detective</button>
+        </div>
+        <div class="sec-h"><span class="emo">🏗️</span><h2 data-say>Pick a town system! (${got} / ${SYSTEMS.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${SYSTEMS.map((s) => {
+            const has = WL.has('town:' + s.id);
+            return `<button class="tile" data-sys="${s.id}" style="--c:${s.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${s.id}" aria-label="Hear ${esc(s.name)}">🔊</span>
+              <div class="art"><span class="bob">${s.emoji}</span></div>
+              <div class="label"><h2>${esc(s.name)}</h2></div>
+              <div class="sub">${esc(has ? ageCopy(s).title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $('#go-compare').onclick = () => { sfx('pop'); navigate('compare'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
+      $$('[data-sys]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.sys); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const s = sysById(sp.dataset.hear); say(`${s.name}. ${WL.has('town:' + s.id) ? ageCopy(s).title : 'Guess and test!'}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    // ------------------------------------------------------------ Compare Two Homes Dashboard
+    function renderCompare() {
+      const s = sysById(sysId);
+      const isZm = place === 'zm';
+      const skyTop = isZm ? '#0284c7' : '#1e3a8a';
+      const skyBot = isZm ? '#38bdf8' : '#7dd3fc';
+      const groundCol = isZm ? '#b45309' : '#15803d';
+      const roofCol = isZm ? '#dc2626' : '#475569';
+      app.innerHTML = `
+        ${backHeader('🌍 Zambia vs. Canada & US')}
+        <section class="card panel">
+          <div class="pill-row">
+            <button class="btn ${isZm ? 'sun' : 'white'}" id="pl-zm"><span class="emo">🇿🇲</span> Zambia View</button>
+            <button class="btn ${!isZm ? 'sun' : 'white'}" id="pl-na"><span class="emo">🇨🇦</span> Canada &amp; US View</button>
+          </div>
+          <div class="stage-box">
+            <div class="dash-split">
+              <svg viewBox="0 0 380 300" style="width:100%;height:auto;display:block" role="img" aria-label="Interactive cutaway of a town showing 6 civil infrastructure systems">
+                <defs><linearGradient id="tSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${skyTop}"/><stop offset="100%" stop-color="${skyBot}"/></linearGradient></defs>
+                <rect x="6" y="8" width="368" height="284" rx="18" fill="url(#tSky)" stroke="#2dd4bf" stroke-width="2"/>
+                <circle cx="52" cy="40" r="20" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>
+                <!-- Ground and underground layers -->
+                <rect x="6" y="136" width="368" height="44" fill="${groundCol}"/>
+                <rect x="6" y="180" width="368" height="112" rx="14" fill="#1e293b"/>
+                <!-- House in center -->
+                <rect x="150" y="76" width="80" height="60" rx="6" fill="#fef3c7" stroke="#0f172a" stroke-width="2.5"/>
+                <polygon points="140,78 190,40 240,78" fill="${roofCol}" stroke="#0f172a" stroke-width="2.5"/>
+                <!-- Rooftop Solar panel -->
+                <polygon points="194,48 228,72 216,74 186,54" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2"/>
+                <!-- Windows -->
+                <rect x="164" y="92" width="18" height="18" rx="3" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+                <rect x="198" y="92" width="18" height="18" rx="3" fill="#fde047" stroke="#0f172a" stroke-width="2"/>
+                <!-- Zambia yard tank / Canada water tower silhouette -->
+                ${isZm
+                  ? `<line x1="258" y1="136" x2="258" y2="96" stroke="#cbd5e1" stroke-width="3"/><line x1="274" y1="136" x2="274" y2="96" stroke="#cbd5e1" stroke-width="3"/><rect x="252" y="72" width="28" height="26" rx="6" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="2"/>`
+                  : `<line x1="260" y1="136" x2="266" y2="80" stroke="#cbd5e1" stroke-width="3"/><line x1="278" y1="136" x2="272" y2="80" stroke="#cbd5e1" stroke-width="3"/><ellipse cx="269" cy="64" rx="20" ry="15" fill="#e2e8f0" stroke="#0284c7" stroke-width="2.5"/>`}
+                <!-- Clean blue pipe + dark wastewater pipe underground -->
+                <path d="M24,202 L190,202 L190,136" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+                <path d="M190,136 L190,248 L356,248" fill="none" stroke="#10b981" stroke-width="6" stroke-dasharray="8 6" stroke-linecap="round"/>
+                <!-- Active halo -->
+                <g transform="translate(${s.pinX}, ${s.pinY})" pointer-events="none"><circle class="map-halo" r="30" fill="none" stroke="#fde047" stroke-width="4"/></g>
+                <!-- 6 clickable system pins -->
+                ${SYSTEMS.map((it) => {
+                  const act = it.id === sysId;
+                  return `<g class="town-pin" role="button" tabindex="0" data-pin="${it.id}" aria-label="${esc(it.name)}">
+                    <rect x="${it.pinX - 72}" y="${it.pinY - 21}" width="144" height="42" rx="20" fill="${act ? '#facc15' : '#0f172a'}" stroke="${act ? '#ffffff' : it.colour}" stroke-width="2.5"/>
+                    <text x="${it.pinX}" y="${it.pinY + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="${act ? '#0f172a' : '#ffffff'}">${it.emoji} ${esc(it.short)}</text>
+                  </g>`;
+                }).join('')}
+              </svg>
+              <div class="dash-cards">
+                <div class="dash-title" data-say>${s.emoji} ${esc(s.name)}</div>
+                <div class="dash-card ${isZm ? 'hi' : ''}" style="--dc:#22c55e;--dl:#86efac" data-say="In Zambia: ${esc(s.zmTitle)}. ${esc(s.zmDetail)}">
+                  <small>🇿🇲 In Zambia</small>
+                  <strong>${esc(s.zmTitle)}</strong>
+                  <p>${esc(s.zmDetail)}</p>
+                </div>
+                <div class="dash-card ${!isZm ? 'hi' : ''}" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="In Canada and the US: ${esc(s.naTitle)}. ${esc(s.naDetail)}">
+                  <small>🇨🇦 / 🇺🇸 In Canada &amp; US</small>
+                  <strong>${esc(s.naTitle)}</strong>
+                  <p>${esc(s.naDetail)}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row">
+            ${SYSTEMS.map((it) => `<button class="btn ${it.id === sysId ? 'sun' : 'white'}" data-sbtn="${it.id}"><span class="emo">${it.emoji}</span> ${esc(it.short)}</button>`).join('')}
+          </div>
+          <p class="big-copy" id="cmp-copy" data-say>${esc(isZm ? s.zmDetail : s.naDetail)}</p>
+          <div class="stage-actions">
+            <button class="btn big lab" id="open-slab"><span class="emo">${s.emoji}</span> Test ${esc(s.short)} Lab!</button>
+            <button class="btn white" id="hear-cmp"><span class="emo">🔊</span> Hear both</button>
+          </div>
+        </section>`;
+      bindBack();
+      $('#pl-zm').onclick = () => { sfx('pop'); place = 'zm'; renderCompare(); };
+      $('#pl-na').onclick = () => { sfx('pop'); place = 'na'; renderCompare(); };
+      const pick = (id) => { sfx('pop'); sysId = id; renderCompare(); };
+      $$('[data-pin]').forEach((g) => {
+        g.onclick = () => pick(g.dataset.pin);
+        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.pin); } };
+      });
+      $$('[data-sbtn]').forEach((b) => { b.onclick = () => pick(b.dataset.sbtn); });
+      $('#open-slab').onclick = () => { sfx('whoosh'); navigate('lab', sysId); };
+      $('#hear-cmp').onclick = () => say(`In Zambia: ${s.zmDetail} In Canada and the US: ${s.naDetail}`);
+      WL.autoSay($('#cmp-copy'));
+    }
+
+    // ------------------------------------------------------------ 6 Interactive Infrastructure Cutaways
+    function sysStage(id) {
+      if (id === 'power') {
+        return `<div class="stage-bar" id="pw-badge" style="border-color:#facc15" data-say>⚡ A river dam and wires are ready. Tap the buttons to test!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#facc15" stroke-width="2"/>
+            <rect x="6" y="160" width="588" height="48" rx="14" fill="#1e293b"/>
+            <!-- Hydro Dam -->
+            <rect x="20" y="74" width="76" height="86" fill="#0284c7"/>
+            <polygon points="88,58 124,58 138,160 88,160" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2.5"/>
+            <g transform="translate(116, 128)"><g id="pw-wheel" stroke="#fde047" stroke-width="3.5"><circle r="18" fill="#1e3a8a"/><line x1="-14" y1="0" x2="14" y2="0"/><line x1="0" y1="-14" x2="0" y2="14"/></g></g>
+            <text x="80" y="46" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#bae6fd">💧 River Dam</text>
+            <!-- High-voltage pylon -->
+            <path d="M236,160 L254,54 L272,160 M230,80 L278,80 M236,112 L272,112" fill="none" stroke="#cbd5e1" stroke-width="3.5" stroke-linecap="round"/>
+            <path id="pw-hi" d="M128,74 Q190,46 254,68 Q312,48 370,118" fill="none" stroke="#facc15" stroke-width="5" opacity="0.28"/>
+            <text x="254" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">High Wires</text>
+            <!-- Transformer Box -->
+            <g transform="translate(384, 132)">
+              <rect x="-32" y="-28" width="64" height="56" rx="10" fill="#059669" stroke="#6ee7b7" stroke-width="2.5"/>
+              <text y="6" text-anchor="middle" font-size="24">📦</text>
+              <text class="pre-hide" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#6ee7b7">Transformer</text>
+            </g>
+            <!-- Safe wire (overhead or buried toggle) -->
+            <path id="pw-lo" d="M416,128 L496,128" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.28"/>
+            <path id="pw-buried" d="M416,154 L416,182 L528,182 L528,154" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0"/>
+            <!-- House -->
+            <g transform="translate(528, 126)">
+              <rect x="-38" y="-26" width="76" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>
+              <polygon points="-46,-24 0,-56 46,-24" fill="#ef4444"/>
+              <rect id="pw-win1" x="-24" y="-12" width="18" height="20" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+              <rect id="pw-win2" x="6" y="-12" width="18" height="20" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+              <text y="56" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fde68a">🏠 Home</text>
+            </g>
+          </svg>
+          <div class="stage-note" data-say>Safety: never touch wires, power poles, or green transformer boxes!</div>`;
+      }
+      if (id === 'solar') {
+        return `<div class="stage-bar" id="so-badge" style="border-color:#fb923c" data-say>☀️ Rooftop solar panels and a home battery wait for your test!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect id="so-sky" x="6" y="6" width="588" height="202" rx="20" fill="#0369a1" stroke="#fb923c" stroke-width="2" style="transition:fill .5s ease"/>
+            <rect x="6" y="164" width="588" height="44" rx="14" fill="#14532d"/>
+            <g transform="translate(76, 56)"><circle id="so-orb" r="28" fill="#fde047" stroke="#f59e0b" stroke-width="3.5"/><text id="so-emo" y="10" text-anchor="middle" font-size="26">☀️</text></g>
+            <g id="so-rays" stroke="#fef08a" stroke-width="3.5" opacity="0.25"><line x1="108" y1="68" x2="210" y2="78"/><line x1="104" y1="82" x2="206" y2="96"/></g>
+            <!-- House + Roof Solar Panel -->
+            <g transform="translate(230, 126)">
+              <rect x="-78" y="-22" width="156" height="64" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+              <polygon points="-90,-20 0,-74 90,-20" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
+              <polygon points="-58,-40 58,-40 72,-24 -72,-24" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/>
+              <text y="-28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#e0f2fe">Solar Panels</text>
+              <rect id="so-win1" x="-52" y="-6" width="28" height="28" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+              <rect id="so-win2" x="24" y="-6" width="28" height="28" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+              <text y="60" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🏠 Solar Home</text>
+            </g>
+            <!-- Inverter + Battery Bank -->
+            <path id="so-wire" d="M308,116 L412,116" fill="none" stroke="#fde047" stroke-width="6" opacity="0.28"/>
+            <g transform="translate(360, 116)">
+              <rect x="-32" y="-24" width="64" height="48" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+              <text y="6" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#7dd3fc">Inverter</text>
+            </g>
+            <g transform="translate(502, 110)">
+              <rect x="-66" y="-70" width="132" height="140" rx="18" fill="#0f172a" stroke="#4ade80" stroke-width="2.5"/>
+              <text y="-44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🔋 BATTERY</text>
+              <rect x="-26" y="-28" width="52" height="72" rx="10" fill="#334155"/>
+              <rect id="so-batt" x="-22" y="16" width="44" height="24" rx="7" fill="#4ade80" style="transition:all .5s ease"/>
+              <text id="so-blbl" y="62" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#86efac">Ready</text>
+            </g>
+          </svg>
+          <div class="stage-note" id="so-note" data-say>Zambia: sunny roofs + backup batteries keep lights on anytime. Canada &amp; US: steep roofs shed snow and share summer power with the grid!</div>`;
+      }
+      if (id === 'water') {
+        return `<div class="stage-bar" id="wt-badge" style="border-color:#38bdf8" data-say>🚰 Ready to clean raw water and lift it into the high tank!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="6" y="142" width="588" height="66" rx="14" fill="#1e293b"/>
+            <!-- Borehole / Aquifer -->
+            <ellipse cx="76" cy="184" rx="54" ry="18" fill="#0284c7" opacity="0.7"/>
+            <rect x="68" y="96" width="16" height="84" rx="6" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+            <text x="76" y="84" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#7dd3fc">Borehole</text>
+            <!-- Filter Tank -->
+            <g transform="translate(208, 118)">
+              <rect x="-46" y="-44" width="92" height="82" rx="14" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/>
+              <rect x="-40" y="6" width="80" height="16" rx="4" fill="#eab308"/>
+              <rect x="-40" y="22" width="80" height="12" rx="4" fill="#94a3b8"/>
+              <text y="-16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">🔍 Filter</text>
+              <text y="60" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Clean Step</text>
+            </g>
+            <path id="wt-p1" d="M84,116 L162,116 M254,116 L320,116 L320,66" fill="none" stroke="#38bdf8" stroke-width="6" opacity="0.28"/>
+            <!-- High Tank / Tower -->
+            <g transform="translate(362, 54)">
+              <line x1="-22" y1="30" x2="-26" y2="88" stroke="#cbd5e1" stroke-width="4"/>
+              <line x1="22" y1="30" x2="26" y2="88" stroke="#cbd5e1" stroke-width="4"/>
+              <rect x="-38" y="-26" width="76" height="56" rx="14" fill="#0369a1" stroke="#bae6fd" stroke-width="2.5"/>
+              <rect id="wt-lvl" x="-32" y="10" width="64" height="14" rx="6" fill="#38bdf8" style="transition:all .5s ease"/>
+              <text y="-32" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">High Tank</text>
+            </g>
+            <!-- Gravity Pipe + Tap -->
+            <path id="wt-p2" d="M362,84 L362,158 L508,158 L508,118" fill="none" stroke="#38bdf8" stroke-width="7" opacity="0.28"/>
+            <g transform="translate(520, 108)">
+              <rect x="-24" y="-8" width="44" height="16" rx="6" fill="#cbd5e1"/>
+              <path id="wt-stream" d="M12,8 L12,56" stroke="#38bdf8" stroke-width="8" stroke-linecap="round" opacity="0" style="transition:opacity .4s ease"/>
+              <text x="8" y="82" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#6ee7b7">🚰 Tap!</text>
+            </g>
+          </svg>
+          <div class="stage-note" id="wt-note" data-say>Zambia: private boreholes + yard stands use gravity anytime. Canada &amp; US: town water towers + deep pipes buried below winter frost!</div>`;
+      }
+      if (id === 'stormwater') {
+        return `<div class="stage-bar" id="st-badge" style="border-color:#38bdf8" data-say>🌧️ Storm clouds are gathering above the street. Tap to test runoff!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <!-- Storm Cloud -->
+            <g transform="translate(190, 44)"><circle cx="-36" cy="8" r="22" fill="#64748b"/><circle cy="-4" r="28" fill="#475569"/><circle cx="38" cy="6" r="22" fill="#64748b"/></g>
+            <g id="st-rain" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" opacity="0.2">
+              <line class="drop-go" x1="154" y1="68" x2="148" y2="88"/><line class="drop-go" x1="190" y1="68" x2="184" y2="88" style="animation-delay:.3s"/><line class="drop-go" x1="226" y1="68" x2="220" y2="88" style="animation-delay:.6s"/>
+            </g>
+            <!-- House + Paved Road -->
+            <rect x="40" y="106" width="84" height="54" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <polygon points="32,108 82,74 132,108" fill="#dc2626"/>
+            <rect x="130" y="142" width="184" height="20" rx="4" fill="#475569"/>
+            <text x="222" y="157" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#e2e8f0">Paved Road</text>
+            <!-- Runoff water stream -->
+            <path id="st-runoff" d="M126,104 L132,140 L316,140" fill="none" stroke="#38bdf8" stroke-width="7" opacity="0.25"/>
+            <!-- Drain Channel / Rain Garden -->
+            <g id="st-channel">
+              <polygon points="316,142 332,188 392,188 408,142" fill="#0284c7" stroke="#94a3b8" stroke-width="4"/>
+              <text x="362" y="172" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">Drain</text>
+            </g>
+            <g id="st-garden" opacity="0.25" style="transition:opacity .5s ease">
+              <rect x="420" y="136" width="156" height="60" rx="16" fill="#15803d" stroke="#4ade80" stroke-width="2.5"/>
+              <text x="498" y="160" text-anchor="middle" font-size="24">🌿🌼🌿</text>
+              <text x="498" y="186" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Rain Garden</text>
+            </g>
+            <text id="st-mode" x="498" y="70" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">Zambia &amp; Canada</text>
+          </svg>
+          <div class="stage-note" id="st-note" data-say>Zambia: wide open concrete channels move sudden tropical storms fast. Canada &amp; US: street grates, buried storm pipes, and snowmelt ponds!</div>`;
+      }
+      if (id === 'wastewater') {
+        return `<div class="stage-bar" id="ww-badge" style="border-color:#34d399" data-say>🚽 Where does soapy bath and toilet water go? Test both systems!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+            <rect x="6" y="114" width="588" height="94" rx="14" fill="#1e293b"/>
+            <!-- House -->
+            <g transform="translate(88, 76)">
+              <rect x="-46" y="-26" width="92" height="64" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+              <polygon points="-56,-24 0,-56 56,-24" fill="#0d9488"/>
+              <text y="14" text-anchor="middle" font-size="28">🏠</text>
+            </g>
+            <!-- Separate Clean vs Used Pipes -->
+            <path d="M16,132 L66,132 L66,108" fill="none" stroke="#38bdf8" stroke-width="6"/>
+            <text x="44" y="152" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12.5" font-weight="700" fill="#7dd3fc">Clean</text>
+            <path id="ww-pipe" d="M110,114 L110,164 L224,164" fill="none" stroke="#f59e0b" stroke-width="8" opacity="0.4"/>
+            <text x="166" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fde68a">Used Pipe</text>
+            <!-- Municipal Treatment View -->
+            <g id="ww-muni" style="transition:opacity .45s ease">
+              <rect x="228" y="124" width="154" height="72" rx="16" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/>
+              <text x="305" y="152" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🏛️ Town Plant</text>
+              <text class="pre-hide" x="305" y="176" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#6ee7b7">Good Bacteria!</text>
+              <path d="M382,162 L446,162" fill="none" stroke="#38bdf8" stroke-width="7"/>
+              <rect x="448" y="130" width="130" height="62" rx="16" fill="#0284c7" stroke="#bae6fd" stroke-width="2.5"/>
+              <text x="513" y="166" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fff">🌊 Clean River</text>
+            </g>
+            <!-- Septic + Soakaway View -->
+            <g id="ww-septic" opacity="0" style="transition:opacity .45s ease">
+              <rect x="228" y="124" width="134" height="72" rx="14" fill="#334155" stroke="#fbbf24" stroke-width="2.5"/>
+              <rect x="234" y="172" width="122" height="18" rx="6" fill="#78350f"/>
+              <text x="295" y="152" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🏡 Septic Tank</text>
+              <g fill="#4ade80"><circle class="bub-go" cx="268" cy="166" r="5"/><circle class="bub-go" cx="298" cy="166" r="5" style="animation-delay:.5s"/><circle class="bub-go" cx="326" cy="166" r="5" style="animation-delay:1s"/></g>
+              <path d="M362,154 L418,154" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="6 4"/>
+              <rect x="418" y="128" width="160" height="68" rx="14" fill="#44403c" stroke="#a8a29e" stroke-width="2.5"/>
+              <text x="498" y="156" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#a7f3d0">🪨 Soakaway</text>
+              <text x="498" y="178" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#e7e5e4">Gravel + Soil Filter</text>
+            </g>
+          </svg>
+          <div class="stage-note" id="ww-note" data-say>Clean water pipes and wastewater pipes stay strictly separate! Only flush pee, poo, and toilet paper.</div>`;
+      }
+      return `<div class="stage-bar" id="rd-badge" style="border-color:#818cf8" data-say>🌉 Ready to build a strong road and bridge! Tap every button to test!</div>
+        <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+          <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#818cf8" stroke-width="2"/>
+          <!-- River in middle -->
+          <path d="M236,144 L364,144 L364,208 L236,208 Z" fill="#0284c7"/>
+          <text x="300" y="190" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#bae6fd">🌊 River</text>
+          <!-- Layer-cake road on left -->
+          <rect x="16" y="168" width="220" height="36" fill="#78350f"/>
+          <rect id="rd-grav" x="16" y="144" width="220" height="24" fill="#94a3b8" opacity="0.25" style="transition:opacity .4s ease"/>
+          <rect id="rd-top" x="16" y="128" width="220" height="16" fill="#1e293b" opacity="0.25" style="transition:opacity .4s ease"/>
+          <text x="126" y="191" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fde68a">1. Earth + 2. Gravel + 3. Top</text>
+          <!-- Right bank -->
+          <rect x="364" y="128" width="220" height="76" fill="#334155"/>
+          <text id="rd-clim" x="474" y="176" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#c7d2fe">Culverts &amp; Joints</text>
+          <!-- Bridge Deck + Triangle Truss -->
+          <rect x="228" y="128" width="144" height="14" rx="4" fill="#cbd5e1"/>
+          <g id="rd-truss" stroke="#facc15" stroke-width="4.5" fill="none" opacity="0.2" style="transition:opacity .5s ease">
+            <polyline points="232,128 266,78 300,128 334,78 368,128"/>
+            <line x1="266" y1="78" x2="334" y2="78"/>
+          </g>
+          <text id="rd-truck" x="108" y="120" text-anchor="middle" font-size="30" style="transition:transform .8s ease">🚚</text>
+        </svg>
+        <div class="stage-note" id="rd-note" data-say>Zambia: deep culverts stop tropical rain washouts. Canada &amp; US: water freezing in cracks pops spring potholes, and bridges use expansion joints!</div>`;
+    }
+
+    function sysButtons(id) {
+      if (id === 'power') return `<button class="btn" id="ta-1"><span class="emo">💧</span> Spin River Dam</button><button class="btn lab" id="ta-2"><span class="emo">📦</span> Step Down Power</button><button class="btn sun" id="ta-3"><span class="emo">🌍</span> Zambia vs. Canada</button>`;
+      if (id === 'solar') return `<button class="btn sun" id="ta-1"><span class="emo">☀️</span> Bright Sun (Charge)</button><button class="btn space" id="ta-2"><span class="emo">🌙</span> Night (Battery On)</button><button class="btn lab" id="ta-3"><span class="emo">🌍</span> Zambia vs. Canada</button>`;
+      if (id === 'water') return `<button class="btn" id="ta-1"><span class="emo">🔍</span> Pump &amp; Filter</button><button class="btn lab" id="ta-2"><span class="emo">🚰</span> Open Tap (Gravity)</button><button class="btn sun" id="ta-3"><span class="emo">🌍</span> Zambia vs. Canada</button>`;
+      if (id === 'stormwater') return `<button class="btn space" id="ta-1"><span class="emo">🌧️</span> Heavy Downpour</button><button class="btn lab" id="ta-2"><span class="emo">🌿</span> Add Rain Garden</button><button class="btn sun" id="ta-3"><span class="emo">🌍</span> Zambia vs. Canada</button>`;
+      if (id === 'wastewater') return `<button class="btn" id="ta-1"><span class="emo">🏛️</span> Town Sewer Plant</button><button class="btn lab" id="ta-2"><span class="emo">🏡</span> Home Septic Tank</button><button class="btn sun" id="ta-3"><span class="emo">🌍</span> Zambia vs. Canada</button>`;
+      return `<button class="btn" id="ta-1"><span class="emo">🏗️</span> Build Road Layers</button><button class="btn lab" id="ta-2"><span class="emo">🌉</span> Add Triangle Bridge</button><button class="btn sun" id="ta-3"><span class="emo">🌍</span> Zambia vs. Canada</button>`;
+    }
+
+    function runSysStory(id) {
+      story.cancel();
+      const s = sysById(id);
+      setStep(0, s);
+      story.at(1600, () => {
+        setStep(1, s);
+        if (id === 'power') { const w = $('#pw-wheel'); if (w) w.classList.add('wheel-go'); const h = $('#pw-hi'); if (h) { h.setAttribute('opacity', '1'); h.setAttribute('class', 'flow-fast'); } }
+        if (id === 'solar') { const b = $('#so-batt'); if (b) { b.setAttribute('y', '-22'); b.setAttribute('height', '62'); } }
+        if (id === 'water') { const p = $('#wt-p1'); if (p) { p.setAttribute('opacity', '1'); p.setAttribute('class', 'flow-fast'); } const l = $('#wt-lvl'); if (l) { l.setAttribute('y', '-18'); l.setAttribute('height', '42'); } }
+        if (id === 'stormwater') { const r = $('#st-rain'); if (r) r.setAttribute('opacity', '1'); const ro = $('#st-runoff'); if (ro) { ro.setAttribute('opacity', '1'); ro.setAttribute('class', 'flow-fast'); } }
+        if (id === 'wastewater') { const p = $('#ww-pipe'); if (p) { p.setAttribute('opacity', '1'); p.setAttribute('class', 'flow-slow'); } }
+        if (id === 'roads') { const g = $('#rd-grav'); if (g) g.setAttribute('opacity', '1'); const t = $('#rd-top'); if (t) t.setAttribute('opacity', '1'); }
+      });
+      story.at(3200, () => {
+        setStep(2, s);
+        if (id === 'power') { const lo = $('#pw-lo'); if (lo) { lo.setAttribute('opacity', '1'); lo.setAttribute('class', 'flow-fast'); } const w1 = $('#pw-win1'), w2 = $('#pw-win2'); if (w1) w1.setAttribute('fill', '#fde047'); if (w2) w2.setAttribute('fill', '#fde047'); }
+        if (id === 'water') { const st = $('#wt-stream'); if (st) st.setAttribute('opacity', '1'); }
+        if (id === 'stormwater') { const ga = $('#st-garden'); if (ga) ga.setAttribute('opacity', '1'); }
+        if (id === 'roads') { const tr = $('#rd-truss'); if (tr) tr.setAttribute('opacity', '1'); }
+      });
+    }
+
+    // ------------------------------------------------------------ Scientist Loop
+    let labRun = 0;
+    let labGuess = null;
+    let labTried = new Set();
+    let labExplained = false;
+    let cmpFlip = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+
+    function setCue(text) {
+      const cue = $('#lab-cue');
+      if (!cue) return null;
+      cue.hidden = !text;
+      delete cue.dataset.wrapped;
+      cue.textContent = text || '';
+      return cue;
+    }
+
+    function setStep(idx, s) {
+      const steps = ageCopy(s).steps;
+      const n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+
+    function showReal(s) {
+      const slot = $('#real-slot');
+      if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? s.try6 : s.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: s.tryEmoji, id: 'try-real', link: s.home ? ['../home-lab/index.html#' + s.home.id, '🧪 ' + s.home.label] : null });
+    }
+    function sayReal() {
+      const card = $('#try-real');
+      if (!card) return;
+      card.scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      say([$('#try-real b'), $('#try-real p')]);
+    }
+
+    function refreshEarnSlot(s) {
+      const slot = $('#earn-slot');
+      if (!slot) return;
+      if (WL.has('town:' + s.id)) {
+        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(s.sticker.name)} sticker: earned!</span>`;
+        showReal(s);
+        return;
+      }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => {
+        const run = labRun;
+        WL.award('town:' + s.id, Object.assign({}, s.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(s); sayReal(); } } }));
+      };
+    }
+
+    function explainLab(s, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line();
+      labGuess.reveal();
+      const bubble = $('#guess-host .bubble');
+      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue('');
+      $('#lab-panel').classList.add('explained');
+      $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain');
+      box.hidden = false;
+      refreshEarnSlot(s);
+      sfx('ding');
+      box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
+      if (WL.has('town:' + s.id)) seq.push($('#try-real b'), $('#try-real p'));
+      say(seq);
+    }
+
+    function guardLabButtons(s) {
+      const run = labRun;
+      const btns = $$('#lab-btns .btn');
+      btns.forEach((b) => {
+        const act = b.onclick;
+        b.classList.add('locked');
+        b.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(b, e);
+          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) {
+            labExplained = true;
+            setCue('👀 What did you notice?');
+            WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(s, run));
+          }
+        };
+      });
+    }
+
+    function renderLab() {
+      const s = sysById(sysId);
+      const c = ageCopy(s);
+      const run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null; cmpFlip = false;
+      app.innerHTML = `
+        ${backHeader(`${s.emoji} ${s.name}`)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${sysStage(s.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${sysButtons(s.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
+            </div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
+          </div>
+        </section>`;
+      bindBack();
+      wireLabButtons(s);
+      guardLabButtons(s);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'town:' + s.id, q: s.predict.q, choices: s.predict.choices, answer: s.predict.answer,
+        onPick: () => {
+          if (run !== labRun) return;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
+          const cue = setCue('🔬 Now test it! Try every button.');
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          say(cue);
+        }
+      });
+      $('#btn-story').onclick = () => {
+        sfx('tap');
+        $('#step-banner').hidden = false;
+        $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        runSysStory(s.id);
+      };
+    }
+
+    function wireLabButtons(s) {
+      const b1 = $('#ta-1'), b2 = $('#ta-2'), b3 = $('#ta-3');
+      if (s.id === 'power') {
+        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#pw-wheel').classList.add('wheel-go'); $('#pw-hi').setAttribute('opacity', '1'); $('#pw-hi').setAttribute('class', 'flow-fast'); $('#pw-badge').textContent = '💧 Rushing river water spins the dam turbine!'; say('Whoosh! Falling river water spins the dam turbine to send power along the tall wires.'); };
+        b2.onclick = () => { story.cancel(); sfx('ding'); $('#pw-lo').setAttribute('opacity', '1'); $('#pw-lo').setAttribute('class', 'flow-fast'); $('#pw-win1').setAttribute('fill', '#fde047'); $('#pw-win2').setAttribute('fill', '#fde047'); $('#pw-badge').textContent = '📦 Transformer lowered the power: safe lights ON!'; say('Ding! The transformer box lowered the power so the house lights turn on safely.'); };
+        b3.onclick = () => {
+          story.cancel(); cmpFlip = !cmpFlip; sfx('pop');
+          $('#pw-lo').setAttribute('opacity', cmpFlip ? '0.2' : '1');
+          $('#pw-buried').setAttribute('opacity', cmpFlip ? '1' : '0');
+          $('#pw-buried').setAttribute('class', cmpFlip ? 'flow-fast' : '');
+          $('#pw-badge').textContent = cmpFlip ? '🇨🇦 Canada & US: Mixed grid + buried wires safe from winter ice!' : '🇿🇲 Zambia: Giant Kariba and Kafue hydro dams + overhead poles!';
+          say(cmpFlip ? 'In Canada and the US, grids mix dams, wind, gas, and nuclear plants, and many cold towns bury wires underground away from ice.' : 'In Zambia, big river dams like Kariba and Kafue Gorge make most grid power along overhead poles.');
+        };
+      } else if (s.id === 'solar') {
+        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#so-sky').setAttribute('fill', '#0369a1'); $('#so-emo').textContent = '☀️'; $('#so-rays').setAttribute('opacity', '0.9'); $('#so-wire').setAttribute('opacity', '1'); $('#so-wire').setAttribute('class', 'flow-fast'); $('#so-win1').setAttribute('fill', '#fde047'); $('#so-win2').setAttribute('fill', '#fde047'); $('#so-batt').setAttribute('y', '-22'); $('#so-batt').setAttribute('height', '62'); $('#so-blbl').textContent = '100% Full!'; $('#so-badge').textContent = '☀️ Sunshine powers the house and fills the battery!'; say('Bright sunshine! The roof panels power the house and fill up the home battery.'); };
+        b2.onclick = () => { story.cancel(); sfx('pop'); $('#so-sky').setAttribute('fill', '#0f172a'); $('#so-emo').textContent = '🌙'; $('#so-rays').setAttribute('opacity', '0'); $('#so-wire').setAttribute('opacity', '1'); $('#so-wire').setAttribute('class', 'flow-slow'); $('#so-win1').setAttribute('fill', '#fde047'); $('#so-win2').setAttribute('fill', '#fde047'); $('#so-batt').setAttribute('y', '0'); $('#so-batt').setAttribute('height', '40'); $('#so-blbl').textContent = 'Powering!'; $('#so-badge').textContent = '🌙 Nighttime: stored battery energy keeps the lights glowing!'; say('The Sun went down, and the stored energy inside the battery keeps the house glowing!'); };
+        b3.onclick = () => {
+          story.cancel(); cmpFlip = !cmpFlip; sfx('ding');
+          $('#so-badge').textContent = cmpFlip ? '🇨🇦 Canada & US: Steep snow roofs share extra summer power with the grid!' : '🇿🇲 Zambia: Sunny roofs + big batteries sail through power cuts!';
+          say(cmpFlip ? 'In Canada and the US, rooftop solar often shares extra summer power with the town grid, with steep roofs so snow slides off.' : 'In sunny Zambia, rooftop solar and big batteries keep lights, fridges, and water pumps running smoothly.');
+        };
+      } else if (s.id === 'water') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#wt-p1').setAttribute('opacity', '1'); $('#wt-p1').setAttribute('class', 'flow-fast'); $('#wt-lvl').setAttribute('y', '-18'); $('#wt-lvl').setAttribute('height', '42'); $('#wt-badge').textContent = '🔍 Filtered clean and pumped up into the high tank!'; say('Splash! Water is pumped up, cleaned through sand filters, and stored high in the tank.'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#wt-p2').setAttribute('opacity', '1'); $('#wt-p2').setAttribute('class', 'flow-fast'); $('#wt-stream').setAttribute('opacity', '1'); $('#wt-badge').textContent = '🚰 Gravity pushes clean water right out of your tap!'; say('Gravity pushes the clean water down from the high tank and straight out of your tap!'); };
+        b3.onclick = () => {
+          story.cancel(); cmpFlip = !cmpFlip; sfx('pop');
+          $('#wt-badge').textContent = cmpFlip ? '🇨🇦 Canada & US: Tall town water towers + deep frost-proof pipes!' : '🇿🇲 Zambia: Deep backyard boreholes + elevated yard water tanks!';
+          say(cmpFlip ? 'In Canada and the US, town water towers feed deep pipes buried below the winter freeze line.' : 'In Zambia, many homes pump deep borehole water into tall backyard stands so gravity keeps taps flowing.');
+        };
+      } else if (s.id === 'stormwater') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#st-rain').setAttribute('opacity', '1'); $('#st-runoff').setAttribute('opacity', '1'); $('#st-runoff').setAttribute('class', 'flow-fast'); $('#st-badge').textContent = '🌧️ Hard roads shed fast runoff right into the storm drain!'; say('Whoosh! Rain bounces fast off paved streets and races into the stormwater drain.'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#st-garden').setAttribute('opacity', '1'); $('#st-runoff').setAttribute('class', 'flow-slow'); $('#st-badge').textContent = '🌿 Rain garden plants and soil soak water cleanly into the earth!'; say('Nice! Plants and soil act like a big sponge, slowing stormwater down so streets stay dry.'); };
+        b3.onclick = () => {
+          story.cancel(); cmpFlip = !cmpFlip; sfx('pop');
+          $('#st-mode').textContent = cmpFlip ? '🇨🇦 Buried Pipes + Ponds' : '🇿🇲 Wide Open Channels';
+          $('#st-badge').textContent = cmpFlip ? '🇨🇦 Canada & US: Curb grates, buried storm pipes, and snowmelt ponds!' : '🇿🇲 Zambia: Wide open concrete channels move heavy tropical storms fast!';
+          say(cmpFlip ? 'In Canada and the US, curb grates send summer rain and spring snowmelt into buried storm pipes and holding ponds.' : 'In Zambia, wide open concrete roadside channels carry sudden tropical downpours away fast.');
+        };
+      } else if (s.id === 'wastewater') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#ww-pipe').setAttribute('opacity', '1'); $('#ww-pipe').setAttribute('class', 'flow-slow'); $('#ww-muni').setAttribute('opacity', '1'); $('#ww-septic').setAttribute('opacity', '0'); $('#ww-badge').textContent = '🏛️ Town sewer pipe carries used water to a cleaning plant!'; say('In a town sewer system, underground pipes carry used water to a plant where good bacteria help clean it.'); };
+        b2.onclick = () => { story.cancel(); sfx('pop'); $('#ww-pipe').setAttribute('opacity', '1'); $('#ww-pipe').setAttribute('class', 'flow-slow'); $('#ww-muni').setAttribute('opacity', '0'); $('#ww-septic').setAttribute('opacity', '1'); $('#ww-badge').textContent = '🏡 Buried septic tank + gravel soakaway filter water cleanly!'; say('In a septic system, solids settle in a buried tank while good bacteria work, then gravel and soil filter the water clean.'); };
+        b3.onclick = () => {
+          story.cancel(); cmpFlip = !cmpFlip; sfx('ding');
+          $('#ww-badge').textContent = cmpFlip ? '🇨🇦 Canada & US: Heated indoor city plants + rural gravel drainfields!' : '🇿🇲 Zambia: Home septic tanks + sunlit city stabilization ponds!';
+          say(cmpFlip ? 'In Canada and the US, city plants work indoors away from winter cold, while rural homes use buried septic drainfields.' : 'In Zambia, many homes use buried septic tanks and soakaways kept well away from boreholes, and cities also use sunlit ponds.');
+        };
+      } else {
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#rd-grav').setAttribute('opacity', '1'); $('#rd-top').setAttribute('opacity', '1'); $('#rd-badge').textContent = '🏗️ Packed earth, draining gravel, and smooth top built!'; say('Layer cake complete! Crushed gravel underneath lets rainwater drain so the road stays firm.'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#rd-truss').setAttribute('opacity', '1'); $('#rd-truck').style.transform = 'translateX(356px)'; $('#rd-badge').textContent = '🌉 Strong triangle trusses carry the heavy truck over the river!'; say('Zoom! Strong triangle shapes hold the bridge stiff so the truck rolls safely across.'); };
+        b3.onclick = () => {
+          story.cancel(); cmpFlip = !cmpFlip; sfx('ding');
+          $('#rd-clim').textContent = cmpFlip ? '❄️ Freeze-Thaw Joints' : '🌧️ Rain Culverts';
+          $('#rd-badge').textContent = cmpFlip ? '🇨🇦 Canada & US: Expansion joints + guarding against winter freeze-thaw potholes!' : '🇿🇲 Zambia: Deep rain culverts + sturdy bridges for tropical storms!';
+          say(cmpFlip ? 'In Canada and the US, freezing water expands in cracks to pop spring potholes, and bridges need expansion joints.' : 'In Zambia, engineers build deep culverts and sturdy bridges so heavy tropical rains do not wash roads away.');
+        };
+      }
+    }
+
+    // ------------------------------------------------------------ Town Detective Quiz
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+
+    function renderQuiz() {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
+        app.innerHTML = `
+          ${backHeader('🕵️ Town Detective')}
+          <section class="card panel quiz-end">
+            ${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}
+            <h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Town Detective!</h3>
+            <div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">🏗️</span> Back to How Towns Work</button></div>
+          </section>`;
+        bindBack();
+        $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); };
+        WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]);
+        return;
+      }
+      const q = quizSet[quizIdx];
+      const qText = WL.age() === 6 ? q.q6 : q.q4;
+      const last = quizIdx === quizSet.length - 1;
+      app.innerHTML = `
+        ${backHeader(`🕵️ Town Detective (${quizIdx + 1} of ${quizSet.length})`)}
+        <section class="card panel">
+          <div class="q-row">
+            <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
+            <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+          </div>
+          <div class="choices" id="q-choices">
+            ${WL.shuffle(q.choices).map((cid) => {
+              const it = sysById(cid);
+              return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`;
+            }).join('')}
+          </div>
+          <div id="q-res"></div>
+        </section>`;
+      bindBack();
+      const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
+      $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
+      $$('#q-choices .choice').forEach((btn) => {
+        btn.onclick = () => {
+          if (solved || btn.disabled) return;
+          const ans = sysById(q.target);
+          if (btn.dataset.pick === q.target) {
+            solved = true;
+            $$('#q-choices .choice').forEach((b) => { b.disabled = true; });
+            btn.classList.add('right');
+            sfx('ding');
+            $('#q-res').innerHTML = `
+              <div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div>
+              <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else {
+            btn.disabled = true;
+            sfx('pop');
+            $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`;
+          }
+          say($('#q-msg'));
+        };
+      });
+      if (WL.state.settings.autoRead) readAll();
+    }
+
+    function render() {
+      if (view === 'compare') renderCompare();
+      else if (view === 'lab') renderLab();
+      else if (view === 'quiz') renderQuiz();
+      else renderMenu();
+    }
+
+    syncFromHash();
+    render();
+  })();
+  </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Wonder Lab! Science for Little Explorers</title>
-  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
+  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, how towns work, nature's teams, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
   <meta name="theme-color" content="#0284c7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -41,8 +41,8 @@
     .wotd .explain { flex-basis: 100%; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
     .wotd .explain p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.45; }
     .wotd .explain[hidden] { display: none; }
-    /* Ten worlds, no tile left alone on a row: Home Lab and Science Heroes (the real-world pair) lead as two wide tiles,
-       then four by two on a landscape tablet; two even columns on a portrait tablet; one column on a phone. */
+    /* Twelve worlds: Home Lab and Science Heroes (the real-world pair) lead as two wide tiles,
+       followed by ten explorer worlds (4 + 4 + 2 on a landscape tablet; two even columns on portrait tablet; one column on a phone). */
     .worlds { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 1000px) { .worlds { grid-template-columns: repeat(4, 1fr); } .worlds > .tile:nth-child(-n+2) { grid-column: span 2; } }
     @media (max-width: 560px) { .worlds { grid-template-columns: 1fr; } }
@@ -161,13 +161,35 @@
       { id: 'tray', emoji: '🧺', name: 'Sharp Eyes Explorer' }
     ];
 
+    const TOWN_STICKERS = [
+      { id: 'power', emoji: '⚡', name: 'Power Grid Engineer' },
+      { id: 'solar', emoji: '☀️', name: 'Solar Power Pro' },
+      { id: 'water', emoji: '🚰', name: 'Clean Water Keeper' },
+      { id: 'stormwater', emoji: '🌧️', name: 'Flood Fighter' },
+      { id: 'wastewater', emoji: '🚽', name: 'Clean Pipes Hero' },
+      { id: 'roads', emoji: '🌉', name: 'Bridge Builder' }
+    ];
+
+    const NATURE_STICKERS = [
+      { id: 'vflight', emoji: '🦢', name: 'Sky Flock Pilot' },
+      { id: 'fish', emoji: '🐟', name: 'School Swimmer' },
+      { id: 'murmuration', emoji: '🐦', name: 'Flock Watcher' },
+      { id: 'ants', emoji: '🐜', name: 'Trail Tracker' },
+      { id: 'bees', emoji: '🐝', name: 'Waggle Dancer' },
+      { id: 'fireflies', emoji: '✨', name: 'Night Light Sync' }
+    ];
+
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
     const WORLDS = [
       { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e',
         prog: () => `🧪 ${X.filter((x) => WL.has('lab:' + x.id)).length} / ${X.length} done` },
       { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6',
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
-      { id: 'memory', title: 'Memory Games!', say: 'Memory Games! Flip matching pairs, copy musical lights, and guess what is hiding!', emoji: '🧠', deco: ['🃏', '🎵'], url: './memory-games/index.html', color: '#ec4899', ribbon: 'NEW',
+      { id: 'town', title: 'How Towns Work!', say: 'How Towns Work! Explore power grids, home solar, drinking water, stormwater, sewers, septic tanks, and bridges in Zambia, Canada, and the US!', emoji: '🏗️', deco: ['⚡', '🚰'], url: './town-explorer/index.html', color: '#0f766e', ribbon: 'NEW',
+        prog: () => `⭐ ${TOWN_STICKERS.filter((s) => WL.has('town:' + s.id)).length} / ${TOWN_STICKERS.length} stickers` },
+      { id: 'nature', title: "Nature's Teams!", say: "Nature's Teams! Discover why birds fly in a V, how fish schools turn together, starling sky swirls, ant trails, bee dances, and synced fireflies!", emoji: '🦢', deco: ['🐟', '🐝'], url: './nature-explorer/index.html', color: '#059669', ribbon: 'NEW',
+        prog: () => `⭐ ${NATURE_STICKERS.filter((s) => WL.has('nature:' + s.id)).length} / ${NATURE_STICKERS.length} stickers` },
+      { id: 'memory', title: 'Memory Games!', say: 'Memory Games! Flip matching pairs, copy musical lights, and guess what is hiding!', emoji: '🧠', deco: ['🃏', '🎵'], url: './memory-games/index.html', color: '#ec4899',
         prog: () => `⭐ ${MEMORY_STICKERS.filter((s) => WL.has('memory:' + s.id)).length} / ${MEMORY_STICKERS.length} stickers` },
       { id: 'body', title: 'Body Heroes!', say: 'Body Heroes! Peek inside your heart, lungs, brain, eyes, teeth and muscles!', emoji: '🫀', deco: ['🫁', '🦷'], url: './body-explorer/index.html', color: '#e11d48',
         prog: () => `⭐ ${BODY_STICKERS.filter((s) => WL.has('body:' + s.id)).length} / ${BODY_STICKERS.length} stickers` },
@@ -429,6 +451,8 @@
       const weatherGot = WEATHER_STICKERS.filter((s) => WL.has('weather:' + s.id)).length;
       const faithGot = FAITH_STICKERS.filter((s) => WL.has('faith:' + s.id)).length;
       const memoryGot = MEMORY_STICKERS.filter((s) => WL.has('memory:' + s.id)).length;
+      const townGot = TOWN_STICKERS.filter((s) => WL.has('town:' + s.id)).length;
+      const natureGot = NATURE_STICKERS.filter((s) => WL.has('nature:' + s.id)).length;
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
@@ -436,6 +460,10 @@
         <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
         <h3>🦸 Science Heroes (${heroGot} / ${H.length})</h3>
         <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
+        <h3>🏗️ How Towns Work! (${townGot} / ${TOWN_STICKERS.length})</h3>
+        <div class="sticker-grid">${TOWN_STICKERS.map((s) => { const got = WL.has('town:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        <h3>🦢 Nature's Teams! (${natureGot} / ${NATURE_STICKERS.length})</h3>
+        <div class="sticker-grid">${NATURE_STICKERS.map((s) => { const got = WL.has('nature:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🧠 Memory Games! (${memoryGot} / ${MEMORY_STICKERS.length})</h3>
         <div class="sticker-grid">${MEMORY_STICKERS.map((s) => { const got = WL.has('memory:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🫀 Body Heroes! (${bodyGot} / ${BODY_STICKERS.length})</h3>
