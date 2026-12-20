@@ -7,45 +7,45 @@ window.BUILDERS_DATA = (function () {
   const BUILDERS = [
     {
       id: 'termites',
-      name: 'Termite Air Towers',
+      name: 'Termite Towers',
       short: 'Termites',
       emoji: '🐜',
       colour: '#b45309',
       pinX: 112,
       pinY: 82,
-      job: 'Tall clay mounds work like giant lungs to keep underground homes cool!',
+      job: 'Tall clay mounds work like giant lungs so the home underground can breathe!',
       where: 'Across sunny fields and woodlands in Zambia and southern Africa',
-      secret: 'Tiny wall pores and air tunnels swap warm stale air for cool fresh air!',
-      cool: 'Human architects studied African termite mounds to design office buildings that stay cool with much less electricity!',
+      secret: 'Tiny holes in the clay walls let stale air out and fresh air in!',
+      cool: 'Termite mounds gave architects in Zimbabwe ideas for an office building that stays cool with much less electricity!',
       sticker: { emoji: '🐜', name: 'Mound Engineer', say: 'You discovered how Zambian termite mounds breathe!' },
       predict: {
         q: 'Why do tiny termites in Zambia build clay towers taller than a grown-up?',
-        choices: [['🌬️', 'Keep home cool & airy'], ['🔭', 'Look at the Moon'], ['🛝', 'Build giant slides']],
+        choices: [['🌬️', 'Help the nest breathe'], ['🔭', 'Look at the Moon'], ['🛝', 'Build giant slides']],
         answer: 0
       },
       age4: {
-        title: 'Giant Natural Air Conditioners!',
-        text: 'Have you seen giant red clay towers in Zambia? Millions of tiny termites build them! The tall mound acts like a giant lung full of air tunnels that let hot, stuffy air float out and fresh cool air drift down to their underground home!',
-        fact: 'Always look at termite mounds from the outside with your eyes so you do not disturb the busy builders inside!',
+        title: 'Towers That Breathe!',
+        text: 'Have you seen giant red clay towers in Zambia? Millions of tiny termites build them! Their home is underground, below the tower. The tall mound works like a giant lung. Its clay walls are full of tiny holes, so old, stuffy air goes out and fresh air comes in!',
+        fact: 'Look at termite mounds with a grown-up, from a few big steps away. Never climb them or put your hands in the holes: snakes and stinging bugs can hide inside!',
         steps: [
           'Deep underground, millions of termites live and grow a tiny fungus food garden that gets warm.',
-          'The tall clay mound is packed with tiny air tunnels and pores that catch the breeze and sun.',
-          'Warm stale air rises and escapes while cool fresh air circulates right back down to the nest!'
+          'The tall clay mound is full of tunnels and tiny holes. The Sun warms it by day, and it cools down at night.',
+          'Warming and cooling make the air inside move. Stale air goes out through the walls, and fresh air comes in!'
         ]
       },
       age6: {
-        title: 'Termite Mounds: Living Ventilation Towers!',
-        text: 'In Zambia and southern Africa, fungus-farming termites build towering clay mounds up to several metres high. Rather than living inside the tower, termites live underground and use the mound\'s porous walls and air chimneys like a giant lung to swap warm CO2 for cool O2!',
-        fact: 'Architects in neighbouring Zimbabwe copied termite mound ventilation to design the Eastgate Centre, using far less energy than regular air-conditioned buildings!',
+        title: 'How a Termite Mound Breathes!',
+        text: 'In Zambia and southern Africa, fungus-farming termites build clay mounds several metres high. Most of the colony lives in a nest at the bottom, not up in the tower. The mound works like a giant lung: as the Sun warms it by day and it cools at night, air moves through its tunnels. Stale air full of carbon dioxide leaks out through the porous walls, and fresh air with oxygen seeps in. Never climb a mound or reach into its holes: snakes can hide there!',
+        fact: 'Architects in neighbouring Zimbabwe were inspired by termite mounds when they designed the Eastgate Centre, which uses far less energy than regular air-conditioned buildings!',
         steps: [
-          'The colony and its underground fungus garden produce heat and stale CO2 deep beneath the soil.',
-          'Daily sun warmth and breezes drive gentle air currents through thousands of porous tunnels in the clay tower.',
-          'Stale warm air vents outward and fresh oxygenated air flows down, keeping the nest steady all day and night!'
+          'The colony and its fungus garden use up oxygen and give off carbon dioxide deep beneath the soil.',
+          'By day the Sun warms the thin outer walls, and at night they cool faster than the middle, so the air inside flows one way by day and turns around at night.',
+          'As the air moves past the porous walls, carbon dioxide leaks out and fresh oxygen seeps in, so the colony can breathe all day and night!'
         ]
       },
       tryEmoji: '🧱',
-      try4: 'Spot a tall anthill or termite mound outside from a safe distance with a grown-up, or build your own mini clay tower with playdough!',
-      try6: 'Try building a playdough or cardboard tower with tiny side holes and a top chimney: blow gently across the top to see how wind helps pull air upward!',
+      try4: 'With a grown-up, spot a tall termite mound from a few big steps away. Never poke it or climb it! Or build your own mini clay tower with playdough!',
+      try6: 'In the afternoon, gently touch a wall in the sun and a wall in the shade, with a grown-up. Which one feels warmer? Termite mound walls warm up by day and cool at night, and that makes the air inside move!',
       home: { id: 'bug-hunt', label: 'Try Bug Hunt!' }
     },
     {
@@ -77,7 +77,7 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       age6: {
-        title: 'Ecosystem Engineers of Canadian Streams!',
+        title: 'Beavers Build Wetlands!',
         text: 'Beavers are called ecosystem engineers because their stick-and-mud dams transform fast creeks into deep wetlands. The pond protects their dome lodge with underwater entrances and lets beavers swim beneath winter ice to stored branches!',
         fact: 'Beaver ponds do not just help beavers: frogs, ducks, fish, moose, and wildflowers thrive in the calm wetlands beavers create!',
         steps: [
@@ -101,18 +101,18 @@ window.BUILDERS_DATA = (function () {
       pinY: 152,
       job: 'Tiny birds knot long grass blades into swinging basket nests!',
       where: 'Hanging from thin branch tips across Zambia and Africa',
-      secret: 'Hanging over thin bouncy twigs keeps tree snakes far away!',
+      secret: 'Hanging from thin bouncy twigs makes it hard for tree snakes to reach the eggs!',
       cool: 'A village weaverbird ties real knots with its beak and feet without using any glue!',
       sticker: { emoji: '🐦', name: 'Nest Weaver', say: 'You wove a swinging weaverbird basket nest!' },
       predict: {
         q: 'Why do African weaverbirds hang their nests from the thin, bouncy tips of branches?',
-        choices: [['🐍', 'Keep snakes away'], ['✈️', 'Catch airplanes'], ['❄️', 'Hide in snow']],
+        choices: [['🐍', 'Safer from snakes'], ['✈️', 'Catch airplanes'], ['❄️', 'Hide in snow']],
         answer: 0
       },
       age4: {
         title: 'Master Grass Knotters!',
-        text: 'Across Zambia, bright yellow weaverbirds pluck long green grass strips and weave them into hanging round baskets using just their beaks and feet! Hanging from a skinny, bouncy branch tip keeps heavy snakes from sneaking in!',
-        fact: 'Many weaverbird nests even have a bottom tunnel doorway so rain pours right off the rounded roof!',
+        text: 'Across Zambia, bright yellow weaverbirds pluck long green grass strips and weave them into hanging round baskets using just their beaks and feet! Hanging from a skinny, bouncy branch tip makes it hard for snakes to sneak in!',
+        fact: 'Many weaverbird nests have their doorway underneath. Rain runs off the round roof and stays out!',
         steps: [
           'A bright yellow weaverbird picks a thin, bouncy twig stretching out over open air or water.',
           'Using its beak like a needle, it knots long grass blades over and under into a tight ring.',
@@ -120,18 +120,18 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       age6: {
-        title: 'Suspended Engineering Without Glue!',
-        text: 'Village weaverbirds across Zambia and Africa construct complex woven baskets by tying real hitches and looping fresh, flexible grass strips over and under. Suspending the nest from a slender branch tip makes it almost impossible for snakes or monkeys to reach!',
-        fact: 'Female weaverbirds inspect the male\'s woven basket very carefully before choosing it: if the weaving is messy, the male often pulls it apart and starts fresh!',
+        title: 'Hanging Nests Without Glue!',
+        text: 'Village weaverbirds across Zambia and Africa construct complex woven baskets by tying real hitches and looping fresh, flexible grass strips over and under. Suspending the nest from a slender branch tip makes it much harder for snakes or monkeys to reach!',
+        fact: 'Female weaverbirds inspect the male\'s woven basket very carefully. If no female chooses it, the male often pulls it apart and builds a fresh one!',
         steps: [
-          'The weaver ties a strong anchor knot onto a slender drooping twig where heavy predators cannot balance.',
+          'The weaver ties a strong anchor knot onto a slender drooping twig where hunters find it hard to balance.',
           'Flexible green grass blades are threaded over and under to weave a weatherproof dome.',
           'A downward-facing entrance tube blocks rain and hides the cozy egg chamber safely inside!'
         ]
       },
       tryEmoji: '🧺',
       try4: 'Try weaving strips of colourful paper over, under, over, under with a grown-up to make a mini paper placemat just like a weaverbird!',
-      try6: 'Cut 6 vertical slots in a paper sheet (grown-up job) and weave paper strips over and under to test how interlocking strips lock together without tape!',
+      try6: 'Grown-up job: cut 6 slots down a sheet of paper. Then weave paper strips over and under. Do they lock together without tape?',
       home: null
     },
     {
@@ -144,7 +144,7 @@ window.BUILDERS_DATA = (function () {
       pinY: 222,
       job: 'Spiders spin tough dry frame spokes and stretchy sticky spirals!',
       where: 'Between garden twigs, porch rails, and sunny dewy bushes',
-      secret: 'Spiders walk on dry spoke lines so they never stick to their own web!',
+      secret: 'Spiders walk mostly on the dry spokes, and their special non-stick feet help too!',
       cool: 'Weight for weight, spider silk is stronger than steel and stretches without snapping!',
       sticker: { emoji: '🕷️', name: 'Silk Weaver', say: 'You spun a super-strong spider web!' },
       predict: {
@@ -159,17 +159,17 @@ window.BUILDERS_DATA = (function () {
         steps: [
           'The spider floats a silk bridge across a gap and anchors sturdy, non-sticky spoke lines.',
           'Next, it spins a stretchy spiral covered in tiny glue droplets to trap flying insects.',
-          'The spider tiptoes safely on its dry spoke lines and feels tiny wiggles whenever dinner lands!'
+          'The spider tiptoes mostly on its dry spoke lines, and its special feet help it not stick. It feels tiny wiggles when dinner lands!'
         ]
       },
       age6: {
-        title: 'Two-Silk Engineering: Frame & Trap!',
+        title: 'Two Silks: Frame and Trap!',
         text: 'Orb-weaver spiders produce multiple specialized proteins from silk glands. Tough dragline silk forms the dry radial spokes, while elastic flagelliform silk dotted with sticky glue forms the capture spiral. Watch wild spiders calmly from a distance!',
         fact: 'Spider silk absorbs the crash of a fast-flying insect by stretching instead of breaking, and many orb spiders eat and recycle their old web silk!',
         steps: [
           'Tough, dry dragline silk forms anchor cables and radial spokes like a suspension bridge.',
           'Elastic capture silk beaded with microscopic glue droplets winds around in a neat spiral.',
-          'Walking on dry spokes with hooked claws, the spider senses vibrations through the tight strands!'
+          'Walking mostly on dry spokes, with hooked claws and non-stick hairy legs, the spider feels vibrations through the tight strands!'
         ]
       },
       tryEmoji: '🕸️',
@@ -197,8 +197,8 @@ window.BUILDERS_DATA = (function () {
       },
       age4: {
         title: 'The Smartest Shape in Nature!',
-        text: 'Honeybees work hard to make tiny bits of beeswax, so they never waste a drop! Round circle cups leave empty gaps between them, but six-sided HEXAGONS fit side-by-side like a snug puzzle and hold tons of golden honey!',
-        fact: 'Watch honeybees calmly from a distance: bees are super busy making honey and helping flowers grow!',
+        text: 'Honeybees work hard to make tiny bits of beeswax, so they never waste a drop! Round circle cups leave empty gaps between them, but six-sided HEXAGONS fit side-by-side like a snug puzzle and hold lots of golden honey!',
+        fact: 'Never go near a beehive: bees guard their home and can sting. Watch bees on flowers from far away, with a grown-up.',
         steps: [
           'Try packing round circles side by side: empty gaps appear in every corner between them!',
           'Now lock six-sided hexagons wall-to-wall: every wall is shared with zero wasted space!',
@@ -206,9 +206,9 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       age6: {
-        title: 'Hexagonal Geometry: Maximum Space, Minimum Wax!',
+        title: 'Hexagons: Most Honey, Least Wax!',
         text: 'Making beeswax takes a huge amount of honey energy. Mathematicians proved that a grid of regular 6-sided hexagons divides a flat space into equal cells with the shortest total wall length: holding maximum honey using minimum wax!',
-        fact: 'Aerospace engineers build lightweight honeycomb cores inside airplane wings and satellites because the hexagon pattern spreads weight evenly in every direction!',
+        fact: 'Aerospace engineers build honeycomb cores inside airplane parts and satellites because the hexagon cells make a panel very stiff and strong while staying light!',
         steps: [
           'Circular cells waste space in the triangular gaps between every ring.',
           'Six-sided hexagons tessellate seamlessly, sharing every thin wax wall with a neighbour.',
@@ -216,7 +216,7 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       tryEmoji: '🍯',
-      try4: 'Lay round coins flat on a table touching each other: can you see the empty gaps between the circles? Hexagons have zero gaps!',
+      try4: 'Turn some round cups upside down on a table so they touch. Can you see the empty gaps between the circles? Hexagons have zero gaps!',
       try6: 'Trace or draw a ring of 6-sided hexagons sharing sides on paper: notice how three walls always meet neatly at each corner!',
       home: { id: 'spaghetti-tower', label: 'Try Spaghetti Tower!' }
     }
@@ -226,7 +226,7 @@ window.BUILDERS_DATA = (function () {
     {
       target: 'termites',
       choices: ['termites', 'beavers', 'honeycomb'],
-      q4: 'Which Zambian builder makes tall red clay towers that work like air conditioners?',
+      q4: 'Which Zambian builder makes tall red clay towers that help its home breathe?',
       q6: 'Which insects build porous clay mounds that ventilate underground fungus gardens like a giant lung?',
       hint: 'Their tall red clay mounds rise across sunny fields in Zambia!'
     },
@@ -241,7 +241,7 @@ window.BUILDERS_DATA = (function () {
       target: 'weavers',
       choices: ['weavers', 'termites', 'beavers'],
       q4: 'Which African bird knots long green grass blades into swinging hanging baskets?',
-      q6: 'Which birds weave upside-down baskets on slender branch tips so heavy snakes cannot reach the eggs?',
+      q6: 'Which birds weave upside-down baskets on slender branch tips so snakes find it hard to reach the eggs?',
       hint: 'They tie real grass knots with just their beaks and feet!'
     },
     {
@@ -256,12 +256,12 @@ window.BUILDERS_DATA = (function () {
       choices: ['honeycomb', 'spiders', 'termites'],
       q4: 'Which builder packs six-sided wax shapes together with zero wasted gaps?',
       q6: 'Which structure uses tessellating 6-sided hexagons to store maximum honey with minimum wax?',
-      hint: 'Airplane wings even copy this super-light, six-sided shape!'
+      hint: 'Airplanes even use this super-light, six-sided shape!'
     }
   ];
 
   const QUIZ_ROUND = 5;
-  const QUIZ_REAL = ['🐾', 'Next time you go outside with a grown-up, look calmly for signs of an animal builder: a bird nest in a tree, a glistening spider web, or an anthill in the dirt!'];
+  const QUIZ_REAL = ['🐾', 'Next time you go outside with a grown-up, look calmly for signs of an animal builder: a bird nest in a tree, a glistening spider web, or an anthill in the dirt. Look with your eyes, not your hands!'];
 
   return { BUILDERS, QUIZ, QUIZ_ROUND, QUIZ_REAL };
 })();
