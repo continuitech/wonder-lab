@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Wonder Lab! Science for Little Explorers</title>
-  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, how towns work, nature's teams, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
+  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, radar and sonar, how towns work, nature's teams, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
   <meta name="theme-color" content="#0284c7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -41,17 +41,17 @@
     .wotd .explain { flex-basis: 100%; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
     .wotd .explain p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.45; }
     .wotd .explain[hidden] { display: none; }
-    /* Twelve worlds, no half-empty row: Home Lab and Science Heroes (the real-world pair) lead as two wide tiles,
-       then two rows of five on a landscape tablet (owner's choice, 20 Dec); two even columns on a portrait tablet;
-       one column on a phone. Speaker buttons stay 64 px. */
+    /* Thirteen worlds, zero half-empty rows: Home Lab and Science Heroes lead as two wide tiles (span 6 each),
+       then 4 + 4 + 3 on a 12-column landscape tablet (last 3 span 4 each); two columns on portrait tablet; one on phone. */
     .worlds { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 1000px) {
-      .worlds { grid-template-columns: repeat(10, 1fr); gap: 14px; }
-      .worlds > .tile { grid-column: span 2; }
-      .worlds > .tile:nth-child(-n+2) { grid-column: span 5; }
-      .worlds > .tile:nth-child(n+3) .art { min-height: 130px; font-size: 72px; }
-      .worlds > .tile:nth-child(n+3) .label h2 { font-size: 20px; }
-      .worlds > .tile:nth-child(n+3) .art .d2 { right: 58px; }
+      .worlds { grid-template-columns: repeat(12, 1fr); gap: 16px; }
+      .worlds > .tile { grid-column: span 3; }
+      .worlds > .tile:nth-child(-n+2) { grid-column: span 6; }
+      .worlds > .tile:nth-child(n+11) { grid-column: span 4; }
+      .worlds > .tile:nth-child(n+3) .art { min-height: 144px; font-size: 80px; }
+      .worlds > .tile:nth-child(n+3) .label h2 { font-size: 22px; }
+      .worlds > .tile:nth-child(n+3) .art .d2 { right: 64px; }
     }
     @media (max-width: 560px) { .worlds { grid-template-columns: 1fr; } }
     .tile .art { min-height: 170px; font-size: 96px; }
@@ -187,15 +187,25 @@
       { id: 'fireflies', emoji: '✨', name: 'Night Light Sync' }
     ];
 
+    const ECHO_STICKERS = [
+      { id: 'planes', emoji: '✈️', name: 'Sky Radar Controller' },
+      { id: 'weather-radar', emoji: '⛈️', name: 'Storm Scanner' },
+      { id: 'depth-sonar', emoji: '🚢', name: 'Seafloor Mapper' },
+      { id: 'whales', emoji: '🐬', name: 'Ocean Echo Listener' },
+      { id: 'bats', emoji: '🦇', name: 'Night Echo Tracker' }
+    ];
+
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
     const WORLDS = [
       { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e',
         prog: () => `🧪 ${X.filter((x) => WL.has('lab:' + x.id)).length} / ${X.length} done` },
       { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6',
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
-      { id: 'town', title: 'How Towns Work!', say: 'How Towns Work! Explore power grids, home solar, drinking water, stormwater, sewers, septic tanks, and bridges in Zambia, Canada, and the US!', emoji: '🏗️', deco: ['⚡', '🚰'], url: './town-explorer/index.html', color: '#0f766e', ribbon: 'NEW',
+      { id: 'echo', title: 'Radar & Sonar!', say: 'Radar and Sonar! Bounce invisible radio waves off airplanes and storms, and sound echoes off seafloors, dolphins, and bats!', emoji: '📡', deco: ['✈️', '🐬'], url: './echo-explorer/index.html', color: '#0369a1', ribbon: 'NEW',
+        prog: () => `⭐ ${ECHO_STICKERS.filter((s) => WL.has('echo:' + s.id)).length} / ${ECHO_STICKERS.length} stickers` },
+      { id: 'town', title: 'How Towns Work!', say: 'How Towns Work! Explore power grids, home solar, drinking water, stormwater, sewers, septic tanks, and bridges in Zambia, Canada, and the US!', emoji: '🏗️', deco: ['⚡', '🚰'], url: './town-explorer/index.html', color: '#0f766e',
         prog: () => `⭐ ${TOWN_STICKERS.filter((s) => WL.has('town:' + s.id)).length} / ${TOWN_STICKERS.length} stickers` },
-      { id: 'nature', title: "Nature's Teams!", say: "Nature's Teams! Discover why birds fly in a V, how fish schools turn together, starling sky swirls, ant trails, bee dances, and synced fireflies!", emoji: '🦢', deco: ['🐟', '🐝'], url: './nature-explorer/index.html', color: '#059669', ribbon: 'NEW',
+      { id: 'nature', title: "Nature's Teams!", say: "Nature's Teams! Discover why birds fly in a V, how fish schools turn together, starling sky swirls, ant trails, bee dances, and synced fireflies!", emoji: '🦢', deco: ['🐟', '🐝'], url: './nature-explorer/index.html', color: '#059669',
         prog: () => `⭐ ${NATURE_STICKERS.filter((s) => WL.has('nature:' + s.id)).length} / ${NATURE_STICKERS.length} stickers` },
       { id: 'memory', title: 'Memory Games!', say: 'Memory Games! Flip matching pairs, copy musical lights, and guess what is hiding!', emoji: '🧠', deco: ['🃏', '🎵'], url: './memory-games/index.html', color: '#ec4899',
         prog: () => `⭐ ${MEMORY_STICKERS.filter((s) => WL.has('memory:' + s.id)).length} / ${MEMORY_STICKERS.length} stickers` },
@@ -461,6 +471,7 @@
       const memoryGot = MEMORY_STICKERS.filter((s) => WL.has('memory:' + s.id)).length;
       const townGot = TOWN_STICKERS.filter((s) => WL.has('town:' + s.id)).length;
       const natureGot = NATURE_STICKERS.filter((s) => WL.has('nature:' + s.id)).length;
+      const echoGot = ECHO_STICKERS.filter((s) => WL.has('echo:' + s.id)).length;
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
@@ -468,6 +479,8 @@
         <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
         <h3>🦸 Science Heroes (${heroGot} / ${H.length})</h3>
         <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
+        <h3>📡 Radar &amp; Sonar! (${echoGot} / ${ECHO_STICKERS.length})</h3>
+        <div class="sticker-grid">${ECHO_STICKERS.map((s) => { const got = WL.has('echo:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🏗️ How Towns Work! (${townGot} / ${TOWN_STICKERS.length})</h3>
         <div class="sticker-grid">${TOWN_STICKERS.map((s) => { const got = WL.has('town:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🦢 Nature's Teams! (${natureGot} / ${NATURE_STICKERS.length})</h3>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar &amp; Sonar! | Wonder Lab</title>
+  <meta name="description" content="Explore how invisible waves and echoes map the world: airplane radar, weather radar, ocean depth sonar, dolphin and whale echolocation, and bat night echoes.">
+  <meta name="theme-color" content="#0369a1">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #e0f2fe 0%, #cffafe 52%, #e0e7ff 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .sub-nav #btn-back { --c: var(--sun); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .step-banner { background: #0f172a; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .step-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .step-dots { color: #fde047; font-size: 20px; letter-spacing: 4px; font-weight: 800; }
+    .step-text { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #fef08a; margin: 0; line-height: 1.3; }
+    .step-bar { width: 100%; height: 10px; background: #334155; border-radius: 999px; overflow: hidden; }
+    .step-bar-fill { height: 100%; background: linear-gradient(90deg, #22d3ee, #4ade80, #facc15); border-radius: 999px; transition: width .6s ease; }
+    .stage-box { border-radius: 24px; border: 4px solid var(--line); background: #020617; overflow: hidden; padding: 10px; }
+    .stage-bar { background: rgba(15, 23, 42, 0.92); border: 2px solid #22d3ee; border-radius: 16px; color: #fef08a; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-align: center; padding: 8px 12px; margin-bottom: 8px; line-height: 1.3; cursor: pointer; }
+    .stage-note { background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(34, 211, 238, 0.55); border-radius: 14px; color: #cffafe; font-size: 16px; font-weight: 800; text-align: center; padding: 8px 12px; margin-top: 8px; line-height: 1.35; cursor: pointer; }
+    .dash-split { display: grid; gap: 12px; grid-template-columns: 1.06fr 1fr; align-items: center; }
+    .dash-cards { display: flex; flex-direction: column; gap: 8px; }
+    .dash-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fef08a; text-align: center; margin: 0 0 2px; cursor: pointer; }
+    .dash-card { border-radius: 16px; border: 2px solid var(--dc, #22d3ee); background: rgba(15, 23, 42, 0.88); padding: 9px 14px; color: #fff; cursor: pointer; }
+    .dash-card small { display: block; font-size: 13px; font-weight: 800; color: var(--dl, #a5f3fc); letter-spacing: 0.03em; text-transform: uppercase; }
+    .dash-card strong { display: block; font-family: var(--font-display); font-size: 18px; line-height: 1.26; margin-top: 2px; }
+    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .sc-pin { cursor: pointer; outline: none; }
+    .sc-pin:focus-visible rect { stroke: #fde047; stroke-width: 3; }
+    @media (hover: hover) { .sc-pin:hover { filter: brightness(1.14); } }
+    .pre-guess .pre-hide { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+    .pre-hide { transition: opacity .45s ease; }
+
+    /* Safari-safe animations nested inside static outer translate groups */
+    @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
+    .map-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.7s ease-in-out infinite; }
+    @keyframes radarSweep { 0%{transform:rotate(0deg)} 100%{transform:rotate(360deg)} }
+    .sweep-go { transform-box: view-box; transform-origin: 486px 108px; animation: radarSweep 2.6s linear infinite; }
+    @keyframes wavePulse { 0%{stroke-dashoffset:44} 100%{stroke-dashoffset:0} }
+    .wave-out { stroke-dasharray: 10 8; animation: wavePulse 0.9s linear infinite; }
+    .wave-fast { stroke-dasharray: 8 6; animation: wavePulse 0.45s linear infinite; }
+    @keyframes pingRing { 0%{transform:scale(0.35);opacity:0.95} 100%{transform:scale(2.1);opacity:0} }
+    .ping-go { transform-box: fill-box; transform-origin: center; animation: pingRing 1.35s ease-out infinite; }
+    .ping-fast { transform-box: fill-box; transform-origin: center; animation: pingRing 0.65s ease-out infinite; }
+    @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
+    @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, sayChoices } = WL;
+    const { SCANNERS, QUIZ, QUIZ_ROUND, QUIZ_REAL } = window.ECHO_DATA;
+    const app = $('#app');
+    const story = WL.storyTimer();
+
+    WL.mountTopbar({ title: 'Radar & Sonar!', logo: '📡', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    let view = 'menu';
+    let scId = 'planes';
+    let quizIdx = 0;
+
+    function scById(id) { return SCANNERS.find((s) => s.id === id) || SCANNERS[0]; }
+    function ageCopy(s) { return WL.age() === 6 ? s.age6 : s.age4; }
+
+    function navigate(nextView, nextSc, fromHistory) {
+      story.cancel();
+      WL.stop();
+      view = nextView;
+      if (nextSc) scId = nextSc;
+      const hash = view === 'menu' ? '' : (view === 'lab' ? '#lab-' + scId : '#' + view);
+      if (!fromHistory && location.hash !== hash) {
+        history.pushState({ view, scId }, '', location.pathname + hash);
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (!h || h === 'menu') view = 'menu';
+      else if (h === 'scanner' || h === 'quiz') view = h;
+      else if (h.startsWith('lab-')) {
+        const id = h.slice(4);
+        if (SCANNERS.some((s) => s.id === id)) { view = 'lab'; scId = id; }
+        else view = 'menu';
+      } else view = 'menu';
+    }
+
+    window.addEventListener('popstate', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { story.cancel(); render(); });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> Radar &amp; Sonar</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    // ------------------------------------------------------------ Menu
+    function renderMenu() {
+      const got = SCANNERS.filter((s) => WL.has('echo:' + s.id)).length;
+      const greet = WL.age() === 6
+        ? 'Welcome to Radar and Sonar! Discover how invisible radio waves track airplanes and rainstorms, and how sound echoes map the deep ocean and help dolphins and bats see in the dark!'
+        : 'Welcome to Radar and Sonar! Tap a picture to bounce invisible waves and echoes off airplanes, rainclouds, seafloors, dolphins, and bats!';
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="pill-row" style="margin-bottom:16px">
+          <button class="btn big sun" id="go-scanner"><span class="emo">📡</span> Wave &amp; Echo Scanner</button>
+          <button class="btn big hero" id="go-quiz"><span class="emo">🕵️</span> Echo Detective</button>
+        </div>
+        <div class="sec-h"><span class="emo">📡</span><h2 data-say>Pick a radar or sonar lab! (${got} / ${SCANNERS.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${SCANNERS.map((s) => {
+            const has = WL.has('echo:' + s.id);
+            return `<button class="tile" data-sc="${s.id}" style="--c:${s.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${s.id}" aria-label="Hear ${esc(s.name)}">🔊</span>
+              <div class="art"><span class="bob">${s.emoji}</span></div>
+              <div class="label"><h2>${esc(s.name)}</h2></div>
+              <div class="sub">${esc(has ? ageCopy(s).title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $('#go-scanner').onclick = () => { sfx('pop'); navigate('scanner'); };
+      $('#go-quiz').onclick = () => { sfx('pop'); startQuiz(); navigate('quiz'); };
+      $$('[data-sc]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.sc); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const s = scById(sp.dataset.hear); say(`${s.name}. ${WL.has('echo:' + s.id) ? ageCopy(s).title : 'Guess and test!'}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    // ------------------------------------------------------------ Wave & Echo Scanner Dashboard
+    // Holds back each lab's secret until its sticker is earned (no giveaways before the guess!).
+    function renderScanner() {
+      const s = scById(scId);
+      const has = WL.has('echo:' + s.id);
+      const c = ageCopy(s);
+      app.innerHTML = `
+        ${backHeader('📡 Wave & Echo Scanner')}
+        <section class="card panel">
+          <div class="stage-box">
+            <div class="dash-split">
+              <svg viewBox="0 0 380 300" style="width:100%;height:auto;display:block" role="img" aria-label="Cross section of sky, ocean, and night woods showing 5 radar and sonar labs">
+                <defs><linearGradient id="eSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="48%" stop-color="#0369a1"/><stop offset="100%" stop-color="#020617"/></linearGradient></defs>
+                <rect x="6" y="8" width="368" height="284" rx="18" fill="url(#eSky)" stroke="#22d3ee" stroke-width="2"/>
+                <!-- Sky band / Ocean band / Night band -->
+                <rect x="6" y="110" width="368" height="96" fill="#0c4a6e" opacity="0.88"/>
+                <line x1="6" y1="110" x2="374" y2="110" stroke="#7dd3fc" stroke-width="3"/>
+                <rect x="6" y="206" width="368" height="86" rx="14" fill="#1e1b4b"/>
+                <text x="190" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#a5f3fc">SKY RADAR · SEA SONAR · NIGHT ECHOES</text>
+                <!-- Active halo -->
+                <g transform="translate(${s.pinX}, ${s.pinY})" pointer-events="none"><circle class="map-halo" r="30" fill="none" stroke="#fde047" stroke-width="4"/></g>
+                <!-- 5 clickable pins -->
+                ${SCANNERS.map((it) => {
+                  const act = it.id === scId;
+                  return `<g class="sc-pin" role="button" tabindex="0" data-pin="${it.id}" aria-label="${esc(it.name)}">
+                    <rect x="${it.pinX - 78}" y="${it.pinY - 21}" width="156" height="42" rx="20" fill="${act ? '#facc15' : '#0f172a'}" stroke="${act ? '#ffffff' : it.colour}" stroke-width="2.5"/>
+                    <text x="${it.pinX}" y="${it.pinY + 6}" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="${act ? '#0f172a' : '#ffffff'}">${it.emoji} ${esc(it.short)}</text>
+                  </g>`;
+                }).join('')}
+              </svg>
+              <div class="dash-cards">
+                <div class="dash-title" data-say>${s.emoji} ${esc(s.name)}</div>
+                <div class="dash-card" style="--dc:#22d3ee;--dl:#a5f3fc" data-say="${esc(has ? 'Wave type: ' + s.wave : 'Guess and test in the lab to unlock this wave clue!')}"><small>🌊 Wave Type</small><strong>${esc(has ? s.wave : '🔒 Guess & test in the lab!')}</strong></div>
+                <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="${esc(has ? 'Where it works: ' + s.where : 'Unlock by finishing the lab!')}"><small>🗺️ Where It Works</small><strong>${esc(has ? s.where : '🔒 Finish the lab to unlock!')}</strong></div>
+                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(has ? 'How it measures: ' + s.speed : 'Try the buttons in the lab!')}"><small>⚡ How It Measures</small><strong>${esc(has ? s.speed : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(has ? s.cool : 'Earn the sticker to unlock this secret!')}"><small>🌟 Cool Science Note</small><strong>${esc(has ? s.cool : '⭐ Earn sticker to reveal!')}</strong></div>
+              </div>
+            </div>
+          </div>
+          <div class="pill-row">
+            ${SCANNERS.map((it) => `<button class="btn ${it.id === scId ? 'sun' : 'white'}" data-sbtn="${it.id}"><span class="emo">${it.emoji}</span> ${esc(it.short)}</button>`).join('')}
+          </div>
+          <p class="big-copy" id="sc-copy" data-say>${esc(has ? c.text : 'How does this radar or sonar work? Guess, then test it in the lab!')}</p>
+          <div class="stage-actions">
+            <button class="btn big lab" id="open-slab"><span class="emo">${s.emoji}</span> Test ${esc(s.short)} Lab!</button>
+            <button class="btn white" id="hear-sc"><span class="emo">🔊</span> Hear it</button>
+          </div>
+        </section>`;
+      bindBack();
+      const pick = (id) => { sfx('pop'); scId = id; renderScanner(); };
+      $$('[data-pin]').forEach((g) => {
+        g.onclick = () => pick(g.dataset.pin);
+        g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.pin); } };
+      });
+      $$('[data-sbtn]').forEach((b) => { b.onclick = () => pick(b.dataset.sbtn); });
+      $('#open-slab').onclick = () => { sfx('whoosh'); navigate('lab', scId); };
+      $('#hear-sc').onclick = () => say($('#sc-copy'));
+      WL.autoSay($('#sc-copy'));
+    }
+
+    // ------------------------------------------------------------ 5 Radar & Sonar Cutaway Labs
+    function scStage(id) {
+      if (id === 'planes') {
+        return `<div class="stage-bar" id="pl-badge" style="border-color:#4ade80" data-say>📡 Thick clouds hide the airplane! Tap the buttons to sweep with radar!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#4ade80" stroke-width="2"/>
+            <!-- Control Tower + Dish on Left -->
+            <rect x="34" y="130" width="38" height="72" rx="6" fill="#475569" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="26" y="108" width="54" height="26" rx="6" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+            <path d="M53,108 L53,88 M38,80 Q53,96 68,80" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+            <text x="54" y="200" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">Tower</text>
+            <!-- Cloud hiding airplane -->
+            <g id="pl-plane" style="transition:transform .7s ease">
+              <g transform="translate(230, 86)">
+                <text y="12" text-anchor="middle" font-size="34">✈️</text>
+                <g opacity="0.58"><circle cx="-24" cy="14" r="24" fill="#cbd5e1"/><circle cx="16" cy="18" r="26" fill="#e2e8f0"/><circle cx="0" cy="24" r="22" fill="#cbd5e1"/></g>
+              </g>
+            </g>
+            <!-- Outgoing & Returning Radio Wave -->
+            <path id="pl-out" d="M68,86 L208,86" fill="none" stroke="#4ade80" stroke-width="5" opacity="0" style="transition:opacity .4s ease"/>
+            <path id="pl-ret" d="M208,98 L68,98" fill="none" stroke="#fde047" stroke-width="5" opacity="0" style="transition:opacity .4s ease"/>
+            <text id="pl-lbl" class="pre-hide" x="180" y="168" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">Radio Wave Out &amp; Echo Back!</text>
+            <!-- Green Air Traffic Radar Scope on Right -->
+            <circle cx="486" cy="108" r="82" fill="#052e16" stroke="#4ade80" stroke-width="3"/>
+            <circle cx="486" cy="108" r="54" fill="none" stroke="#166534" stroke-width="2"/>
+            <circle cx="486" cy="108" r="26" fill="none" stroke="#166534" stroke-width="2"/>
+            <line x1="404" y1="108" x2="568" y2="108" stroke="#166534" stroke-width="1.5"/>
+            <line x1="486" y1="26" x2="486" y2="190" stroke="#166534" stroke-width="1.5"/>
+            <g id="pl-sweep"><line x1="486" y1="108" x2="486" y2="28" stroke="#4ade80" stroke-width="4" stroke-linecap="round" opacity="0.85"/></g>
+            <circle id="pl-blip" cx="514" cy="84" r="8" fill="#fef08a" opacity="0" style="transition:all .6s ease"/>
+            <text x="486" y="204" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#86efac">Radar Scope</text>
+          </svg>`;
+      }
+      if (id === 'weather-radar') {
+        return `<div class="stage-bar" id="wr-badge" style="border-color:#818cf8" data-say>⛈️ A big white radar dome points towards the clouds. Tap to scan!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#0f172a" stroke="#818cf8" stroke-width="2"/>
+            <!-- White Radome on Left -->
+            <rect x="52" y="138" width="36" height="58" rx="6" fill="#475569"/>
+            <circle cx="70" cy="116" r="34" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+            <text x="70" y="122" text-anchor="middle" font-size="24">📡</text>
+            <text x="70" y="202" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#e0e7ff">Radome</text>
+            <!-- Storm Cloud in Middle -->
+            <g transform="translate(248, 80)">
+              <circle cx="-40" cy="10" r="28" fill="#475569"/><circle cy="-8" r="36" fill="#334155"/><circle cx="42" cy="8" r="28" fill="#475569"/>
+              <text id="wr-drops" y="54" text-anchor="middle" font-size="26">💧 💧 💧</text>
+            </g>
+            <path id="wr-beam" d="M104,110 L204,92" fill="none" stroke="#38bdf8" stroke-width="6" opacity="0.25"/>
+            <!-- Live Weather Radar Map on Right -->
+            <g transform="translate(474, 108)">
+              <rect x="-102" y="-82" width="204" height="164" rx="18" fill="#020617" stroke="#38bdf8" stroke-width="2.5"/>
+              <text y="-56" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🗺️ RADAR MAP</text>
+              <ellipse id="wr-echo-g" cx="-10" cy="4" rx="66" ry="40" fill="#22c55e" opacity="0.12" style="transition:opacity .5s ease"/>
+              <ellipse id="wr-echo-y" cx="4" cy="6" rx="44" ry="26" fill="#facc15" opacity="0" style="transition:opacity .5s ease"/>
+              <ellipse id="wr-echo-r" cx="10" cy="8" rx="22" ry="14" fill="#ef4444" opacity="0" style="transition:opacity .5s ease"/>
+              <text id="wr-maplbl" y="68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Tap Scan to check rain!</text>
+            </g>
+          </svg>`;
+      }
+      if (id === 'depth-sonar') {
+        return `<div class="stage-bar" id="ds-badge" style="border-color:#22d3ee" data-say>🚢 Survey ship floats over a hidden seafloor! Ping both spots!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <defs><linearGradient id="dsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="url(#dsSea)" stroke="#22d3ee" stroke-width="2"/>
+            <rect x="6" y="6" width="588" height="52" rx="18" fill="#38bdf8" opacity="0.35"/>
+            <!-- Seafloor with Shallow Seamount on Left and Deep Valley on Right -->
+            <path d="M6,162 L92,162 L176,104 L256,162 L352,196 L504,196 L594,164 L594,208 L6,208 Z" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
+            <text x="176" y="152" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">⛰️ Shallow Hill</text>
+            <text x="428" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#bae6fd">🕳️ Deep Valley</text>
+            <!-- Survey Ship (moves between left x=176 and right x=428) -->
+            <g id="ds-ship" style="transform:translate(176px, 48px);transition:transform .7s ease">
+              <polygon points="-42,10 42,10 30,24 -30,24" fill="#facc15" stroke="#0f172a" stroke-width="2.5"/>
+              <rect x="-20" y="-8" width="36" height="18" rx="4" fill="#fff" stroke="#0f172a" stroke-width="2"/>
+              <text x="0" y="-14" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">🚢 Sonar Ship</text>
+            </g>
+            <!-- Sonar Beams -->
+            <line id="ds-b1" x1="176" y1="74" x2="176" y2="104" stroke="#4ade80" stroke-width="6" opacity="0" style="transition:opacity .4s ease"/>
+            <line id="ds-b2" x1="428" y1="74" x2="428" y2="194" stroke="#fde047" stroke-width="6" opacity="0" style="transition:opacity .4s ease"/>
+          </svg>`;
+      }
+      if (id === 'whales') {
+        return `<div class="stage-bar" id="wh-badge" style="border-color:#2dd4bf" data-say>🐬 Murky dark ocean water! Tap both buttons to see dolphin sonar!</div>
+          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+            <rect x="6" y="6" width="588" height="202" rx="20" fill="#082f49" stroke="#2dd4bf" stroke-width="2"/>
+            <!-- Dolphin on Left -->
+            <g transform="translate(136, 114)">
+              <path d="M-84,6 C-56,-34 26,-38 72,-12 C86,-4 96,4 82,12 C62,18 46,16 32,20 C-14,32 -54,28 -84,6 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="2.5"/>
+              <polygon points="-80,6 -108,-14 -102,6 -108,26" fill="#475569"/>
+              <polygon points="-14,-24 8,-52 24,-22" fill="#475569"/>
+              <circle cx="52" cy="-4" r="4" fill="#0f172a"/>
+              <!-- Melon highlight + Jaw highlight -->
+              <ellipse id="wh-melon" cx="62" cy="-14" rx="14" ry="9" fill="#22d3ee" opacity="0.35" style="transition:opacity .4s ease"/>
+              <line id="wh-jaw" x1="36" y1="14" x2="78" y2="10" stroke="#fde047" stroke-width="5" stroke-linecap="round" opacity="0.25" style="transition:opacity .4s ease"/>
+              <text x="64" y="-32" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#67e8f9">Melon</text>
+              <text x="46" y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Jaw Ear</text>
+            </g>
+            <!-- Outgoing Click Arcs -->
+            <g id="wh-clicks" fill="none" stroke="#22d3ee" stroke-width="4.5" stroke-linecap="round" opacity="0" style="transition:opacity .4s ease">
+              <path d="M242,84 Q264,108 242,132"/><path d="M282,72 Q312,108 282,144"/><path d="M326,62 Q364,108 326,154"/>
+            </g>
+            <!-- Returning Echo Arcs -->
+            <g id="wh-echo" fill="none" stroke="#fde047" stroke-width="4.5" stroke-dasharray="6 4" stroke-linecap="round" opacity="0" style="transition:opacity .4s ease">
+              <path d="M432,84 Q408,112 432,140"/><path d="M388,76 Q360,112 388,148"/><path d="M342,74 Q314,112 342,150"/>
+            </g>
+            <!-- Hidden Fish on Right -->
+            <g id="wh-fish" transform="translate(498, 112)" opacity="0.22" style="transition:opacity .5s ease">
+              <ellipse rx="36" ry="18" fill="#38bdf8" stroke="#fef08a" stroke-width="3"/>
+              <polygon points="34,0 54,-16 54,16" fill="#0ea5e9"/>
+              <circle cx="-18" cy="-4" r="4" fill="#0f172a"/>
+              <text y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">🐟 Fish Found!</text>
+            </g>
+          </svg>`;
+      }
+      return `<div class="stage-bar" id="bt-badge" style="border-color:#a5b4fc" data-say>🦇 Pitch-black night sky! Tap both buttons to track a flying moth!</div>
+        <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
+          <rect x="6" y="6" width="588" height="202" rx="20" fill="#020617" stroke="#818cf8" stroke-width="2"/>
+          <circle cx="534" cy="44" r="18" fill="#fef08a" opacity="0.85"/>
+          <!-- Bat on Left -->
+          <g transform="translate(124, 112)">
+            <path d="M-66,-18 Q-32,-42 -8,-10 L0,-24 L8,-10 Q32,-42 66,-18 Q44,18 22,10 Q10,24 0,20 Q-10,24 -22,10 Q-44,18 -66,-18 Z" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
+            <circle cx="-8" cy="-4" r="3" fill="#fde047"/><circle cx="8" cy="-4" r="3" fill="#fde047"/>
+            <text y="52" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#c7d2fe">🦇 Bat (Big Ears!)</text>
+          </g>
+          <!-- Ultrasonic Pulses -->
+          <g transform="translate(216, 112)">
+            <circle id="bt-r1" r="24" fill="none" stroke="#a5b4fc" stroke-width="4" opacity="0"/>
+            <circle id="bt-r2" r="24" fill="none" stroke="#fde047" stroke-width="3.5" opacity="0" style="animation-delay:.35s"/>
+          </g>
+          <!-- Flying Moth on Right -->
+          <g id="bt-moth" style="transform:translate(476px, 112px);transition:transform .65s ease">
+            <text y="12" text-anchor="middle" font-size="36">🦋</text>
+            <text y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Night Moth</text>
+          </g>
+        </svg>
+        <div class="stage-note" data-say>Bats are helpful bug-eaters and NOT blind, but always watch wild bats quietly from far away and never touch one!</div>`;
+    }
+
+    function scButtons(id) {
+      if (id === 'planes') return `<button class="btn lab" id="ea-1"><span class="emo">📡</span> Send Radar Sweep</button><button class="btn sun" id="ea-2"><span class="emo">✈️</span> Fly Plane Farther</button>`;
+      if (id === 'weather-radar') return `<button class="btn lab" id="ea-1"><span class="emo">🌦️</span> Scan Light Drizzle</button><button class="btn pink" id="ea-2"><span class="emo">⛈️</span> Scan Heavy Storm</button>`;
+      if (id === 'depth-sonar') return `<button class="btn lab" id="ea-1"><span class="emo">⛰️</span> Ping Shallow Hill</button><button class="btn space" id="ea-2"><span class="emo">🕳️</span> Ping Deep Valley</button>`;
+      if (id === 'whales') return `<button class="btn" id="ea-1"><span class="emo">🔊</span> Beam Forehead Clicks</button><button class="btn sun" id="ea-2"><span class="emo">🐟</span> Catch Jaw Echo!</button>`;
+      return `<button class="btn space" id="ea-1"><span class="emo">🔊</span> Call in the Dark</button><button class="btn sun" id="ea-2"><span class="emo">⚡</span> Fast Buzz Track</button>`;
+    }
+
+    function runScStory(id) {
+      story.cancel();
+      const s = scById(id);
+      setStep(0, s);
+      story.at(1600, () => {
+        setStep(1, s);
+        if (id === 'planes') { const sw = $('#pl-sweep'); if (sw) sw.setAttribute('class', 'sweep-go'); const o = $('#pl-out'); if (o) { o.setAttribute('opacity', '1'); o.setAttribute('class', 'wave-out'); } }
+        if (id === 'weather-radar') { const b = $('#wr-beam'); if (b) { b.setAttribute('opacity', '1'); b.setAttribute('class', 'wave-out'); } const g = $('#wr-echo-g'); if (g) g.setAttribute('opacity', '0.85'); }
+        if (id === 'depth-sonar') { const b1 = $('#ds-b1'); if (b1) { b1.setAttribute('opacity', '1'); b1.setAttribute('class', 'wave-fast'); } }
+        if (id === 'whales') { const c = $('#wh-clicks'); if (c) c.setAttribute('opacity', '1'); const m = $('#wh-melon'); if (m) m.setAttribute('opacity', '1'); }
+        if (id === 'bats') { const r1 = $('#bt-r1'); if (r1) { r1.setAttribute('opacity', '1'); r1.setAttribute('class', 'ping-go'); } }
+      });
+      story.at(3200, () => {
+        setStep(2, s);
+        if (id === 'planes') { const r = $('#pl-ret'); if (r) { r.setAttribute('opacity', '1'); r.setAttribute('class', 'wave-out'); } const bl = $('#pl-blip'); if (bl) bl.setAttribute('opacity', '1'); }
+        if (id === 'weather-radar') { const y = $('#wr-echo-y'), r = $('#wr-echo-r'); if (y) y.setAttribute('opacity', '0.9'); if (r) r.setAttribute('opacity', '0.95'); }
+        if (id === 'depth-sonar') { const sh = $('#ds-ship'); if (sh) sh.style.transform = 'translate(428px, 48px)'; const b2 = $('#ds-b2'); if (b2) { b2.setAttribute('opacity', '1'); b2.setAttribute('class', 'wave-out'); } }
+        if (id === 'whales') { const e = $('#wh-echo'), f = $('#wh-fish'), j = $('#wh-jaw'); if (e) e.setAttribute('opacity', '1'); if (f) f.setAttribute('opacity', '1'); if (j) j.setAttribute('opacity', '1'); }
+        if (id === 'bats') { const r2 = $('#bt-r2'); if (r2) { r2.setAttribute('opacity', '1'); r2.setAttribute('class', 'ping-fast'); } const m = $('#bt-moth'); if (m) m.style.transform = 'translate(352px, 112px)'; }
+      });
+    }
+
+    // ------------------------------------------------------------ Scientist Loop
+    let labRun = 0;
+    let labGuess = null;
+    let labTried = new Set();
+    let labExplained = false;
+    let planeFar = false;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+
+    function setCue(text) {
+      const cue = $('#lab-cue');
+      if (!cue) return null;
+      cue.hidden = !text;
+      delete cue.dataset.wrapped;
+      cue.textContent = text || '';
+      return cue;
+    }
+
+    function setStep(idx, s) {
+      const steps = ageCopy(s).steps;
+      const n = Math.min(idx + 1, steps.length);
+      const c = $('#step-count'), d = $('#step-dots'), t = $('#step-text'), f = $('#step-fill');
+      if (c) c.textContent = `Step ${n} of ${steps.length}`;
+      if (d) d.textContent = steps.map((_, i) => i < n ? '●' : '○').join(' ');
+      if (t) { delete t.dataset.wrapped; t.textContent = steps[n - 1]; }
+      if (f) f.style.width = `${Math.round((n / steps.length) * 100)}%`;
+      if (t) WL.autoSay(t);
+    }
+
+    function showReal(s) {
+      const slot = $('#real-slot');
+      if (!slot || slot.childElementCount) return;
+      const text = WL.age() === 6 ? s.try6 : s.try4;
+      slot.innerHTML = WL.realCard(text, { emoji: s.tryEmoji, id: 'try-real', link: s.home ? ['../home-lab/index.html#' + s.home.id, '🧪 ' + s.home.label] : null });
+    }
+    function sayReal() {
+      const card = $('#try-real');
+      if (!card) return;
+      card.scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      say([$('#try-real b'), $('#try-real p')]);
+    }
+
+    function refreshEarnSlot(s) {
+      const slot = $('#earn-slot');
+      if (!slot) return;
+      if (WL.has('echo:' + s.id)) {
+        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(s.sticker.name)} sticker: earned!</span>`;
+        showReal(s);
+        return;
+      }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
+      $('#btn-earn').onclick = () => {
+        const run = labRun;
+        WL.award('echo:' + s.id, Object.assign({}, s.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(s); sayReal(); } } }));
+      };
+    }
+
+    function explainLab(s, run) {
+      if (run !== labRun || !labGuess) return;
+      const line = labGuess.line();
+      labGuess.reveal();
+      const bubble = $('#guess-host .bubble');
+      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue('');
+      $('#lab-panel').classList.add('explained');
+      $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain');
+      box.hidden = false;
+      refreshEarnSlot(s);
+      sfx('ding');
+      box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
+      if (WL.has('echo:' + s.id)) seq.push($('#try-real b'), $('#try-real p'));
+      say(seq);
+    }
+
+    function guardLabButtons(s) {
+      const run = labRun;
+      const btns = $$('#lab-btns .btn');
+      btns.forEach((b) => {
+        const act = b.onclick;
+        b.classList.add('locked');
+        b.onclick = (e) => {
+          if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (act) act.call(b, e);
+          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (!labExplained && labTried.size === btns.length) {
+            labExplained = true;
+            setCue('👀 What did you notice?');
+            WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(s, run));
+          }
+        };
+      });
+    }
+
+    function renderLab() {
+      const s = scById(scId);
+      const c = ageCopy(s);
+      const run = ++labRun;
+      labTried = new Set(); labExplained = false; labGuess = null; planeFar = false;
+      app.innerHTML = `
+        ${backHeader(`${s.emoji} ${s.name}`)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box">${scStage(s.id)}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="stage-actions" id="lab-btns">${scButtons(s.id)}</div>
+            <div class="step-banner" id="step-banner" hidden>
+              <div class="step-top"><div><span class="badge-chip" id="step-count" style="background:#facc15;color:#0f172a;padding:3px 12px;font-size:15px;border-radius:999px">Step 1 of 3</span> <span class="step-dots" id="step-dots">● ○ ○</span></div></div>
+              <p class="step-text" id="step-text" data-say></p>
+              <div class="step-bar"><div class="step-bar-fill" id="step-fill" style="width:33%"></div></div>
+            </div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+            <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
+          </div>
+        </section>`;
+      bindBack();
+      wireLabButtons(s);
+      guardLabButtons(s);
+      labGuess = WL.guess($('#guess-host'), {
+        id: 'echo:' + s.id, q: s.predict.q, choices: s.predict.choices, answer: s.predict.answer,
+        onPick: () => {
+          if (run !== labRun) return;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
+          const cue = setCue('🔬 Now test it! Try every button.');
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          say(cue);
+        }
+      });
+      $('#btn-story').onclick = () => {
+        sfx('tap');
+        $('#step-banner').hidden = false;
+        $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        runScStory(s.id);
+      };
+    }
+
+    function wireLabButtons(s) {
+      const b1 = $('#ea-1'), b2 = $('#ea-2');
+      if (s.id === 'planes') {
+        b1.onclick = () => { story.cancel(); sfx('ding'); $('#pl-sweep').setAttribute('class', 'sweep-go'); $('#pl-out').setAttribute('opacity', '1'); $('#pl-out').setAttribute('class', 'wave-out'); $('#pl-ret').setAttribute('opacity', '1'); $('#pl-ret').setAttribute('class', 'wave-out'); $('#pl-blip').setAttribute('opacity', '1'); $('#pl-badge').textContent = '📡 Blip! Radio waves bounced off the hidden plane inside the clouds!'; say('Blip! Invisible radio waves went right through the clouds and bounced back off the airplane!'); };
+        b2.onclick = () => {
+          story.cancel(); planeFar = !planeFar; sfx('whoosh');
+          $('#pl-sweep').setAttribute('class', 'sweep-go'); $('#pl-out').setAttribute('opacity', '1'); $('#pl-ret').setAttribute('opacity', '1'); $('#pl-blip').setAttribute('opacity', '1');
+          $('#pl-plane').style.transform = planeFar ? 'translate(88px, -14px)' : 'translate(0px, 0px)';
+          $('#pl-blip').setAttribute('cx', planeFar ? '546' : '514'); $('#pl-blip').setAttribute('cy', planeFar ? '62' : '84');
+          $('#pl-badge').textContent = planeFar ? '✈️ Plane flew farther: echo takes longer, blip moves to outer ring!' : '✈️ Plane closer: quicker radio echo, blip moves to inner ring!';
+          say(planeFar ? 'Farther away! The radio echo takes slightly longer to return, so the blip moves to the outer ring.' : 'Closer now! The radio echo returns sooner, moving the blip inward.');
+        };
+      } else if (s.id === 'weather-radar') {
+        b1.onclick = () => { story.cancel(); sfx('splash'); $('#wr-beam').setAttribute('opacity', '1'); $('#wr-beam').setAttribute('class', 'wave-out'); $('#wr-drops').textContent = '💧 💧 💧'; $('#wr-echo-g').setAttribute('opacity', '0.85'); $('#wr-echo-y').setAttribute('opacity', '0'); $('#wr-echo-r').setAttribute('opacity', '0'); $('#wr-maplbl').textContent = '🟢 Gentle Green Echo!'; $('#wr-badge').textContent = '🌦️ Light drizzle bounces a gentle green echo on the radar map!'; say('Light drizzle! Tiny raindrops send back a soft green echo on the weather map.'); };
+        b2.onclick = () => { story.cancel(); sfx('boom'); $('#wr-beam').setAttribute('opacity', '1'); $('#wr-beam').setAttribute('class', 'wave-fast'); $('#wr-drops').textContent = '⛈️ 🧊 ⛈️'; $('#wr-echo-g').setAttribute('opacity', '0.9'); $('#wr-echo-y').setAttribute('opacity', '0.92'); $('#wr-echo-r').setAttribute('opacity', '0.96'); $('#wr-maplbl').textContent = '🔴 Strong Red Storm Core!'; $('#wr-badge').textContent = '⛈️ Big raindrops and hail bounce a strong bright red radar echo!'; say('Big storm! Heavy raindrops and hail bounce a strong red echo right back to the dome.'); };
+      } else if (s.id === 'depth-sonar') {
+        b1.onclick = () => { story.cancel(); sfx('ding'); $('#ds-ship').style.transform = 'translate(176px, 48px)'; $('#ds-b1').setAttribute('opacity', '1'); $('#ds-b1').setAttribute('class', 'wave-fast'); $('#ds-b2').setAttribute('opacity', '0'); $('#ds-badge').textContent = '⛰️ Quick echo! Shallow underwater hill is close below the ship!'; say('Ping! Quick echo! The shallow underwater hill is close beneath the ship.'); };
+        b2.onclick = () => { story.cancel(); sfx('splash'); $('#ds-ship').style.transform = 'translate(428px, 48px)'; $('#ds-b1').setAttribute('opacity', '0'); $('#ds-b2').setAttribute('opacity', '1'); $('#ds-b2').setAttribute('class', 'wave-out'); $('#ds-badge').textContent = '🕳️ Slower echo! Deep seafloor valley is far down below!'; say('Ping... ping! Slower echo! That tells the ship the seafloor valley is super deep.'); };
+      } else if (s.id === 'whales') {
+        b1.onclick = () => { story.cancel(); sfx('tick'); $('#wh-melon').setAttribute('opacity', '1'); $('#wh-clicks').setAttribute('opacity', '1'); $('#wh-badge').textContent = '🔊 Dolphin focuses underwater clicks through its forehead melon!'; say('Click, click, click! The dolphin focuses sound waves through its forehead melon into the dark water.'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#wh-clicks').setAttribute('opacity', '1'); $('#wh-echo').setAttribute('opacity', '1'); $('#wh-jaw').setAttribute('opacity', '1'); $('#wh-fish').setAttribute('opacity', '1'); $('#wh-badge').textContent = '🐟 Echo bounces off the fish straight back to the dolphin\'s jawbone!'; say('Found it! The echo bounces off the fish back to the dolphin\'s lower jawbone, showing right where it swims!'); };
+      } else {
+        b1.onclick = () => { story.cancel(); sfx('tick'); $('#bt-r1').setAttribute('opacity', '1'); $('#bt-r1').setAttribute('class', 'ping-go'); $('#bt-r2').setAttribute('opacity', '0'); $('#bt-moth').style.transform = 'translate(476px, 112px)'; $('#bt-badge').textContent = '🔊 Bat sends ultrasonic calls into the night and hears a distant echo!'; say('The bat sends super-high calls into the dark night and hears a tiny echo bounce off a moth!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#bt-r1').setAttribute('opacity', '1'); $('#bt-r1').setAttribute('class', 'ping-fast'); $('#bt-r2').setAttribute('opacity', '1'); $('#bt-r2').setAttribute('class', 'ping-fast'); $('#bt-moth').style.transform = 'translate(328px, 112px)'; $('#bt-badge').textContent = '⚡ Feeding buzz! Rapid clicks pinpoint the fluttering moth in pitch dark!'; say('Fast feeding buzz! As the moth gets closer, the bat clicks super fast to track every turn.'); };
+      }
+    }
+
+    // ------------------------------------------------------------ Echo Detective Quiz
+    let quizSet = [];
+    function startQuiz() { quizSet = WL.shuffle(QUIZ).slice(0, QUIZ_ROUND); quizIdx = 0; }
+
+    function renderQuiz() {
+      if (!quizSet.length) startQuiz();
+      if (quizIdx >= quizSet.length) {
+        app.innerHTML = `
+          ${backHeader('🕵️ Echo Detective')}
+          <section class="card panel quiz-end">
+            ${WL.realCard(QUIZ_REAL[1], { emoji: QUIZ_REAL[0], id: 'quiz-real' })}
+            <h3 class="display" style="font-size:28px" id="q-done" data-say>🏆 You solved all ${quizSet.length} mysteries, Echo Detective!</h3>
+            <div class="stage-actions"><button class="btn big lab" id="q-home"><span class="emo">📡</span> Back to Radar &amp; Sonar</button></div>
+          </section>`;
+        bindBack();
+        $('#q-home').onclick = () => { sfx('tap'); quizSet = []; navigate('menu'); };
+        WL.autoSay([$('#quiz-real b'), $('#quiz-real p'), $('#q-done')]);
+        return;
+      }
+      const q = quizSet[quizIdx];
+      const qText = WL.age() === 6 ? q.q6 : q.q4;
+      const last = quizIdx === quizSet.length - 1;
+      app.innerHTML = `
+        ${backHeader(`🕵️ Echo Detective (${quizIdx + 1} of ${quizSet.length})`)}
+        <section class="card panel">
+          <div class="q-row">
+            <h3 class="display" style="font-size:26px" id="q-text" data-say>${esc(qText)}</h3>
+            <button class="btn round white" id="q-hear" aria-label="Hear question and choices"><span class="emo">🔊</span></button>
+          </div>
+          <div class="choices" id="q-choices">
+            ${WL.shuffle(q.choices).map((cid) => {
+              const it = scById(cid);
+              return `<button class="choice" data-pick="${it.id}"><span class="emo">${it.emoji}</span><span class="lbl">${esc(it.name)}</span></button>`;
+            }).join('')}
+          </div>
+          <div id="q-res"></div>
+        </section>`;
+      bindBack();
+      const readAll = () => sayChoices($('#q-text'), $$('#q-choices .choice'));
+      $('#q-hear').onclick = () => { sfx('tap'); readAll(); };
+      let solved = false;
+      $$('#q-choices .choice').forEach((btn) => {
+        btn.onclick = () => {
+          if (solved || btn.disabled) return;
+          const ans = scById(q.target);
+          if (btn.dataset.pick === q.target) {
+            solved = true;
+            $$('#q-choices .choice').forEach((b) => { b.disabled = true; });
+            btn.classList.add('right');
+            sfx('ding');
+            $('#q-res').innerHTML = `
+              <div class="result-box win" id="q-msg" data-say>Yes! ${esc(ans.name)}!</div>
+              <div class="stage-actions" style="margin-top:12px"><button class="btn big lab" id="q-next"><span class="emo">${last ? '🏆' : '➡️'}</span> ${last ? 'Finish!' : 'Next mystery'}</button></div>`;
+            $('#q-next').onclick = () => { sfx('pop'); quizIdx++; renderQuiz(); window.scrollTo({ top: 0, behavior: 'auto' }); };
+          } else {
+            btn.disabled = true;
+            sfx('pop');
+            $('#q-res').innerHTML = `<div class="result-box try" id="q-msg" data-say>Not that one. Here is a clue: ${esc(q.hint)}</div>`;
+          }
+          say($('#q-msg'));
+        };
+      });
+      if (WL.state.settings.autoRead) readAll();
+    }
+
+    function render() {
+      if (view === 'scanner') renderScanner();
+      else if (view === 'lab') renderLab();
+      else if (view === 'quiz') renderQuiz();
+      else renderMenu();
+    }
+
+    syncFromHash();
+    render();
+  })();
+  </script>
+</body>
+</html>
