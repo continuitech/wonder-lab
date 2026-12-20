@@ -27,7 +27,7 @@ window.MAGNET_DATA = (function () {
       age4: {
         title: 'Invisible Push and Pull!',
         text: 'Every magnet has two ends: a North pole and a South pole! Put North next to South and CLICK, they pull together! Put two North ends face-to-face and WHOA, an invisible force pushes them apart!',
-        fact: 'Important safety rule: only play with big magnets with a grown-up, and NEVER put small magnets in your mouth!',
+        fact: 'Safety rule: play with big magnets, with a grown-up. Magnets never go in your mouth. If one is ever swallowed, tell a grown-up right away!',
         steps: [
           'Two bar magnets rest side by side with North (red) and South (blue) poles.',
           'Bring North near South: opposite poles ATTRACT and snap right together!',
@@ -35,9 +35,9 @@ window.MAGNET_DATA = (function () {
         ]
       },
       age6: {
-        title: 'Magnetic Poles: Opposites Attract, Likes Repel!',
+        title: 'Opposites Pull, Matching Ends Push!',
         text: 'Every magnet has an invisible magnetic field looping from its North pole to its South pole. Opposite poles (N and S) pull together (attract), while matching poles (N and N, or S and S) push apart (repel)!',
-        fact: 'Safety rule: swallowing small magnets is very dangerous, so always use big fridge or toy magnets with a grown-up and keep magnets away from mouths and electronics!',
+        fact: 'Safety rule: swallowing magnets is very dangerous. Two swallowed magnets can pinch the inside of your tummy together. Use big magnets with a grown-up, keep them away from mouths, and tell a grown-up right away if one is swallowed.',
         steps: [
           'Invisible field lines flow out of each magnet\'s North pole and curve around to its South pole.',
           'Aligning North to South links their fields together, pulling both magnets snug.',
@@ -51,7 +51,7 @@ window.MAGNET_DATA = (function () {
     },
     {
       id: 'compass',
-      name: "Earth's Giant Magnet",
+      name: 'Compass and North',
       short: 'Compass',
       emoji: '🧭',
       colour: '#0284c7',
@@ -78,9 +78,9 @@ window.MAGNET_DATA = (function () {
         ]
       },
       age6: {
-        title: 'The Geodynamo: Compasses & Auroras!',
+        title: 'How a Compass Finds North',
         text: 'Swirling liquid iron in Earth\'s outer core generates a planet-sized magnetic field. A magnetized compass needle lines up with those field lines to show North, while high above us the field steers solar particles toward the poles to spark glowing auroras!',
-        fact: 'Many migrating birds and sea turtles can actually sense Earth\'s magnetic field to find their way across whole oceans and continents!',
+        fact: 'Many migrating birds and sea turtles can sense Earth\'s magnetic field to find their way! Fun puzzle: the North end of a compass is pulled toward a south-type magnet pole hiding under the Arctic, because opposites attract.',
         steps: [
           'Churning liquid metal in Earth\'s outer core generates an enormous planetary magnetic field.',
           'Compass needles align along Earth\'s magnetic lines, reliably pointing toward Magnetic North.',
@@ -89,7 +89,7 @@ window.MAGNET_DATA = (function () {
       },
       tryEmoji: '🧭',
       try4: 'Ask a grown-up to show you a real compass or phone compass app: spin slowly in a circle and watch the North arrow stay pointing the same way!',
-      try6: 'With a grown-up, find North outside using a compass, then figure out which direction the Sun rises (East) and sets (West)!',
+      try6: 'With a grown-up, find North outside with a compass. Then find where the Sun comes up (East) and goes down (West). Point that way, but never look right at the Sun!',
       home: null
     },
     {
@@ -103,7 +103,7 @@ window.MAGNET_DATA = (function () {
       job: 'Electricity flows only when the wire path makes a complete circle!',
       where: 'Flashlights, battery-powered toys, and bicycle headlights',
       secret: 'Closing a switch completes the loop; opening it stops the flow!',
-      cool: 'Safety rule: only explore tiny AA batteries with a grown-up. NEVER touch wall outlets or plugs!',
+      cool: 'Safety rule: only explore AA batteries with a grown-up. NEVER touch wall outlets or plugs!',
       sticker: { emoji: '💡', name: 'Circuit Spark', say: 'You closed the loop and lit up the bulb!' },
       predict: {
         q: 'Why does a flashlight turn OFF the instant you slide its switch open?',
@@ -112,18 +112,18 @@ window.MAGNET_DATA = (function () {
       },
       age4: {
         title: 'Electricity Needs a Full Circle!',
-        text: 'Inside a toy flashlight, a tiny AA battery pushes electricity around a wire loop like race cars on a circular track! Close the switch and the bulb glows bright! Open the switch to make a gap, and the cars stop!',
-        fact: 'Super important safety rule: NEVER touch wall power outlets, sockets, or cords! Wall power is super strong and only for grown-ups.',
+        text: 'Inside a toy flashlight, an AA battery pushes electricity around a wire loop like race cars on a circular track! Close the switch and the bulb glows bright! Open the switch to make a gap, and the cars stop!',
+        fact: 'Safety rules: NEVER touch wall outlets or plugs. That power is only for grown-ups. Small round button batteries are never toys: never put one in your mouth, and give any you find to a grown-up!',
         steps: [
-          'A tiny AA battery waits with wires leading to a bulb and an open switch gate.',
+          'An AA battery waits with wires leading to a bulb and an open switch gate.',
           'With the switch OPEN, there is a gap in the track, so electricity cannot jump across.',
           'Snap the switch CLOSED: electricity zips all the way around the complete loop and lights the bulb!'
         ]
       },
       age6: {
-        title: 'Closed vs. Open Electric Circuits!',
+        title: 'Close the Loop, Light the Bulb!',
         text: 'The word circuit sounds like "circle" for a reason! Electrons pushed by a low-voltage AA battery need a continuous closed path from one battery terminal, through the light, and back to the other terminal. A switch simply opens or closes that path!',
-        fact: 'Strict safety rule: classroom and toy labs use tiny 1.5-volt AA batteries with a grown-up. NEVER poke or touch wall outlets or household appliances!',
+        fact: 'Safety rules: toy labs use 1.5-volt AA batteries, with a grown-up. Never poke anything into a wall outlet. Button batteries are never toys: a swallowed one is an emergency, so tell a grown-up right away!',
         steps: [
           'An AA battery pushes tiny electric charges around a conductive wire loop.',
           'Opening the switch puts an insulating air gap in the loop, halting the current immediately.',
@@ -154,33 +154,33 @@ window.MAGNET_DATA = (function () {
         answer: 0
       },
       age4: {
-        title: 'Zoom-Through Metals vs. Safe Blockers!',
-        text: 'Electricity loves zooming through metals like copper! We call metals CONDUCTORS. Electricity CANNOT travel through rubber, plastic, or dry wood! We call those INSULATORS, and they coat wires to keep people safe!',
+        title: 'Metals Carry, Plastic Blocks!',
+        text: 'Electricity zooms through metals like copper! We call metals CONDUCTORS. Rubber and plastic block it. We call those INSULATORS, and they coat wires to keep people safe!',
         fact: 'Always tell a grown-up if you ever see a chewed or cracked cord, and never touch bare wires or wall sockets!',
         steps: [
           'Our safe AA battery tester has a gap waiting for a test bridge.',
           'Place a rubber eraser in the gap: rubber is an INSULATOR that blocks electricity, so the bulb stays dark!',
-          'Place a copper metal spoon in the gap: metal is a CONDUCTOR that lets electricity zip across and light the bulb!'
+          'Place a metal spoon in the gap: metal is a CONDUCTOR that lets electricity zip across and light the bulb!'
         ]
       },
       age6: {
-        title: 'Conductors & Insulators Working Together!',
+        title: 'Why Wires Wear Coats',
         text: 'Metals like copper and aluminum have loosely held electrons that flow easily, making them great conductors. Rubber, plastic, glass, and dry wood hold their electrons tightly, making them insulators that wrap wires so electricity stays safely inside!',
         fact: 'Water with dissolved minerals conducts electricity too, which is why we ALWAYS keep wet hands and bathtubs far away from electrical appliances!',
         steps: [
           'A low-voltage AA test circuit has two clips separated by a small gap.',
           'Testing rubber or plastic blocks the current: insulators keep electricity safely contained.',
-          'Testing copper metal closes the circuit and lights the bulb: conductors carry electricity right where we need it!'
+          'Testing a metal spoon closes the circuit and lights the bulb: conductors carry electricity right where we need it!'
         ]
       },
       tryEmoji: '🔍',
       try4: 'Look with your eyes (hands off wall plugs!) at a lamp cord or toy charger with a grown-up: spot the smooth plastic insulator coat protecting the metal wire inside!',
-      try6: 'Go on an eyes-only safety check with a grown-up: spot three places where rubber or plastic coats keep electricity safely away from fingers (like a kettle handle or power cord)!',
+      try6: 'Go on an eyes-only safety check with a grown-up: spot three places where rubber or plastic keeps electricity away from fingers, like a lamp cord, a plug, or a light switch!',
       home: null
     },
     {
       id: 'electromagnet',
-      name: 'Crane Electromagnet',
+      name: 'Magnet Crane',
       short: 'Electromagnet',
       emoji: '🏗️',
       colour: '#7c3aed',
@@ -207,18 +207,18 @@ window.MAGNET_DATA = (function () {
         ]
       },
       age6: {
-        title: 'Electricity & Magnetism Are Partners!',
+        title: 'Electricity Makes a Magnet',
         text: 'Whenever electric current flows through a coil of wire wrapped around an iron core, it creates a magnetic field: an electromagnet! Unlike permanent magnets, you can switch it ON to lift tonnes of scrap steel and OFF to release it instantly!',
         fact: 'Electromagnets power electric motors, doorbells, MRI medical scanners, and floating high-speed maglev trains!',
         steps: [
           'With the circuit open, the iron core has no magnetic field and cannot pick up steel scrap.',
-          'Closing the switch sends current spiraling around the iron core, aligning it into a powerful magnet!',
+          'Closing the switch sends current spiralling around the iron core, aligning it into a powerful magnet!',
           'Opening the switch collapses the magnetic field immediately, dropping the lifted scrap right on target!'
         ]
       },
       tryEmoji: '🏗️',
       try4: 'Pretend to be a scrapyard crane! Hold a toy car tight when a grown-up shouts "SWITCH ON!" and gently drop it onto a pillow when they shout "SWITCH OFF!"',
-      try6: 'Think of 3 machines in your home or town that spin or move with electricity (like a fan, blender, or doorbell): every single one uses an electromagnet inside!',
+      try6: 'Think of 3 things at home that spin or move with electricity, like a fan or a washing machine. Most of them have an electric motor, and every motor has electromagnets inside!',
       home: null
     }
   ];
