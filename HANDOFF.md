@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (released by Antigravity, 20 Dec 2026). Radar & Sonar world plus upgraded Digestion Journey and Dental Cavity Formation labs ready for Claude Code review (`4ce01be`, not pushed yet).
+**Baton:** Antigravity (taken 20 Dec 2026: adding 5 new worlds: Simple Machines, Plant Magic, Sound & Light, Animal Builders, and Magnets & Circuits).
 
 ## Radar & Sonar world + Body Heroes digestion & cavity upgrades (Antigravity, 20 Dec 2026)
 
