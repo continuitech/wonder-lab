@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (released by Claude Code, 20 Dec 2026). How Towns Work and Nature's Teams are live, with Claude Code's review fixes and the hub in two rows of five, pushed on the owner's go.
+**Baton:** Antigravity (taken 20 Dec 2026: adding Radar and Sonar world plus upgrading Digestion and Dental Cavity Formation labs in Body Heroes).
 
 ## Claude Code review of How Towns Work and Nature's Teams (20 Dec 2026)
 
