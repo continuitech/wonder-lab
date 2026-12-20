@@ -16,7 +16,7 @@ window.PLANT_DATA = (function () {
       job: 'A seed holds a sleeping baby plant and its starter lunch!',
       where: 'Inside apples, beans, sunflowers, and pinecones',
       secret: 'Water and warmth wake the seed: root grows down, shoot grows up!',
-      cool: 'Roots always grow downward first so the baby plant can drink and hold on.',
+      cool: 'In most seeds, the root pokes out first so the baby plant can drink and hold on.',
       sticker: { emoji: '🌱', name: 'Seed Waker', say: 'You woke up a sleeping seed!' },
       predict: {
         q: 'When a wet seed wakes up in warm soil, which part pokes out first?',
@@ -44,8 +44,8 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '🫘',
-      try4: 'Look at a dry bean or apple seed with a grown-up. Can you spot the smooth coat that keeps the baby plant safe?',
-      try6: 'Soak a dried bean in water overnight with a grown-up, then gently peek inside the softened coat to spot the tiny baby sprout!',
+      try4: 'Look at a dry bean or apple seed with a grown-up. Can you spot the smooth coat that keeps the baby plant safe? Seeds are for looking, not for your mouth.',
+      try6: 'Soak a dried bean in water overnight with a grown-up, then gently peek inside the softened coat to spot the tiny baby plant! Do not eat the bean.',
       home: { id: 'bean-jar', label: 'Try Bean in a Jar!' }
     },
     {
@@ -93,7 +93,7 @@ window.PLANT_DATA = (function () {
     },
     {
       id: 'leaves',
-      name: 'Sun-Cooking Leaves',
+      name: 'Hungry Green Leaves',
       short: 'Leaves',
       emoji: '🍃',
       colour: '#65a30d',
@@ -121,12 +121,12 @@ window.PLANT_DATA = (function () {
       },
       age6: {
         title: 'Photosynthesis: Sunlight Into Food!',
-        text: 'Inside green leaves, a pigment called chlorophyll captures energy from sunlight. The leaf uses that energy to turn water and CO2 from the air into glucose sugar for growth, releasing O2 gas into the sky!',
+        text: 'Inside green leaves, a pigment called chlorophyll captures energy from sunlight. The leaf uses that energy to turn water and carbon dioxide from the air into sugar for growth, and it gives off oxygen into the air!',
         fact: 'The word photosynthesis comes from Greek words meaning "putting together with light"!',
         steps: [
           'Without light, chlorophyll cannot power the leaf kitchen.',
-          'Sunlight powers chlorophyll to combine water from the roots with CO2 taken through tiny leaf pores.',
-          'The leaf produces sugar energy to grow new branches and releases fresh O2 for animals and people!'
+          'Sunlight powers chlorophyll to combine water from the roots with carbon dioxide taken in through tiny leaf pores.',
+          'The leaf makes sugar to grow new branches and gives off fresh oxygen for animals and people!'
         ]
       },
       tryEmoji: '☀️',
@@ -145,7 +145,7 @@ window.PLANT_DATA = (function () {
       job: 'Bees, butterflies, and sunbirds carry pollen so fruit can grow!',
       where: 'Bright flower gardens, orchards, and wild meadows',
       secret: 'Yellow pollen sticks to fuzzy visitors and rides to the next flower!',
-      cool: 'Without pollinators, we would lose apples, mangoes, berries, and pumpkins!',
+      cool: 'Without pollinators, we would have far fewer apples, mangoes, berries, and pumpkins!',
       sticker: { emoji: '🐝', name: 'Pollen Helper', say: 'You helped flowers make fruit and seeds!' },
       predict: {
         q: 'Why do flowers grow bright petals and sweet nectar for bees and birds?',
@@ -155,7 +155,7 @@ window.PLANT_DATA = (function () {
       age4: {
         title: 'Pollen Delivery Helpers!',
         text: 'Flowers make bright petals and sweet nectar juice to invite bees, butterflies, and tiny birds! As they drink, yellow pollen dust sticks to them and rubs off on the next flower so yummy fruit and new seeds can grow!',
-        fact: 'Always watch bees gently from a little distance: they are super busy making flowers and fruit grow, not looking to bother you!',
+        fact: 'Watch bees from a few big steps away. Never touch a bee, and never go near a beehive!',
         steps: [
           'A bright flower opens wide with sweet nectar inside and yellow pollen dust on top.',
           'A fuzzy bee sips nectar and accidentally dusts its legs with golden pollen.',
@@ -165,7 +165,7 @@ window.PLANT_DATA = (function () {
       age6: {
         title: 'Pollination: How Flowers Make Fruit!',
         text: 'Flowering plants rely on pollinators like bees, butterflies, sunbirds, and hummingbirds to carry pollen grains from one blossom to another. Once pollinated, the flower can develop seeds wrapped in fruit!',
-        fact: 'Watch bees and wasps calmly without swatting: about three quarters of the world\'s food crops get a boost from animal pollinators!',
+        fact: 'About three quarters of the world\'s main food crops get help from animal pollinators! Watch bees and wasps from a distance, and never go near a hive or nest.',
         steps: [
           'Bright colours and sweet scents signal a nectar snack to passing bees and birds.',
           'Pollen clings to the visitor\'s fuzzy body while it drinks deep inside the blossom.',
@@ -173,8 +173,8 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '🌼',
-      try4: 'Next time you see flowers outside, stand quietly with a grown-up and count how many bees or butterflies visit in one minute!',
-      try6: 'Look calmly at two different flowers outside with a grown-up. Can you spot the powdery yellow anthers where pollen waits for visitors?',
+      try4: 'Next time you see flowers outside, stand quietly a few big steps away with a grown-up. Count how many bees or butterflies visit in one minute!',
+      try6: 'With a grown-up, look closely at two different flowers that have no bees on them. Can you spot the powdery yellow anthers where pollen waits? Look, but never pick or taste.',
       home: { id: 'bug-hunt', label: 'Try Bug Hunt!' }
     },
     {
@@ -217,7 +217,7 @@ window.PLANT_DATA = (function () {
       },
       tryEmoji: '🍂',
       try4: 'After a rain, look on a garden path with a grown-up to see if any wiggly earthworms came up for a peek. Be gentle and wash hands after touching dirt!',
-      try6: 'Peek under a damp fallen leaf in a garden or park with a grown-up to spot decomposers like pill bugs or worms at work, then put the leaf back gently!',
+      try6: 'Ask a grown-up to lift a damp fallen leaf with a stick. Look for pill bugs or worms at work, then put the leaf back gently and wash your hands!',
       home: { id: 'soil-wash', label: 'Try Soil Wash-Away!' }
     }
   ];
@@ -227,7 +227,7 @@ window.PLANT_DATA = (function () {
       target: 'seeds',
       choices: ['seeds', 'leaves', 'compost'],
       q4: 'Which one wakes up with water and sends a tiny root down first?',
-      q6: 'During germination, which structure protects an embryo plant until moisture and warmth wake it up?',
+      q6: 'Which one has a tough coat that protects an embryo plant until moisture and warmth start germination?',
       hint: 'It sleeps inside an apple or bean pod until water arrives!'
     },
     {
@@ -241,7 +241,7 @@ window.PLANT_DATA = (function () {
       target: 'leaves',
       choices: ['leaves', 'roots', 'compost'],
       q4: 'Which green plant part uses bright sunshine to cook food and make fresh air?',
-      q6: 'Where does chlorophyll power photosynthesis, turning sunlight, water, and CO2 into sugar and O2?',
+      q6: 'Where does chlorophyll power photosynthesis, turning sunlight, water, and carbon dioxide into sugar and oxygen?',
       hint: 'Think of green solar kitchens growing on every branch!'
     },
     {
