@@ -1,4 +1,4 @@
-/* Simple Machines! data (Levers, Pulleys, Gears, Ramps, and Airplane Wings).
+/* Simple Machines! data (Levers, Pulleys, Gears, Ramps, and the Wheel and Axle).
    Canadian English, zero em/en dashes, age 4 and age 6, Scientist Loop. */
 (function () {
   'use strict';
@@ -141,43 +141,43 @@
       }
     },
     {
-      id: 'wings', emoji: '✈️', name: 'Wings & Flight', short: 'Wings', colour: '#0891b2',
+      id: 'wheel', emoji: '🎡', name: 'Wheel & Axle', short: 'Wheel', colour: '#0891b2',
       pinX: 190, pinY: 250,
-      job: 'Deflects rushing air down to push a plane up',
-      where: 'Airplanes, gliders, birds, and spinning helicopter blades',
-      secret: 'Curved, slightly tilted wings push fast air downward to create lift!',
-      cool: 'Airplanes race fast down a runway first so plenty of air rushes over the wings!',
-      sticker: { id: 'wings', emoji: '✈️', name: 'Flight Engineer' },
-      home: { id: 'paper-planes', label: 'Fold and Test Paper Plane Pilots!' },
-      predict: { q: 'How do airplane wings lift a heavy plane high up into the sky?', choices: [['💨', 'Fast air lifts wings'], ['🎈', 'Filled with helium']], answer: 0 },
-      try4: 'Hold a strip of paper just under your bottom lip and blow smoothly over the top. Watch the paper lift up as the air follows its curve!',
-      try6: 'Try the paper-strip lift test, then fold a paper airplane and bend the back wing edges slightly up or down to see how air steers the plane!',
-      tryEmoji: '✈️',
+      job: 'A big wheel turns a thin rod with a strong twist',
+      where: 'Door knobs, taps, steering wheels, bicycle pedals, and well handles',
+      secret: 'The bigger the wheel, the smaller the push you need to turn the axle!',
+      cool: 'A screwdriver is a wheel and axle too: its fat handle is the wheel and its thin metal rod is the axle!',
+      sticker: { id: 'wheel', emoji: '🎡', name: 'Wheel Winder' },
+      home: null,
+      predict: { q: 'A heavy bucket hangs on a rope in a well. Which is easier to turn to lift it up?', choices: [['🎡', 'The big wheel'], ['✏️', 'The thin axle']], answer: 0 },
+      try4: 'With a grown-up, turn a round door knob by holding the big knob. Then pinch only its thin neck, close to the door, and turn. Which is easier? Keep fingers away from the door edge.',
+      try6: 'With a grown-up, hunt for wheels and axles at home: door knobs, tap handles, a bicycle pedal (hands away from the chain). Count how many you find! On a door knob, turn the big round part, then pinch its thin neck. Which is easier?',
+      tryEmoji: '🚪',
       age4: {
-        title: 'How Rushing Air Lifts Heavy Planes!',
-        text: 'An airplane is super heavy, yet it flies like a bird! Engines zoom the plane fast down the runway so air rushes past its curved, slightly tilted wings. The wings push air downwards, and the air pushes the wings UP into the sky!',
-        fact: 'Helicopter blades are spinning wings! They whirl through the air so a helicopter can lift straight up without needing a runway!',
+        title: 'Big Wheel, Easy Turn',
+        text: 'A wheel and axle is a big wheel on a thin rod. Turn the big wheel: your hand goes a long way round, and lifting feels easy!',
+        fact: 'In Zambia, some wells have a handle you turn round and round to wind up the water bucket. In Canada and everywhere, cars have big steering wheels. Both are wheels and axles!',
         steps: [
-          'Step 1: Sitting still on the runway, there is no rushing wind over the wings yet.',
-          'Step 2: Engines push the plane fast forward so air zooms over and under the curved wing shape.',
-          'Step 3: The wing tilts and curves air downwards, creating strong upward LIFT so the plane soars!'
+          'Step 1: A heavy bucket hangs on a rope. The rope wraps around a thin rod called the axle.',
+          'Step 2: Grab the thin axle and turn. Your hand goes only a short way round, and it is really hard work!',
+          'Step 3: Turn the big wheel instead. Your hand goes a long way round, and the bucket comes up with a small push!'
         ]
       },
       age6: {
-        title: 'How a Wing Makes Lift',
-        text: 'Airplane wings have a curved cross-section called an airfoil set at a slight upward tilt. As engines accelerate the plane forward, rushing air flows faster over the curved top (lowering air pressure above) and gets deflected downward off the back edge. Together, lower pressure above and downward air deflection push the wing strongly upward: that force is lift!',
-        fact: 'Four forces act on every flying airplane: thrust pushes it forward, drag pulls it back, gravity pulls it down, and wing lift holds it in the sky!',
+        title: 'Small Push, Long Way Round',
+        text: 'A wheel and axle is a big wheel fixed to a thin rod, so both turn together. On the big rim, your hand travels a long way each turn, but the rope on the axle only moves a short way. So a small push can lift a heavy bucket!',
+        fact: 'A well handle in a Zambian village and a car steering wheel in Canada work the same way: the bigger the wheel, the smaller the push you need!',
         steps: [
-          'Step 1: Thrust from engines accelerates the airplane along the runway to build fast airflow.',
-          'Step 2: Air rushes over the curved airfoil, creating lower pressure on top and deflecting air downward.',
-          'Step 3: Once upward lift exceeds gravity, the heavy airplane climbs smoothly into the clouds!'
+          'Step 1: The big wheel is fixed to the thin axle, so they always turn together, and the rope winds onto the axle.',
+          'Step 2: Turn the axle itself: your hand travels a short way, but you must pull as hard as the bucket is heavy.',
+          'Step 3: Turn the big wheel: your hand travels much farther each turn, so a much smaller push lifts the same bucket!'
         ]
       }
     }
   ];
 
   const QUIZ = [
-    { target: 'levers', choices: ['levers', 'gears', 'wings'],
+    { target: 'levers', choices: ['levers', 'gears', 'wheel'],
       q4: 'Which simple machine works like a seesaw to lift heavy rocks with a long bar?',
       q6: 'Which machine uses a fulcrum and a long beam to multiply your pushing force?',
       hint: 'Push out at the far end to lift a heavy rock on the short end!' },
@@ -185,7 +185,7 @@
       q4: 'Which wheel-and-rope helper lets you pull DOWN to lift a heavy bucket UP?',
       q6: 'Which machine redirects downward pull and splits weight across extra ropes?',
       hint: 'Look at the top of a flagpole or a tall building crane.' },
-    { target: 'gears', choices: ['gears', 'pulleys', 'wings'],
+    { target: 'gears', choices: ['gears', 'pulleys', 'ramps'],
       q4: 'Which toothed wheels lock together and make each neighbour spin the opposite way?',
       q6: 'Which interlocking wheels trade speed and turning power inside bicycles and clocks?',
       hint: 'They have little teeth all around the rim.' },
@@ -193,10 +193,10 @@
       q4: 'Which gentle slope makes rolling a heavy box up onto a truck much easier?',
       q6: 'Which inclined plane spreads a vertical climb over a longer distance to cut effort?',
       hint: 'Think of a wheelchair slope or a winding mountain road.' },
-    { target: 'wings', choices: ['wings', 'ramps', 'pulleys'],
-      q4: 'What uses fast rushing air to push a heavy airplane up into the sky?',
-      q6: 'Which curved airfoil creates upward lift by lowering pressure above and deflecting air down?',
-      hint: 'Both birds and airplanes need a pair of these!' }
+    { target: 'wheel', choices: ['wheel', 'levers', 'ramps'],
+      q4: 'Which machine helps you turn a door knob or wind a bucket up from a well?',
+      q6: 'Which machine turns a small push on a big rim into a strong twist on a thin rod?',
+      hint: 'It has a big round part fixed to a thin rod in the middle.' }
   ];
   const QUIZ_ROUND = 5;
   const QUIZ_REAL = ['⚙️', 'Go on a Simple Machine Hunt around your home with a grown-up! Spot one lever (door handle or scissors), one ramp (slope or slide), and one wheel or gear!'];
