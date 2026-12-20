@@ -15,7 +15,7 @@
       home: null,
       predict: { q: 'An airplane is hidden inside thick grey clouds. How does airport radar find it?', choices: [['📡', 'Radio waves'], ['👀', 'Giant glasses']], answer: 0 },
       try4: 'Stand in a hallway or beside a big outside wall with a grown-up and give one loud clap! Listen closely. Can you hear a tiny echo bounce back?',
-      try6: 'Try clapping near a big flat outdoor wall from 5 steps away, then 15 steps away. Notice how an echo from farther away takes a tiny bit longer to come back!',
+      try6: 'With a grown-up, find a safe open space about 50 big steps from a big flat wall, like a school wall. Clap once and listen for the echo. Then walk up close and clap again. Close up, the echo comes back so fast it blends into your clap!',
       tryEmoji: '👏',
       age4: {
         title: 'Finding Planes Inside the Clouds',
@@ -47,7 +47,7 @@
       cool: 'Big white golf-ball domes hide spinning weather radar dishes!',
       sticker: { id: 'weather-radar', emoji: '⛈️', name: 'Storm Scanner' },
       home: null,
-      predict: { q: 'Weather radar sends radio pulses into a cloud. What bounces a stronger echo back?', choices: [['⛈️', 'Big rain drops'], ['💨', 'Clear dry air']], answer: 0 },
+      predict: { q: 'Weather radar scans two clouds. Which one sends back a stronger echo?', choices: [['⛈️', 'Heavy storm rain'], ['🌦️', 'Light drizzle']], answer: 0 },
       try4: 'Look up at the clouds outside with a grown-up. Do they look thin and fluffy, or dark and heavy with rain?',
       try6: 'Ask a grown-up to show you a weather radar map next time rain is near. Look at the colours: green usually means light rain, and yellow or red means heavy downpours!',
       tryEmoji: '🌦️',
@@ -62,7 +62,7 @@
         ]
       },
       age6: {
-        title: 'Doppler Weather Radar and Storm Maps',
+        title: 'How Radar Tracks a Storm',
         text: 'Weather radar bounces radio pulses off precipitation: raindrops, snowflakes, and hail. Bigger drops reflect stronger echoes, which maps show from light green to heavy orange and red. Using the Doppler shift in the returning wave, radar also detects whether rain is blowing towards or away from the station.',
         fact: 'The big white sphere covering a weather radar is called a radome. It shields the spinning dish from wind and rain while letting radio waves pass straight through!',
         steps: [
@@ -82,7 +82,7 @@
       sticker: { id: 'depth-sonar', emoji: '🚢', name: 'Seafloor Mapper' },
       home: { id: 'cup-phone', label: 'Hear Sound Travel with a Cup Phone!' },
       predict: { q: 'A ship sends a sonar ping straight down. Which spot sends the echo back FASTER?', choices: [['⛰️', 'Shallow hill'], ['🕳️', 'Deep trench']], answer: 0 },
-      try4: 'Fill a bath or sink with water with a grown-up and gently tap the side of the tub while listening. Sound travels super well through water!',
+      try4: 'With a grown-up, fill a zip bag with water and close it tight. Lay it on a table, put your ear on it, and gently tap the table. Sound travels well through water!',
       try6: 'Time a slow walk across the room and back, then half-way across and back. Just like sonar, a shorter round trip takes less time and tells you the wall is closer!',
       tryEmoji: '🚢',
       age4: {
@@ -96,7 +96,7 @@
         ]
       },
       age6: {
-        title: 'Sound Navigation and Mapping the Deep',
+        title: 'Mapping the Deep With Sound',
         text: 'Because seawater quickly absorbs radio waves, oceanographers use SONAR (Sound Navigation And Ranging). Sound travels through seawater at roughly 1,500 metres per second, over four times faster than in air. Timing how long a ping takes to bounce off the seabed lets multibeam sonar draw detailed 3D maps of trenches, reefs, and wrecks.',
         fact: 'Because the echo travels down AND back up, scientists divide the round-trip time in half before multiplying by sound speed to get the exact water depth!',
         steps: [
@@ -130,7 +130,7 @@
         ]
       },
       age6: {
-        title: 'How Toothed Whales Echolocation Works',
+        title: 'How Dolphins See With Sound',
         text: 'Toothed whales (like bottlenose dolphins, belugas, orcas, and sperm whales) generate high-frequency clicks near their blowhole. A rounded fatty organ in the forehead called the melon focuses those clicks into a narrow beam. Returning echoes travel through fat-filled channels in the lower jaw straight to the inner ear!',
         fact: 'Baleen whales (like humpbacks and blue whales) sing low songs across oceans instead, while toothed whales are the champions of sharp click echolocation!',
         steps: [
@@ -149,7 +149,7 @@
       cool: 'Bats are NOT blind: they use both their eyes and echoes!',
       sticker: { id: 'bats', emoji: '🦇', name: 'Night Echo Tracker' },
       home: null,
-      predict: { q: 'Why do insect-eating bats make super-fast clicks as they fly in the dark?', choices: [['🦋', 'Find bugs'], ['🎶', 'Sing to trees']], answer: 0 },
+      predict: { q: 'Why do insect-eating bats make super-fast clicks as they fly in the dark?', choices: [['🦟', 'Find bugs'], ['🎶', 'Sing to trees']], answer: 0 },
       try4: 'Cup your hands behind your ears like big bat ears! Listen to the room. Does cupping your hands make quiet sounds easier to hear?',
       try6: 'Try cupping your hands behind your ears facing forward, then backwards, while a grown-up whispers or snaps. Big curved ears help bats catch tiny echoes! Remember: never touch a wild bat.',
       tryEmoji: '🦇',
@@ -159,12 +159,12 @@
         fact: 'Bats are NOT blind at all! They can see with their eyes, and echoes help them find tiny snacks in the dark. Always watch wild bats quietly from far away and never touch one.',
         steps: [
           'Step 1: At twilight, an insect-eating bat sends high-pitched sound calls into the night air.',
-          'Step 2: A tiny echo bounces back off a fluttering moth straight into the bat\'s big ears!',
+          'Step 2: A tiny echo bounces back off a flying bug straight into the bat\'s big ears!',
           'Step 3: As the bat gets closer, it clicks faster and faster to track every zigzag in mid-air!'
         ]
       },
       age6: {
-        title: 'Ultrasonic Echolocation in the Night Sky',
+        title: 'How Bats Hunt With Echoes',
         text: 'Most insect-eating bats emit ultrasonic calls too high in pitch for human ears. By comparing when and how loudly an echo hits their left and right ears, a bat maps the exact 3D position of a moth. Right before catching prey, it fires a rapid "feeding buzz" of calls to track sudden turns.',
         fact: 'Not all bats echolocate the same way: many large fruit bats have big eyes and rely mostly on sight and smell! Safety note: wild bats are helpful bug-eaters, but never pick up or touch a wild bat.',
         steps: [
