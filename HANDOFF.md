@@ -1,6 +1,10 @@
 # Wonder Lab handoff
 
-**Baton:** free (released 20 Dec 2026 by Antigravity after adding 5 new shared-kit worlds in `3f9e404`: Simple Machines, Plant Magic, Sound & Light, Animal Builders, and Magnets & Circuits).
+**Baton:** free (Claude Code, 21 Dec 2026). Antigravity's six new worlds and the Body teeth and digestion upgrade are reviewed, fixed and merged on `main`, with Mirror Peek and a wheel and axle lab added on the owner's request. Not pushed: waiting for the owner's go.
+
+## Claude Code review of the six new worlds (20 and 21 Dec 2026)
+
+Radar & Sonar, Simple Machines, Plant Magic, Sound & Light, Animal Builders and Magnets & Circuits, plus the Body teeth and digestion upgrade: two read-only Opus reviews (67 findings), two Opus fix agents, every change re-read by Claude Code. Fixed: safety (swallowed magnets, button batteries, wall outlets, the Sun, termite mounds, beehives, seeds, leaf litter, coins, hinges, kettles, blind cords); wrong teaching (brushing does not fill a cavity, a dentist does; the pulley drawing now matches the physics; termite mounds breathe like a lung, after King, Ocko and Mahadevan 2015, rather than air-condition; the beaver lodge room is dry); answers shown or read before the guess; a phone overflow in the Magnets crane lab. Owner's choices: Home Lab gains Mirror Peek (32 experiments), linked from the Sound & Light mirrors lab; Simple Machines swaps wings for a wheel and axle (a well winch; sticker `machines:wheel`). Tests: every lab and quiz in all 18 worlds at ages 4 and 6, tablet and phone, plus the earlier package scripts, all passing. Owner advice given: 18 worlds is a lot of choice for a 4 year old; consider pausing new worlds or rotating a few.
 
 ## Five new worlds: Simple Machines, Plant Magic, Sound & Light, Animal Builders, and Magnets & Circuits (Antigravity, 20 Dec 2026)
 
