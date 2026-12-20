@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (released by Claude Code, 18 Dec 2026). The engagement overhaul is live: pushed to `main` on the owner's go, 18 Dec 2026.
+**Baton:** Antigravity (taken 20 Dec 2026: adding two new shared-kit worlds, Civil Infrastructure with Zambia vs. Canada/US contrasts and Natural Phenomena / Nature Teams).
 
 ## Engagement overhaul (Claude Code, 18 Dec 2026)
 
