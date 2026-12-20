@@ -230,8 +230,8 @@
               <rect x="92" y="118" width="420" height="16" rx="8" fill="#fb923c" stroke="#fed7aa" stroke-width="2.5"/>
               <circle cx="122" cy="96" r="24" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
               <text x="122" y="102" text-anchor="middle" font-size="22">🪨</text>
-              <text x="274" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fca5a5">Near</text>
-              <text x="474" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#86efac">Far End!</text>
+              <text x="274" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Near</text>
+              <text x="474" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Far End</text>
             </g>
           </svg>`;
       }
@@ -240,23 +240,24 @@
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
             <rect x="110" y="20" width="380" height="14" rx="6" fill="#94a3b8"/>
-            <!-- Single Fixed Pulley Wheel -->
+            <!-- Fixed wheel on the beam. Button 2 hangs the bucket on a second wheel that moves with it; puSet() draws the rope. -->
             <circle cx="240" cy="58" r="22" fill="#facc15" stroke="#fff" stroke-width="3"/>
             <circle cx="240" cy="58" r="6" fill="#0f172a"/>
-            <!-- Second Pulley Wheel (shown when button 2 tapped) -->
-            <g id="pu-w2" opacity="0.2" style="transition:opacity .45s ease">
-              <circle cx="380" cy="58" r="22" fill="#4ade80" stroke="#fff" stroke-width="3"/>
-              <circle cx="380" cy="58" r="6" fill="#0f172a"/>
-              <text x="380" y="102" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#86efac">2nd Wheel Helps!</text>
-            </g>
-            <!-- Rope + Bucket -->
-            <line x1="218" y1="58" x2="218" y2="156" stroke="#fde68a" stroke-width="5"/>
-            <line x1="262" y1="58" x2="262" y2="176" stroke="#fde68a" stroke-width="5"/>
-            <g id="pu-bucket" style="transform:translate(218px, 162px);transition:transform .75s cubic-bezier(.34,1.3,.64,1)">
+            <path id="pu-rope" d="M218,144 L218,58 A22,22 0 0 1 262,58 L262,150" fill="none" stroke="#fde68a" stroke-width="5"/>
+            <g id="pu-bucket" transform="translate(218, 162)">
+              <g id="pu-w2" opacity="0">
+                <line x1="0" y1="-40" x2="0" y2="-18" stroke="#e2e8f0" stroke-width="4"/>
+                <circle cx="0" cy="-40" r="16" fill="#4ade80" stroke="#fff" stroke-width="3"/>
+                <circle cx="0" cy="-40" r="5" fill="#0f172a"/>
+                <text x="-26" y="-36" text-anchor="end" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#86efac">Moving Wheel</text>
+              </g>
               <polygon points="-24,-18 24,-18 18,22 -18,22" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
               <text y="8" text-anchor="middle" font-size="22">🪣</text>
             </g>
-            <text id="pu-pull" x="304" y="156" text-anchor="start" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">⬇️ Pull Rope Down!</text>
+            <text id="pu-hand" x="262" y="162" text-anchor="middle" font-size="22">✊</text>
+            <text id="pu-pull" class="pre-hide" x="290" y="170" text-anchor="start" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">⬇️ Pull Rope Down!</text>
+            <text id="pu-effort-l" x="470" y="86" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fef08a"></text>
+            <text id="pu-effort" x="470" y="128" text-anchor="middle" font-size="34"></text>
           </svg>`;
       }
       if (id === 'gears') {
@@ -324,12 +325,44 @@
         </svg>`;
     }
 
+    /* Pulley lab. Mode 1: one fixed wheel, the bucket rises as far as you pull, and you pull its whole weight.
+       Mode 2: the bucket hangs on a wheel that moves with it; two ropes share the weight, so the same pull
+       lifts it half as far with about half the force. Plays once, never loops. */
+    let puRun = 0;
+    function puSet(mode) {
+      const rope = $('#pu-rope'), bk = $('#pu-bucket'), w2 = $('#pu-w2'), hand = $('#pu-hand');
+      if (!rope || !bk) return;
+      const x = mode === 2 ? 202 : 218, pull = 44;
+      if (w2) w2.setAttribute('opacity', mode === 2 ? '1' : '0');
+      $('#pu-effort-l').textContent = 'Your pull';
+      $('#pu-effort').textContent = mode === 2 ? '💪' : '💪💪';
+      const draw = (p) => {
+        const by = 162 - (mode === 2 ? p / 2 : p), hy = 150 + p;
+        bk.setAttribute('transform', `translate(${x}, ${by})`);
+        rope.setAttribute('d', mode === 2
+          ? `M186,34 L186,${by - 40} A16,16 0 0 0 218,${by - 40} L218,58 A22,22 0 0 1 262,58 L262,${hy}`
+          : `M218,${by - 18} L218,58 A22,22 0 0 1 262,58 L262,${hy}`);
+        if (hand) hand.setAttribute('y', hy + 12);
+      };
+      const run = ++puRun;
+      if (WL.reducedMotion()) { draw(pull); return; }
+      draw(0);
+      const t0 = performance.now();
+      const step = (t) => {
+        if (run !== puRun) return;
+        const k = Math.min(1, (t - t0) / 900);
+        draw(pull * (1 - (1 - k) * (1 - k)));
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
     function mcButtons(id) {
-      if (id === 'levers') return `<button class="btn pink" id="ma-1"><span class="emo">👇</span> Push Near Pivot</button><button class="btn lab" id="ma-2"><span class="emo">✋</span> Push Far End!</button>`;
-      if (id === 'pulleys') return `<button class="btn sun" id="ma-1"><span class="emo">⬇️</span> Pull Rope Down</button><button class="btn lab" id="ma-2"><span class="emo">⚙️</span> Add 2nd Wheel!</button>`;
+      if (id === 'levers') return `<button class="btn pink" id="ma-1"><span class="emo">👇</span> Push Near Pivot</button><button class="btn lab" id="ma-2"><span class="emo">✋</span> Push Far End</button>`;
+      if (id === 'pulleys') return `<button class="btn sun" id="ma-1"><span class="emo">⬇️</span> Pull Rope Down</button><button class="btn lab" id="ma-2"><span class="emo">⚙️</span> Add a Moving Wheel</button>`;
       if (id === 'gears') return `<button class="btn sun" id="ma-1"><span class="emo">⚙️</span> Turn Big Gear</button><button class="btn lab" id="ma-2"><span class="emo">🚲</span> Spin Fast!</button>`;
-      if (id === 'ramps') return `<button class="btn pink" id="ma-1"><span class="emo">🧗</span> Try Steep Ramp</button><button class="btn lab" id="ma-2"><span class="emo">📐</span> Try Gentle Ramp!</button>`;
-      return `<button class="btn space" id="ma-1"><span class="emo">🍃</span> Slow Air</button><button class="btn sun" id="ma-2"><span class="emo">💨</span> Fast Runway Air!</button>`;
+      if (id === 'ramps') return `<button class="btn pink" id="ma-1"><span class="emo">🧗</span> Try Steep Ramp</button><button class="btn lab" id="ma-2"><span class="emo">📐</span> Try Gentle Ramp</button>`;
+      return `<button class="btn space" id="ma-1"><span class="emo">🍃</span> Slow Air</button><button class="btn sun" id="ma-2"><span class="emo">🛫</span> Fast Runway Air</button>`;
     }
 
     function runMcStory(id) {
@@ -339,7 +372,7 @@
       story.at(1600, () => {
         setStep(1, m);
         if (id === 'levers') { const b = $('#lv-beam'); if (b) b.style.transform = 'rotate(-8deg)'; }
-        if (id === 'pulleys') { const b = $('#pu-bucket'); if (b) b.style.transform = 'translate(218px, 110px)'; }
+        if (id === 'pulleys') puSet(1);
         if (id === 'gears') { const bg = $('#ge-big'), sm = $('#ge-sml'); if (bg) bg.setAttribute('class', 'g-cw'); if (sm) sm.setAttribute('class', 'g-ccw'); }
         if (id === 'ramps') { const s = $('#rm-steep'); if (s) s.setAttribute('opacity', '0.9'); }
         if (id === 'wings') { const a1 = $('#wg-a1'), a2 = $('#wg-a2'); if (a1) a1.setAttribute('class', 'air-go'); if (a2) a2.setAttribute('class', 'air-go'); }
@@ -347,7 +380,7 @@
       story.at(3200, () => {
         setStep(2, m);
         if (id === 'levers') { const b = $('#lv-beam'); if (b) b.style.transform = 'rotate(14deg)'; }
-        if (id === 'pulleys') { const w2 = $('#pu-w2'), b = $('#pu-bucket'); if (w2) w2.setAttribute('opacity', '1'); if (b) b.style.transform = 'translate(218px, 92px)'; }
+        if (id === 'pulleys') puSet(2);
         if (id === 'gears') { const bg = $('#ge-big'), sm = $('#ge-sml'); if (bg) bg.setAttribute('class', 'g-cw-fast'); if (sm) sm.setAttribute('class', 'g-ccw-fast'); }
         if (id === 'ramps') { const g = $('#rm-gentle'), bx = $('#rm-box'); if (g) g.setAttribute('opacity', '0.85'); if (bx) bx.style.transform = 'translate(410px, 84px)'; }
         if (id === 'wings') { const w = $('#wg-wing'), l = $('#wg-lift'); if (w) w.style.transform = 'translate(286px, 84px)'; if (l) l.setAttribute('opacity', '1'); }
@@ -440,8 +473,8 @@
         b1.onclick = () => { story.cancel(); sfx('oops'); $('#lv-beam').style.transform = 'rotate(-9deg)'; $('#lv-badge').textContent = '👇 Oof! Pushing near the pivot barely budges the heavy rock!'; say('Oof! Pushing right near the pivot is super hard, and the boulder barely moves.'); };
         b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#lv-beam').style.transform = 'rotate(15deg)'; $('#lv-badge').textContent = '✋ Pop! Pushing at the far end lifts the heavy boulder easily!'; say('Pop! Pushing far from the pivot multiplies your push and lifts the boulder right up!'); };
       } else if (m.id === 'pulleys') {
-        b1.onclick = () => { story.cancel(); sfx('pop'); $('#pu-bucket').style.transform = 'translate(218px, 108px)'; $('#pu-badge').textContent = '⬇️ Pull rope DOWN and the spinning pulley lifts the bucket UP!'; say('Nice! Pulling down on the rope makes the wheel spin and lifts the bucket right up.'); };
-        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#pu-w2').setAttribute('opacity', '1'); $('#pu-bucket').style.transform = 'translate(218px, 90px)'; $('#pu-badge').textContent = '⚙️ Two pulley wheels share the weight so lifting feels twice as light!'; say('Adding a second pulley wheel shares the weight across the rope so lifting feels much lighter!'); };
+        b1.onclick = () => { story.cancel(); sfx('pop'); puSet(1); $('#pu-badge').textContent = '⬇️ Pull DOWN, and the bucket goes UP! One wheel turns your pull around, but you still pull the whole weight. 💪💪'; say('Nice! You pull the rope down, the wheel turns, and the bucket goes up! With one wheel, you still pull the whole weight of the bucket.'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); puSet(2); $('#pu-badge').textContent = '⚙️ Now the bucket hangs on a moving wheel. Two ropes share the weight, so you pull about half as hard! 💪'; say('Now the bucket hangs on a wheel that moves up with it. Two ropes share the weight, so you pull about half as hard. You pull more rope, so the bucket goes up more slowly!'); };
       } else if (m.id === 'gears') {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#ge-big').setAttribute('class', 'g-cw'); $('#ge-sml').setAttribute('class', 'g-ccw'); $('#ge-badge').textContent = '⚙️ Big gear spins clockwise, pushing the small gear counter-clockwise!'; say('Look at the teeth! Turning the big gear clockwise spins the small gear the opposite way, and faster!'); };
         b2.onclick = () => { story.cancel(); sfx('whoosh'); $('#ge-big').setAttribute('class', 'g-cw-fast'); $('#ge-sml').setAttribute('class', 'g-ccw-fast'); $('#ge-badge').textContent = '🚲 Zoom! One turn of the big gear makes the small gear spin almost twice!'; say('Zoom! Because the small gear has fewer teeth, it spins almost twice for every single turn of the big gear.'); };

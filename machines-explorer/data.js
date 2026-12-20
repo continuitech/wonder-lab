@@ -15,7 +15,7 @@
       home: null,
       predict: { q: 'You want to lift a heavy rock with a lever bar. Where should you push to make it easier?', choices: [['✋', 'Far from pivot'], ['👇', 'Right by pivot']], answer: 0 },
       try4: 'Place a wooden spoon across a marker like a tiny seesaw. Push the far end to pop a soft pom-pom or paper ball up!',
-      try6: 'Try opening a door by pushing right near the hinges, then pushing at the far handle! Notice how much easier the far end feels: a door is a lever!',
+      try6: 'With a grown-up, push a door open with one finger at the handle side. Then try with one finger in the middle. Which is easier? A door is a lever! Keep fingers away from the hinge side.',
       tryEmoji: '🚪',
       age4: {
         title: 'A Long Bar Makes You Stronger',
@@ -28,7 +28,7 @@
         ]
       },
       age6: {
-        title: 'Fulcrums and Mechanical Advantage',
+        title: 'Push Far, Lift More',
         text: 'A lever uses a rigid beam turning on a fulcrum to trade distance for force. When your pushing hand is much farther from the fulcrum than the heavy load, you push a longer distance with far less force, lifting loads much heavier than you could lift by hand!',
         fact: 'Ancient scientist Archimedes famously studied levers, and everyday tools like pliers, crowbars, and wheelbarrows use the exact same physics.',
         steps: [
@@ -44,31 +44,31 @@
       job: 'Changes pull direction and shares heavy weight',
       where: 'Flagpoles, water wells, elevators, and tall cranes',
       secret: 'Pulling down lets your body weight help lift loads straight up!',
-      cool: 'Adding extra pulley wheels splits the weight across more ropes!',
+      cool: 'A wheel that moves up with the load splits the weight across two ropes!',
       sticker: { id: 'pulleys', emoji: '🪣', name: 'Crane Captain' },
       home: null,
-      predict: { q: 'You loop a rope over a spinning pulley wheel. Which way do you pull to lift a bucket up?', choices: [['⬇️', 'Pull down'], ['⬆️', 'Pull up']], answer: 0 },
+      predict: { q: 'A rope goes over a pulley wheel. You pull your end DOWN. Which way does the bucket go?', choices: [['⬆️', 'Up'], ['⬇️', 'Down']], answer: 0 },
       try4: 'Drape a scarf or piece of string over a smooth doorknob with a grown-up, tie a light toy on one end, and pull down on the other end to watch it rise!',
-      try6: 'Next time you see a flagpole, blinds on a window, or a crane outside, look up at the top for the grooved wheel guiding the rope or cable!',
+      try6: 'Next time you see a flagpole or a crane, look up at the top for the grooved wheel guiding the rope or cable!',
       tryEmoji: '🪣',
       age4: {
         title: 'Pull Down to Lift Up!',
-        text: 'A pulley is a wheel with a groove that holds a rope. When you pull DOWN on the rope, the wheel spins and lifts a heavy bucket UP! Using two wheels together shares the weight so heavy things feel much lighter!',
+        text: 'A pulley is a wheel with a groove that holds a rope. When you pull DOWN on the rope, the wheel spins and lifts a heavy bucket UP! Hang the bucket on a second wheel that rides up with it, and two ropes share the weight!',
         fact: 'Construction cranes use sets of strong pulleys and steel cables to hoist giant beams to the tops of skyscrapers!',
         steps: [
           'Step 1: A rope loops over a smooth grooved pulley wheel fixed high above the bucket.',
           'Step 2: Pull down on your end, and the spinning wheel redirects your pull to lift the bucket up!',
-          'Step 3: Add a second pulley wheel so two ropes share the weight and lifting feels twice as easy!'
+          'Step 3: Hang the bucket on a second wheel that moves up with it. Now two ropes share the weight, so lifting feels about twice as easy!'
         ]
       },
       age6: {
-        title: 'Redirecting Force and Splitting the Load',
-        text: 'A single fixed pulley makes lifting comfortable because pulling downward lets gravity and your own body weight help. Adding a movable pulley wheel splits the load across multiple lengths of rope: you pull more rope, yet each pull takes far less force!',
-        fact: 'Elevators, sailing ship riggings, and rescue cranes combine multiple pulleys into a block-and-tackle system to lift huge loads smoothly.',
+        title: 'How Pulleys Share the Load',
+        text: 'A single fixed pulley only changes direction: you pull down, the load goes up, and your own body weight can help. Adding a movable pulley wheel that rides with the load splits it across two lengths of rope: you pull twice as much rope, yet with about half the force!',
+        fact: 'Sailing ships and cranes combine several pulleys into a block and tackle to lift huge loads smoothly.',
         steps: [
           'Step 1: A single fixed pulley wheel redirects downward pull into upward lift.',
-          'Step 2: Adding a movable pulley divides the crate weight across supporting rope sections.',
-          'Step 3: You pull twice as much rope, yet the crate lifts smoothly with roughly half the force!'
+          'Step 2: Adding a movable pulley divides the bucket\'s weight between two rope sections.',
+          'Step 3: You pull twice as much rope, yet the bucket lifts smoothly with about half the force!'
         ]
       }
     },
@@ -82,7 +82,7 @@
       sticker: { id: 'gears', emoji: '⚙️', name: 'Gear Master' },
       home: null,
       predict: { q: 'Two toothed gears touch each other. The left gear spins clockwise. Which way does the right gear spin?', choices: [['🔄', 'Opposite way'], ['➡️', 'Same way']], answer: 0 },
-      try4: 'Interlock the fingers of your two hands like gear teeth! Slowly turn one hand and watch how the other hand has to turn the opposite way.',
+      try4: 'With a grown-up, press two jar lids with bumpy edges together on a table. Hold the middle of one lid lightly. Slowly turn the other lid. Which way does your lid spin?',
       try6: 'Look closely at a bicycle chain and gear wheels with a grown-up (hands away from moving chains!). Count the teeth on a small gear and compare it with the big front ring!',
       tryEmoji: '🚲',
       age4: {
@@ -96,8 +96,8 @@
         ]
       },
       age6: {
-        title: 'Gear Direction and Speed Ratios',
-        text: 'Meshing gears transfer rotational motion cleanly without slipping. Because teeth push downward on one side and upward on the other, touching gears always rotate in opposite directions. A large driving gear turning a smaller gear increases speed, while a small gear turning a large gear boosts turning force (torque)!',
+        title: 'Big Gears and Small Gears',
+        text: 'Meshing gears transfer rotational motion cleanly without slipping. Where two gears touch, their teeth move together the same way, so the two wheels turn in opposite directions. A large driving gear turning a smaller gear increases speed, while a small gear turning a large gear boosts turning force (torque)!',
         fact: 'A bicycle uses low gears (small front, big back) to climb steep hills easily, and high gears (big front, small back) to zoom fast on flat roads!',
         steps: [
           'Step 1: Interlocking gear teeth transfer rotation directly from a driving gear to a driven gear.',
@@ -130,7 +130,7 @@
         ]
       },
       age6: {
-        title: 'Inclined Planes: Trading Distance for Force',
+        title: 'Longer Ramp, Easier Push',
         text: 'An inclined plane (ramp) does the exact same total work of raising a load to a height, yet spreads that climb across a longer horizontal distance. Because the slope is gentler, you only push against a fraction of the object\'s weight at any moment!',
         fact: 'Even a screw is secretly a tiny inclined plane wrapped around a cylinder, and a knife or axe wedge is two tiny ramps back to back!',
         steps: [
@@ -150,7 +150,7 @@
       sticker: { id: 'wings', emoji: '✈️', name: 'Flight Engineer' },
       home: { id: 'paper-planes', label: 'Fold and Test Paper Plane Pilots!' },
       predict: { q: 'How do airplane wings lift a heavy plane high up into the sky?', choices: [['💨', 'Fast air lifts wings'], ['🎈', 'Filled with helium']], answer: 0 },
-      try4: 'Hold a strip of paper right under your bottom lip and blow smoothly across the top! Watch the paper lift up as fast air rushes over it!',
+      try4: 'Hold a strip of paper just under your bottom lip and blow smoothly over the top. Watch the paper lift up as the air follows its curve!',
       try6: 'Try the paper-strip lift test, then fold a paper airplane and bend the back wing edges slightly up or down to see how air steers the plane!',
       tryEmoji: '✈️',
       age4: {
@@ -164,7 +164,7 @@
         ]
       },
       age6: {
-        title: 'Airfoils, Airflow, and Lift',
+        title: 'How a Wing Makes Lift',
         text: 'Airplane wings have a curved cross-section called an airfoil set at a slight upward tilt. As engines accelerate the plane forward, rushing air flows faster over the curved top (lowering air pressure above) and gets deflected downward off the back edge. Together, lower pressure above and downward air deflection push the wing strongly upward: that force is lift!',
         fact: 'Four forces act on every flying airplane: thrust pushes it forward, drag pulls it back, gravity pulls it down, and wing lift holds it in the sky!',
         steps: [
