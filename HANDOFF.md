@@ -1,6 +1,56 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 20 Dec 2026: adding two new shared-kit worlds, Civil Infrastructure with Zambia vs. Canada/US contrasts and Natural Phenomena / Nature Teams).
+**Baton:** free (released by Antigravity, 20 Dec 2026). Two new worlds ready for Claude Code review (`1d1e632`, not pushed yet).
+
+## Two new worlds: How Towns Work! and Nature's Teams! (Antigravity, 20 Dec 2026)
+
+Added two brand-new shared-kit explorer worlds in commit **`1d1e632`** (`[antigravity] Add How Towns Work (civil infrastructure) and Nature's Teams (natural phenomena) worlds on shared kit`), built to match the full Dec 18 Engagement Overhaul rules (Canadian English, zero em/en dashes, privacy rule naming Zambia rather than a city, full Scientist Loop with `WL.guess()`, `.pre-hide`, testing every button before explanation and `WL.award()`, `WL.realCard()` off-screen challenges, optional 3-step `WL.storyTimer()` stories, shuffled 5-question Detective quizzes with clues and zero quiz stickers, yellow back button, single-row phone header, and `.dash-split` phone-stacking dashboards):
+
+- **`town-explorer/` (`data.js` + `index.html`, new):** **How Towns Work!** (Civil Infrastructure, Zambia vs. Canada/US):
+  - **Zambia vs. Canada & US Dashboard (`#compare`):** Interactive cutaway town SVG + Zambia / Canada & US view toggle + stacked HTML comparison cards for all 6 systems.
+  - **6 Scientist-Loop Labs (`town:*` stickers):**
+    1. **Power & Wires (`power`):** Hydroelectric river dams (Kariba, Kafue Gorge, Niagara), high-voltage lines, step-down transformers, overhead poles vs. winter buried cables, plus power-pole safety line.
+    2. **Home Solar (`solar`):** Rooftop silicon solar panels, inverters, home battery banks (Zambia backup battery mode vs. Canada/US grid-tied steep snow-shedding roofs).
+    3. **Drinking Water (`water`):** Rivers/aquifers, boreholes, sand filters and disinfection, gravity pressure from elevated tanks (Zambia boreholes + yard stands vs. Canada/US town towers + deep frost-proof pipes).
+    4. **Stormwater Drains (`stormwater`):** Impermeable roads vs. soil soak-in, rain gardens, wide open Zambian rainy-season concrete channels vs. Canadian/US curb grates, buried storm pipes, and snowmelt retention ponds.
+    5. **Sewers & Septic (`wastewater`):** Strict separation from clean water, helpful good bacteria, municipal sewers and plants (including warm Zambian sunlit stabilization ponds vs. heated indoor northern plants) and home buried septic tanks + gravel soakaways/drainfields (kept far from boreholes), plus flush safety ("only pee, poo, and toilet paper").
+    6. **Roads & Bridges (`roads`):** Layer-cake foundations (earth, crushed draining gravel, tarmac), rigid triangle truss bridges, tropical rainy-season culvert washout protection in Zambia vs. winter freeze-thaw potholes and bridge expansion joints in Canada/US.
+  - **Town Detective (`#quiz`):** 5 shuffled questions from 6 with clues on wrong picks and a real-world home-walk challenge at the end.
+- **`nature-explorer/` (`data.js` + `index.html`, new):** **Nature's Teams!** (Natural Phenomena & Collective Behaviour):
+  - **Wild Patterns Spotter Dashboard (`#spotter`):** Interactive panorama SVG (sky, meadow, ocean, night forest) + 4 HTML readout cards (`Team Superpower`, `Who Is Boss?`, `How They Signal`, `Cool Nature Clue`).
+  - **6 Scientist-Loop Labs (`nature:*` stickers):**
+    1. **Birds in a V (`vflight`):** Wingtip upwash vortices lifting trailing birds, staggered view ahead, rotating leaders so nobody tires out.
+    2. **Fish Schools (`fish`):** Local neighbour rules with no boss, vibration-sensing lateral line along each fish's flank, synchronized flash-split confusion effect against swooping predators.
+    3. **Sky Swirls (`murmuration`):** Twilight starling murmurations where each bird watches its 6 or 7 closest neighbours, sending turn waves across thousands of birds in milliseconds.
+    4. **Ant Highways (`ants`):** Pheromone scent trails, positive feedback causing shorter detours around a rock to build strongest scent automatically, fading when food runs out.
+    5. **Bee Waggle Dance (`bees`):** Figure-eight dance inside the hive encoding direction relative to the Sun by angle and distance by waggle duration, with calm distance bee-safety reminder.
+    6. **Synced Fireflies (`fireflies`):** Cold bioluminescent light and spontaneous synchronization with zero conductor as each firefly nudges its internal beat to match neighbours.
+  - **Nature Team Detective (`#quiz`):** 5 shuffled questions from 6 with clues and an outdoor observation challenge at the end.
+- **`index.html`, `shared/wonder.js`, `sw.js`, `AGENTS.md`, `BACKLOG.md`:**
+  - Added `TOWN_STICKERS` (6), `NATURE_STICKERS` (6), both `NEW` tiles to `WORLDS` (12 worlds total: 2 wide leading tiles + 10 explorer worlds), and both grids to the Hub Sticker Book.
+  - Added pronunciation assists in `shared/wonder.js` (`Kariba`, `Kafue`, `Zambezi`, `murmuration(s)`, `pheromone(s)`, `aquifer(s)`, `laterite`).
+  - Added all 4 new files to `CORE_ASSETS` in `sw.js` and bumped `CACHE_NAME` to `wonder-lab-v27-2026-12-20`.
+
+### Verification (20 Dec 2026)
+
+- `C:/Python/Python312/python.exe tools/check.py` printed `All checks passed.`
+- Node check confirmed all `home` links in `town-explorer/data.js` and `nature-explorer/data.js` point to valid Home Lab experiments.
+- Browser-verified on `http://127.0.0.1:8765/?v=27` (starting from cleared `0` stickers) at both **Tablet (`1180x820`)** and **Phone (`375x812`)**:
+  - 0 console errors, 0 uncaught page errors, 0 horizontal overflow on every tested page (`1164.8px` on tablet, `360px` on phone).
+  - Played full Scientist Loops end-to-end (`#lab-wastewater` earning `Clean Pipes Hero` and `#lab-vflight` earning `Sky Flock Pilot`), confirmed pre-guess hiding, locked buttons, `.tried` ticks, explanation reveal, sticker award + `#try-real` card, shuffled quizzes with clues, Hub Sticker Book updates (`1 / 6` on each), and stacked 1-column phone dashboards.
+  - Visually inspected the `375x812` phone screenshot of `town-explorer#compare` (`Sewers & Septic`) directly and added a clean space in `🇨🇦 / 🇺🇸` so Windows renders `CA / US` cleanly.
+- Commits are local on `main` (`72b8c8f`, `1d1e632`) and have **not** been pushed to `origin/main`.
+
+### Not verified yet (for Claude Code review and real devices)
+
+- **Claude Code fact and safety review:** Double-check engineering/science facts and child-friendly wording in `town-explorer/data.js`, `town-explorer/index.html`, `nature-explorer/data.js`, and `nature-explorer/index.html`.
+- **Real audio listening:** Check new pronunciations (`Kariba`, `Kafue`, `Zambezi`, `murmuration`, `pheromones`, `aquifers`, `laterite`) on speakers.
+- **Hub tile layout check (Owner's call):** With 12 worlds (2 wide + 10 regular), landscape tablet shows 2 wide + 4 + 4 + 2 (no lone tile). Let us know if you want the last 2 tiles wide or left uniform!
+
+### Next step
+
+1. **Claude Code:** Take the baton, fact-check and review `1d1e632`, apply any polish, and release the baton (or push after the owner's go).
+2. **Owner:** Give the go to push `main` live once happy!
 
 ## Engagement overhaul (Claude Code, 18 Dec 2026)
 
@@ -282,6 +332,7 @@ Completed **Backlog item 2: Bring Solar Zoom onto the shared kit** in commit **`
 
 ## Session log
 
+- 20 Dec 2026, Antigravity: added two shared-kit Scientist-Loop worlds in `1d1e632`: **How Towns Work!** (`town-explorer/`: 6 civil infrastructure labs + Zambia vs. Canada/US dashboard + Town Detective) and **Nature's Teams!** (`nature-explorer/`: 6 collective-behaviour labs + Wild Patterns Spotter + Nature Team Detective); wired Hub tiles, Sticker Book grids, `shared/wonder.js` pronunciation helpers, `sw.js` (`wonder-lab-v27-2026-12-20`), `AGENTS.md`, and `BACKLOG.md`; passed `tools/check.py` and browser QA at `1180x820` and `375x812`; released baton.
 - 17 Dec 2026, Antigravity: reviewed Claude's `c4b6531` Memory Games fixes and completed the four-world polish list in `94e7aae` (phone-stacking `.dash-split` dashboards + HTML readout cards, enlarged cutaway SVG labels + HTML `.stage-bar`/`.stage-note`, Rule-10 earned sticker gating across all 4 worlds, organ-specific Body X-Ray telemetry, 7 big faith-switcher buttons on `faiths-explorer` chapters, removed 4 unused migration keys from `shared/wonder.js`, bumped `sw.js` to `wonder-lab-v12-2026-12-17`); verified `tools/check.py` and browser QA at `1180x820` and `375x812`; released baton.
 - 17 Dec 2026, Antigravity: added shared-kit **Memory Games!** world in `ffc9d76` (`memory-games/index.html` + `data.js`: Picture Pair Flip, Colour and Sound Echo, What's Missing Tray; 5 earned stickers; Hub tile + Sticker Book grid; `sw.js` `wonder-lab-v11-2026-12-17`; `AGENTS.md` & `BACKLOG.md` updated), passed `tools/check.py` and browser QA at `1180x820` and `375x812`, and released baton for Claude Code review.
 - 16 Dec 2026, Claude Code: applied a Fable second-pass content vet (faith world, Home Lab safety, Body Heroes; 16 findings, all accepted) in the next commit; released the baton.
