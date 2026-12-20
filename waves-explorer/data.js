@@ -45,7 +45,7 @@ window.WAVES_DATA = (function () {
       },
       tryEmoji: '🥣',
       try4: 'Hum a deep bear note, then a high bird note with two fingers gently on your throat! Feel the wiggles change!',
-      try6: 'Tap two glasses with different amounts of water gently with a wooden spoon (grown-up job with glass) and notice which one rings higher!',
+      try6: 'Grown-up job: set out two glasses with different amounts of water. Tap each one gently with a wooden spoon. Which one rings higher?',
       home: { id: 'cup-phone', label: 'Try Cup Phone!' }
     },
     {
@@ -88,7 +88,7 @@ window.WAVES_DATA = (function () {
       },
       tryEmoji: '👏',
       try4: 'Clap once as softly as a mouse, then clap firmly once! Feel how much harder your hands push the air!',
-      try6: 'Place a few grains of dry rice on a stretched plastic-wrap bowl drum with a grown-up: watch them barely hop on a soft tap and jump high on a firm tap!',
+      try6: 'Grown-up job: stretch plastic wrap tight over a bowl. Put a few grains of dry rice on top, then tap softly and then firmly. When do the grains jump higher? Rice stays on the drum, not in mouths!',
       home: { id: 'cup-phone', label: 'Try Cup Phone!' }
     },
     {
@@ -148,14 +148,14 @@ window.WAVES_DATA = (function () {
       cool: 'Light bounces off a flat mirror at the exact same angle it arrived, just like a bouncy ball!',
       sticker: { emoji: '🪞', name: 'Light Bouncer', say: 'You bounced light through a periscope!' },
       predict: {
-        q: 'How can a submarine sailor underwater see a boat floating up on the waves?',
-        choices: [['🪞', 'Bounce light off mirrors'], ['🕳️', 'Bend light by hand'], ['👂', 'Listen for colours']],
+        q: 'Light from the ship hits the top mirror inside the periscope tube. Where does the light go next?',
+        choices: [['⬇️', 'Down the tube'], ['⬅️', 'Back to the ship'], ['🛑', 'It stops there']],
         answer: 0
       },
       age4: {
         title: 'Bouncing Light Around Corners!',
         text: 'Light loves to travel straight, unless it hits a shiny mirror! A flat mirror bounces light just like a ball bouncing off a wall. Put two tilted mirrors inside a tube to make a periscope that peeks over tall walls!',
-        fact: 'Bike reflectors and road signs have tiny mirrors inside that bounce car headlights right back so drivers can spot you!',
+        fact: 'Bike reflectors and road signs have tiny corner shapes inside that bounce car headlights right back so drivers can spot you!',
         steps: [
           'A boat floats above a tall wall where eyes down below cannot look straight through.',
           'Light from the boat hits the top tilted mirror and bounces straight down the periscope tube!',
@@ -173,7 +173,7 @@ window.WAVES_DATA = (function () {
         ]
       },
       tryEmoji: '🪞',
-      try4: 'Hold a small unbreakable hand mirror with a grown-up and peek around the corner of a doorway without stepping out!',
+      try4: 'Hold a small unbreakable hand mirror with a grown-up and peek around the corner of a doorway without stepping out! Never point a mirror at the Sun.',
       try6: 'Stand beside a mirror with a friend or grown-up: move until you can see their eyes in the mirror. Can they see your eyes at the exact same moment? Yes, because light bounces both ways along the same path!',
       home: { id: 'pinhole-viewer', label: 'Try Pinhole Viewer!' }
     },
@@ -249,7 +249,7 @@ window.WAVES_DATA = (function () {
       choices: ['mirrors', 'colourlight', 'shadows'],
       q4: 'Which one bounces light around two corners so a submarine can peek above the sea?',
       q6: 'Which device uses two 45-degree reflective surfaces to bounce light around an obstacle?',
-      hint: 'Light bounces off shiny glass at the exact matching angle!'
+      hint: 'Light bounces off a shiny mirror at the exact matching angle!'
     },
     {
       target: 'colourlight',

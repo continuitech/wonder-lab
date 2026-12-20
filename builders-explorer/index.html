@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Animal Builders! | Wonder Lab</title>
-  <meta name="description" content="Explore nature's master architects: Zambian termite air-conditioning mounds, Canadian beaver dams and lodges, weaverbird hanging nests, spider silk webs, and honeycomb hexagons.">
+  <meta name="description" content="Explore nature's master architects: Zambian termite mounds that breathe, Canadian beaver dams and lodges, weaverbird hanging nests, spider silk webs, and honeycomb hexagons.">
   <meta name="theme-color" content="#b45309">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -130,7 +130,7 @@
     function renderMenu() {
       const got = BUILDERS.filter((b) => WL.has('builders:' + b.id)).length;
       const greet = WL.age() === 6
-        ? 'Welcome to Animal Builders! Explore how Zambian termite mounds work like living air conditioners, how Canadian beavers engineer ponds, how weaverbirds knot baskets, how spiders spin two silks, and why bees build hexagons!'
+        ? 'Welcome to Animal Builders! Explore the tall termite towers of Zambia, Canadian beaver ponds, weaverbird baskets, spider webs, and bee honeycombs. Guess first, then test!'
         : 'Welcome to Animal Builders! Tap a picture to explore termite towers in Zambia, beaver ponds in Canada, weaverbird baskets, spider webs, and bee honeycombs!';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
@@ -212,7 +212,7 @@
 
     function bdStage(id) {
       if (id === 'termites') {
-        return `<div class="stage-bar" id="tm-badge" style="border-color:#f59e0b" data-say>🐜 Peek inside a giant Zambian termite mound! Test its natural airflow!</div>
+        return `<div class="stage-bar" id="tm-badge" style="border-color:#f59e0b" data-say>🐜 Peek inside a giant Zambian termite mound! Test a sunny day and a cool night!</div>
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#f59e0b" stroke-width="2"/>
             <rect x="6" y="152" width="588" height="56" rx="14" fill="#7c2d12"/>
@@ -221,14 +221,30 @@
             <!-- Underground Nest & Fungus Garden -->
             <ellipse cx="282" cy="180" rx="74" ry="20" fill="#451a03" stroke="#f59e0b" stroke-width="2.5"/>
             <text x="282" y="185" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">🐜 Underground Nest</text>
-            <!-- Warm Stale Air Rising -->
-            <path id="tm-warm" d="M282,162 L282,36" fill="none" stroke="#fb7185" stroke-width="6" opacity="0"/>
-            <!-- Cool Fresh Air Flowing In -->
-            <g id="tm-cool" opacity="0" style="transition:opacity .5s ease">
-              <path class="vent-go" d="M210,126 Q236,144 248,166" fill="none" stroke="#38bdf8" stroke-width="5"/>
-              <path class="vent-go" d="M356,126 Q328,144 316,166" fill="none" stroke="#38bdf8" stroke-width="5"/>
-              <text x="112" y="128" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#7dd3fc">❄️ Cool Air In</text>
-              <text x="468" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fda4af">🌡️ Warm Air Out</text>
+            <defs>
+              <marker id="tm-ah-fresh" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#38bdf8"/></marker>
+              <marker id="tm-ah-stale" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#fb7185"/></marker>
+              <marker id="tm-ah-warm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#fdba74"/></marker>
+            </defs>
+            <!-- Sunny day: the outer walls warm, air rises up the sides, fresh air sinks down the middle to the nest -->
+            <g id="tm-day" opacity="0" style="transition:opacity .5s ease">
+              <text x="92" y="44" text-anchor="middle" font-size="30">☀️</text>
+              <path d="M220,138 Q236,92 258,50" fill="none" stroke="#fdba74" stroke-width="5" stroke-dasharray="9 6" marker-end="url(#tm-ah-warm)"/>
+              <path d="M344,138 Q328,92 306,50" fill="none" stroke="#fdba74" stroke-width="5" stroke-dasharray="9 6" marker-end="url(#tm-ah-warm)"/>
+              <path d="M282,46 L282,158" fill="none" stroke="#38bdf8" stroke-width="6" marker-end="url(#tm-ah-fresh)"/>
+              <text x="92" y="96" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fed7aa">Walls warm up</text>
+              <text x="492" y="96" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#7dd3fc">💨 Fresh air sinks down</text>
+            </g>
+            <!-- Cool night: stale nest air rises up the middle, then leaks out through the porous walls -->
+            <g id="tm-night" opacity="0" style="transition:opacity .5s ease">
+              <text x="92" y="44" text-anchor="middle" font-size="30">🌙</text>
+              <path d="M282,160 L282,50" fill="none" stroke="#fb7185" stroke-width="6" marker-end="url(#tm-ah-stale)"/>
+              <path d="M258,50 Q236,92 220,138" fill="none" stroke="#fb7185" stroke-width="4" stroke-dasharray="9 6"/>
+              <path d="M306,50 Q328,92 344,138" fill="none" stroke="#fb7185" stroke-width="4" stroke-dasharray="9 6"/>
+              <path d="M232,92 L196,84" fill="none" stroke="#fb7185" stroke-width="4" marker-end="url(#tm-ah-stale)"/>
+              <path d="M332,92 L368,84" fill="none" stroke="#fb7185" stroke-width="4" marker-end="url(#tm-ah-stale)"/>
+              <text x="92" y="96" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#c7d2fe">Walls cool down</text>
+              <text x="492" y="96" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fda4af">💨 Stale air leaks out</text>
             </g>
           </svg>`;
       }
@@ -247,11 +263,12 @@
             </g>
             <!-- Cozy Lodge + Underwater Tunnel -->
             <g id="bv-lodge" opacity="0" style="transition:opacity .55s ease">
-              <path d="M110,126 C120,68 230,68 240,126 Z" fill="#92400e" stroke="#fde68a" stroke-width="3"/>
-              <ellipse cx="175" cy="108" rx="34" ry="15" fill="#fef3c7"/>
-              <text x="175" y="114" text-anchor="middle" font-size="22">🦫</text>
-              <path d="M175,122 L175,160 L256,160" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
-              <text x="176" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#7dd3fc">💧 Secret Underwater Door!</text>
+              <path d="M100,126 C110,40 240,40 250,126 Z" fill="#92400e" stroke="#fde68a" stroke-width="3"/>
+              <ellipse cx="175" cy="90" rx="34" ry="13" fill="#fef3c7"/>
+              <text x="175" y="98" text-anchor="middle" font-size="22">🦫</text>
+              <path d="M175,103 L175,160 L256,160" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+              <text x="175" y="30" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#7dd3fc">🏠 Dry room above the water</text>
+              <text x="330" y="192" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#7dd3fc">💧 Secret Underwater Door!</text>
             </g>
           </svg>`;
       }
@@ -262,8 +279,8 @@
             <rect x="6" y="176" width="588" height="32" rx="14" fill="#0284c7"/>
             <!-- Slender Bending Branch -->
             <path d="M18,54 Q180,32 346,72" fill="none" stroke="#78350f" stroke-width="10" stroke-linecap="round"/>
-            <text x="108" y="42" text-anchor="middle" font-size="26">🐍</text>
-            <text x="108" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fca5a5">Too bouncy for snakes!</text>
+            <text class="pre-hide" x="108" y="42" text-anchor="middle" font-size="26">🐍</text>
+            <text id="wv-snake" x="108" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fca5a5" opacity="0" style="transition:opacity .5s ease">Hard for snakes!</text>
             <!-- Hanging Grass Nest -->
             <g transform="translate(342, 72)">
               <g id="wv-nest" opacity="0.2" style="transition:opacity .5s ease">
@@ -292,8 +309,8 @@
               <circle cx="300" cy="108" r="28"/><circle cx="300" cy="108" r="54"/><circle cx="300" cy="108" r="78"/>
             </g>
             <text x="300" y="118" text-anchor="middle" font-size="30">🕷️</text>
-            <text x="102" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">Dry Spokes</text>
-            <text x="500" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Sticky Spiral</text>
+            <text class="pre-hide" x="102" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">Dry Spokes</text>
+            <text class="pre-hide" x="500" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Sticky Spiral</text>
           </svg>`;
       }
       const hex = (cx, cy, r) => {
@@ -310,7 +327,7 @@
             <circle cx="192" cy="76" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
             <circle cx="164" cy="126" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
             <circle cx="164" cy="94" r="6" fill="#ef4444"/>
-            <text x="164" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fca5a5">Circles: Wasted Gaps!</text>
+            <text class="pre-hide" x="164" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fca5a5">Circles: Wasted Gaps!</text>
           </g>
           <!-- Hexagons with Zero Gaps (Right) -->
           <g id="hc-hex" opacity="0.22" style="transition:opacity .45s ease">
@@ -319,16 +336,16 @@
             <polygon points="${hex(384, 130, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
             <polygon points="${hex(476, 78, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
             <polygon points="${hex(476, 130, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
-            <text x="430" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">Hexagons: Zero Gaps!</text>
+            <text class="pre-hide" x="430" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">Hexagons: Zero Gaps!</text>
           </g>
         </svg>`;
     }
 
     function bdButtons(id) {
-      if (id === 'termites') return `<button class="btn pink" id="ba-1"><span class="emo">🌡️</span> Vent Warm Air Out</button><button class="btn space" id="ba-2"><span class="emo">❄️</span> Pull Cool Air In!</button>`;
-      if (id === 'beavers') return `<button class="btn sun" id="ba-1"><span class="emo">🪵</span> Build Stick Dam</button><button class="btn space" id="ba-2"><span class="emo">🏠</span> Build Underwater Lodge!</button>`;
+      if (id === 'termites') return `<button class="btn pink" id="ba-1"><span class="emo">☀️</span> Sunny Day</button><button class="btn space" id="ba-2"><span class="emo">🌙</span> Cool Night!</button>`;
+      if (id === 'beavers') return `<button class="btn sun" id="ba-1"><span class="emo">🪵</span> Build Stick Dam</button><button class="btn space" id="ba-2"><span class="emo">🏠</span> Build the Lodge!</button>`;
       if (id === 'weavers') return `<button class="btn sun" id="ba-1"><span class="emo">🌿</span> Knot Grass Basket</button><button class="btn lab" id="ba-2"><span class="emo">🌬️</span> Test Bouncy Twig!</button>`;
-      if (id === 'spiders') return `<button class="btn white" id="ba-1"><span class="emo">🕸️</span> Spin Dry Spokes</button><button class="btn sun" id="ba-2"><span class="emo">✨</span> Add Sticky Spiral!</button>`;
+      if (id === 'spiders') return `<button class="btn white" id="ba-1"><span class="emo">🕸️</span> Spin the Spokes</button><button class="btn sun" id="ba-2"><span class="emo">✨</span> Add Sticky Spiral!</button>`;
       return `<button class="btn pink" id="ba-1"><span class="emo">⭕</span> Try Round Circles</button><button class="btn sun" id="ba-2"><span class="emo">🍯</span> Lock Six-Sided Hexagons!</button>`;
     }
 
@@ -338,7 +355,7 @@
       setStep(0, b);
       story.at(1600, () => {
         setStep(1, b);
-        if (id === 'termites') { const w = $('#tm-warm'); if (w) { w.setAttribute('opacity', '1'); w.setAttribute('class', 'vent-go'); } }
+        if (id === 'termites') { const d = $('#tm-day'), n = $('#tm-night'); if (d) d.setAttribute('opacity', '1'); if (n) n.setAttribute('opacity', '0'); }
         if (id === 'beavers') { const d = $('#bv-dam'), w = $('#bv-water'); if (d) d.setAttribute('opacity', '1'); if (w) { w.setAttribute('y', '104'); w.setAttribute('height', '66'); } }
         if (id === 'weavers') { const n = $('#wv-nest'); if (n) n.setAttribute('opacity', '1'); }
         if (id === 'spiders') { const s = $('#sp-spokes'); if (s) s.setAttribute('opacity', '1'); }
@@ -346,9 +363,9 @@
       });
       story.at(3200, () => {
         setStep(2, b);
-        if (id === 'termites') { const cl = $('#tm-cool'); if (cl) cl.setAttribute('opacity', '1'); }
+        if (id === 'termites') { const d = $('#tm-day'), n = $('#tm-night'); if (d) d.setAttribute('opacity', '0'); if (n) n.setAttribute('opacity', '1'); }
         if (id === 'beavers') { const l = $('#bv-lodge'); if (l) l.setAttribute('opacity', '1'); }
-        if (id === 'weavers') { const n = $('#wv-nest'), s = $('#wv-safe'); if (n) n.setAttribute('class', 'nest-sway'); if (s) s.setAttribute('opacity', '1'); }
+        if (id === 'weavers') { const n = $('#wv-nest'), s = $('#wv-safe'), k = $('#wv-snake'); if (n) n.setAttribute('class', 'nest-sway'); if (s) s.setAttribute('opacity', '1'); if (k) k.setAttribute('opacity', '1'); }
         if (id === 'spiders') { const sp = $('#sp-spiral'); if (sp) sp.setAttribute('opacity', '1'); }
         if (id === 'honeycomb') { const h = $('#hc-hex'); if (h) h.setAttribute('opacity', '1'); }
       });
@@ -437,16 +454,16 @@
     function wireLabButtons(b) {
       const b1 = $('#ba-1'), b2 = $('#ba-2');
       if (b.id === 'termites') {
-        b1.onclick = () => { story.cancel(); sfx('whoosh'); const w = $('#tm-warm'); w.setAttribute('opacity', '1'); w.setAttribute('class', 'vent-go'); $('#tm-badge').textContent = '🌡️ Warm stale air floats straight up the tall clay chimney!'; say('Whoosh! Warm, stale air from the underground termite nest floats up through the tall clay chimney!'); };
-        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#tm-cool').setAttribute('opacity', '1'); $('#tm-badge').textContent = '❄️ Cool fresh air flows through tiny wall pores, cooling the whole nest!'; say('Cool fresh air slips in through tiny pores in the clay walls, acting like a natural air conditioner!'); };
+        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#tm-night').setAttribute('opacity', '0'); $('#tm-day').setAttribute('opacity', '1'); $('#tm-badge').textContent = '☀️ The Sun warms the outer walls. Fresh air sinks down the middle to the nest!'; say('Sunny day! The Sun warms the outer walls, so the air starts to move. Fresh air sinks down the middle to the termites\' home!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#tm-day').setAttribute('opacity', '0'); $('#tm-night').setAttribute('opacity', '1'); $('#tm-badge').textContent = '🌙 At night the air turns around. Stale air rises and leaks out through tiny holes!'; say('Cool night! The air turns around. Old, stuffy air from the home rises up the middle and leaks out through tiny holes in the clay walls. The mound breathes!'); };
       } else if (b.id === 'beavers') {
         b1.onclick = () => { story.cancel(); sfx('splash'); $('#bv-dam').setAttribute('opacity', '1'); const w = $('#bv-water'); w.setAttribute('y', '104'); w.setAttribute('height', '66'); $('#bv-badge').textContent = '🪵 Sticks and mud dam the stream, filling a deep calm beaver pond!'; say('Splash! Stacking sticks and mud across the stream backs up water into a deep, calm beaver pond!'); };
         b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#bv-dam').setAttribute('opacity', '1'); const w = $('#bv-water'); w.setAttribute('y', '104'); w.setAttribute('height', '66'); $('#bv-lodge').setAttribute('opacity', '1'); $('#bv-badge').textContent = '🏠 Cozy dry dome lodge above water with secret underwater doors!'; say('Cozy and safe! The beavers build a dry lodge in the pond with secret underwater tunnels to keep predators out!'); };
       } else if (b.id === 'weavers') {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#wv-nest').setAttribute('opacity', '1'); $('#wv-badge').textContent = '🌿 Over, under, knot! Green grass blades weave into a tight hanging basket!'; say('Over, under, knot! The weaverbird weaves long grass strips into a strong upside-down basket!'); };
-        b2.onclick = () => { story.cancel(); sfx('fanfare'); const n = $('#wv-nest'); n.setAttribute('opacity', '1'); n.setAttribute('class', 'nest-sway'); $('#wv-safe').setAttribute('opacity', '1'); $('#wv-badge').textContent = '🌬️ Swinging on a skinny twig tip keeps snakes away and rain out!'; say('Swinging safely! Heavy snakes cannot reach out along the thin bouncy twig, and the bottom doorway keeps rain out!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); const n = $('#wv-nest'); n.setAttribute('opacity', '1'); n.setAttribute('class', 'nest-sway'); $('#wv-safe').setAttribute('opacity', '1'); $('#wv-snake').setAttribute('opacity', '1'); $('#wv-badge').textContent = '🌬️ Swinging on a skinny twig tip helps keep snakes away and rain out!'; say('Swinging safely! Snakes find it hard to creep along the thin bouncy twig, and the bottom doorway keeps rain out!'); };
       } else if (b.id === 'spiders') {
-        b1.onclick = () => { story.cancel(); sfx('pop'); $('#sp-spokes').setAttribute('opacity', '1'); $('#sp-badge').textContent = '🕸️ First, tough DRY spokes build a strong frame the spider can walk on!'; say('First, the spider spins strong, dry spoke lines so it can tiptoe around without ever getting stuck!'); };
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#sp-spokes').setAttribute('opacity', '1'); $('#sp-badge').textContent = '🕸️ First, tough DRY spokes build a strong frame the spider can walk on!'; say('First, the spider spins strong, dry spoke lines that it can walk on safely!'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#sp-spokes').setAttribute('opacity', '1'); $('#sp-spiral').setAttribute('opacity', '1'); $('#sp-badge').textContent = '✨ Next, stretchy STICKY spirals trap buzzing insects like a net!'; say('Next, the spider adds stretchy spiral silk dotted with tiny glue beads to catch flying insects!'); };
       } else {
         b1.onclick = () => { story.cancel(); sfx('oops'); $('#hc-circ').setAttribute('opacity', '1'); $('#hc-hex').setAttribute('opacity', '0.22'); $('#hc-badge').textContent = '⭕ Round circle cups leave empty red gaps and waste precious wax!'; say('Look closely! Packing round circles leaves wasted empty gaps between every cup.'); };

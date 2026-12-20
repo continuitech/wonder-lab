@@ -151,8 +151,8 @@
     function renderMenu() {
       const got = WAVES.filter((w) => WL.has('waves:' + w.id)).length;
       const greet = WL.age() === 6
-        ? 'Welcome to the Sound and Light Studio! Test how string vibration speed changes pitch, how drum energy changes wave height, how straight light rays shape shadows, how periscopes bounce light, and how RGB spotlights mix into white!'
-        : 'Welcome to Sound and Light! Tap a picture to pluck strings, beat drums, stretch shadows, peek through mirrors, and mix glowing rainbow light!';
+        ? 'Welcome to the Sound and Light Studio! Pluck strings, tap drums, move a lamp to change shadows, peek through a periscope, and mix coloured spotlights. Guess first, then test!'
+        : 'Welcome to Sound and Light! Tap a picture to pluck strings, beat drums, play with shadows, peek over a wall, and mix glowing coloured light!';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
         <div class="pill-row" style="margin-bottom:16px">
@@ -243,13 +243,13 @@
             <g transform="translate(300, 74)">
               <path id="pt-long" d="M-212,0 Q-106,-10 0,0 T212,0" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
             </g>
-            <text x="160" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Long String (Slow)</text>
+            <text x="160" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Long String</text>
             <!-- Short String (Bottom) -->
             <rect x="200" y="128" width="12" height="28" rx="4" fill="#fef08a"/><rect x="388" y="128" width="12" height="28" rx="4" fill="#fef08a"/>
             <g transform="translate(300, 142)">
               <path id="pt-short" d="M-88,0 Q-44,-8 0,0 T88,0" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
             </g>
-            <text x="300" y="172" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fbcfe8">Short String (Fast)</text>
+            <text x="300" y="172" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fbcfe8">Short String</text>
           </svg>`;
       }
       if (id === 'volume') {
@@ -264,7 +264,7 @@
             <path id="vl-quiet" d="M190,107 Q220,93 250,107 T310,107 T370,107 T430,107 T490,107 T550,107" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.25" style="transition:opacity .4s ease"/>
             <!-- Loud Tall Wave -->
             <path id="vl-loud" d="M190,107 Q220,38 250,107 T310,107 T370,107 T430,107 T490,107 T550,107" fill="none" stroke="#facc15" stroke-width="7" opacity="0" style="transition:opacity .4s ease"/>
-            <text id="vl-lbl" x="374" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fde68a">Watch the Sound Wave Height!</text>
+            <text id="vl-lbl" class="pre-hide" x="374" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fde68a">Watch the Sound Wave Height!</text>
           </svg>`;
       }
       if (id === 'shadows') {
@@ -273,12 +273,12 @@
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
             <rect x="6" y="164" width="588" height="44" rx="14" fill="#334155"/>
             <!-- Lamp Position -->
-            <g id="sh-lamp" style="transform:translate(106px, 98px);transition:transform .65s ease">
+            <g id="sh-lamp" style="transform:translate(180px, 44px);transition:transform .65s ease">
               <circle r="24" fill="#facc15" stroke="#fef9c3" stroke-width="3"/>
               <text y="8" text-anchor="middle" font-size="22">☀️</text>
             </g>
             <!-- Shadow on Ground -->
-            <ellipse id="sh-cast" cx="378" cy="176" rx="116" ry="12" fill="#020617" opacity="0.82" style="transition:all .65s ease"/>
+            <ellipse id="sh-cast" class="pre-hide" cx="330" cy="176" rx="70" ry="12" fill="#020617" opacity="0.82" style="transition:all .65s ease"/>
             <!-- Tree Blocking Light -->
             <rect x="256" y="114" width="16" height="58" rx="4" fill="#92400e"/>
             <circle cx="264" cy="96" r="32" fill="#16a34a" stroke="#86efac" stroke-width="2.5"/>
@@ -286,22 +286,22 @@
           </svg>`;
       }
       if (id === 'mirrors') {
-        return `<div class="stage-bar" id="mr-badge" style="border-color:#38bdf8" data-say>🪞 A tall wall blocks the view! Bounce light through the periscope mirrors!</div>
+        return `<div class="stage-bar" id="mr-badge" style="border-color:#38bdf8" data-say>🪞 A tall wall blocks the view! Follow the light from the ship!</div>
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2"/>
             <!-- Tall Brick Wall -->
-            <rect x="254" y="62" width="44" height="144" rx="6" fill="#9a3412" stroke="#fed7aa" stroke-width="2"/>
+            <rect x="254" y="76" width="44" height="130" rx="6" fill="#9a3412" stroke="#fed7aa" stroke-width="2"/>
             <!-- Sailboat Above Wall -->
             <text x="116" y="66" text-anchor="middle" font-size="44">⛵</text>
             <text x="116" y="92" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Ship Above</text>
             <!-- Periscope Tube -->
-            <path d="M220,30 L380,30 L380,174 L478,174 L478,136 L418,136 L418,68 L220,68 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
+            <path d="M220,30 L418,30 L418,136 L478,136 L478,174 L380,174 L380,68 L220,68 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
             <!-- Two 45-degree Mirrors -->
-            <line id="mr-m1" x1="362" y1="34" x2="414" y2="66" stroke="#bae6fd" stroke-width="7" stroke-linecap="round"/>
-            <line id="mr-m2" x1="384" y1="138" x2="434" y2="170" stroke="#bae6fd" stroke-width="7" stroke-linecap="round"/>
+            <line id="mr-m1" x1="383" y1="33" x2="415" y2="65" stroke="#bae6fd" stroke-width="7" stroke-linecap="round"/>
+            <line id="mr-m2" x1="383" y1="139" x2="415" y2="171" stroke="#bae6fd" stroke-width="7" stroke-linecap="round"/>
             <!-- Light Ray Path -->
-            <polyline id="mr-ray1" points="148,50 388,50" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
-            <polyline id="mr-ray2" points="388,50 398,154 494,154" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
+            <polyline id="mr-ray1" points="148,49 399,49" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
+            <polyline id="mr-ray2" points="399,49 399,155 494,155" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
             <text x="526" y="164" text-anchor="middle" font-size="34">👀</text>
           </svg>`;
       }
@@ -324,7 +324,7 @@
       if (id === 'pitch') return `<button class="btn space" id="wa-1"><span class="emo">🎸</span> Pluck Long String</button><button class="btn pink" id="wa-2"><span class="emo">🎻</span> Pluck Short String!</button>`;
       if (id === 'volume') return `<button class="btn space" id="wa-1"><span class="emo">🤏</span> Gentle Drum Tap</button><button class="btn sun" id="wa-2"><span class="emo">🥁</span> Big Drum Hit!</button>`;
       if (id === 'shadows') return `<button class="btn sun" id="wa-1"><span class="emo">🌅</span> Low Morning Light</button><button class="btn space" id="wa-2"><span class="emo">🕛</span> High Noon Light!</button>`;
-      if (id === 'mirrors') return `<button class="btn sun" id="wa-1"><span class="emo">🔦</span> Hit Top Mirror</button><button class="btn lab" id="wa-2"><span class="emo">👀</span> Bounce to Eye!</button>`;
+      if (id === 'mirrors') return `<button class="btn sun" id="wa-1"><span class="emo">🔦</span> Light From the Ship</button><button class="btn lab" id="wa-2"><span class="emo">👀</span> Follow the Light!</button>`;
       return `<button class="btn sun" id="wa-1"><span class="emo">🔴</span> Mix Red + Green</button><button class="btn space" id="wa-2"><span class="emo">🔵</span> Add Blue Beam!</button>`;
     }
 
@@ -443,7 +443,7 @@
         b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#sh-lamp').style.transform = 'translate(264px, 34px)'; $('#sh-cast').setAttribute('cx', '264'); $('#sh-cast').setAttribute('rx', '40'); $('#sh-badge').textContent = '🕛 High overhead light shrinks the shadow SHORT right underneath!'; say('Look at that! When the light shines from straight overhead, the shadow shrinks short!'); };
       } else if (w.id === 'mirrors') {
         b1.onclick = () => { story.cancel(); sfx('pop'); const r1 = $('#mr-ray1'); r1.setAttribute('opacity', '1'); r1.setAttribute('class', 'ray-go'); $('#mr-badge').textContent = '🔦 Straight light rays from the ship hit the top angled mirror!'; say('Light from the ship zooms straight into the periscope and hits the top angled mirror!'); };
-        b2.onclick = () => { story.cancel(); sfx('fanfare'); const r1 = $('#mr-ray1'), r2 = $('#mr-ray2'); r1.setAttribute('opacity', '1'); r1.setAttribute('class', 'ray-go'); r2.setAttribute('opacity', '1'); r2.setAttribute('class', 'ray-go'); $('#mr-badge').textContent = '👀 Bounce! Both angled mirrors reflect the ship right into your eyes!'; say('Bounce, bounce! Two angled mirrors reflect light around the wall so you can see the ship!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); const r1 = $('#mr-ray1'), r2 = $('#mr-ray2'); r1.setAttribute('opacity', '1'); r1.setAttribute('class', 'ray-go'); r2.setAttribute('opacity', '1'); r2.setAttribute('class', 'ray-go'); $('#mr-badge').textContent = '👀 Bounce! The top mirror sends the light DOWN the tube. The bottom mirror sends it into your eyes!'; say('Bounce, bounce! The top mirror sends the light down the tube, and the bottom mirror bounces it into your eyes. Now you can see the ship over the wall!'); };
       } else {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#cl-r').setAttribute('opacity', '1'); $('#cl-g').setAttribute('opacity', '1'); $('#cl-b').setAttribute('opacity', '0.1'); $('#cl-badge').textContent = '✨ Surprise! Red light + Green light overlap to glow bright YELLOW!'; say('Surprise! Mixing glowing red and green light makes bright yellow!'); };
         b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#cl-r').setAttribute('opacity', '1'); $('#cl-g').setAttribute('opacity', '1'); $('#cl-b').setAttribute('opacity', '1'); $('#cl-badge').textContent = '🌈 All three! Red + Green + Blue light mix into brilliant WHITE!'; say('Magic! Red, green, and blue light beams add together right in the middle to shine pure white!'); };

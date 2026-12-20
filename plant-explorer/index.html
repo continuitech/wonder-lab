@@ -130,8 +130,8 @@
     function renderMenu() {
       const got = PLANTS.filter((p) => WL.has('plant:' + p.id)).length;
       const greet = WL.age() === 6
-        ? 'Welcome to Plant Magic! Explore how seeds germinate, how Zambian baobabs and Canadian maples drink through xylem tubes, how leaves cook with sunlight, and how pollinators and worms help gardens thrive!'
-        : 'Welcome to Plant Magic! Tap a picture to wake up seeds, help trees drink, cook with sunlight, visit bees, and meet wiggly worms!';
+        ? 'Welcome to Plant Magic! Wake up seeds, help a Zambian baobab and a Canadian maple drink, find out how leaves get their food, follow a busy bee, and dig into the soil with wiggly worms. Guess first, then test!'
+        : 'Welcome to Plant Magic! Tap a picture to wake up seeds, help trees drink, meet a hungry leaf, visit bees, and meet wiggly worms!';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
         <div class="pill-row" style="margin-bottom:16px">
@@ -212,7 +212,7 @@
 
     function plStage(id) {
       if (id === 'seeds') {
-        return `<div class="stage-bar" id="sd-badge" style="border-color:#4ade80" data-say>🫘 A tiny seed sleeps in dry soil! Add water and sunlight to watch!</div>
+        return `<div class="stage-bar" id="sd-badge" style="border-color:#4ade80" data-say>🫘 A tiny seed sleeps in dry soil! Add water and warmth, then watch!</div>
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#4ade80" stroke-width="2"/>
             <rect x="6" y="114" width="588" height="94" rx="14" fill="#78350f"/>
@@ -274,7 +274,7 @@
             <!-- Big Leaf Kitchen -->
             <path d="M196,122 C240,56 364,56 418,116 C364,174 240,174 196,122 Z" fill="#16a34a" stroke="#bbf7d0" stroke-width="3.5"/>
             <line x1="172" y1="126" x2="394" y2="116" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/>
-            <text x="306" y="122" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#ffffff">Green Leaf Kitchen</text>
+            <text class="pre-hide" x="306" y="122" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#ffffff">Green Leaf Kitchen</text>
             <!-- Oxygen + Sugar Output -->
             <g id="lf-out" opacity="0" style="transition:opacity .5s ease">
               <g class="o2-bob">
@@ -448,11 +448,11 @@
         b1.onclick = () => { story.cancel(); sfx('splash'); $('#sd-rain').setAttribute('opacity', '1'); $('#sd-root').setAttribute('opacity', '1'); $('#sd-badge').textContent = '💧 Splash! Water wakes the seed, and its root pokes DOWN first!'; say('Splash! Water wakes the sleeping seed, and its root grows downward first to drink!'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#sd-sun').setAttribute('opacity', '1'); $('#sd-shoot').setAttribute('opacity', '1'); $('#sd-badge').textContent = '☀️ Pop! A green shoot pushes UP through the soil toward the Sun!'; say('Pop! Now a green shoot reaches upward toward the warm sunshine and opens its baby leaves!'); };
       } else if (p.id === 'roots') {
-        b1.onclick = () => { story.cancel(); sfx('splash'); const f1 = $('#rt-f1'); f1.setAttribute('opacity', '1'); f1.setAttribute('class', 'xylem-go'); $('#rt-badge').textContent = '🌍 Whoosh! Zambian baobab roots pump water up xylem tubes into its giant trunk!'; say('Whoosh! The Zambian baobab drinks through its roots and stores thousands of litres of water inside its wide trunk!'); };
+        b1.onclick = () => { story.cancel(); sfx('splash'); const f1 = $('#rt-f1'); f1.setAttribute('opacity', '1'); f1.setAttribute('class', 'xylem-go'); $('#rt-badge').textContent = '🌍 Whoosh! Water is pulled up the baobab\'s xylem tubes into its giant trunk!'; say('Whoosh! The Zambian baobab drinks through its roots and stores thousands of litres of water inside its wide trunk!'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); const f2 = $('#rt-f2'); f2.setAttribute('opacity', '1'); f2.setAttribute('class', 'xylem-go'); $('#rt-badge').textContent = '🍁 Up it goes! Canadian maples pull water and sweet sap up tiny xylem straws!'; say('Up it goes! Canadian maple trees pull water and sweet spring sap up tiny xylem straws all the way to the top leaves!'); };
       } else if (p.id === 'leaves') {
         b1.onclick = () => { story.cancel(); sfx('tap'); $('#lf-sun').setAttribute('opacity', '0.18'); $('#lf-out').setAttribute('opacity', '0'); $('#lf-badge').textContent = '☁️ In the dark shade, the leaf solar kitchen waits for sunshine.'; say('In the shade, the leaf kitchen rests because it needs sunlight to cook food.'); };
-        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#lf-sun').setAttribute('opacity', '1'); $('#lf-out').setAttribute('opacity', '1'); $('#lf-badge').textContent = '☀️ Photosynthesis! Sunlight + water + CO2 make plant food and fresh O2 air!'; say('Photosynthesis! Bright sunshine powers the green leaf to cook sweet plant food and puff out fresh oxygen for us to breathe!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#lf-sun').setAttribute('opacity', '1'); $('#lf-out').setAttribute('opacity', '1'); $('#lf-badge').textContent = '☀️ Sunlight, water and air make plant food and fresh oxygen!'; say('Photosynthesis! Bright sunshine powers the green leaf to cook sweet plant food and puff out fresh oxygen for us to breathe!'); };
       } else if (p.id === 'pollinators') {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#po-bee').style.transform = 'translate(142px, 86px)'; $('#po-dust').setAttribute('opacity', '1'); $('#po-badge').textContent = '🐝 Buzz! Yellow pollen sticks to the fuzzy bee while it sips Flower 1!'; say('Buzz! As the bee sips sweet nectar from Flower 1, golden pollen dust sticks to its fuzzy legs!'); };
         b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#po-bee').style.transform = 'translate(454px, 86px)'; $('#po-dust').setAttribute('opacity', '1'); $('#po-fruit').setAttribute('opacity', '1'); $('#po-badge').textContent = '🍎 Pollen reaches Flower 2, and a juicy apple begins to grow!'; say('Delivery complete! Pollen rubs onto Flower 2, helping the plant grow juicy fruit and brand new seeds!'); };
