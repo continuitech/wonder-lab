@@ -1,6 +1,46 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 20 Dec 2026: adding 5 new worlds: Simple Machines, Plant Magic, Sound & Light, Animal Builders, and Magnets & Circuits).
+**Baton:** free (released 20 Dec 2026 by Antigravity after adding 5 new shared-kit worlds in `3f9e404`: Simple Machines, Plant Magic, Sound & Light, Animal Builders, and Magnets & Circuits).
+
+## Five new worlds: Simple Machines, Plant Magic, Sound & Light, Animal Builders, and Magnets & Circuits (Antigravity, 20 Dec 2026)
+
+Added 5 brand-new shared-kit explorer worlds (25 new Scientist-Loop labs, 5 non-giveaway dashboards, 5 shuffled Detective quizzes, 25 new stickers) in commit **`3f9e404`**, bringing Wonder Lab from 13 to **18 worlds total** (2 wide leading tiles + 4 completely full rows of 4 explorer tiles on a 12-column landscape tablet, 9 full rows of 2 on portrait tablet, 1 column on phone). Built to match all Dec 18 Engagement Overhaul rules (Scientist Loop `WL.guess()` -> unlock `.locked` lab buttons -> test all buttons -> explain -> `WL.award()` -> `WL.realCard()`, locked non-giveaway dashboards before stickers, crisp 2 to 4 word `.choice` labels for 375 px phones, Canadian English, zero em/en dashes, privacy rule naming Zambia rather than a city, and strict child safety guidance):
+
+- **`machines-explorer/` (`data.js` + `index.html`, new):** **Simple Machines!** (`machines:*`, 5 stickers)
+  - `#workshop` non-giveaway dashboard, 5 labs (`levers`, `pulleys`, `gears`, `ramps`, `wings`; Home Lab links `ramp-roll` and `paper-planes`), and `#quiz` Machine Detective.
+- **`plant-explorer/` (`data.js` + `index.html`, new):** **Plant Magic!** (`plant:*`, 5 stickers)
+  - `#garden` non-giveaway dashboard, 5 labs (`seeds`, `roots` featuring Zambian baobabs & Canadian maples, `leaves` photosynthesis, `pollinators`, `compost`; Home Lab links `bean-jar`, `walking-water`, `bug-hunt`, `soil-wash`), and `#quiz` Plant Detective.
+- **`waves-explorer/` (`data.js` + `index.html`, new):** **Sound & Light!** (`waves:*`, 5 stickers)
+  - `#studio` non-giveaway dashboard, 5 labs (`pitch` with real low/high WebAudio tones + African mbira note, `volume` drum amplitude, `shadows` with never-look-at-the-Sun safety note, `mirrors` periscope reflection, `colourlight` additive RGB mixing; Home Lab links `cup-phone`, `shadow-tracker`, `pinhole-viewer`, `rainbow-glass`), and `#quiz` Wave Detective.
+- **`builders-explorer/` (`data.js` + `index.html`, new):** **Animal Builders!** (`builders:*`, 5 stickers)
+  - `#wild` non-giveaway dashboard, 5 labs (`termites` Zambian ventilation mounds, `beavers` Canadian dams & underwater-door lodges, `weavers` hanging African grass nests, `spiders` dry spokes vs. sticky spiral silk + calm look-don't-touch safety note, `honeycomb` zero-gap hexagons; Home Lab links `bug-hunt`, `spaghetti-tower`), and `#quiz` Builder Detective.
+- **`magnet-explorer/` (`data.js` + `index.html`, new):** **Magnets & Circuits!** (`magnet:*`, 5 stickers)
+  - `#labmap` non-giveaway dashboard, 5 labs (`poles` attract/repel with explicit never-put-magnets-in-mouth safety rule, `compass` Earth's magnetic field & Canadian northern auroras, `circuit` safe 1.5V AA battery open vs. closed loop with explicit NEVER touch wall outlets rule, `conductors` copper vs. plastic/rubber safety coats, `electromagnet` switchable crane; Home Lab link `static-balloon`), and `#quiz` Magnet Detective.
+- **`index.html`, `shared/wonder.js`, `sw.js`, `AGENTS.md`, `BACKLOG.md`:**
+  - Added all 5 sticker arrays, 5 `NEW` world tiles (removing `NEW` from `Radar & Sonar!`), 5 Sticker Book grids, and updated `.worlds` 12-column landscape tablet grid so all 16 explorers sit in 4 even rows of 4.
+  - Added pronunciation assists in `shared/wonder.js` (`photosynthesis`, `chlorophyll`, `baobab(s)`, `xylem`, `periscope(s)`, `mbira`, `electromagnet(s)`, `aurora(s)`, `geodynamo`, `tessellate`).
+  - Registered all 10 new files in `sw.js` `CORE_ASSETS` and bumped `CACHE_NAME` to `wonder-lab-v31-2026-12-20`.
+
+### Verification (20 Dec 2026)
+
+- `C:/Python/Python312/python.exe tools/check.py` printed `All checks passed.`
+- Node validation confirmed all 5 `data.js` files load cleanly and every linked Home Lab `id` exists in `home-lab/experiments.js`.
+- Browser-verified on `http://127.0.0.1:8765/?v=31` at both **Tablet (`1180x820`)** and **Phone (`375x812`)**:
+  - 0 console errors, 0 uncaught page errors, 0 horizontal overflow on every tested page (`1164.8px` / `1180px` on tablet, `360px` on phone).
+  - Verified all 18 Hub tiles (2 wide + 4x4 on landscape tablet) and all 5 new Sticker Book grids.
+  - Verified locked pre-sticker non-giveaway dashboards (`3 🔒 + ⭐`), full Scientist Loops, `#try-real` cards, and post-sticker dashboard unlocks across all 5 new worlds, plus shuffled `#quiz` wrong-choice clue + right-choice advance in `machines-explorer`.
+  - Visually inspected the `375x812` phone screenshot of `magnet-explorer#lab-poles`: `.choice` buttons fit cleanly inside `375px` with generous padding and zero clipping.
+- Commits are local on `main` (`d9c374b`, `4ce01be`, `3380801`, `6740cd9`, `3f9e404`) and have **not** been pushed to `origin/main`.
+
+### Not verified yet (for Claude Code review and real devices)
+
+- **Claude Code fact and safety review:** Review both `4ce01be` (Radar & Sonar + Body Heroes digestion/cavity upgrades) and `3f9e404` (all 5 new worlds: Simple Machines, Plant Magic, Sound & Light, Animal Builders, Magnets & Circuits) for scientific accuracy, child safety wording (magnet swallowing, AA batteries vs. wall outlets, Sun safety, wild animals), and any polish.
+- **Real audio listening:** Check the newly added pronunciations (`photosynthesis`, `chlorophyll`, `baobab`, `xylem`, `periscope`, `mbira`, `electromagnet`, `aurora`, `geodynamo`, `tessellate`) and WebAudio pitch/drum tones on real speakers.
+
+### Next step
+
+1. **Claude Code:** Take the baton, fact-check and safety-vet `4ce01be` and `3f9e404`, apply any refinements, and release the baton.
+2. **Owner:** Give the go to push `main` to live GitHub Pages once ready!
 
 ## Radar & Sonar world + Body Heroes digestion & cavity upgrades (Antigravity, 20 Dec 2026)
 
