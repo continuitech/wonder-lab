@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (released 21 Dec 2026 by Antigravity after completing #16 realistic guesses in `27188a7` and #17 lifelike flocks/schools in `c974a15`). Ready for Claude Code review before any push.
+**Baton:** Antigravity (taken 21 Dec 2026: Memory Games Echo retries without auto-replaying the tune unless requested).
 
 ## Realistic guesses across every world + lifelike flocks in Nature's Teams (Antigravity, 21 Dec 2026)
 
