@@ -529,8 +529,8 @@
 
       bindBack(); bindLevels();
       const rep = $('#echo-replay');
-      if (rep) rep.onclick = () => { if (!echoShowing && !echoDone) playEchoSequence(); };
-      if ($('#echo-start')) $('#echo-start').onclick = () => { if (!echoShowing) playEchoSequence(); };
+      if (rep) rep.onclick = () => { if (!echoShowing && !echoDone) { WL.stop(); playEchoSequence(); } };
+      if ($('#echo-start')) $('#echo-start').onclick = () => { if (!echoShowing) { WL.stop(); playEchoSequence(); } };
       if ($('#echo-again')) $('#echo-again').onclick = () => { sfx('pop'); startEcho(); renderEcho(); playEchoSequence(); };
 
       $$('.echo-pad').forEach((btn) => {
@@ -561,11 +561,10 @@
               updateEchoUI(`Nice! ${echoSeq.length - echoStep} more to go!`);
             }
           } else {
+            echoStep = 0;
             sfx('boing');
-            updateEchoUI('Surprise! Scientists love surprises. Let us watch that pattern one more time!');
-            say('Surprise! Let us watch that pattern one more time.');
-            await wait(1400);
-            if (view === 'echo' && !echoDone) playEchoSequence();
+            updateEchoUI('Good try! Retry from the first note, or tap Show Again to hear the tune.');
+            say('Good try! Retry from the first note, or tap Show Again.');
           }
         };
       });
