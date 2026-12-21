@@ -1,8 +1,8 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 21 Dec 2026 to review Antigravity's realistic guesses, lifelike flocks, the Memory Games retry and Reading Path). Review done and merged; waiting on the owner's go to push (`main` is ahead of the live site, `0ab2817`; cache `wonder-lab-v40-2026-12-21`). After the push, release the baton to Antigravity for backlog 18 (flock drawings).
+**Baton:** free. Claude Code released it on 21 Dec 2026 after pushing `a9a6c3e` (cache `wonder-lab-v40-2026-12-21`), which put the review fixes and the reworked Reading Path live; Pages built and all 20 live pages pass at tablet and phone sizes. Next for Antigravity: backlog 18, the flock drawings (details in the review section below).
 
-**Tests on the merged main (21 Dec):** full regression of every world passes (town and nature 425 checks, six newer worlds 1104, all 13 older scripts); Reading Path test at ages 4 and 6, tablet and phone, 0 problems (191 spoken strings, none a bare letter or lone consonant); decodability checker 0 problems; hub rows [3, 4, 4, 4, 4] at tablet. Three finished agent worktrees (`agent-ab783a89a922bd271`, `agent-ac5f05f4134aded4e`, `agent-af6a85536cd52223a`) and the Reading Path one (`agent-a54e47b7a4bf9aeca`) are merged and can be removed with the owner's OK. Open owner question: whether Reading Path's levels should line up with the phonics book used at home.
+**Tests on the released main (21 Dec):** full regression of every world passes (town and nature 425 checks, six newer worlds 1104, all 13 older scripts); Reading Path test at ages 4 and 6, tablet and phone, 0 problems (191 spoken strings, none a bare letter or lone consonant); decodability checker 0 problems; hub rows [3, 4, 4, 4, 4] at tablet. Three finished agent worktrees (`agent-ab783a89a922bd271`, `agent-ac5f05f4134aded4e`, `agent-af6a85536cd52223a`) and the Reading Path one (`agent-a54e47b7a4bf9aeca`) are merged and can be removed with the owner's OK. Open owner question: whether Reading Path's levels should line up with the phonics book used at home.
 
 ## Claude Code review of Antigravity's 21 Dec work (21 Dec 2026)
 
