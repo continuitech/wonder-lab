@@ -147,13 +147,10 @@
       animation: pop .35s cubic-bezier(.34,1.56,.64,1);
     }
 
-    /* Grown-up check before the sticker (press and hold Yes) */
+    /* Grown-up check before the sticker (Yes opens the times-table gate) */
     .gc-box { background: #f8fafc; border: 3px dashed #94a3b8; border-radius: 20px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
     .gc-box p { margin: 0; }
     #gc-yes { position: relative; overflow: hidden; }
-    #gc-yes .hold-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: rgba(255,255,255,.45); pointer-events: none; }
-    #gc-yes.holding .hold-fill { width: 100%; transition: width 1.2s linear; }
-    #gc-yes > :not(.hold-fill) { position: relative; }
 
     .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; text-align: center; }
     .result-box.win { background: #dcfce7; }
@@ -292,7 +289,7 @@
           <li><strong>Blend:</strong> Sound It Out moves the ball under each sound without speaking. Your child says each sound as the ball reaches it, holding the green ones and not stopping between sounds. Say It Fast then waits so your child says the word first, before the app says it.</li>
           <li><strong>Story:</strong> your child reads each line, then taps "I read it!". Only then can you hear the line or go on. Tap a word once for a hint (how it starts) and again to hear it. The picture stays hidden until the last line.</li>
           <li><strong>Word Detective:</strong> listen and find the word among look-alikes.</li>
-          <li><strong>Grown-up check:</strong> before the sticker the app asks you whether your child read the story. Press and hold Yes to confirm. "Not yet" is welcome; the sticker waits until they do.</li>
+          <li><strong>Grown-up check:</strong> before the sticker the app asks you whether your child read the story. Tap Yes, then answer a times-table sum to confirm. "Not yet" is welcome; the sticker waits until they do.</li>
         </ol>
         <h3>Helper marks</h3>
         <p>A line on top means the vowel says its name (${markHtml('ī')}, ${markHtml('ō')}). Underlined letters are joined and make one sound (<code>ch</code>, <code>oo</code>, <code>er</code>, <code>ing</code>). Small grey letters are silent. Tap <strong>Plain Print</strong> to read ordinary book letters once your child is ready.</p>
@@ -894,10 +891,9 @@
           <div class="gc-box grown">
             <p><strong>Grown-up check:</strong> did your child read the story out loud (with your help on a few words is fine)? Reading Path cannot hear your child, so the sticker depends on your honest answer.</p>
             <div class="pill-row">
-              <button class="btn big lab" id="gc-yes"><span class="hold-fill"></span><span class="emo">👍</span> Yes: press and hold</button>
+              <button class="btn big lab" id="gc-yes"><span class="emo">👍</span> Yes, they read it</button>
               <button class="btn white" id="gc-no"><span class="emo">🔁</span> Not yet</button>
             </div>
-            <p id="gc-tip" hidden>Keep your finger on Yes for a moment.</p>
           </div>`;
       }
       return `
@@ -924,26 +920,13 @@
           }
         }));
       };
-      // Yes needs a press and hold (about 1.2 s): a quick tap does nothing, so tapping through cannot win the sticker.
+      // Yes opens the grown-up gate (a times-table sum), so tapping through cannot win the sticker.
       const yes = $('#gc-yes');
       if (yes) {
-        let holdTimer = null;
-        const start = (e) => {
-          if (e) e.preventDefault();
-          if (holdTimer) return;
-          yes.classList.add('holding');
-          holdTimer = setTimeout(() => { holdTimer = null; yes.classList.remove('holding'); sfx('ding'); giveSticker(); }, 1200);
+        yes.onclick = async () => {
+          sfx('tap');
+          if (await WL.gate('To give the sticker, type the answer:')) { sfx('ding'); giveSticker(); }
         };
-        const cancel = () => {
-          if (!holdTimer) return;
-          clearTimeout(holdTimer); holdTimer = null; yes.classList.remove('holding');
-          const tip = $('#gc-tip'); if (tip) tip.hidden = false;
-        };
-        yes.addEventListener('pointerdown', start);
-        ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => yes.addEventListener(ev, cancel));
-        yes.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) start(e); });
-        yes.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') cancel(); });
-        yes.addEventListener('contextmenu', (e) => e.preventDefault());
         $('#gc-no').onclick = () => { sfx('tap'); grownStage = 'notyet'; renderLesson(); };
       }
       const again = $('#gc-again');
