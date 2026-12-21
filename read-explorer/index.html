@@ -131,13 +131,13 @@
     .st-word.hinted { border-color: #0284c7; border-style: dashed; }
     .word-hint { font-size: 20px; }
     .tricky-note { font-size: 15px; font-weight: 700; color: #1e3a8a; }
-    .st-word .dj { border-bottom: 4px solid #0284c7; }
+    .st-word .dj, .ck-word .dj { border-bottom: 4px solid #0284c7; }
     /* Long-vowel line drawn in CSS: the font's own long-i glyph puts its line over the next letter */
     .mac { position: relative; display: inline-block; line-height: 1; }
     .mac::after { content: ''; position: absolute; left: 2%; right: 2%; top: .07em; height: .085em; min-height: 3px; background: currentColor; border-radius: 4px; }
     .grown .dj { border-bottom: 3px solid #0284c7; }
     .grown .si { font-size: .75em; color: #94a3b8; }
-    .st-word .si { font-size: 0.7em; color: #94a3b8; }
+    .st-word .si, .ck-word .si { font-size: 0.7em; color: #94a3b8; }
     .curtain-box {
       width: 100%; border: 4px dashed #94a3b8; border-radius: 24px; background: #f8fafc;
       padding: 18px 14px; text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #475569;
@@ -176,7 +176,7 @@
   (function () {
     'use strict';
     const { $, $$, esc, sfx, say, sayChoices } = WL;
-    const { LESSONS, BASE, stripMarks, startHint, knownBefore } = window.READ_DATA;
+    const { LESSONS, BASE, stripMarks, startHint } = window.READ_DATA;
     const app = $('#app');
 
     WL.mountTopbar({ title: 'Reading Path!', logo: '📖', root: '../' });
@@ -838,7 +838,7 @@
           <button class="btn big sun" id="ck-hear" aria-label="Hear target word"><span class="emo">🔊</span> Hear Word</button>
         </div>
         <div class="choices" id="ck-choices">
-          ${WL.shuffle(ck.choices).map((wd) => `<button class="choice word-choice" data-pick="${esc(plainChoice(wd))}"><span class="lbl st-word" style="background:transparent"><span>${formatStoryToken(wd, helperMarks)}</span></span></button>`).join('')}
+          ${WL.shuffle(ck.choices).map((wd) => `<button class="choice word-choice" data-pick="${esc(plainChoice(wd))}"><span class="lbl ck-word">${formatStoryToken(wd, helperMarks)}</span></button>`).join('')}
         </div>
         <div id="ck-res"></div>`;
     }
