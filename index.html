@@ -428,16 +428,38 @@
       { id: 'electromagnet', emoji: '🏗️', name: 'Magnet Crane Boss' }
     ];
 
-    const READ_STICKERS = [
-      { id: 'l40', emoji: '🪁', name: 'Kite Reader' },
-      { id: 'l41', emoji: '⛵', name: 'Boat Captain' },
-      { id: 'l42', emoji: '🚂', name: 'Choo-Choo Reader' },
-      { id: 'l43', emoji: '🌕', name: 'Moon Reader' },
-      { id: 'l44', emoji: '🌿', name: 'River Reader' },
-      { id: 'l45', emoji: '🌧️', name: 'Rain Singer' },
-      { id: 'l46', emoji: '🐋', name: 'Whale Reader' },
-      { id: 'l47', emoji: '⭐', name: 'Star Reader' }
+    const READ_FIRST_STICKERS = [
+      { id: 'f1', emoji: '🌞', name: 'Sun Starter' },
+      { id: 'f2', emoji: '🍎', name: 'Apple Ear' },
+      { id: 'f3', emoji: '🐏', name: 'Ram Reader' },
+      { id: 'f4', emoji: '🦌', name: 'Deer Reader' },
+      { id: 'f5', emoji: '🐱', name: 'Cat Reader' },
+      { id: 'f6', emoji: '🧦', name: 'Sock Reader' },
+      { id: 'f7', emoji: '🦆', name: 'Duck Reader' },
+      { id: 'f8', emoji: '🏊', name: 'Swim Reader' },
+      { id: 'f9', emoji: '🐟', name: 'Fish Reader' }
     ];
+    const READ_PATH_STICKERS = [
+      { id: 'p1', emoji: '🐌', name: 'Snail Reader' },
+      { id: 'p2', emoji: '🎩', name: 'Hat Reader' },
+      { id: 'p3', emoji: '🎂', name: 'Cake Reader' },
+      { id: 'p4', emoji: '🐐', name: 'Goat Reader' },
+      { id: 'p5', emoji: '🚐', name: 'Van Reader' },
+      { id: 'p6', emoji: '🐷', name: 'Pig Reader' },
+      { id: 'p7', emoji: '🚗', name: 'Car Reader' },
+      { id: 'p8', emoji: '🐥', name: 'Chick Reader' },
+      { id: 'p9', emoji: '🥚', name: 'Egg Reader' },
+      { id: 'p10', emoji: '🦀', name: 'Crab Reader' },
+      { id: 'p11', emoji: '👑', name: 'King Reader' },
+      { id: 'p12', emoji: '🪁', name: 'Kite Flyer' },
+      { id: 'p13', emoji: '🧶', name: 'Yarn Reader' },
+      { id: 'p14', emoji: '🦦', name: 'Otter Reader' },
+      { id: 'p15', emoji: '🌕', name: 'Moon Reader' },
+      { id: 'p16', emoji: '🍓', name: 'Jam Reader' },
+      { id: 'p17', emoji: '🐋', name: 'Whale Reader' },
+      { id: 'p18', emoji: '🦋', name: 'Sky Reader' }
+    ];
+    const READ_STICKERS = READ_FIRST_STICKERS.concat(READ_PATH_STICKERS);
 
     // The six new worlds (Dec 2026). Names and emoji are provisional: each world's
     // own sticker list replaces them when it is merged. Ids match the worlds' labs.
@@ -495,7 +517,7 @@
         prog: () => `🧪 ${X.filter((x) => WL.has('lab:' + x.id)).length} / ${X.length} done` },
       { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6',
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
-      { id: 'read', title: 'Reading Path!', say: 'Reading Path! Eight reading levels. Say the sounds, sound out words, say them fast, and read stories with hidden pictures!', emoji: '📖', deco: ['🪁', '⭐'], url: './read-explorer/index.html', color: '#dc2626', ribbon: 'NEW',
+      { id: 'read', title: 'Reading Path!', say: 'Reading Path! Two paths: First Sounds for brand new readers, and Reading Path for growing readers. Say the sounds, say words fast, and read stories with hidden pictures!', emoji: '📖', deco: ['🐣', '🦖'], url: './read-explorer/index.html', color: '#dc2626', ribbon: 'NEW',
         prog: () => `⭐ ${READ_STICKERS.filter((s) => WL.has('read:' + s.id)).length} / ${READ_STICKERS.length} levels` },
       { id: 'fractions', title: 'Fraction Kitchen!', say: 'Fraction Kitchen! Cut fair halves, quarters and thirds, find which piece is bigger, and share berries onto plates!', emoji: '🍕', deco: ['🥪', '🍓'], url: './fractions-explorer/index.html', color: '#f97316', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${FRAC_STICKERS.filter((s) => WL.has('frac:' + s.id)).length} / ${FRAC_STICKERS.length} stickers` },
@@ -1098,7 +1120,7 @@
         <div id="g-install">${isIOS ? '<p style="margin:0">On iPhone or iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>' : '<p style="margin:0">In Chrome or Edge, use the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>'}</div>
 
         <h3>🔮 Coming next (ideas)</h3>
-        <p style="margin:0">Scientist Journal (draw or snap your experiments), self-hosted offline fonts, Plant Magic, and Sound and Music Lab.</p>
+        <p style="margin:0">Scientist Journal (draw or snap your experiments), self-hosted offline fonts, and a Reading Path level for ordinary print.</p>
 
         <h3>♻️ Start again</h3>
         <button class="btn white" id="g-reset" style="font-size:16px;min-height:44px">Clear all stickers on this device</button>
