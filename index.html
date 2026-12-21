@@ -458,19 +458,19 @@
     ];
 
     const FORCES_STICKERS = [
-      { id: 'push', emoji: '🛒', name: 'Push and Pull Pro' },
-      { id: 'gravity', emoji: '🍎', name: 'Gravity Tester' },
-      { id: 'friction', emoji: '🛷', name: 'Friction Finder' },
-      { id: 'heavy', emoji: '🐘', name: 'Heavy Mover' },
-      { id: 'rocket', emoji: '🎈', name: 'Rocket Launcher' }
+      { id: 'push', emoji: '🚗', name: 'Push Pro' },
+      { id: 'gravity', emoji: '🪶', name: 'Drop Detective' },
+      { id: 'friction', emoji: '🛷', name: 'Slide Scientist' },
+      { id: 'heavy', emoji: '🎃', name: 'Wagon Mover' },
+      { id: 'rocket', emoji: '🚀', name: 'Push Back Rocket' }
     ];
 
     const FLOAT_STICKERS = [
-      { id: 'sort', emoji: '🛁', name: 'Float Sorter' },
-      { id: 'shape', emoji: '🛶', name: 'Shape Shifter' },
-      { id: 'salt', emoji: '🧂', name: 'Salty Sea Floater' },
-      { id: 'boat', emoji: '⛵', name: 'Boat Loader' },
-      { id: 'sub', emoji: '🤿', name: 'Submarine Diver' }
+      { id: 'sort', emoji: '🍊', name: 'Float Sorter' },
+      { id: 'shape', emoji: '⛵', name: 'Shape Shifter' },
+      { id: 'salt', emoji: '🥚', name: 'Salty Egg Wizard' },
+      { id: 'boat', emoji: '🛶', name: 'Boat Builder' },
+      { id: 'sub', emoji: '🐟', name: 'Sub Captain' }
     ];
 
     const MELT_STICKERS = [
@@ -501,9 +501,9 @@
         prog: () => `⭐ ${FRAC_STICKERS.filter((s) => WL.has('frac:' + s.id)).length} / ${FRAC_STICKERS.length} stickers` },
       { id: 'times', title: 'Times Table Treehouse!', say: 'Times Table Treehouse! Make equal groups, skip count, build arrays, and find the patterns in the times table!', emoji: '🌳', deco: ['🐒', '🍎'], url: './times-explorer/index.html', color: '#15803d', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${TIMES_STICKERS.filter((s) => WL.has('times:' + s.id)).length} / ${TIMES_STICKERS.length} stickers` },
-      { id: 'forces', title: 'Forces & Motion!', say: 'Forces and Motion! Push and pull, drop things to see gravity, slide on rough and smooth ground, move heavy loads, and launch a balloon rocket!', emoji: '🛝', deco: ['🍎', '🎈'], url: './forces-explorer/index.html', color: '#c2410c', ribbon: 'NEW', fresh: true,
+      { id: 'forces', title: 'Forces & Motion!', say: 'Forces and Motion! Push a toy car, drop a shoe and a ball, race a sled on ice and sandpaper, push heavy wagons, and throw a ball from a skateboard!', emoji: '🚀', deco: ['🛷', '🛹'], url: './forces-explorer/index.html', color: '#2563eb', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${FORCES_STICKERS.filter((s) => WL.has('forces:' + s.id)).length} / ${FORCES_STICKERS.length} stickers` },
-      { id: 'float', title: 'Float or Sink!', say: 'Float or Sink! Sort things that float and sink, change their shape, add salt to the water, load a boat, and dive a submarine!', emoji: '🛟', deco: ['⛵', '🦆'], url: './float-explorer/index.html', color: '#0891b2', ribbon: 'NEW', fresh: true,
+      { id: 'float', title: 'Float or Sink!', say: 'Float or Sink! Drop things in a water tank, shape a clay boat, float an egg in salty water, load a foil boat with coins, and dive in a submarine!', emoji: '🛟', deco: ['🍊', '🐟'], url: './float-explorer/index.html', color: '#0e7490', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${FLOAT_STICKERS.filter((s) => WL.has('float:' + s.id)).length} / ${FLOAT_STICKERS.length} stickers` },
       { id: 'melt', title: 'Hot, Cold & Melting!', say: 'Hot, Cold and Melting! Warm ice into water and steam, race ice cubes, wrap ice in a sock, freeze ice pops and find out what melts!', emoji: '🧊', deco: ['🔥', '🍧'], url: './melt-explorer/index.html', color: '#0891b2', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${MELT_STICKERS.filter((s) => WL.has('melt:' + s.id)).length} / ${MELT_STICKERS.length} stickers` },
