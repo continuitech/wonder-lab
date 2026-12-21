@@ -474,19 +474,19 @@
     ];
 
     const MELT_STICKERS = [
-      { id: 'states', emoji: '💧', name: 'State Changer' },
-      { id: 'race', emoji: '🧊', name: 'Melt Racer' },
-      { id: 'wrap', emoji: '🧣', name: 'Warm Wrapper' },
-      { id: 'freeze', emoji: '❄️', name: 'Freeze Maker' },
-      { id: 'melt-it', emoji: '🍫', name: 'Melt Master' }
+      { id: 'states', emoji: '🌡️', name: 'Heat Wizard' },
+      { id: 'race', emoji: '🏁', name: 'Melt Race Champ' },
+      { id: 'wrap', emoji: '🧦', name: 'Sock Surprise' },
+      { id: 'freeze', emoji: '🍧', name: 'Ice Pop Maker' },
+      { id: 'melt-it', emoji: '🫠', name: 'Melt Detective' }
     ];
 
     const MIX_STICKERS = [
       { id: 'colours', emoji: '🎨', name: 'Colour Mixer' },
-      { id: 'dissolve', emoji: '🍬', name: 'Sugar Dissolver' },
-      { id: 'oil', emoji: '🫗', name: 'Oil and Water Watcher' },
-      { id: 'fizz', emoji: '🫧', name: 'Fizz Maker' },
-      { id: 'cabbage', emoji: '🥬', name: 'Cabbage Chemist' }
+      { id: 'dissolve', emoji: '🥄', name: 'Dissolve Detective' },
+      { id: 'oil', emoji: '🫒', name: 'Oil and Water Boss' },
+      { id: 'fizz', emoji: '🫧', name: 'Fizz Chemist' },
+      { id: 'cabbage', emoji: '🟣', name: 'Colour Changer' }
     ];
 
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
@@ -505,9 +505,9 @@
         prog: () => `⭐ ${FORCES_STICKERS.filter((s) => WL.has('forces:' + s.id)).length} / ${FORCES_STICKERS.length} stickers` },
       { id: 'float', title: 'Float or Sink!', say: 'Float or Sink! Sort things that float and sink, change their shape, add salt to the water, load a boat, and dive a submarine!', emoji: '🛟', deco: ['⛵', '🦆'], url: './float-explorer/index.html', color: '#0891b2', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${FLOAT_STICKERS.filter((s) => WL.has('float:' + s.id)).length} / ${FLOAT_STICKERS.length} stickers` },
-      { id: 'melt', title: 'Hot, Cold & Melting!', say: 'Hot, Cold and Melting! Find solids, liquids and gases, race melting ice, keep things warm, and freeze and melt!', emoji: '🧊', deco: ['☀️', '🍦'], url: './melt-explorer/index.html', color: '#0284c7', ribbon: 'NEW', fresh: true,
+      { id: 'melt', title: 'Hot, Cold & Melting!', say: 'Hot, Cold and Melting! Warm ice into water and steam, race ice cubes, wrap ice in a sock, freeze ice pops and find out what melts!', emoji: '🧊', deco: ['🔥', '🍧'], url: './melt-explorer/index.html', color: '#0891b2', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${MELT_STICKERS.filter((s) => WL.has('melt:' + s.id)).length} / ${MELT_STICKERS.length} stickers` },
-      { id: 'mix', title: 'Mix & Fizz!', say: 'Mix and Fizz! Mix colours, dissolve sugar, watch oil and water, make fizzy bubbles, and turn cabbage juice into a rainbow!', emoji: '🫧', deco: ['🎨', '🥬'], url: './mix-explorer/index.html', color: '#9333ea', ribbon: 'NEW', fresh: true,
+      { id: 'mix', title: 'Mix & Fizz!', say: 'Mix and Fizz! Mix paint colours, stir things into water, shake oil and water, make fizz, and turn cabbage juice into a colour changer!', emoji: '🫧', deco: ['🎨', '🟣'], url: './mix-explorer/index.html', color: '#c026d3', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${MIX_STICKERS.filter((s) => WL.has('mix:' + s.id)).length} / ${MIX_STICKERS.length} stickers` },
       { id: 'machines', title: 'Simple Machines!', say: 'Simple Machines! Lift heavy boulders with levers, hoist buckets with pulleys, spin toothed gears, roll up gentle ramps, and wind a bucket up a well!', emoji: '⚙️', deco: ['⚖️', '🎡'], url: './machines-explorer/index.html', color: '#d97706', ribbon: 'NEW',
         prog: () => `⭐ ${MACHINES_STICKERS.filter((s) => WL.has('machines:' + s.id)).length} / ${MACHINES_STICKERS.length} stickers` },
