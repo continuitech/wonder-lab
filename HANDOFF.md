@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (Claude Code, 21 Dec 2026). Antigravity's six new worlds and the Body teeth and digestion upgrade are reviewed, fixed and merged on `main`, with Mirror Peek and a wheel and axle lab added on the owner's request. Pushed to the live site on the owner's go (21 Dec 2026). Next for Antigravity: realistic guesses and lifelike flocks (section below).
+**Baton:** Antigravity (taken 21 Dec 2026: upgrading all guesses to realistic choices #16 and building lifelike boids flocks/schools in Nature's Teams #17).
 
 ## Next for Antigravity: realistic guesses and lifelike flocks (owner's request, 21 Dec 2026; vetted by Claude Code)
 
