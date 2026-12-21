@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free. Claude Code released it on 21 Dec 2026 after pushing `a9a6c3e` (cache `wonder-lab-v40-2026-12-21`), which put the review fixes and the reworked Reading Path live; Pages built and all 20 live pages pass at tablet and phone sizes. Next for Antigravity: backlog 18, the flock drawings (details in the review section below). Since then, not pushed: `ed532fe` makes Reading Path's grown-up check the times-table gate (owner's choice), cache `wonder-lab-v41-2026-12-21`.
+**Baton:** Claude Code (taken 21 Dec 2026 for the new subjects: a subject map on the hub, Fractions and Times Tables, Forces & Motion, Float or Sink, Hot, Cold & Melting, Mix & Fizz; also lining Reading Path up with the book used at home). Live site: `4bc0d82` (cache v41). Antigravity's flock drawings (backlog 18) wait until this lands.
 
 **Tests on the released main (21 Dec):** full regression of every world passes (town and nature 425 checks, six newer worlds 1104, all 13 older scripts); Reading Path test at ages 4 and 6, tablet and phone, 0 problems (191 spoken strings, none a bare letter or lone consonant); decodability checker 0 problems; hub rows [3, 4, 4, 4, 4] at tablet. The four merged agent worktrees are removed from git and their branches deleted; their folders under `.claude/worktrees/` were locked by Windows and are left for the owner to delete by hand, then `git worktree prune`. Owner wants Reading Path to line up with the phonics book used at home; waiting on which book and where the boys are in it.
 
