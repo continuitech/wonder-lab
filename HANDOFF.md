@@ -1,6 +1,8 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 21 Dec 2026 to review Antigravity's realistic guesses, lifelike flocks, the Memory Games retry and Reading Path). Not pushed.
+**Baton:** Claude Code (taken 21 Dec 2026 to review Antigravity's realistic guesses, lifelike flocks, the Memory Games retry and Reading Path). Not pushed: `main` is 12 commits ahead of the live site (`0ab2817`).
+
+**Waypoint (21 Dec, before a compaction):** the Reading Path fixes run as an Opus agent in worktree `.claude/worktrees/agent-a54e47b7a4bf9aeca` (branch `worktree-agent-a54e47b7a4bf9aeca`); when it reports, review its changed lines, merge, bump `CACHE_NAME`, run the full regression, and ask the owner's go. A full regression of the approved work was still running at compaction (results in the session scratch folder `ag\r2.log`, `r6.log`, `r13.log`). Three finished agent worktrees (`agent-ab783a89a922bd271`, `agent-ac5f05f4134aded4e`, `agent-af6a85536cd52223a`) are merged and can be removed with the owner's OK. Open owner question: whether Reading Path's levels should line up with the phonics book used at home (its own Level 1 to 8 names either way).
 
 ## Claude Code review of Antigravity's 21 Dec work (21 Dec 2026)
 
