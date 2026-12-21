@@ -21,7 +21,7 @@ window.MAGNET_DATA = (function () {
       sticker: { emoji: '🧲', name: 'Pole Pro', say: 'You mastered magnetic push and pull!' },
       predict: {
         q: 'What happens when you bring TWO North poles (N and N) close together?',
-        choices: [['↔️', 'Push each other away'], ['🤝', 'Snap tight together'], ['💧', 'Melt into water']],
+        choices: [['↔️', 'Push each other away'], ['🤝', 'Pull together'], ['➖', 'Nothing happens']],
         answer: 0
       },
       age4: {
@@ -64,7 +64,7 @@ window.MAGNET_DATA = (function () {
       sticker: { emoji: '🧭', name: 'Compass Captain', say: 'You navigated with Earth\'s giant magnetic field!' },
       predict: {
         q: 'Why does a tiny compass needle always spin to point toward the North?',
-        choices: [['🌍', 'Earth is a giant magnet'], ['🌬️', 'Wind blows it North'], ['🦅', 'Birds pull it']],
+        choices: [['🌍', 'Earth is a magnet'], ['🧊', 'North Pole has iron'], ['⭐', 'Pull from North Star']],
         answer: 0
       },
       age4: {
@@ -107,7 +107,7 @@ window.MAGNET_DATA = (function () {
       sticker: { emoji: '💡', name: 'Circuit Spark', say: 'You closed the loop and lit up the bulb!' },
       predict: {
         q: 'Why does a flashlight turn OFF the instant you slide its switch open?',
-        choices: [['🔓', 'Opens a gap in loop'], ['🪫', 'Battery disappears'], ['❄️', 'Lightbulb freezes']],
+        choices: [['🔓', 'Opens a gap in loop'], ['🔋', 'Drains battery empty'], ['💡', 'Covers the glass bulb']],
         answer: 0
       },
       age4: {
@@ -150,7 +150,7 @@ window.MAGNET_DATA = (function () {
       sticker: { emoji: '🛡️', name: 'Safety Wire Pro', say: 'You sorted conductors from safe insulators!' },
       predict: {
         q: 'Why are metal electrical wires always wrapped in colourful plastic or rubber coats?',
-        choices: [['🛡️', 'Plastic blocks shocks'], ['🎨', 'Just to look pretty'], ['🧲', 'To make them heavy']],
+        choices: [['🛡️', 'Plastic blocks shocks'], ['💧', 'Only keeps wires dry'], ['⚡', 'Makes power go faster']],
         answer: 0
       },
       age4: {
@@ -192,8 +192,8 @@ window.MAGNET_DATA = (function () {
       cool: 'Super-fast maglev trains float slightly above their tracks using giant computer-controlled electromagnets!',
       sticker: { emoji: '🏗️', name: 'Magnet Crane Boss', say: 'You switched a giant electromagnet ON and OFF!' },
       predict: {
-        q: 'Why do recycling scrapyard cranes use an ELECTROMAGNET instead of a regular fridge magnet?',
-        choices: [['🔘', 'Turn OFF to drop steel'], ['🎈', 'It floats like a balloon'], ['🎨', 'It changes colour']],
+        q: 'Why do scrapyard cranes use an electromagnet instead of a regular fridge magnet?',
+        choices: [['🔘', 'Turn OFF to drop steel'], ['🧲', 'Sticks to plastic too'], ['🔋', 'Works without power']],
         answer: 0
       },
       age4: {

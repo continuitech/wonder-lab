@@ -20,7 +20,7 @@ window.BUILDERS_DATA = (function () {
       sticker: { emoji: '🐜', name: 'Mound Engineer', say: 'You discovered how Zambian termite mounds breathe!' },
       predict: {
         q: 'Why do tiny termites in Zambia build clay towers taller than a grown-up?',
-        choices: [['🌬️', 'Help the nest breathe'], ['🔭', 'Look at the Moon'], ['🛝', 'Build giant slides']],
+        choices: [['🌬️', 'Help the nest breathe'], ['🌧️', 'Keep the rain out'], ['👀', 'A lookout for danger']],
         answer: 0
       },
       age4: {
@@ -63,7 +63,7 @@ window.BUILDERS_DATA = (function () {
       sticker: { emoji: '🦫', name: 'Dam Builder', say: 'You engineered a safe beaver pond and lodge!' },
       predict: {
         q: 'Where does a Canadian beaver put the front door to its cozy stick house?',
-        choices: [['💧', 'Hidden underwater'], ['🌳', 'High in a tree'], ['🚪', 'Right on the road']],
+        choices: [['💧', 'Hidden underwater'], ['🌳', 'High in a tree'], ['🪵', 'On top of dome']],
         answer: 0
       },
       age4: {
@@ -106,7 +106,7 @@ window.BUILDERS_DATA = (function () {
       sticker: { emoji: '🐦', name: 'Nest Weaver', say: 'You wove a swinging weaverbird basket nest!' },
       predict: {
         q: 'Why do African weaverbirds hang their nests from the thin, bouncy tips of branches?',
-        choices: [['🐍', 'Safer from snakes'], ['✈️', 'Catch airplanes'], ['❄️', 'Hide in snow']],
+        choices: [['🐍', 'Safer from snakes'], ['☀️', 'Closer to warm sun'], ['🍃', 'Rocked by the breeze']],
         answer: 0
       },
       age4: {
@@ -149,7 +149,7 @@ window.BUILDERS_DATA = (function () {
       sticker: { emoji: '🕷️', name: 'Silk Weaver', say: 'You spun a super-strong spider web!' },
       predict: {
         q: 'Why does a spider NOT get stuck on its own sticky web?',
-        choices: [['🕸️', 'Walks on dry spokes'], ['⛸️', 'Wears tiny skates'], ['🧼', 'Uses soap bubbles']],
+        choices: [['🕸️', 'Walks on dry spokes'], ['🐾', 'Feet are sticky too'], ['🕷️', 'Never touches its web']],
         answer: 0
       },
       age4: {
@@ -191,8 +191,8 @@ window.BUILDERS_DATA = (function () {
       cool: 'Engineers use honeycomb hexagon panels inside airplanes and spacecraft because they are super light yet super strong!',
       sticker: { emoji: '🐝', name: 'Hexagon Master', say: 'You discovered why bees love six-sided hexagons!' },
       predict: {
-        q: 'Why do honeybees build six-sided HEXAGONS instead of round circles?',
-        choices: [['🍯', 'No wasted gaps'], ['🎲', 'They like rolling'], ['❄️', 'Circles melt faster']],
+        q: 'Why do honeybees build six-sided hexagons instead of round circles?',
+        choices: [['🍯', 'No wasted gaps'], ['🐝', 'Easier shape to make'], ['🧱', 'Hexagons are heavier']],
         answer: 0
       },
       age4: {

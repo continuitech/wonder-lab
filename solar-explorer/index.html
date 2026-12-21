@@ -1457,10 +1457,10 @@
     // (WL.guess). The mission is the test; when it ends, the guess is revealed.
     // Replays and detective missions skip the guess.
     const STORY_GUESS = {
-      launch: { q: 'The rocket blasts off. Which way do its hot gases rush out?', choices: [['⬇️', 'Down, out of the bottom'], ['⬆️', 'Up, out of the top']] },
-      mars: { q: 'The lander touches down on Mars. What colour is the ground?', choices: [['🔴', 'Rusty red'], ['🟢', 'Green and grassy']] },
-      saturn: { q: 'We fly past Saturn. What are its rings made of?', choices: [['🧊', 'Chunks of ice and rock'], ['🌈', 'Rainbow ribbons']] },
-      earth: { q: 'We look back at Earth. What makes it just right for living things?', choices: [['💧', 'Water and air'], ['🔥', 'Lots of fire']] }
+      launch: { q: 'The rocket blasts off. Which way do its hot gases rush out?', choices: [['⬇️', 'Down, out the bottom'], ['⬆️', 'Up, out the top'], ['↔️', 'Out of the sides']] },
+      mars: { q: 'The lander touches down on Mars. What colour is the ground?', choices: [['🔴', 'Rusty red'], ['⚪', 'Grey like the Moon'], ['🔵', 'Covered in blue sea']] },
+      saturn: { q: 'We fly past Saturn. What are its rings made of?', choices: [['🧊', 'Chunks of ice and rock'], ['🪙', 'One solid flat disc'], ['☁️', 'Thick swirling clouds']] },
+      earth: { q: 'We look back at Earth. What makes it just right for living things?', choices: [['💧', 'Liquid water and air'], ['❄️', 'Thick ice all over'], ['🪨', 'Only dry red rock']] }
     };
     const storyGuessed = new Set();
     let storyGuessRun = 0;

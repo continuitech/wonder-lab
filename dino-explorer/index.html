@@ -1785,10 +1785,10 @@
     // (WL.guess). The story is the test; when it ends, the guess is revealed.
     // Replays, the dragged asteroid and detective cases skip the guess.
     const STORY_GUESS = {
-      evolve: { end: 6500, q: 'The first dinosaurs were small. What happened to some of them, over millions of years?', choices: [['🦕', 'They grew into giants'], ['🐜', 'They shrank to ant size']] },
-      cretaceous: { end: 6200, q: 'T. rex comes roaring at Triceratops. What does Triceratops have to keep safe?', choices: [['🛡️', 'Horns and a bony frill'], ['🪽', 'Big wings to fly away']] },
-      asteroid: { end: 8000, q: 'A giant space rock hits Earth. Who do you think lives through it?', choices: [['🐭', 'Small animals that hide'], ['🦖', 'The biggest dinosaurs']] },
-      birds: { end: 6400, q: 'Some dinosaurs had feathers. What did some of them become?', choices: [['🐦', 'Birds'], ['🐟', 'Fish']] }
+      evolve: { end: 6500, q: 'The first dinosaurs were small. What happened to some of them, over millions of years?', choices: [['🦕', 'They grew into giants'], ['🦎', 'They all stayed small'], ['🌊', 'All moved into water']] },
+      cretaceous: { end: 6200, q: 'T. rex comes roaring at Triceratops. What does Triceratops have to keep safe?', choices: [['🛡️', 'Horns and bony frill'], ['🏃', 'Long legs to outrun'], ['🕳️', 'Deep burrows to hide']] },
+      asteroid: { end: 8000, q: 'A giant space rock hits Earth. Who do you think lives through it?', choices: [['🐭', 'Small animals that hide'], ['🦖', 'The biggest dinosaurs'], ['🌊', 'Giant sea reptiles']] },
+      birds: { end: 6400, q: 'Some dinosaurs had feathers. What did some of them become?', choices: [['🐦', 'Birds'], ['🦎', 'Modern lizards'], ['🐿️', 'Furry mammals']] }
     };
     const storyGuessed = new Set();
     let storyGuessRun = 0;

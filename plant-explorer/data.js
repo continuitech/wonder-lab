@@ -20,7 +20,7 @@ window.PLANT_DATA = (function () {
       sticker: { emoji: '🌱', name: 'Seed Waker', say: 'You woke up a sleeping seed!' },
       predict: {
         q: 'When a wet seed wakes up in warm soil, which part pokes out first?',
-        choices: [['🌱', 'Root down first'], ['🌸', 'Big flower first'], ['🍎', 'Juicy apple first']],
+        choices: [['🌱', 'Root down first'], ['🌿', 'Green leaf up first'], ['🌸', 'Little flower first']],
         answer: 0
       },
       age4: {
@@ -63,7 +63,7 @@ window.PLANT_DATA = (function () {
       sticker: { emoji: '🌳', name: 'Tree Drinker', say: 'You discovered how tall trees drink!' },
       predict: {
         q: 'How does water travel from the soil all the way to the top of a tall tree?',
-        choices: [['🥤', 'Tiny trunk straws'], ['🌧️', 'Only from rain'], ['🐦', 'Birds carry it']],
+        choices: [['🥤', 'Tiny trunk straws'], ['🌧️', 'Only rain on leaves'], ['🧽', 'Soaks up like sponge']],
         answer: 0
       },
       age4: {
@@ -106,7 +106,7 @@ window.PLANT_DATA = (function () {
       sticker: { emoji: '🍃', name: 'Sun Chef', say: 'You cooked with sunlight like a leaf!' },
       predict: {
         q: 'How do green plants get the food they need to grow big?',
-        choices: [['☀️', 'Cook with sunlight'], ['🍔', 'Eat dirt chunks'], ['🐛', 'Chase bugs']],
+        choices: [['☀️', 'Cook it with sunlight'], ['🪴', 'Drink food from soil'], ['🌧️', 'From rain on leaves']],
         answer: 0
       },
       age4: {
@@ -149,7 +149,7 @@ window.PLANT_DATA = (function () {
       sticker: { emoji: '🐝', name: 'Pollen Helper', say: 'You helped flowers make fruit and seeds!' },
       predict: {
         q: 'Why do flowers grow bright petals and sweet nectar for bees and birds?',
-        choices: [['🌼', 'Share pollen dust'], ['🛌', 'Make soft beds'], ['🎵', 'Sing songs']],
+        choices: [['🌼', 'Share pollen dust'], ['🌧️', 'Catch extra rainwater'], ['☀️', 'Stay warm in sun']],
         answer: 0
       },
       age4: {
@@ -192,7 +192,7 @@ window.PLANT_DATA = (function () {
       sticker: { emoji: '🪱', name: 'Soil Friend', say: 'You discovered how worms build living soil!' },
       predict: {
         q: 'What happens to dead leaves that fall on the forest floor every year?',
-        choices: [['🪱', 'Recycled into soil'], ['🎈', 'Float into space'], ['🪨', 'Turn into glass']],
+        choices: [['🪱', 'Recycled into soil'], ['🍂', 'They just dry up'], ['🪨', 'Stay rubbish forever']],
         answer: 0
       },
       age4: {

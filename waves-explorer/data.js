@@ -20,7 +20,7 @@ window.WAVES_DATA = (function () {
       sticker: { emoji: '🎸', name: 'Pitch Player', say: 'You discovered how vibrations make high and low notes!' },
       predict: {
         q: 'Which guitar string makes a HIGHER, squeakier musical note?',
-        choices: [['🎻', 'Short tight string'], ['🎸', 'Long loose string'], ['🪨', 'Still string']],
+        choices: [['🎻', 'Short tight string'], ['🎸', 'Long loose string'], ['🤝', 'Both sound the same']],
         answer: 0
       },
       age4: {
@@ -63,7 +63,7 @@ window.WAVES_DATA = (function () {
       sticker: { emoji: '🥁', name: 'Wave Drummer', say: 'You mastered loud and quiet sound waves!' },
       predict: {
         q: 'What changes when you tap a drum HARD instead of gently?',
-        choices: [['🌊', 'Bigger taller waves'], ['🔇', 'Waves disappear'], ['🧊', 'Drum freezes']],
+        choices: [['🌊', 'Bigger taller waves'], ['📏', 'Same wave height'], ['🎵', 'Only changes the note']],
         answer: 0
       },
       age4: {
@@ -106,7 +106,7 @@ window.WAVES_DATA = (function () {
       sticker: { emoji: '🔦', name: 'Shadow Shaper', say: 'You stretched and shrank shadows with light!' },
       predict: {
         q: 'When is your outdoor shadow the LONGEST on a sunny day?',
-        choices: [['🌅', 'Sun low in sky'], ['🕛', 'Sun right overhead'], ['🌑', 'In pitch dark']],
+        choices: [['🌅', 'Sun low in sky'], ['🕛', 'Sun right overhead'], ['🤝', 'Same length all day']],
         answer: 0
       },
       age4: {

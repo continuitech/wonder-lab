@@ -27,7 +27,7 @@ window.EXPERIMENTS = [
   kid: 'Build a little volcano from a cup. What will baking soda and vinegar do?',
   time: '15 min', mess: 3,
   mats: [['🥄', 'Baking soda'], ['🍶', 'Vinegar'], ['🥤', 'A cup or small bottle'], ['🧴', 'Dish soap'], ['🎨', 'Food colouring'], ['🍽️', 'A tray']],
-  predict: { q: 'What will happen when we pour vinegar on the baking soda?', choices: [['🫧', 'Big foamy bubbles'], ['💧', 'Nothing, just wet'], ['🧊', 'It turns to ice']], answer: 0 },
+  predict: { q: 'What will happen when we pour vinegar on the baking soda?', choices: [['🫧', 'Big foamy bubbles'], ['💧', 'Nothing, just wet'], ['🪨', 'Turns hard like dough']], answer: 0 },
   steps: [
     ['🍽️', 'Put the cup on a tray. This is our volcano.'],
     ['🥄', 'Scoop two spoons of baking soda into the cup.'],
@@ -70,7 +70,7 @@ window.EXPERIMENTS = [
   kid: 'Drop colours into milk, then touch it with soap. What will happen?',
   time: '10 min', mess: 2,
   mats: [['🥛', 'Whole milk'], ['🍽️', 'A plate'], ['🎨', 'Food colouring'], ['🧴', 'Dish soap'], ['🖌️', 'A cotton swab or paintbrush']],
-  predict: { q: 'What will the colours do when soap touches the milk?', choices: [['🎆', 'Zoom and swirl'], ['😴', 'Stay still'], ['⬛', 'Turn black']], answer: 0 },
+  predict: { q: 'What will the colours do when soap touches the milk?', choices: [['🎆', 'Zoom and swirl'], ['😴', 'Stay still'], ['⬇️', 'Sink to the bottom']], answer: 0 },
   steps: [
     ['🥛', 'Pour milk into the plate, just enough to cover it.'],
     ['🎨', 'Add drops of different colours near the middle.'],
@@ -92,7 +92,7 @@ window.EXPERIMENTS = [
   kid: 'Write a secret message with lemon juice. Then a grown-up warms it. What will happen?',
   time: '20 min', mess: 1,
   mats: [['🍋', 'Lemon juice'], ['🖌️', 'A cotton swab or paintbrush'], ['📄', 'White paper'], ['♨️', 'An iron (or a hair dryer), for the grown-up']],
-  predict: { q: 'What will happen to the lemon writing when a grown-up warms it?', choices: [['🟫', 'It turns brown and appears'], ['🫥', 'It stays invisible'], ['🌈', 'It turns rainbow']], answer: 0 },
+  predict: { q: 'What will happen to the lemon writing when a grown-up warms it?', choices: [['🟫', 'Turns brown and appears'], ['🫥', 'It stays invisible'], ['⬜', 'Turns bright white']], answer: 0 },
   steps: [
     ['🍋', 'Dip the cotton swab in lemon juice.'],
     ['✍️', 'Draw a secret picture or write your name.'],
@@ -113,7 +113,7 @@ window.EXPERIMENTS = [
   kid: 'Join cups of coloured water with paper towel bridges. What will happen to the empty cups?',
   time: '10 min, then watch', mess: 2,
   mats: [['🥛', 'Five clear cups'], ['🧻', 'Paper towels'], ['🎨', 'Red, yellow and blue colouring'], ['💧', 'Water']],
-  predict: { q: 'What will happen to the empty cups?', choices: [['🌈', 'New colours fill them'], ['🫙', 'They stay empty']], answer: 0 },
+  predict: { q: 'What will happen to the empty cups?', choices: [['🌈', 'New colours fill them'], ['🫙', 'They stay empty'], ['💧', 'Only clear water moves']], answer: 0 },
   steps: [
     ['🥛', 'Line up the cups. Fill every other cup with water.'],
     ['🎨', 'Make one red, one yellow and one blue.'],
@@ -219,7 +219,7 @@ window.EXPERIMENTS = [
   kid: 'Race two ice cubes. Can salt make ice melt faster?',
   time: '20 min', mess: 1,
   mats: [['🧊', 'Ice cubes'], ['🍽️', 'Two plates'], ['🧂', 'Salt'], ['⏱️', 'A clock or timer']],
-  predict: { q: 'Which ice cube will melt faster?', choices: [['🧊', 'The plain one'], ['🧂', 'The salty one']], answer: 1 },
+  predict: { q: 'Which ice cube will melt faster?', choices: [['🧊', 'The plain one'], ['🧂', 'The salty one'], ['🤝', 'Both melt the same']], answer: 1 },
   steps: [
     ['🍽️', 'Put one ice cube on each plate.'],
     ['🧂', 'Sprinkle salt on one ice cube. Leave the other plain.'],
@@ -367,7 +367,7 @@ window.EXPERIMENTS = [
   kid: 'Build a tower from spaghetti and marshmallows. How tall can it go?',
   time: '30 min', mess: 2,
   mats: [['🍝', 'Dry spaghetti'], ['🍡', 'Mini marshmallows or playdough'], ['🧸', 'A small toy']],
-  predict: { q: 'Which shape will be stronger?', choices: [['🔺', 'A triangle'], ['⬛', 'A square']], answer: 0 },
+  predict: { q: 'Which shape will be stronger?', choices: [['🔺', 'A triangle'], ['⬛', 'A square'], ['🤝', 'Both are equal']], answer: 0 },
   steps: [
     ['⬛', 'Make a square with four spaghetti sticks and four marshmallows.'],
     ['🔺', 'Now make a triangle.'],
@@ -388,7 +388,7 @@ window.EXPERIMENTS = [
   kid: 'Make a bridge from one sheet of paper. How many coins can it hold?',
   time: '20 min', mess: 1,
   mats: [['📄', 'Paper'], ['📚', 'Two books'], ['🪙', 'Coins or blocks']],
-  predict: { q: 'Will a folded zigzag bridge hold more than a flat one?', choices: [['💪', 'Yes, more'], ['😢', 'No, less']], answer: 0 },
+  predict: { q: 'Will a folded zigzag bridge hold more than a flat one?', choices: [['💪', 'Yes, more'], ['📉', 'No, less'], ['🤝', 'Both hold the same']], answer: 0 },
   steps: [
     ['📚', 'Put two books a little bit apart.'],
     ['📄', 'Lay a flat sheet across. Add coins one at a time.'],
@@ -409,7 +409,7 @@ window.EXPERIMENTS = [
   kid: 'Stretch a balloon over an empty bottle. What will warm water do to it?',
   time: '15 min', mess: 1,
   mats: [['🧴', 'A big empty plastic bottle (2 litres works best)'], ['🎈', 'A balloon'], ['🥣', 'A bowl of hot tap water, for the grown-up'], ['🧊', 'A bowl of cold water']],
-  predict: { q: 'When the bottle sits in warm water, what will the balloon do?', choices: [['🎈', 'Puff up'], ['🫥', 'Stay flat']], answer: 0 },
+  predict: { q: 'When the bottle sits in warm water, what will the balloon do?', choices: [['🎈', 'Puff up'], ['🫥', 'Stay flat'], ['🤏', 'Pull inside bottle']], answer: 0 },
   steps: [
     ['🎈', 'Stretch the balloon over the top of the empty bottle.'],
     ['🧑', 'Grown-up job: fill a bowl with hot tap water.'],
@@ -451,7 +451,7 @@ window.EXPERIMENTS = [
   kid: 'Make a telephone from two cups and a string!',
   time: '20 min', mess: 1,
   mats: [['🥤', 'Two paper cups'], ['🧵', 'A long piece of string'], ['📎', 'Two paperclips'], ['📌', 'A pencil, for the grown-up']],
-  predict: { q: 'Will you hear better with the string tight, or loose?', choices: [['📏', 'Tight'], ['〰️', 'Loose']], answer: 0 },
+  predict: { q: 'Will you hear better with the string tight, or loose?', choices: [['📏', 'Tight'], ['〰️', 'Loose'], ['🤝', 'Both sound the same']], answer: 0 },
   steps: [
     ['🧑', 'Grown-up job: poke a small hole in the bottom of each cup with a pencil.'],
     ['🧵', 'Push the string through each hole and tie it to a paperclip inside the cup.'],
@@ -640,7 +640,7 @@ window.EXPERIMENTS = [
   kid: 'Press toy dinosaurs and shells into dough to make fossils!',
   time: '20 min, then dry', mess: 2,
   mats: [['🍪', 'Playdough or salt dough'], ['🦖', 'Toy dinosaurs'], ['🐚', 'Shells and leaves']],
-  predict: { q: 'We press a shell into the dough and lift it off. What will we see?', choices: [['🐚', 'Its shape'], ['🫥', 'Nothing']], answer: 0 },
+  predict: { q: 'We press a shell into the dough and lift it off. What will we see?', choices: [['🐚', 'Its sunken shape'], ['🫥', 'Nothing'], ['⚪', 'A raised bump']], answer: 0 },
   steps: [
     ['🍪', 'Roll the dough into flat circles.'],
     ['🦖', 'Press a dinosaur\'s feet or a shell into the dough.'],
@@ -661,7 +661,7 @@ window.EXPERIMENTS = [
   kid: 'Drop balls into flour and make craters like the Moon!',
   time: '20 min', mess: 3,
   mats: [['🍽️', 'A deep tray'], ['🍚', 'Flour'], ['🍫', 'Cocoa powder'], ['⚾', 'Balls or round stones']],
-  predict: { q: 'If we drop the ball from higher up, the crater will be...', choices: [['⭕', 'Bigger'], ['🔹', 'Smaller']], answer: 0 },
+  predict: { q: 'If we drop the ball from higher up, the crater will be...', choices: [['⭕', 'Bigger'], ['🔹', 'Smaller'], ['🤝', 'The same size']], answer: 0 },
   steps: [
     ['🍚', 'Fill the tray with flour, about as deep as your finger.'],
     ['🍫', 'Sprinkle cocoa powder on top.'],
@@ -682,7 +682,7 @@ window.EXPERIMENTS = [
   kid: 'Make rain fall on bare soil and on soil with plants. Which one washes away?',
   time: '20 min', mess: 3,
   mats: [['🪴', 'Two trays or cut-open plastic bottles'], ['🟫', 'Soil'], ['🌱', 'A patch of grass or plants'], ['🚿', 'A watering can'], ['🥛', 'Two clear cups']],
-  predict: { q: 'Which water will come out muddier?', choices: [['🟫', 'From the bare soil'], ['🌱', 'From the soil with plants']], answer: 0 },
+  predict: { q: 'Which water will come out muddier?', choices: [['🟫', 'From the bare soil'], ['🌱', 'From soil with plants'], ['🤝', 'Both look the same']], answer: 0 },
   steps: [
     ['🟫', 'Fill one tray with bare soil.'],
     ['🌱', 'Fill the other with soil and a patch of grass or plants, roots and all.'],
