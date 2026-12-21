@@ -212,7 +212,9 @@
         for (let a = s; a <= s + step + 0.01; a += Math.min(6, step / 2)) pts.push([100 + 150 * Math.cos(a * rad), 100 + 150 * Math.sin(a * rad)]);
         pts.push([100 + 150 * Math.cos((s + step) * rad), 100 + 150 * Math.sin((s + step) * rad)]);
         const m = (s + step / 2) * rad, r = n === 2 ? 40 : 52;
-        pieces.push({ poly: pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1)]), c: [100 + r * Math.cos(m), 100 + r * Math.sin(m)], ang: s });
+        const R = 87, a1 = s * rad, a2 = (s + step) * rad;
+        const out = n === 1 ? '' : `M100 100 L${(100 + R * Math.cos(a1)).toFixed(1)} ${(100 + R * Math.sin(a1)).toFixed(1)} A${R} ${R} 0 ${step > 180 ? 1 : 0} 1 ${(100 + R * Math.cos(a2)).toFixed(1)} ${(100 + R * Math.sin(a2)).toFixed(1)} Z`;
+        pieces.push({ poly: pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1)]), c: [100 + r * Math.cos(m), 100 + r * Math.sin(m)], ang: s, out });
         lines.push([100, 100, 100 + 100 * Math.cos(s * rad), 100 + 100 * Math.sin(s * rad)]);
       }
       return { axis: 'wedge', n, step, lines, pieces };
@@ -277,7 +279,7 @@
           cutN++;
           $$('.pclip', defs).forEach((x) => x.remove());
           defs.insertAdjacentHTML('beforeend', c.pieces.map((p, i) => `<clipPath class="pclip" id="${id}-c${cutN}-${i}"><polygon points="${p.poly.map((q) => q.join(',')).join(' ')}"/></clipPath>`).join(''));
-          piecesG.innerHTML = c.pieces.map((p, i) => `<g class="pc" data-i="${i}"><g class="pc-mv"><g clip-path="url(#${id}-c${cutN}-${i})"><use href="#${id}-b"/><use href="#${id}-sil" class="tint" style="opacity:0"/></g><g class="pc-lbl"></g></g></g>`).join('');
+          piecesG.innerHTML = c.pieces.map((p, i) => `<g class="pc" data-i="${i}"><g class="pc-mv"><g clip-path="url(#${id}-c${cutN}-${i})"><use href="#${id}-b"/><use href="#${id}-sil" class="tint" style="opacity:0"/></g>${p.out ? `<path class="pc-out" d="${p.out}" style="display:none" stroke-linejoin="round"/>` : ''}<g class="pc-lbl"></g></g></g>`).join('');
           whole.style.display = 'none';
           cutsG.innerHTML = ''; hitsG.innerHTML = '';
           cur = c;
@@ -292,6 +294,8 @@
         fade(i, op) { const el = pcs()[i]; if (el) el.style.opacity = op == null ? '' : op; },
         label(i, html) { const el = pcs()[i]; if (el) $('.pc-lbl', el).innerHTML = html || ''; },
         labelFrac(a, b) { cur.pieces.forEach((p, i) => api.label(i, svgFrac(a, b, p.c[0], p.c[1], cur.pieces.length > 4 ? 14 : 18))); },
+        // a solid, outlined piece (for comparing): mark(i, ['#fill', '#stroke', width]) or mark(i, null)
+        mark(i, m) { const el = pcs()[i]; const o = el && $('.pc-out', el); if (!o) return; if (!m) { o.style.display = 'none'; return; } o.style.display = ''; o.style.fill = m[0]; o.style.stroke = m[1]; o.style.strokeWidth = m[2] || 5; },
         tint(i, col, op) { const el = pcs()[i]; if (!el) return; const t = $('.tint', el); t.style.fill = col || '#fff'; t.style.opacity = col ? (op || .4) : 0; },
         async fold(i, axis, c) {
           setSlide(0); await wait(WL.reducedMotion() ? 0 : 260);
@@ -315,7 +319,7 @@
         let dx = p.c[0] - 100, dy = p.c[1] - 100; const len = Math.hypot(dx, dy);
         if (len < 2) { dx = 0; dy = 0; } else { dx = dx / len * k; dy = dy / len * k; }
         const tinted = (o.tint || []).includes(i);
-        return `<g transform="translate(${dx.toFixed(1)},${dy.toFixed(1)})"><g clip-path="url(#${id}-c${i})"><use href="#${id}-b"/>${tinted ? `<use href="#${id}-sil" fill="${o.tintCol || '#2563eb'}" opacity=".5"/>` : ''}</g></g>`;
+        return `<g transform="translate(${dx.toFixed(1)},${dy.toFixed(1)})"><g clip-path="url(#${id}-c${i})"><use href="#${id}-b"/>${tinted ? `<use href="#${id}-sil" fill="${o.tintCol || '#bfdbfe'}"/>` : ''}</g>${tinted && p.out ? `<path d="${p.out}" fill="none" stroke="${o.tintLine || '#1e3a8a'}" stroke-width="6" stroke-linejoin="round"/>` : ''}</g>`;
       }).join('');
       return `<svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><defs><g id="${id}-b">${F.body}</g><g id="${id}-sil">${F.sil}</g>${clips}</defs>${pcsH}</svg>`;
     }
@@ -822,17 +826,30 @@
     }
     function friendsRow(side, n) { $('#fw-' + side).textContent = FRIENDS.slice(0, n).map((f) => f[0]).join(''); $('#fw-' + side).setAttribute('font-size', n > 4 ? 19 : 24); }
     function sideLabel(side, a, b) { const x = side === 'L' ? 105 : 315; $('#lb-' + side).innerHTML = svgFrac(a, b, x, 278, 15); }
-    // Move right pieces (in order) onto the left pizza's slots 0, 1, ..., turning them to fit
-    async function overlay(FL, FR, sel, nR) {
+    /* Compare by laying pieces on top of each other. The right pizza's chosen
+       pieces move (in order) onto the left pizza's slots 0, 1, ..., turning to
+       fit. Both sides become solid, outlined shapes (left blue, right orange),
+       and whichever amount is SMALLER is drawn on top, so it plainly sits
+       inside the bigger one. */
+    const MARK_L = ['#bfdbfe', '#1e3a8a', 5], MARK_R = ['#fed7aa', '#7c2d12', 6];
+    async function overlay(FL, FR, sel, nL, nR) {
       FL.slide(0); FR.slide(0);
       await wait(WL.reducedMotion() ? 0 : 300);
+      const rightOnTop = sel.length / nR <= 1 / nL + 1e-9;
+      const top = rightOnTop ? $('#pz-R') : $('#pz-L');
+      top.parentNode.appendChild(top);
       const dx = (PZ.L[0] - PZ.R[0]) / PZ.s, step = 360 / nR;
-      sel.forEach((j, s) => { FR.place(j, `translate(${dx.toFixed(2)}px,0px) rotate(${(s - j) * step}deg)`, '100px 100px', .88); FR.tint(j, '#f97316', .5); });
+      FL.mark(0, MARK_L); FL.fade(0, null);
+      FL.pcs().forEach((p, i) => { if (i) FL.fade(i, rightOnTop ? .3 : 0); });
+      sel.forEach((j, s) => { FR.place(j, `translate(${dx.toFixed(2)}px,0px) rotate(${(s - j) * step}deg)`, '100px 100px', 1); FR.mark(j, MARK_R); });
       FR.pcs().forEach((p, i) => { if (!sel.includes(i)) FR.fade(i, .3); });
       sfx('whoosh');
       await wait(WL.reducedMotion() ? 0 : 900);
     }
-    function unOverlay(FR, sel) { sel.forEach((j) => { FR.place(j, ''); FR.tint(j, null); }); FR.pcs().forEach((p, i) => FR.fade(i, null)); }
+    function unOverlay(FL, FR, sel) {
+      sel.forEach((j) => { FR.place(j, ''); FR.mark(j, null); }); FR.pcs().forEach((p, i) => FR.fade(i, null));
+      FL.pcs().forEach((p, i) => FL.fade(i, null));
+    }
     function cmpCut(nL, nR) {
       return function (ctx) {
         const A = ctx.age;
@@ -854,8 +871,7 @@
             ctx.cue('Now compare one piece from each pizza.', true);
             ctx.acts('<button class="btn sun big"><span class="emo">🔍</span> Compare a piece</button>', async () => {
               ctx.acts('');
-              FL.tint(0, '#2563eb', .35); FL.pcs().forEach((p, i) => { if (i) FL.fade(i, .3); });
-              await overlay(FL, FR, [0], nR);
+              await overlay(FL, FR, [0], nL, nR);
               if (!ctx.alive()) return;
               const nm = (n) => fracWords(1, n);
               ctx.note(A === 6 ? `${nm(nL)[0].toUpperCase() + nm(nL).slice(1)} is bigger! One ${DEN[nR][0]} fits inside it. More pieces, smaller pieces.` : 'The half is bigger! The quarter fits inside it, with room to spare.', 'good');
@@ -884,8 +900,7 @@
         const Fp = side === 'L' ? FL : FR; Fp.pcs().forEach((p, i) => Fp.tint(i, '#facc15', .3));
         await wait(500);
         Fp.pcs().forEach((p, i) => Fp.tint(i, null));
-        FL.tint(0, '#2563eb', .35); FL.pcs().forEach((p, i) => { if (i) FL.fade(i, .3); });
-        await overlay(FL, FR, [0], n.R);
+        await overlay(FL, FR, [0], n.L, n.R);
         if (!ctx.alive()) return;
         ctx.note(side === big ? `Yes! ${A === 6 ? '1/2 is bigger than 1/8.' : 'The half is bigger.'} The pizza for 2 friends has the bigger pieces.`
           : `Look! The tiny eighth fits inside the half many times. More friends, smaller pieces.`, side === big ? 'good' : 'hmm');
@@ -899,29 +914,28 @@
       ctx.stage(cmpStage());
       const FL = makeFood($('#pz-L'), 'pizza'), FR = makeFood($('#pz-R'), 'pizza');
       FL.cut(wedgeCut(2), { slide: 4, draw: false, instant: true }); FR.cut(wedgeCut(4), { slide: 4, draw: false, instant: true });
-      FL.tint(0, '#2563eb', .45);
+      FL.mark(0, MARK_L);
       $('#fw-L').textContent = '🐻'; $('#fw-R').textContent = '🐰';
       sideLabel('L', 1, 2);
       const sel = new Set(); let busy = false;
       const update = () => { $('#lb-R').innerHTML = sel.size ? svgFrac(sel.size, 4, 315, 278, 15) : ''; };
       FR.pcs().forEach((p, i) => {
         p.classList.add('tapme'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', 'Quarter piece');
-        p.onclick = (e) => { e.stopPropagation(); if (busy) return; if (sel.has(i)) { sel.delete(i); FR.tint(i, null); } else { sel.add(i); FR.tint(i, '#f97316', .5); } sfx('pop'); update(); talk(sel.size + '/4'); };
+        p.onclick = (e) => { e.stopPropagation(); if (busy) return; if (sel.has(i)) { sel.delete(i); FR.mark(i, null); } else { sel.add(i); FR.mark(i, MARK_R); } sfx('pop'); update(); talk(sel.size + '/4'); };
       });
       ctx.acts('<button class="btn sun big"><span class="emo">🔍</span> Compare</button>', async () => {
         if (busy || !ctx.alive()) return;
         if (!sel.size) { ctx.note('Tap some pieces on Bunny\'s pizza first.', 'hmm'); return; }
         busy = true;
         const list = Array.from(sel).sort();
-        FL.pcs().forEach((p, i) => { if (i) FL.fade(i, .3); });
-        await overlay(FL, FR, list, 4);
+        await overlay(FL, FR, list, 2, 4);
         if (!ctx.alive()) return;
         if (list.length === 2) {
           ctx.note('They match exactly! 2/4 is the same amount as 1/2.', 'good');
           ctx.done();
         } else {
           await ctx.note(list.length < 2 ? 'Not enough to cover the half. Tap to change, then compare again.' : 'Too much! It covers more than the half. Tap to change, then compare again.', 'hmm');
-          unOverlay(FR, list); list.forEach((j) => FR.tint(j, '#f97316', .5)); FL.pcs().forEach((p, i) => FL.fade(i, null)); FL.slide(4); FR.slide(4);
+          unOverlay(FL, FR, list); list.forEach((j) => FR.mark(j, MARK_R)); FL.slide(4); FR.slide(4);
           busy = false;
         }
       });
@@ -1007,7 +1021,7 @@
       }),
       third: (A) => (A === 6 ? {
         q: 'How much of the chocolate bar is coloured?',
-        pic: miniFood('bar32', strips('x', [73.3, 126.7], BOXB), { tint: WL.shuffle([[0, 1], [1, 2], [0, 2]])[0], tintCol: '#ec4899', slide: 8 }),
+        pic: miniFood('bar32', strips('x', [73.3, 126.7], BOXB), { tint: WL.shuffle([[0, 1], [1, 2], [0, 2]])[0], tintCol: '#f9a8d4', slide: 8 }),
         readChoices: true,
         choices: [fracChoice(2, 3, true), fracChoice(1, 3, false), fracChoice(3, 3, false)],
         why: 'Count the coloured pieces: 1, 2. There are 3 pieces in all. That is two thirds.',
@@ -1025,7 +1039,7 @@
         q: 'Which one is the same amount as one half?',
         readChoices: true,
         choices: [fracChoice(2, 4, true), fracChoice(1, 4, false, 'One quarter is only half of a half. Look: 2 quarters cover one half.'), fracChoice(2, 3, false, 'Two thirds is more than a half. Look: 2 quarters cover one half exactly.')],
-        whyPic: miniFood('pizza', wedgeCut(2), { tint: [0], slide: 4 }) + miniFood('pizza', wedgeCut(4), { tint: [0, 1], tintCol: '#f97316', slide: 4 }),
+        whyPic: miniFood('pizza', wedgeCut(2), { tint: [0], slide: 4 }) + miniFood('pizza', wedgeCut(4), { tint: [0, 1], tintCol: '#fed7aa', tintLine: '#7c2d12', slide: 4 }),
         yes: 'Two quarters cover one half exactly.'
       } : {
         q: 'Which piece is bigger? Tap it.',
