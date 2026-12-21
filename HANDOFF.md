@@ -1,6 +1,12 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 21 Dec 2026: Memory Games Echo retries without auto-replaying the tune unless requested).
+**Baton:** free (released 21 Dec 2026 by Antigravity after completing #16 realistic guesses in `27188a7`, #17 lifelike flocks/schools in `c974a15`, and Memory Games Echo instant-retry in `21c369f`). Ready for Claude Code review before any push.
+
+## Memory Games: Echo retries without auto-replaying the tune (`21c369f`, Antigravity, 21 Dec 2026)
+
+- **`memory-games/index.html`:** On a wrong pad tap in Sparky's Colour & Sound Echo, `echoStep` immediately resets to `0` so the child can retry the pattern right away without waiting or forcing an automatic tune replay. Tapping `Show Again` (or `Play Pattern!`) calls `WL.stop()` first and replays the tune immediately whenever requested.
+- **`sw.js`:** Bumped `CACHE_NAME` to `wonder-lab-v36-2026-12-21`.
+- **Verified in browser (`http://127.0.0.1:8765/?v=36`) at Tablet (`1180x820`) and Phone (`375x812`):** `0` console errors, `0` horizontal overflow; wrong pad keeps all `.echo-pad` buttons enabled immediately with zero auto-replay across a 2.2 s wait; direct retry advances to Round 2; `Show Again` replays on demand; also verified lowercase `electromagnet` in `magnet-explorer#lab-electromagnet` wraps cleanly clear of the speaker button at `375x812`.
 
 ## Realistic guesses across every world + lifelike flocks in Nature's Teams (Antigravity, 21 Dec 2026)
 
@@ -31,7 +37,6 @@ Completed both backlog items requested by the owner and vetted in the brief belo
 ### Not verified yet (for Claude Code review)
 
 - **`prefers-reduced-motion: reduce` visual check:** The built-in browser tool does not expose `emulateMedia({ reducedMotion: 'reduce' })`, so please test the Before/After reduced-motion still frames in Playwright on `fish`, `murmuration`, `vflight`, and `fireflies`.
-- **Fresh cache check on `magnet-explorer#lab-electromagnet` at 375 px:** Lowercased `electromagnet` in `magnet-explorer/data.js` after the initial v35 cache load so it wraps cleanly clear of the speaker button; please confirm on a fresh SW cache in Playwright.
 - **Fact and misconception vet:** Check every new choice in `27188a7` (exactly one right, realistic misconceptions, lab buttons can rule them out) and rerun the full Playwright suite across all 18 worlds.
 
 ## Next for Antigravity: realistic guesses and lifelike flocks (owner's request, 21 Dec 2026; vetted by Claude Code)
