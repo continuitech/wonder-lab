@@ -442,19 +442,19 @@
     // The six new worlds (Dec 2026). Names and emoji are provisional: each world's
     // own sticker list replaces them when it is merged. Ids match the worlds' labs.
     const FRAC_STICKERS = [
-      { id: 'half', emoji: '🍕', name: 'Half Sharer' },
-      { id: 'quarter', emoji: '🍰', name: 'Quarter Cutter' },
-      { id: 'third', emoji: '🥧', name: 'Third Slicer' },
-      { id: 'compare', emoji: '⚖️', name: 'Piece Comparer' },
-      { id: 'set', emoji: '🍓', name: 'Fair Sharer' }
+      { id: 'half', emoji: '🥪', name: 'Fair Cutter' },
+      { id: 'quarter', emoji: '🍕', name: 'Pizza Quarters' },
+      { id: 'third', emoji: '🍫', name: 'Three Way Sharer' },
+      { id: 'compare', emoji: '🥧', name: 'Piece Judge' },
+      { id: 'set', emoji: '🍓', name: 'Berry Sharer' }
     ];
 
     const TIMES_STICKERS = [
-      { id: 'groups', emoji: '🧺', name: 'Group Maker' },
+      { id: 'groups', emoji: '🐣', name: 'Nest Counter' },
       { id: 'skip', emoji: '🐸', name: 'Skip Counter' },
-      { id: 'arrays', emoji: '🍪', name: 'Array Builder' },
-      { id: 'easy', emoji: '✋', name: 'Easy Tables Pro' },
-      { id: 'grid', emoji: '🔢', name: 'Grid Explorer' }
+      { id: 'arrays', emoji: '🧇', name: 'Turn Around Trick' },
+      { id: 'easy', emoji: '✋', name: 'Easy Tables Star' },
+      { id: 'grid', emoji: '🌳', name: 'Leaf Lighter' }
     ];
 
     const FORCES_STICKERS = [
@@ -497,9 +497,9 @@
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
       { id: 'read', title: 'Reading Path!', say: 'Reading Path! Eight reading levels. Say the sounds, sound out words, say them fast, and read stories with hidden pictures!', emoji: '📖', deco: ['🪁', '⭐'], url: './read-explorer/index.html', color: '#dc2626', ribbon: 'NEW',
         prog: () => `⭐ ${READ_STICKERS.filter((s) => WL.has('read:' + s.id)).length} / ${READ_STICKERS.length} levels` },
-      { id: 'fractions', title: 'Fraction Kitchen!', say: 'Fraction Kitchen! Cut food into halves, quarters and thirds, find the bigger piece, and share treats fairly!', emoji: '🍕', deco: ['🍰', '🥧'], url: './fractions-explorer/index.html', color: '#ea580c', ribbon: 'NEW', fresh: true,
+      { id: 'fractions', title: 'Fraction Kitchen!', say: 'Fraction Kitchen! Cut fair halves, quarters and thirds, find which piece is bigger, and share berries onto plates!', emoji: '🍕', deco: ['🥪', '🍓'], url: './fractions-explorer/index.html', color: '#f97316', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${FRAC_STICKERS.filter((s) => WL.has('frac:' + s.id)).length} / ${FRAC_STICKERS.length} stickers` },
-      { id: 'times', title: 'Times Table Treehouse!', say: 'Times Table Treehouse! Make equal groups, skip count, build arrays, and find the patterns in the times table!', emoji: '🌳', deco: ['🐒', '🍎'], url: './times-explorer/index.html', color: '#15803d', ribbon: 'NEW', fresh: true,
+      { id: 'times', title: 'Times Table Treehouse!', say: 'Times Table Treehouse! Fill nests with eggs, hop and count, build arrays, and light up the leaves on the times table tree!', emoji: '🌳', deco: ['🐸', '🥚'], url: './times-explorer/index.html', color: '#16a34a', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${TIMES_STICKERS.filter((s) => WL.has('times:' + s.id)).length} / ${TIMES_STICKERS.length} stickers` },
       { id: 'forces', title: 'Forces & Motion!', say: 'Forces and Motion! Push a toy car, drop a shoe and a ball, race a sled on ice and sandpaper, push heavy wagons, and throw a ball from a skateboard!', emoji: '🚀', deco: ['🛷', '🛹'], url: './forces-explorer/index.html', color: '#2563eb', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${FORCES_STICKERS.filter((s) => WL.has('forces:' + s.id)).length} / ${FORCES_STICKERS.length} stickers` },
