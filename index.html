@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Wonder Lab! Science for Little Explorers</title>
-  <meta name="description" content="Science and world play for ages 4 and 6: home experiments, famous discoveries, simple machines, plant magic, sound and light, animal builders, magnets and circuits, radar and sonar, how towns work, nature's teams, dinosaurs, space, Earth, the human body, oceans, weather, and world religions. Every word read aloud.">
+  <meta name="description" content="Science, maths and reading play for ages 4 and 6 on a map of subject islands: reading, maths (fractions and times tables), how things move (physics), mix and change (chemistry), living things (biology), Earth and space, and people and places, plus real home experiments and famous discoveries. Every word read aloud.">
   <meta name="theme-color" content="#0284c7">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -18,8 +18,9 @@
   <link rel="stylesheet" href="./shared/wonder.css">
   <style>
     .hello { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 14px 4px 0; }
-    .wotd { display: flex; align-items: center; gap: 16px; padding: 16px 18px; margin: 18px 0 4px; background: linear-gradient(120deg, #fff7ed, #fef9c3); }
-    .mission { position: relative; padding: 18px 18px 16px; margin: 18px 0 4px; background: linear-gradient(120deg, #dcfce7, #e0f2fe); }
+    /* Wonder of the Day and Today's Mission now open from the map, in a pop-up sheet */
+    .wotd { display: flex; align-items: center; gap: 16px; padding: 16px 18px; margin: 6px 0 4px; background: linear-gradient(120deg, #fff7ed, #fef9c3); }
+    .mission { position: relative; padding: 18px 18px 16px; margin: 22px 0 4px; background: linear-gradient(120deg, #dcfce7, #e0f2fe); }
     .mission.done { background: linear-gradient(120deg, #fef9c3, #dcfce7); }
     .mission .m-tag { position: absolute; top: -16px; left: 16px; background: var(--lab); color: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 3px 14px; font-family: var(--font-display); font-weight: 600; font-size: 18px; }
     .mission .m-body { display: flex; align-items: center; gap: 14px; margin-top: 6px; }
@@ -31,8 +32,8 @@
     .mission .m-mats span { font-size: 26px; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 2px 6px; cursor: pointer; }
     .mission .m-done { font-family: var(--font-display); font-size: 24px; margin: 10px 0 0; }
     .mission .m-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
-    .mission .m-swap { font-size: 17px; min-height: 56px; margin-left: auto; }
-    .wotd .big { font-size: 74px; line-height: 1; flex: none; animation: bob 3s ease-in-out infinite; }
+    .mission .m-swap { font-size: 17px; min-height: 64px; margin-left: auto; }
+    .wotd .big { font-size: 74px; line-height: 1; flex: none; }
     .wotd .tag { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: #c2410c; }
     .wotd p { margin: 2px 0 0; font-size: 22px; font-weight: 800; line-height: 1.35; }
     .wotd .tools { display: flex; flex-direction: column; gap: 8px; margin-left: auto; }
@@ -41,32 +42,209 @@
     .wotd .explain { flex-basis: 100%; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
     .wotd .explain p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.45; }
     .wotd .explain[hidden] { display: none; }
-    /* Nineteen worlds, zero half-empty rows: Home Lab, Science Heroes, and Reading Path lead as three wide tiles (span 4 each),
-       then 4 + 4 + 4 + 4 on a 12-column landscape tablet (16 explorers at span 3 each); two columns on portrait tablet (Home Lab wide + 9 full rows of 2); one on phone. */
-    .worlds { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
-    @media (min-width: 561px) and (max-width: 999px) {
-      .worlds > .tile:first-child { grid-column: span 2; }
+    .pop-h { font-size: 30px; margin: 4px 60px 12px 0; }
+    .overlay .sheet > .close { z-index: 5; }
+    #m-box .mission { margin-top: 6px; }
+    #m-box .m-tag { display: none; }
+
+    /* ======================= The subject map (Dec 2026) =======================
+       Home screen: seven subject islands in a sea, with Home Lab and Science Heroes
+       on the shore. Tapping an island flies Sparky there and opens #island-<id>,
+       which lists only that island's worlds as tiles. */
+    .wrap.hub { max-width: 1280px; padding: 10px 14px 18px; }
+    .map-view { display: flex; flex-direction: column; gap: 12px; }
+    .map-top { display: flex; align-items: center; gap: 14px; }
+    .map-top .hello { flex: 1; min-width: 0; margin: 0 4px; flex-wrap: nowrap; }
+    .map-tools { display: flex; gap: 10px; flex: none; padding-bottom: 6px; }
+    .mt {
+      position: relative; min-width: 108px; min-height: 92px; padding: 6px 10px; cursor: pointer;
+      border: 3px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 6px 0 var(--line);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-family: var(--font-display); font-size: 17px; font-weight: 600; line-height: 1.05; text-align: center; color: var(--ink);
     }
+    .mt .mt-emo { font-size: 40px; line-height: 1; }
+    .mt:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
+    .mt:focus-visible { outline: 5px solid var(--sun); outline-offset: 3px; }
+    .mt.wonder { background: linear-gradient(160deg, #fef9c3, #fed7aa); }
+    .mt.mission-b { background: linear-gradient(160deg, #dcfce7, #bae6fd); }
+    .mt.book { background: var(--sun); }
+    .mt.grown { background: #f1f5f9; min-width: 92px; }
+    .mt .tick { position: absolute; top: -10px; right: -10px; font-size: 26px; }
+
+    /* the sea: a drawn map with slow waves (still when reduced motion is on) */
+    .sea {
+      position: relative; overflow: hidden; border: 4px solid var(--line); border-radius: 36px; box-shadow: 0 8px 0 var(--line);
+      background:
+        radial-gradient(ellipse at 70% 20%, rgba(255,255,255,.35) 0 18%, transparent 40%),
+        radial-gradient(ellipse at 30% 90%, rgba(255,255,255,.2) 0 14%, transparent 34%),
+        linear-gradient(180deg, #7dd3fc 0%, #38bdf8 50%, #0ea5e9 100%);
+      display: grid; grid-template-columns: 268px 1fr;
+    }
+    .sea::before {
+      content: ''; position: absolute; top: -40px; bottom: -40px; left: -200px; right: -200px; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='110'%3E%3Cg fill='none' stroke='white' stroke-opacity='.5' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M14 30 q12 -9 24 0 t24 0'/%3E%3Cpath d='M118 84 q12 -9 24 0 t24 0'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 200px 110px;
+      animation: drift 60s linear infinite;
+    }
+    @keyframes drift { to { transform: translateX(200px); } }
+    /* the shore: green land with a sandy scalloped edge, holding the two landmarks */
+    .coast {
+      position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; padding: 16px 34px 16px 16px;
+      background: linear-gradient(170deg, #d9f99d 0%, #86efac 100%);
+    }
+    .coast > .lm-wrap { z-index: 1; }
+    .shore { position: absolute; top: 0; right: -14px; width: 46px; height: 100%; pointer-events: none; }
+    .shore.h { display: none; }
+    .lm-wrap { position: relative; flex: 1; min-height: 0; display: flex; }
+    .landmark {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; text-decoration: none; color: var(--ink); overflow: hidden;
+      background: #fff; border: 4px solid var(--line); border-radius: 28px; box-shadow: 0 7px 0 var(--line);
+      transition: transform .15s cubic-bezier(.34,1.56,.64,1);
+    }
+    .landmark:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--line); }
+    .landmark:focus-visible { outline: 6px solid var(--sun); outline-offset: 4px; }
+    .lm-art { flex: 1; min-height: 92px; background: var(--c); border-bottom: 4px solid var(--line); position: relative;
+      display: flex; align-items: center; justify-content: center; font-size: 66px; }
+    .lm-art .big { filter: drop-shadow(0 5px 0 rgba(0,0,0,.2)); }
+    .lm-art .deco { position: absolute; bottom: 6px; font-size: 30px; }
+    .lm-art .d1 { left: 12px; transform: rotate(-12deg); }
+    .lm-art .d2 { right: 12px; transform: rotate(10deg); }
+    .lm-name { font-family: var(--font-display); font-size: 25px; font-weight: 600; padding: 6px 12px 0; line-height: 1.05; }
+    .lm-prog { font-weight: 800; font-size: 15px; color: var(--ink-soft); padding: 2px 12px 8px; }
+    .lm-real { position: absolute; top: 8px; left: 8px; z-index: 2; background: #fff; border: 3px solid var(--line); border-radius: 999px;
+      padding: 2px 10px; font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+    .hear-btn {
+      position: absolute; top: 8px; right: 8px; z-index: 3; width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid var(--line); background: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--line); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .hear-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+
+    /* the islands: a staggered 4 + 3 pattern on a landscape tablet */
+    .isles { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(8, 1fr); grid-auto-rows: 1fr; gap: 6px 10px; padding: 10px 16px 10px; }
+    .isle-wrap { position: relative; grid-column: span 2; display: flex; min-height: 0; }
+    .isle-wrap:nth-child(5) { grid-column: 2 / span 2; }
+    .isle-wrap:nth-child(6) { grid-column: 4 / span 2; }
+    .isle-wrap:nth-child(7) { grid-column: 6 / span 2; }
+    .isle-wrap:nth-child(2), .isle-wrap:nth-child(4) { transform: translateY(8px); }
+    .isle-wrap:nth-child(6) { transform: translateY(-6px); }
+    .isle {
+      min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center;
+      border: 0; background: transparent; padding: 0; margin: 0; cursor: pointer; color: var(--ink); font: inherit; border-radius: 26px;
+    }
+    .isle:focus-visible { outline: 6px solid var(--sun); outline-offset: 2px; }
+    .isle-art { position: relative; width: 100%; max-width: 236px; aspect-ratio: 200 / 130; flex: none; transition: transform .15s cubic-bezier(.34,1.56,.64,1); }
+    .isle:active .isle-art { transform: scale(.95); }
+    .isle-art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    .isle-art .isle-emo { position: absolute; left: 0; right: 0; bottom: 40%; text-align: center; font-size: 68px; line-height: 1;
+      filter: drop-shadow(0 5px 0 rgba(0,0,0,.22)); animation: bob 5s ease-in-out infinite; }
+    .isle-art .isle-d { position: absolute; bottom: 33%; font-size: 30px; line-height: 1; }
+    .isle-art .d1 { left: 14%; transform: rotate(-10deg); }
+    .isle-art .d2 { right: 14%; transform: rotate(10deg); }
+    .isle-name {
+      position: relative; margin-top: -10px; background: var(--c); color: #fff; border: 3px solid var(--line); border-radius: 18px;
+      box-shadow: 0 4px 0 var(--line); padding: 4px 14px 5px; font-family: var(--font-display); font-weight: 600; font-size: 23px;
+      line-height: 1.05; text-align: center; text-shadow: 0 2px 0 rgba(15,23,42,.35); max-width: 100%;
+    }
+    .isle-name small { display: block; font-size: 15px; font-weight: 600; opacity: .95; }
+    .isle-prog { background: rgba(255,255,255,.92); border: 2px solid var(--line); border-radius: 999px;
+      padding: 1px 10px; font-weight: 800; font-size: 15px; }
+    .isle-new { position: absolute; top: 2px; left: 0; z-index: 2; background: var(--sun); border: 3px solid var(--line); border-radius: 999px;
+      padding: 1px 10px; font-family: var(--font-display); font-size: 16px; font-weight: 600; transform: rotate(-8deg); pointer-events: none; }
+    .isle-foot { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+    .isle-foot .hear-btn { position: static; flex: none; }
+    .isle-wrap { flex-direction: column; align-items: center; }
+    .isle { flex: 1 1 auto; width: 100%; justify-content: flex-end; }
+    .route { position: absolute; top: 0; bottom: 0; left: 268px; width: calc(100% - 268px); height: 100%; pointer-events: none; }
+    .sea-deco { position: absolute; z-index: 1; pointer-events: none; font-size: 46px; line-height: 1; opacity: .95; }
+    .sea-deco.whale { left: 290px; bottom: 26px; }
+    .sea-deco.compass { right: 22px; bottom: 20px; font-size: 52px; }
+
+    /* Sparky's hop to an island */
+    .flyer { position: fixed; z-index: 70; pointer-events: none; will-change: transform; }
+    .flyer svg { width: 100%; height: 100%; display: block; }
+    .flyer .puff { position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%) rotate(90deg); font-size: 26px; }
+
+    /* one island: its worlds */
+    .isle-view.arrive { animation: isleIn .22s ease-out both; }
+    @keyframes isleIn { from { opacity: 0; transform: scale(.96) translateY(10px); } to { opacity: 1; transform: none; } }
+    .isle-head {
+      position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 16px; margin-top: 4px;
+      border: 4px solid var(--line); border-radius: 32px; box-shadow: 0 7px 0 var(--line); overflow: hidden;
+      background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 100%);
+    }
+    .isle-head::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='110'%3E%3Cg fill='none' stroke='white' stroke-opacity='.5' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M14 30 q12 -9 24 0 t24 0'/%3E%3Cpath d='M118 84 q12 -9 24 0 t24 0'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 200px 110px; }
+    .isle-head > * { position: relative; }
+    .back-map { flex: none; min-height: 92px; font-size: 24px; line-height: 1.1; padding: 8px 20px; text-align: left; }
+    .back-map .emo { font-size: 40px; }
+    .isle-head .isle-art { width: 210px; max-width: 210px; }
+    .isle-head .isle-title { display: flex; flex-direction: column; align-items: center; flex: none; }
+    .isle-head .isle-name { font-size: 26px; }
+    .isle-head .hello { flex: 1; min-width: 0; margin: 0; flex-wrap: nowrap; }
+    .isle-worlds { display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); margin-top: 20px; }
+    .isle-worlds.n2 { grid-template-columns: repeat(2, 1fr); }
     @media (min-width: 1000px) {
-      .worlds { grid-template-columns: repeat(12, 1fr); gap: 16px; }
-      .worlds > .tile { grid-column: span 3; }
-      .worlds > .tile:nth-child(-n+3) { grid-column: span 4; }
-      .worlds > .tile:nth-child(n+4) .art { min-height: 144px; font-size: 80px; }
-      .worlds > .tile:nth-child(n+4) .label h2 { font-size: 22px; }
-      .worlds > .tile:nth-child(n+4) .art .d2 { right: 64px; }
+      .isle-worlds.n2 .tile .art { min-height: 330px; font-size: 170px; }
+      .isle-worlds.n2 .tile .art .deco { font-size: 64px; bottom: 24px; }
+      .isle-worlds.n2 .tile .art .d1 { left: 34px; }
+      .isle-worlds.n2 .tile .art .d2 { right: 96px; }
+      .isle-worlds.n2 .tile .label h2 { font-size: 34px; }
+      .isle-worlds.n3 .tile .art { min-height: 300px; font-size: 140px; }
+      .isle-worlds.n3 .tile .art .deco { font-size: 52px; bottom: 20px; }
+      /* six worlds: two rows that fit a landscape tablet without scrolling */
+      .isle-worlds.n6 { gap: 16px; margin-top: 16px; }
+      .isle-worlds.n6 .tile .art { min-height: 132px; font-size: 80px; }
+      .isle-worlds.n6 .tile .label { padding: 8px 16px 10px; }
+      .isle-worlds.n6 .tile .label h2 { font-size: 25px; }
+      .isle-head { padding: 8px 16px; }
+      .isle-head .isle-art { width: 180px; }
     }
-    @media (max-width: 560px) { .worlds { grid-template-columns: 1fr; } }
-    .tile .art { min-height: 170px; font-size: 96px; }
+    .tile .art { min-height: 160px; font-size: 92px; }
     .tile .art .deco { position: absolute; font-size: 38px; opacity: .95; }
     .tile .art .d1 { bottom: 12px; left: 18px; transform: rotate(-12deg); }
     .tile .art .d2 { bottom: 12px; right: 74px; transform: rotate(10deg); }
     .tile .prog { font-weight: 800; font-size: 16px; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; }
-    .foot { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 28px 0 10px; }
-    .splash { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; text-align: center;
-      background: radial-gradient(circle at 50% 35%, #fef9c3 0%, #bae6fd 55%, #7dd3fc 100%); }
-    .splash h1 { font-size: clamp(54px, 13vw, 110px); color: #0c4a6e; text-shadow: 0 6px 0 #fff, 0 10px 0 rgba(15,23,42,.25); }
-    .splash .bot svg { width: 170px; height: 170px; }
-    .splash .orbit { font-size: 44px; letter-spacing: 14px; }
+
+    /* landscape tablet and laptop: the whole map fits the screen, no scrolling */
+    @media (min-width: 1180px) and (min-height: 740px) {
+      .map-view { height: calc(100dvh - var(--tb, 80px) - 30px); }
+      .sea { flex: 1; min-height: 0; }
+    }
+    /* portrait tablet: shore on top as a row, islands stay staggered below */
+    @media (max-width: 999px) {
+      .sea { grid-template-columns: 1fr; }
+      .coast { flex-direction: row; padding: 14px 14px 40px; }
+      .shore.v { display: none; }
+      .shore.h { display: block; top: auto; right: 0; left: 0; bottom: -14px; width: 100%; height: 46px; }
+      .lm-art { min-height: 120px; }
+      .isles { grid-auto-rows: auto; gap: 14px 10px; padding: 16px 12px 22px; }
+      .sea-deco, .route { display: none; }
+      .isle-worlds { grid-template-columns: repeat(2, 1fr); }
+    }
+    /* phones: two columns of islands that scroll */
+    @media (max-width: 700px) {
+      .map-top { flex-direction: column; align-items: stretch; gap: 10px; }
+      .map-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .mt { min-width: 0; font-size: 14px; min-height: 84px; padding: 4px; }
+      .mt .mt-emo { font-size: 34px; }
+      .coast { gap: 12px; padding: 12px 12px 34px; }
+      .lm-art { min-height: 104px; font-size: 56px; }
+      .lm-name { font-size: 21px; }
+      .lm-real { font-size: 14px; }
+      .isles { grid-template-columns: 1fr 1fr; gap: 16px 8px; padding: 14px 8px 20px; }
+      .isle-wrap, .isle-wrap:nth-child(n) { grid-column: auto; transform: none; }
+      .isle-wrap:nth-child(7) { grid-column: 1 / -1; justify-self: center; width: 50%; }
+      .isle-art .isle-emo { font-size: 50px; }
+      .isle-art .isle-d { font-size: 24px; }
+      .isle-name { font-size: 19px; padding: 4px 10px 5px; }
+      .isle-name small { font-size: 13px; }
+      .isle-new { font-size: 14px; }
+      .isle-head { flex-wrap: wrap; justify-content: center; padding: 12px; gap: 10px; }
+      .back-map { width: 100%; justify-content: flex-start; }
+      .isle-head .isle-art { width: 150px; }
+      .isle-head .isle-name { font-size: 21px; }
+      .isle-head .hello { flex-basis: 100%; }
+    }
     @media (max-width: 560px) {
       .wotd { flex-wrap: wrap; }
       .wotd .big { font-size: 56px; }
@@ -82,14 +260,27 @@
       .mission .m-actions .btn.big { width: 100%; }
       .mission .m-swap { margin-left: 0; }
       .splash .orbit { letter-spacing: 4px; font-size: 36px; }
+      .isle-worlds { grid-template-columns: 1fr; }
+      .isle-worlds.n2 { grid-template-columns: 1fr; }
+      .pop-h { font-size: 26px; }
     }
+    .foot { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 28px 0 10px; }
+    .splash { position: fixed; inset: 0; z-index: 90; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; text-align: center;
+      background: radial-gradient(circle at 50% 35%, #fef9c3 0%, #bae6fd 55%, #7dd3fc 100%); }
+    .splash h1 { font-size: clamp(54px, 13vw, 110px); color: #0c4a6e; text-shadow: 0 6px 0 #fff, 0 10px 0 rgba(15,23,42,.25); }
+    .splash .bot svg { width: 170px; height: 170px; }
+    .splash .orbit { font-size: 44px; letter-spacing: 14px; }
     .book h3 { font-family: var(--font-display); font-size: 24px; margin: 18px 0 10px; }
+    .book .bk-isle { display: flex; align-items: center; gap: 10px; margin: 26px 0 4px; padding: 8px 14px; border: 3px solid var(--line); border-radius: 18px;
+      background: var(--c); color: #fff; font-family: var(--font-display); font-size: 26px; font-weight: 600; text-shadow: 0 2px 0 rgba(15,23,42,.35); }
+    .book .bk-isle .n { margin-left: auto; font-size: 20px; }
+    .book h4 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 14px 0 8px; }
     .legacy { display: flex; gap: 12px; flex-wrap: wrap; }
     .legacy div { border: 3px solid var(--line); border-radius: 20px; padding: 8px 14px; font-weight: 800; font-size: 18px; background: #fff; }
   </style>
 </head>
 <body>
-  <main class="wrap" id="app"></main>
+  <main class="wrap hub" id="app"></main>
 
   <script src="./shared/wonder.js"></script>
   <script src="./home-lab/experiments.js"></script>
@@ -248,6 +439,56 @@
       { id: 'l47', emoji: '⭐', name: 'Star Reader' }
     ];
 
+    // The six new worlds (Dec 2026). Names and emoji are provisional: each world's
+    // own sticker list replaces them when it is merged. Ids match the worlds' labs.
+    const FRAC_STICKERS = [
+      { id: 'half', emoji: '🍕', name: 'Half Sharer' },
+      { id: 'quarter', emoji: '🍰', name: 'Quarter Cutter' },
+      { id: 'third', emoji: '🥧', name: 'Third Slicer' },
+      { id: 'compare', emoji: '⚖️', name: 'Piece Comparer' },
+      { id: 'set', emoji: '🍓', name: 'Fair Sharer' }
+    ];
+
+    const TIMES_STICKERS = [
+      { id: 'groups', emoji: '🧺', name: 'Group Maker' },
+      { id: 'skip', emoji: '🐸', name: 'Skip Counter' },
+      { id: 'arrays', emoji: '🍪', name: 'Array Builder' },
+      { id: 'easy', emoji: '✋', name: 'Easy Tables Pro' },
+      { id: 'grid', emoji: '🔢', name: 'Grid Explorer' }
+    ];
+
+    const FORCES_STICKERS = [
+      { id: 'push', emoji: '🛒', name: 'Push and Pull Pro' },
+      { id: 'gravity', emoji: '🍎', name: 'Gravity Tester' },
+      { id: 'friction', emoji: '🛷', name: 'Friction Finder' },
+      { id: 'heavy', emoji: '🐘', name: 'Heavy Mover' },
+      { id: 'rocket', emoji: '🎈', name: 'Rocket Launcher' }
+    ];
+
+    const FLOAT_STICKERS = [
+      { id: 'sort', emoji: '🛁', name: 'Float Sorter' },
+      { id: 'shape', emoji: '🛶', name: 'Shape Shifter' },
+      { id: 'salt', emoji: '🧂', name: 'Salty Sea Floater' },
+      { id: 'boat', emoji: '⛵', name: 'Boat Loader' },
+      { id: 'sub', emoji: '🤿', name: 'Submarine Diver' }
+    ];
+
+    const MELT_STICKERS = [
+      { id: 'states', emoji: '💧', name: 'State Changer' },
+      { id: 'race', emoji: '🧊', name: 'Melt Racer' },
+      { id: 'wrap', emoji: '🧣', name: 'Warm Wrapper' },
+      { id: 'freeze', emoji: '❄️', name: 'Freeze Maker' },
+      { id: 'melt-it', emoji: '🍫', name: 'Melt Master' }
+    ];
+
+    const MIX_STICKERS = [
+      { id: 'colours', emoji: '🎨', name: 'Colour Mixer' },
+      { id: 'dissolve', emoji: '🍬', name: 'Sugar Dissolver' },
+      { id: 'oil', emoji: '🫗', name: 'Oil and Water Watcher' },
+      { id: 'fizz', emoji: '🫧', name: 'Fizz Maker' },
+      { id: 'cabbage', emoji: '🥬', name: 'Cabbage Chemist' }
+    ];
+
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
     const WORLDS = [
       { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e',
@@ -256,6 +497,18 @@
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
       { id: 'read', title: 'Reading Path!', say: 'Reading Path! Eight reading levels. Say the sounds, sound out words, say them fast, and read stories with hidden pictures!', emoji: '📖', deco: ['🪁', '⭐'], url: './read-explorer/index.html', color: '#dc2626', ribbon: 'NEW',
         prog: () => `⭐ ${READ_STICKERS.filter((s) => WL.has('read:' + s.id)).length} / ${READ_STICKERS.length} levels` },
+      { id: 'fractions', title: 'Fraction Kitchen!', say: 'Fraction Kitchen! Cut food into halves, quarters and thirds, find the bigger piece, and share treats fairly!', emoji: '🍕', deco: ['🍰', '🥧'], url: './fractions-explorer/index.html', color: '#ea580c', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${FRAC_STICKERS.filter((s) => WL.has('frac:' + s.id)).length} / ${FRAC_STICKERS.length} stickers` },
+      { id: 'times', title: 'Times Table Treehouse!', say: 'Times Table Treehouse! Make equal groups, skip count, build arrays, and find the patterns in the times table!', emoji: '🌳', deco: ['🐒', '🍎'], url: './times-explorer/index.html', color: '#15803d', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${TIMES_STICKERS.filter((s) => WL.has('times:' + s.id)).length} / ${TIMES_STICKERS.length} stickers` },
+      { id: 'forces', title: 'Forces & Motion!', say: 'Forces and Motion! Push and pull, drop things to see gravity, slide on rough and smooth ground, move heavy loads, and launch a balloon rocket!', emoji: '🛝', deco: ['🍎', '🎈'], url: './forces-explorer/index.html', color: '#c2410c', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${FORCES_STICKERS.filter((s) => WL.has('forces:' + s.id)).length} / ${FORCES_STICKERS.length} stickers` },
+      { id: 'float', title: 'Float or Sink!', say: 'Float or Sink! Sort things that float and sink, change their shape, add salt to the water, load a boat, and dive a submarine!', emoji: '🛟', deco: ['⛵', '🦆'], url: './float-explorer/index.html', color: '#0891b2', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${FLOAT_STICKERS.filter((s) => WL.has('float:' + s.id)).length} / ${FLOAT_STICKERS.length} stickers` },
+      { id: 'melt', title: 'Hot, Cold & Melting!', say: 'Hot, Cold and Melting! Find solids, liquids and gases, race melting ice, keep things warm, and freeze and melt!', emoji: '🧊', deco: ['☀️', '🍦'], url: './melt-explorer/index.html', color: '#0284c7', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${MELT_STICKERS.filter((s) => WL.has('melt:' + s.id)).length} / ${MELT_STICKERS.length} stickers` },
+      { id: 'mix', title: 'Mix & Fizz!', say: 'Mix and Fizz! Mix colours, dissolve sugar, watch oil and water, make fizzy bubbles, and turn cabbage juice into a rainbow!', emoji: '🫧', deco: ['🎨', '🥬'], url: './mix-explorer/index.html', color: '#9333ea', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${MIX_STICKERS.filter((s) => WL.has('mix:' + s.id)).length} / ${MIX_STICKERS.length} stickers` },
       { id: 'machines', title: 'Simple Machines!', say: 'Simple Machines! Lift heavy boulders with levers, hoist buckets with pulleys, spin toothed gears, roll up gentle ramps, and wind a bucket up a well!', emoji: '⚙️', deco: ['⚖️', '🎡'], url: './machines-explorer/index.html', color: '#d97706', ribbon: 'NEW',
         prog: () => `⭐ ${MACHINES_STICKERS.filter((s) => WL.has('machines:' + s.id)).length} / ${MACHINES_STICKERS.length} stickers` },
       { id: 'plant', title: 'Plant Magic!', say: 'Plant Magic! Wake sleeping seeds, watch Zambian baobabs and Canadian maples drink, cook food with sunlight, help busy pollinators, and meet wiggly soil worms!', emoji: '🌱', deco: ['🌳', '🐝'], url: './plant-explorer/index.html', color: '#16a34a', ribbon: 'NEW',
@@ -405,19 +658,98 @@
     let installEvt = null;
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
 
+    // ------------------------------------------------------------ the subject map
+    // Each world's stickers: world id -> [sticker prefix, sticker list]
+    const SETS = {
+      read: ['read', READ_STICKERS], memory: ['memory', MEMORY_STICKERS],
+      fractions: ['frac', FRAC_STICKERS], times: ['times', TIMES_STICKERS],
+      forces: ['forces', FORCES_STICKERS], float: ['float', FLOAT_STICKERS], machines: ['machines', MACHINES_STICKERS],
+      waves: ['waves', WAVES_STICKERS], magnet: ['magnet', MAGNET_STICKERS], echo: ['echo', ECHO_STICKERS],
+      melt: ['melt', MELT_STICKERS], mix: ['mix', MIX_STICKERS],
+      body: ['body', BODY_STICKERS], plant: ['plant', PLANT_STICKERS], nature: ['nature', NATURE_STICKERS],
+      builders: ['builders', BUILDERS_STICKERS], ocean: ['ocean', OCEAN_STICKERS], dino: ['dino', DINO_STICKERS],
+      earth: ['earth', EARTH_STICKERS], weather: ['weather', WEATHER_STICKERS], solar: ['solar', SOLAR_STICKERS],
+      town: ['town', TOWN_STICKERS], faiths: ['faith', FAITH_STICKERS]
+    };
+    const gotIn = (wid) => { const s = SETS[wid]; return s ? s[1].filter((k) => WL.has(s[0] + ':' + k.id)).length : 0; };
+    const allIn = (wid) => { const s = SETS[wid]; return s ? s[1].length : 0; };
+    const world = (id) => WORLDS.find((w) => w.id === id);
+
+    // The islands, in map order. name: the children's name; sub: the grown-up subject (shown smaller);
+    // call: how Sparky names it; say: what the speaker button reads. Worlds are listed in tile order.
+    const ISLANDS = [
+      { id: 'reading', name: 'Reading', emoji: '📖', deco: ['🪁', '⭐'], color: '#dc2626', land: '#86efac',
+        call: 'Reading Island', say: 'Reading Island! Read stories with hidden pictures, and play memory games.',
+        worlds: ['read', 'memory'] },
+      { id: 'maths', name: 'Maths', emoji: '🔢', deco: ['🍕', '🌳'], color: '#2563eb', land: '#a3e635',
+        call: 'Maths Island', say: 'Maths Island! Share food fairly in the Fraction Kitchen, and climb the Times Table Treehouse.',
+        worlds: ['fractions', 'times'] },
+      { id: 'physics', name: 'How Things Move', sub: 'Physics', emoji: '⚙️', deco: ['🧲', '🛟'], color: '#d97706', land: '#4ade80',
+        call: 'How Things Move Island', science: 'physics',
+        say: 'How Things Move! Physics Island: pushes and pulls, floating and sinking, machines, sound and light, magnets, and echoes.',
+        worlds: ['forces', 'float', 'machines', 'waves', 'magnet', 'echo'] },
+      { id: 'chemistry', name: 'Mix & Change', sub: 'Chemistry', emoji: '🧪', deco: ['🫧', '🧊'], color: '#9333ea', land: '#bef264',
+        call: 'Mix and Change Island', science: 'chemistry',
+        say: 'Mix and Change! Chemistry Island: melting, freezing, mixing and fizzing.',
+        worlds: ['melt', 'mix'] },
+      { id: 'life', name: 'Living Things', sub: 'Biology', emoji: '🌱', deco: ['🦖', '🐙'], color: '#16a34a', land: '#86efac',
+        call: 'Living Things Island', science: 'biology',
+        say: 'Living Things! Biology Island: your body, plants, animal teams and animal builders, the deep ocean, and dinosaurs.',
+        worlds: ['body', 'plant', 'nature', 'builders', 'ocean', 'dino'] },
+      { id: 'earth', name: 'Earth & Space', emoji: '🌍', deco: ['🌋', '🪐'], color: '#0369a1', land: '#a3e635',
+        call: 'Earth and Space Island', say: 'Earth and Space! Volcanoes and earthquakes, weather, and the planets.',
+        worlds: ['earth', 'weather', 'solar'] },
+      { id: 'people', name: 'People & Places', emoji: '🏘️', deco: ['🕊️', '🌉'], color: '#0f766e', land: '#4ade80',
+        call: 'People and Places Island', say: 'People and Places! How towns work, and the faiths of the world.',
+        worlds: ['town', 'faiths'] }
+    ];
+    const isle = (id) => ISLANDS.find((i) => i.id === id);
+    const isleGot = (i) => i.worlds.reduce((n, w) => n + gotIn(w), 0);
+    const isleAll = (i) => i.worlds.reduce((n, w) => n + allIn(w), 0);
+    const isleNew = (i) => i.worlds.some((w) => world(w) && world(w).fresh);
+    const LANDMARKS = ['home-lab', 'heroes'];
+
+    // Island art: sand, grass and shallow water, in three slightly different shapes
+    const SHAPES = [
+      ['M20 78 C14 56 50 44 100 44 C152 44 188 54 182 78 C177 100 141 110 100 110 C56 110 25 100 20 78 Z',
+       'M38 70 C36 54 66 48 100 48 C136 48 166 54 164 70 C162 84 134 90 100 90 C64 90 40 84 38 70 Z'],
+      ['M16 74 C14 52 56 40 104 42 C150 44 190 58 184 80 C178 102 136 110 96 108 C52 106 18 96 16 74 Z',
+       'M34 68 C34 52 70 46 104 47 C138 48 168 56 166 72 C164 86 130 92 98 90 C62 88 34 82 34 68 Z'],
+      ['M24 80 C16 58 46 42 96 42 C146 42 186 50 184 74 C182 98 146 110 102 110 C60 110 30 100 24 80 Z',
+       'M42 72 C38 56 64 47 98 47 C132 47 164 52 164 68 C164 84 136 91 100 91 C68 91 46 86 42 72 Z']
+    ];
+    function isleArt(i, n, fresh) {
+      const [sand, grass] = SHAPES[n % SHAPES.length];
+      return `<span class="isle-art" aria-hidden="true">
+          <svg viewBox="0 0 200 130"><ellipse cx="100" cy="86" rx="98" ry="42" fill="#cffafe" opacity=".55"/>
+            <path d="${sand}" transform="translate(0 12)" fill="#0c4a6e" opacity=".22"/>
+            <path d="${sand}" transform="translate(0 9)" fill="#f59e0b" stroke="#0f172a" stroke-width="3.5"/>
+            <path d="${sand}" fill="#fde68a" stroke="#0f172a" stroke-width="3.5"/>
+            <path d="${grass}" fill="${i.land}" stroke="#0f172a" stroke-width="3"/>
+            <path d="M58 60 q10 -6 22 -3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg>
+          <span class="isle-d d1">${i.deco[0]}</span><span class="isle-emo">${i.emoji}</span><span class="isle-d d2">${i.deco[1]}</span>
+          ${fresh ? '<span class="isle-new">NEW</span>' : ''}
+        </span>`;
+    }
+    // The shoreline: wet sand, dry sand and a dark edge, stretched to the shore's length (two versions:
+    // down the side of the landscape map, along the bottom of the shore on a portrait screen or phone)
+    const SHORE_V = 'M16 0 C34 20 34 45 20 65 C8 85 10 110 26 130 C40 150 36 180 20 200 C6 220 10 250 28 270 C40 285 38 320 22 340 C10 355 14 385 24 400';
+    const SHORE_H = 'M0 16 C20 34 45 34 65 20 C85 8 110 10 130 26 C150 40 180 36 200 20 C220 6 250 10 270 28 C285 40 320 38 340 22 C355 10 385 14 400 24';
+    // the inner (land) edge of the sand, wavy too, drawn back up (or back along) to close the shape
+    const SHORE_V_IN = 'L8 400 C2 370 12 335 6 300 C0 265 12 230 6 195 C0 160 12 125 6 90 C2 60 10 30 4 0 Z';
+    const SHORE_H_IN = 'L400 8 C370 2 335 12 300 6 C265 0 230 12 195 6 C160 0 125 12 90 6 C60 2 30 10 0 4 Z';
+    const shoreSvg = (cls, d, vb) => `<svg class="shore ${cls}" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">
+        <path d="${d} ${cls === 'v' ? SHORE_V_IN : SHORE_H_IN}" fill="#fde68a"/>
+        <path d="${d}" fill="none" stroke="#0f172a" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>`;
+    const SHORE = shoreSvg('v', SHORE_V, '0 0 40 400') + shoreSvg('h', SHORE_H, '0 0 400 40');
+    const isleLabel = (i) => `<span class="isle-name" style="--c:${i.color}">${esc(i.name)}${i.sub ? `<small>${esc(i.sub)}</small>` : ''}</span>`;
+
     function greeting() {
       const h = new Date().getHours();
       const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-      const m = todaysMission();
-      if (m) {
-        const hero = m.hero ? H.find((x) => x.id === m.hero) : null;
-        return WL.age() === 6
-          ? `${part}, scientists! I'm Sparky. Today's mission: ${m.title}${hero ? ', just like ' + hero.name : ''}!`
-          : `${part}! I'm Sparky. Today's mission: ${m.title}!`;
-      }
       return WL.age() === 6
-        ? `${part}, scientists! I'm Sparky. What shall we explore today?`
-        : `${part}! I'm Sparky. Pick a picture to play!`;
+        ? `${part}, scientists! I'm Sparky. Which island shall we explore today?`
+        : `${part}! I'm Sparky. Pick an island!`;
     }
 
     // Today's Mission: one Home Lab experiment a day (see WL.mission in shared/wonder.js)
@@ -444,71 +776,244 @@
           </div>
           ${done ? '<p class="m-done" data-say id="m-done">✅ Mission complete! Great science!</p>' : ''}
           <div class="m-actions">
-            <a class="btn big lab ${done ? '' : 'pulse'}" href="./home-lab/index.html#${x.id}"><span class="emo">🧪</span> ${done ? 'Do it again' : 'Start the mission!'}</a>
+            <a class="btn big lab" href="./home-lab/index.html#${x.id}"><span class="emo">🧪</span> ${done ? 'Do it again' : 'Start the mission!'}</a>
             ${hero ? `<a class="btn hero" href="./science-heroes/index.html#${hero.id}"><span class="emo">${hero.emoji}</span> Meet ${esc(hero.name)}</a>` : ''}
             <button class="btn white m-swap" id="m-swap"><span class="emo">🔀</span> Another mission</button>
           </div>
         </section>`;
     }
 
-    function render() {
-      const f = FACTS[factIdx];
-      app.innerHTML = `
-        <div class="hello">${WL.sparky(greeting(), 'hi')}</div>
-        ${missionCard()}
-        <section class="card wotd" aria-label="Wonder of the Day">
-          <div class="big" aria-hidden="true">${f[0]}</div>
-          <div class="wtext"><div class="tag">✨ Wonder of the Day</div><p data-say id="fact">${esc(f[1])}</p>
-            <button class="btn sun" id="fact-why" style="margin-top:10px"><span class="emo">💡</span> Explain</button></div>
-          <div class="tools"><button class="btn round white" id="fact-hear" aria-label="Hear it"><span class="emo">🔊</span></button>
-            <button class="btn round white" id="fact-next" aria-label="Another wonder"><span class="emo">🔁</span></button></div>
-          <div class="explain" id="fact-x" hidden>
-            <p data-say id="fact-xt">${esc(WL.age() === 6 ? f[3] : f[2])}</p>
-            ${f[4] ? `<a class="btn lab" href="${f[4][1]}">${esc(f[4][0])}</a>` : ''}
-          </div>
-        </section>
-        <div class="sec-h"><span class="emo">🚀</span><h2 data-say>Pick a world!</h2></div>
-        <div class="worlds">
-          ${WORLDS.map((w) => `
-            <a class="tile" href="${w.url}" style="--c:${w.color}" data-id="${w.id}">
-              ${w.ribbon ? `<span class="ribbon">${w.ribbon}</span>` : ''}
-              <button class="hear" data-hear="${w.id}" aria-label="Hear ${esc(w.title)}">🔊</button>
-              <div class="art"><span class="deco d1">${w.deco[0]}</span><span class="bob">${w.emoji}</span><span class="deco d2">${w.deco[1]}</span></div>
-              <div class="label"><h2>${esc(w.title)}</h2></div>
-              <div class="prog">${w.prog()}</div>
-            </a>`).join('')}
-        </div>
-        <div class="foot">
-          <button class="btn sun" id="book"><span class="emo">📒</span> My stickers</button>
-          <button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> Grown-ups</button>
-        </div>`;
-      $('#fact-hear').onclick = () => say($('#fact'));
-      if ($('#m-hear')) $('#m-hear').onclick = () => say([$('#m-title'), $('#m-kid')]);
-      if ($('#m-swap')) $('#m-swap').onclick = () => {
-        sfx('boing'); WL.mission(X, true); render();
-        say([$('#m-title'), $('#m-kid')]);
+    // Today's Mission, opened from the map
+    function missionBox() {
+      sfx('pop');
+      const o = WL.overlay('<div id="m-box"></div>', { onClose: () => render() });
+      const fill = () => {
+        $('#m-box', o.el).innerHTML = `<h2 class="display pop-h" data-say>🚀 Today's Mission</h2>${missionCard()}`;
+        $('#m-hear', o.el).onclick = () => say([$('#m-title', o.el), $('#m-kid', o.el)]);
+        $('#m-swap', o.el).onclick = () => {
+          sfx('boing'); WL.mission(X, true); fill();
+          say([$('#m-title', o.el), $('#m-kid', o.el)]);
+        };
+        $$('a', o.el).forEach((a) => a.addEventListener('click', () => sfx('whoosh')));
       };
-      $('#fact-why').onclick = () => {
-        sfx('pop');
-        const x = $('#fact-x'), first = x.hidden;
-        x.hidden = false;
-        if (first) x.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
-        say($('#fact-xt'));
-      };
-      $('#fact-next').onclick = () => { sfx('pop'); factIdx = (factIdx + 1) % FACTS.length; render(); say($('#fact')); };
-      $$('[data-hear]').forEach((b) => b.onclick = (e) => {
-        e.preventDefault(); e.stopPropagation(); sfx('tap');
-        say(WORLDS.find((w) => w.id === b.dataset.hear).say);
-      });
-      $$('.tile').forEach((t) => t.addEventListener('click', () => sfx('whoosh')));
-      $('#book').onclick = stickerBook;
-      $('#grown').onclick = async () => { sfx('tap'); if (await WL.gate()) grownCorner(); };
+      fill();
+      say([$('#m-title', o.el), $('#m-kid', o.el)]);
     }
 
+    // Wonder of the Day, opened from the map
+    function wonderBox() {
+      sfx('pop');
+      const o = WL.overlay('<div id="w-box"></div>', { onClose: () => { const e = $('#wonder-emo'); if (e) e.textContent = FACTS[factIdx][0]; } });
+      const fill = () => {
+        const f = FACTS[factIdx];
+        $('#w-box', o.el).innerHTML = `
+          <h2 class="display pop-h" data-say>✨ Wonder of the Day</h2>
+          <section class="card wotd" aria-label="Wonder of the Day">
+            <div class="big" aria-hidden="true">${f[0]}</div>
+            <div class="wtext"><p data-say id="fact">${esc(f[1])}</p>
+              <button class="btn sun" id="fact-why" style="margin-top:10px"><span class="emo">💡</span> Explain</button></div>
+            <div class="tools"><button class="btn round white" id="fact-hear" aria-label="Hear it"><span class="emo">🔊</span></button>
+              <button class="btn round white" id="fact-next" aria-label="Another wonder"><span class="emo">🔁</span></button></div>
+            <div class="explain" id="fact-x" hidden>
+              <p data-say id="fact-xt">${esc(WL.age() === 6 ? f[3] : f[2])}</p>
+              ${f[4] ? `<a class="btn lab" href="${f[4][1]}">${esc(f[4][0])}</a>` : ''}
+            </div>
+          </section>`;
+        $('#fact-hear', o.el).onclick = () => say($('#fact', o.el));
+        $('#fact-why', o.el).onclick = () => {
+          sfx('pop');
+          const x = $('#fact-x', o.el), first = x.hidden;
+          x.hidden = false;
+          if (first) x.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
+          say($('#fact-xt', o.el));
+        };
+        $('#fact-next', o.el).onclick = () => { sfx('pop'); factIdx = (factIdx + 1) % FACTS.length; fill(); say($('#fact', o.el)); };
+      };
+      fill();
+      say($('#fact', o.el));
+    }
+
+    // Which island is on screen: from the address (#island-maths), or none (the map)
+    const BASE = () => location.pathname + location.search;
+    function hashIsle() { const m = location.hash.match(/^#island-([a-z]+)$/); return m && isle(m[1]) ? m[1] : null; }
+    const remember = (id) => { try { if (id) sessionStorage.setItem('wlIsland', id); else sessionStorage.removeItem('wlIsland'); } catch (e) {} };
+    let shown = null;   // 'map' or an island id
+    let flying = false;
+
+    function landmarkHtml(w) {
+      const real = w.id === 'home-lab' ? '<span class="lm-real">🙌 For real!</span>' : '';
+      return `<div class="lm-wrap">
+          <a class="landmark" href="${w.url}" style="--c:${w.color}" data-id="${w.id}">
+            ${real}
+            <span class="lm-art" aria-hidden="true"><span class="deco d1">${w.deco[0]}</span><span class="big">${w.id === 'home-lab' ? '🏡' : w.emoji}</span><span class="deco d2">${w.id === 'home-lab' ? '🧪' : w.deco[1]}</span></span>
+            <span class="lm-name">${esc(w.title)}</span>
+            <span class="lm-prog">${w.prog()}</span>
+          </a>
+          <button class="hear-btn" data-hear="${w.id}" aria-label="Hear ${esc(w.title)}">🔊</button>
+        </div>`;
+    }
+
+    function showMap() {
+      shown = 'map';
+      remember(null);
+      const f = FACTS[factIdx];
+      const m = todaysMission();
+      const mDone = !!(m && WL.state.mission && WL.state.mission.done);
+      app.innerHTML = `
+        <div class="map-view">
+          <div class="map-top">
+            <div class="hello">${WL.sparky(greeting(), 'hi')}</div>
+            <div class="map-tools">
+              <button class="mt wonder" id="open-wonder" aria-label="Wonder of the Day"><span class="mt-emo" id="wonder-emo">${f[0]}</span>Wonder</button>
+              ${m ? `<button class="mt mission-b" id="open-mission" aria-label="Today's mission"><span class="mt-emo">${m.emoji}</span>Mission${mDone ? '<span class="tick">✅</span>' : ''}</button>` : ''}
+              <button class="mt book" id="book" aria-label="My stickers"><span class="mt-emo">📒</span>Stickers</button>
+              <button class="mt grown" id="grown" aria-label="Grown-ups"><span class="mt-emo">🧑‍🔬</span>Grown-ups</button>
+            </div>
+          </div>
+          <section class="sea" aria-label="The map of Wonder Lab">
+            <div class="coast">${SHORE}${LANDMARKS.map((id) => landmarkHtml(world(id))).join('')}</div>
+            <svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M-2 52 C4 40 6 30 12.5 30 C20 30 30 33 37.5 30 C45 27 55 27 62.5 30 C70 33 80 33 87.5 30 C97 27 99 50 92 60 C86 70 82 76 75 76 C67 76 58 72 50 74 C42 76 33 78 25 76 C18 74 10 72 6 84"
+                fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" opacity=".8" vector-effect="non-scaling-stroke"/></svg>
+            <div class="isles">
+              ${ISLANDS.map((i, n) => `
+                <div class="isle-wrap">
+                  <button class="isle" data-isle="${i.id}" aria-label="${esc(i.call)}">
+                    ${isleArt(i, n, isleNew(i))}
+                    ${isleLabel(i)}
+                  </button>
+                  <div class="isle-foot">
+                    <span class="isle-prog" data-say="${isleGot(i)} of ${isleAll(i)} stickers">⭐ ${isleGot(i)} / ${isleAll(i)}</span>
+                    <button class="hear-btn" data-hear-isle="${i.id}" aria-label="Hear ${esc(i.call)}">🔊</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+            <span class="sea-deco whale" aria-hidden="true">🐋</span>
+            <span class="sea-deco compass" aria-hidden="true">🧭</span>
+          </section>
+        </div>`;
+      $('#open-wonder').onclick = wonderBox;
+      if ($('#open-mission')) $('#open-mission').onclick = missionBox;
+      $('#book').onclick = stickerBook;
+      $('#grown').onclick = async () => { sfx('tap'); if (await WL.gate()) grownCorner(); };
+      $$('[data-hear]').forEach((b) => b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation(); sfx('tap');
+        say(world(b.dataset.hear).say);
+      });
+      $$('[data-hear-isle]').forEach((b) => b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation(); sfx('tap');
+        say(isle(b.dataset.hearIsle).say);
+      });
+      $$('.landmark').forEach((a) => a.addEventListener('click', () => { sfx('whoosh'); remember(null); }));
+      $$('.isle').forEach((b) => b.onclick = () => travel(b.dataset.isle, b));
+      fitMap();
+    }
+
+    function showIsland(id, arrive) {
+      const i = isle(id);
+      shown = id;
+      const ws = i.worlds.map(world).filter(Boolean);
+      const hello = WL.age() === 6
+        ? `Welcome to ${i.call}!${i.science ? ` Scientists call this ${i.science}.` : ''} Which world will you explore?`
+        : `Welcome to ${i.call}! Pick a world.`;
+      app.innerHTML = `
+        <div class="isle-view ${arrive ? 'arrive' : ''}" data-island="${i.id}">
+          <div class="isle-head">
+            <button class="btn big sun back-map" id="back-map"><span class="emo">🗺️</span> Back to the map</button>
+            <div class="isle-title">${isleArt(i, ISLANDS.indexOf(i))}${isleLabel(i)}</div>
+            <div class="hello">${WL.sparky(hello, 'isle-hi')}</div>
+          </div>
+          <div class="isle-worlds n${ws.length}">
+            ${ws.map((w) => `
+              <a class="tile" href="${w.url}" style="--c:${w.color}" data-id="${w.id}">
+                ${w.ribbon ? `<span class="ribbon">${w.ribbon}</span>` : ''}
+                <button class="hear" data-hear="${w.id}" aria-label="Hear ${esc(w.title)}">🔊</button>
+                <div class="art"><span class="deco d1">${w.deco[0]}</span><span class="bob">${w.emoji}</span><span class="deco d2">${w.deco[1]}</span></div>
+                <div class="label"><h2>${esc(w.title)}</h2></div>
+                <div class="prog">${w.prog()}</div>
+              </a>`).join('')}
+          </div>
+        </div>`;
+      $('#back-map').onclick = () => {
+        sfx('whoosh');
+        // We always put the map in the history just before an island, so Back lands on it
+        if (history.state && history.state.wlIsland) history.back();
+        else { history.replaceState(null, '', BASE()); showMap(); }
+      };
+      $$('[data-hear]').forEach((b) => b.onclick = (e) => {
+        e.preventDefault(); e.stopPropagation(); sfx('tap');
+        say(world(b.dataset.hear).say);
+      });
+      // Coming back from a world reopens this island (see the start of the page)
+      $$('.tile').forEach((t) => t.addEventListener('click', () => { sfx('whoosh'); remember(i.id); }));
+      window.scrollTo(0, 0);
+    }
+
+    // Tap an island: Sparky hops from his spot to the island, then the island opens.
+    function travel(id, btn) {
+      if (flying) return;
+      const open = () => {
+        flying = false;
+        history.pushState({ wlIsland: id }, '', '#island-' + id);
+        showIsland(id, !WL.reducedMotion());
+        say($('#isle-hi'));
+      };
+      sfx('whoosh');
+      const src = $('.map-top .sparky svg'), art = $('.isle-art', btn);
+      if (WL.reducedMotion() || !src || !art || !src.animate) { open(); return; }
+      flying = true;
+      const a = src.getBoundingClientRect(), b = art.getBoundingClientRect();
+      const size = a.width;
+      const fly = document.createElement('div'); fly.className = 'flyer';
+      fly.style.cssText = `left:${a.left}px;top:${a.top}px;width:${size}px;height:${size}px`;
+      fly.innerHTML = WL.SPARKY_SVG + '<span class="puff">💨</span>';
+      document.body.appendChild(fly);
+      src.style.visibility = 'hidden';
+      // a curved hop: up and over, landing on the island's grass
+      const dx = b.left + b.width / 2 - (a.left + size / 2);
+      const dy = b.top + b.height * 0.42 - (a.top + size / 2);
+      const lift = Math.min(dy, 0) - 110;
+      const frames = [];
+      for (let k = 0; k <= 12; k++) {
+        const t = k / 12, e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const x = dx * e, y = 2 * (1 - e) * e * lift + e * e * dy;
+        const s = 1 - 0.3 * e, r = Math.sin(t * Math.PI) * (dx >= 0 ? 12 : -12);
+        frames.push({ transform: `translate(${x}px, ${y}px) rotate(${r}deg) scale(${s})` });
+      }
+      const anim = fly.animate(frames, { duration: 700, easing: 'linear', fill: 'forwards' });
+      anim.onfinish = () => {
+        sfx('pop');
+        art.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1, .92)' }, { transform: 'scale(1)' }], { duration: 140 });
+        setTimeout(() => { fly.remove(); open(); }, 120);
+      };
+    }
+
+    // On a landscape tablet the map fills the screen below the top bar, with no scrolling
+    function fitMap() {
+      const bar = $('.topbar');
+      if (bar) document.documentElement.style.setProperty('--tb', bar.offsetHeight + 'px');
+    }
+    window.addEventListener('resize', fitMap);
+
+    function render() {
+      const id = hashIsle();
+      if (id) showIsland(id); else showMap();
+    }
+
+    // Back and Forward (browser, or the Android back button) move between the map and an island
+    function onNav() {
+      if (location.hash === '#stickers') return;
+      const id = hashIsle();
+      if ((id || 'map') === shown) return;
+      $$('.flyer').forEach((f) => f.remove()); flying = false;
+      if (id) showIsland(id); else showMap();
+    }
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
     // ------------------------------------------------------------ splash (once per visit; also unlocks sound)
     function splash() {
       let seen = false; try { seen = sessionStorage.getItem('wlSplash') === '1'; } catch (e) {}
-      if (seen) { WL.autoSay([$('#hi')]); return; }
+      if (seen) { WL.autoSay([$('.sparky .bubble', app)]); return; }
       const s = document.createElement('div'); s.className = 'splash';
       s.innerHTML = `<div class="orbit" aria-hidden="true">🦖 🪐 🧪 🌋 🚀</div>
         <div class="bot">${WL.SPARKY_SVG}</div>
@@ -517,7 +1022,7 @@
       document.body.appendChild(s);
       $('#letsgo').onclick = () => {
         try { sessionStorage.setItem('wlSplash', '1'); } catch (e) {}
-        sfx('fanfare'); s.remove(); say([$('#hi')]);
+        sfx('fanfare'); s.remove(); say([$('.sparky .bubble', app)]);
       };
     }
 
@@ -526,64 +1031,21 @@
       sfx('tap');
       const labGot = X.filter((x) => WL.has('lab:' + x.id)).length;
       const heroGot = H.filter((h) => WL.has('hero:' + h.id)).length;
-      const dinoGot = DINO_STICKERS.filter((s) => WL.has('dino:' + s.id)).length;
-      const solarGot = SOLAR_STICKERS.filter((s) => WL.has('solar:' + s.id)).length;
-      const earthGot = EARTH_STICKERS.filter((s) => WL.has('earth:' + s.id)).length;
-      const bodyGot = BODY_STICKERS.filter((s) => WL.has('body:' + s.id)).length;
-      const oceanGot = OCEAN_STICKERS.filter((s) => WL.has('ocean:' + s.id)).length;
-      const weatherGot = WEATHER_STICKERS.filter((s) => WL.has('weather:' + s.id)).length;
-      const faithGot = FAITH_STICKERS.filter((s) => WL.has('faith:' + s.id)).length;
-      const memoryGot = MEMORY_STICKERS.filter((s) => WL.has('memory:' + s.id)).length;
-      const townGot = TOWN_STICKERS.filter((s) => WL.has('town:' + s.id)).length;
-      const natureGot = NATURE_STICKERS.filter((s) => WL.has('nature:' + s.id)).length;
-      const echoGot = ECHO_STICKERS.filter((s) => WL.has('echo:' + s.id)).length;
-      const machinesGot = MACHINES_STICKERS.filter((s) => WL.has('machines:' + s.id)).length;
-      const plantGot = PLANT_STICKERS.filter((s) => WL.has('plant:' + s.id)).length;
-      const wavesGot = WAVES_STICKERS.filter((s) => WL.has('waves:' + s.id)).length;
-      const buildersGot = BUILDERS_STICKERS.filter((s) => WL.has('builders:' + s.id)).length;
-      const magnetGot = MAGNET_STICKERS.filter((s) => WL.has('magnet:' + s.id)).length;
-      const readGot = READ_STICKERS.filter((s) => WL.has('read:' + s.id)).length;
+      const grid = (prefix, list) => `<div class="sticker-grid">${list.map((s) => { const got = WL.has(prefix + ':' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>`;
+      // grouped by island (subject), then by world, in map order
+      const islands = ISLANDS.map((i) => `
+        <h3 class="bk-isle" style="--c:${i.color}" data-say="${esc(i.call)}. ${isleGot(i)} of ${isleAll(i)} stickers."><span aria-hidden="true">${i.emoji}</span> ${esc(i.name)}<span class="n">⭐ ${isleGot(i)} / ${isleAll(i)}</span></h3>
+        ${i.worlds.filter((wid) => world(wid) && SETS[wid]).map((wid) => { const w = world(wid); return `
+          <h4 data-say="${esc(w.title.replace(/&/g, 'and'))}">${w.emoji} ${esc(w.title)} (${gotIn(wid)} / ${allIn(wid)})</h4>
+          ${grid(SETS[wid][0], SETS[wid][1])}`; }).join('')}`).join('');
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
-        <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
-        <h3>🧪 Home Lab (${labGot} / ${X.length})</h3>
+        <p style="font-size:20px;font-weight:800;margin:0" data-say>⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
+        <h3 class="bk-isle" style="--c:var(--lab)" data-say="Home Lab. Gold stickers for real experiments.">🏡 Home Lab<span class="n">🧪 ${labGot} / ${X.length}</span></h3>
         <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
-        <h3>🦸 Science Heroes (${heroGot} / ${H.length})</h3>
+        <h3 class="bk-isle" style="--c:var(--hero)" data-say="Science Heroes">⏳ Science Heroes<span class="n">🦸 ${heroGot} / ${H.length}</span></h3>
         <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
-        <h3>📖 Reading Path! (${readGot} / ${READ_STICKERS.length})</h3>
-        <div class="sticker-grid">${READ_STICKERS.map((s) => { const got = WL.has('read:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>⚙️ Simple Machines! (${machinesGot} / ${MACHINES_STICKERS.length})</h3>
-        <div class="sticker-grid">${MACHINES_STICKERS.map((s) => { const got = WL.has('machines:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🌱 Plant Magic! (${plantGot} / ${PLANT_STICKERS.length})</h3>
-        <div class="sticker-grid">${PLANT_STICKERS.map((s) => { const got = WL.has('plant:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🎵 Sound &amp; Light! (${wavesGot} / ${WAVES_STICKERS.length})</h3>
-        <div class="sticker-grid">${WAVES_STICKERS.map((s) => { const got = WL.has('waves:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🐾 Animal Builders! (${buildersGot} / ${BUILDERS_STICKERS.length})</h3>
-        <div class="sticker-grid">${BUILDERS_STICKERS.map((s) => { const got = WL.has('builders:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🧲 Magnets &amp; Circuits! (${magnetGot} / ${MAGNET_STICKERS.length})</h3>
-        <div class="sticker-grid">${MAGNET_STICKERS.map((s) => { const got = WL.has('magnet:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>📡 Radar &amp; Sonar! (${echoGot} / ${ECHO_STICKERS.length})</h3>
-        <div class="sticker-grid">${ECHO_STICKERS.map((s) => { const got = WL.has('echo:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🏗️ How Towns Work! (${townGot} / ${TOWN_STICKERS.length})</h3>
-        <div class="sticker-grid">${TOWN_STICKERS.map((s) => { const got = WL.has('town:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🦢 Nature's Teams! (${natureGot} / ${NATURE_STICKERS.length})</h3>
-        <div class="sticker-grid">${NATURE_STICKERS.map((s) => { const got = WL.has('nature:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🧠 Memory Games! (${memoryGot} / ${MEMORY_STICKERS.length})</h3>
-        <div class="sticker-grid">${MEMORY_STICKERS.map((s) => { const got = WL.has('memory:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🫀 Body Heroes! (${bodyGot} / ${BODY_STICKERS.length})</h3>
-        <div class="sticker-grid">${BODY_STICKERS.map((s) => { const got = WL.has('body:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🐙 Ocean Deep! (${oceanGot} / ${OCEAN_STICKERS.length})</h3>
-        <div class="sticker-grid">${OCEAN_STICKERS.map((s) => { const got = WL.has('ocean:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🌈 Weather Makers! (${weatherGot} / ${WEATHER_STICKERS.length})</h3>
-        <div class="sticker-grid">${WEATHER_STICKERS.map((s) => { const got = WL.has('weather:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🕊️ One World, Many Lights! (${faithGot} / ${FAITH_STICKERS.length})</h3>
-        <div class="sticker-grid">${FAITH_STICKERS.map((s) => { const got = WL.has('faith:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🦖 Dino Roar! (${dinoGot} / ${DINO_STICKERS.length})</h3>
-        <div class="sticker-grid">${DINO_STICKERS.map((s) => { const got = WL.has('dino:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🪐 Solar Zoom! (${solarGot} / ${SOLAR_STICKERS.length})</h3>
-        <div class="sticker-grid">${SOLAR_STICKERS.map((s) => { const got = WL.has('solar:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
-        <h3>🌍 Earth Shaker! (${earthGot} / ${EARTH_STICKERS.length})</h3>
-        <div class="sticker-grid">${EARTH_STICKERS.map((s) => { const got = WL.has('earth:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
+        ${islands}
         ${WL.LEGACY.length ? `<h3>🌍 More explorer worlds</h3>
         <div class="legacy">${WL.LEGACY.map((l) => `<div>${l.emoji} ${esc(l.name)}: ⭐ ${WL.legacyCount(l.key)} / 5</div>`).join('')}</div>` : ''}
       </div>`);
@@ -681,9 +1143,22 @@
     document.addEventListener('wl:age', render);
     // Coming back with the browser's Back button: refresh the progress numbers
     window.addEventListener('pageshow', (e) => { if (e.persisted) { render(); WL.refreshStars(); } });
-    render();
-    splash();
-    if (location.hash === '#stickers') setTimeout(stickerBook, 300);
+    // Start: the island in the address, or the island the child left from (this session) when a
+    // world's Home button brought them back, or else the map. An island always gets the map put
+    // in the history just before it, so Back (on screen, in the browser or on Android) returns to the map.
+    (function start() {
+      const wantBook = location.hash === '#stickers';
+      let id = hashIsle();
+      if (!id && (wantBook || !location.hash)) { try { id = sessionStorage.getItem('wlIsland'); } catch (e) {} }
+      if (id && !isle(id)) id = null;
+      if (id && !(history.state && history.state.wlIsland === id)) {
+        history.replaceState(null, '', BASE());
+        history.pushState({ wlIsland: id }, '', '#island-' + id);
+      }
+      render();
+      splash();
+      if (wantBook) setTimeout(stickerBook, 300);
+    })();
   })();
   </script>
 </body>
