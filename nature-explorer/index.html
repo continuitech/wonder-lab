@@ -42,6 +42,7 @@
     .stage-box { border-radius: 24px; border: 4px solid var(--line); background: #0f172a; overflow: hidden; padding: 10px; }
     .stage-bar { background: rgba(15, 23, 42, 0.92); border: 2px solid #34d399; border-radius: 16px; color: #fef08a; font-family: var(--font-display); font-size: 18px; font-weight: 700; text-align: center; padding: 8px 12px; margin-bottom: 8px; line-height: 1.3; cursor: pointer; }
     .stage-note { background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(52, 211, 153, 0.55); border-radius: 14px; color: #d1fae5; font-size: 16px; font-weight: 800; text-align: center; padding: 8px 12px; margin-top: 8px; line-height: 1.35; cursor: pointer; }
+    .sim-canvas { width: 100%; height: auto; display: block; border-radius: 18px; background: #0f172a; }
     .dash-split { display: grid; gap: 12px; grid-template-columns: 1.06fr 1fr; align-items: center; }
     .dash-cards { display: flex; flex-direction: column; gap: 8px; }
     .dash-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fef08a; text-align: center; margin: 0 0 2px; cursor: pointer; }
@@ -58,26 +59,11 @@
     .pre-guess .pre-hide { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
     .pre-hide { transition: opacity .45s ease; }
 
-    /* Safari-safe animations nested inside static outer translate groups */
     @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
     .map-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.7s ease-in-out infinite; }
-    @keyframes wingFlap { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.76)} }
-    .bird-flap { transform-box: fill-box; transform-origin: center; animation: wingFlap 1.1s ease-in-out infinite; }
-    @keyframes airFlow { 0%{stroke-dashoffset:36} 100%{stroke-dashoffset:0} }
-    .upwash-flow { stroke-dasharray: 10 8; animation: airFlow 1.0s linear infinite; }
-    @keyframes swimBob { 0%,100%{transform:translate(0,0)} 50%{transform:translate(8px,-3px)} }
-    .fish-bob { transform-box: fill-box; transform-origin: center; animation: swimBob 2.2s ease-in-out infinite; }
-    @keyframes murmSwoop { 0%,100%{transform:translate(0,0) rotate(0deg)} 35%{transform:translate(22px,-16px) rotate(-6deg)} 70%{transform:translate(-18px,12px) rotate(5deg)} }
-    .murm-go { transform-box: fill-box; transform-origin: center; animation: murmSwoop 3.6s ease-in-out infinite; }
     @keyframes beeWiggle { 0%,100%{transform:translate(0,0) rotate(0deg)} 25%{transform:translate(-4px,-3px) rotate(-14deg)} 75%{transform:translate(4px,3px) rotate(14deg)} }
     .bee-fast { transform-box: fill-box; transform-origin: center; animation: beeWiggle 0.35s ease-in-out infinite; }
     .bee-long { transform-box: fill-box; transform-origin: center; animation: beeWiggle 0.24s ease-in-out infinite; }
-    @keyframes ffRand1 { 0%,100%{opacity:0.15;transform:scale(0.65)} 30%{opacity:1;transform:scale(1.3)} }
-    @keyframes ffRand2 { 0%,100%{opacity:0.15;transform:scale(0.65)} 65%{opacity:1;transform:scale(1.3)} }
-    @keyframes ffSync { 0%,38%,100%{opacity:0.14;transform:scale(0.65)} 55%,75%{opacity:1;transform:scale(1.35)} }
-    .ff-r1 { transform-box: fill-box; transform-origin: center; animation: ffRand1 1.7s ease-in-out infinite; }
-    .ff-r2 { transform-box: fill-box; transform-origin: center; animation: ffRand2 2.3s ease-in-out infinite; }
-    .ff-sync { transform-box: fill-box; transform-origin: center; animation: ffSync 1.6s ease-in-out infinite; }
     @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
     @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
   </style>
@@ -103,10 +89,1134 @@
     let natId = 'vflight';
     let quizIdx = 0;
 
+    // ------------------------------------------------------------ Finite rAF Canvas Engine
+    // Runs ONLY when a child taps a test button, for 4.5 to 5.5 seconds, then settles and stops.
+    // On prefers-reduced-motion, draws a clear still Before / After frame with zero animation loop.
+    let activeRaf = 0;
+    let simState = null;
+
+    function stopSim() {
+      if (activeRaf) { cancelAnimationFrame(activeRaf); activeRaf = 0; }
+    }
+
+    function setupCanvas(canvas) {
+      if (!canvas) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = 600, H = 240;
+      if (canvas.width !== W * dpr || canvas.height !== H * dpr) {
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W, H };
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawPillLabel(ctx, text, x, y, fill, border, textCol) {
+      ctx.save();
+      ctx.font = '700 14px Fredoka, Nunito, sans-serif';
+      const pad = 12;
+      const tw = ctx.measureText(text).width;
+      const bw = tw + pad * 2, bh = 26;
+      drawRoundRect(ctx, x - bw / 2, y - bh / 2, bw, bh, 13);
+      ctx.fillStyle = fill || 'rgba(15, 23, 42, 0.86)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = border || '#fde047';
+      ctx.stroke();
+      ctx.fillStyle = textCol || '#fef08a';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 0.5);
+      ctx.restore();
+    }
+
+    // ---------- 1. FISH SCHOOL (45 boids fish + predator wave turn + silver flank flash)
+    function initFishSim() {
+      const fish = [];
+      const count = 45;
+      for (let i = 0; i < count; i++) {
+        const col = i % 9;
+        const row = Math.floor(i / 9);
+        const jitterX = Math.sin(i * 12.7) * 14;
+        const jitterY = Math.cos(i * 7.3) * 10;
+        fish.push({
+          x: 112 + col * 36 + jitterX,
+          y: 56 + row * 31 + jitterY,
+          vx: 1.55 + (i % 3) * 0.1,
+          vy: Math.sin(i) * 0.12,
+          angle: 0,
+          turnFlash: 0,
+          waveDelay: 0,
+          alert: 0,
+          phase: (i * 0.7) % (Math.PI * 2),
+          size: 0.92 + (i % 4) * 0.05
+        });
+      }
+      return {
+        type: 'fish',
+        mode: 'idle',
+        fish,
+        shark: { x: 690, y: 122, vx: 0, active: false },
+        showLateral: false,
+        focusIdx: 22,
+        t: 0,
+        dur: 5.2
+      };
+    }
+
+    function stepFish(s, dt) {
+      s.t += dt;
+      const W = 600, H = 240;
+      const fish = s.fish;
+
+      // Predator sweeps right -> left during predator run
+      if (s.mode === 'predator') {
+        if (s.t < 2.8) {
+          s.shark.active = true;
+          s.shark.x = 670 - (s.t / 2.8) * 760;
+          s.shark.y = 122 + Math.sin(s.t * 3.2) * 14;
+        } else {
+          s.shark.active = false;
+        }
+      } else {
+        s.shark.active = false;
+      }
+
+      // Compute boids neighbour forces + fast neighbour-to-neighbour turn wave
+      const nextVx = new Float32Array(fish.length);
+      const nextVy = new Float32Array(fish.length);
+      const nextAlert = new Float32Array(fish.length);
+
+      for (let i = 0; i < fish.length; i++) {
+        const f = fish[i];
+        let sepX = 0, sepY = 0, aliX = 0, aliY = 0, cohX = 0, cohY = 0, nCount = 0;
+        let maxNAlert = 0;
+        let waveDirX = 0, waveDirY = 0;
+
+        for (let j = 0; j < fish.length; j++) {
+          if (i === j) continue;
+          const o = fish[j];
+          const dx = o.x - f.x;
+          const dy = o.y - f.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 3600 && d2 > 0.01) { // radius 60 px
+            const d = Math.sqrt(d2);
+            nCount++;
+            aliX += o.vx;
+            aliY += o.vy;
+            cohX += o.x;
+            cohY += o.y;
+            if (d < 24) {
+              const push = (24 - d) / 24;
+              sepX -= (dx / d) * push;
+              sepY -= (dy / d) * push;
+            }
+            if (o.alert > maxNAlert && d < 56) {
+              maxNAlert = o.alert;
+              waveDirX += o.vx;
+              waveDirY += o.vy;
+            }
+          }
+        }
+
+        let ax = 0, ay = 0;
+        if (nCount > 0) {
+          ax += (aliX / nCount - f.vx) * 0.09;
+          ay += (aliY / nCount - f.vy) * 0.09;
+          ax += ((cohX / nCount - f.x) * 0.0045);
+          ay += ((cohY / nCount - f.y) * 0.0045);
+          ax += sepX * 0.32;
+          ay += sepY * 0.32;
+        }
+
+        // Gentle ripple wave in lateral-line demo (shows turning together with no boss!)
+        if (s.mode === 'lateral') {
+          const waveY = Math.sin(s.t * 2.4 - f.x * 0.012) * 0.12;
+          ay += waveY;
+          ax += 0.04;
+        }
+
+        // Predator trigger: nearest fish panic FIRST, passing high alert fast to neighbours!
+        let al = Math.max(0, f.alert - dt * 0.9);
+        if (s.shark.active) {
+          const sdx = f.x - s.shark.x;
+          const sdy = f.y - s.shark.y;
+          const sd = Math.hypot(sdx, sdy);
+          if (sd < 125 && sd > 1) {
+            const awayY = sdy >= 0 ? 1 : -1;
+            const urgency = (125 - sd) / 125;
+            ax += (sdx / sd) * urgency * 1.1 - 0.35 * urgency;
+            ay += awayY * urgency * 1.35;
+            al = Math.max(al, 1.0);
+          }
+        }
+
+        // Fast wave propagation from alarmed neighbours (neighbour -> neighbour!)
+        if (maxNAlert > 0.35 && al < maxNAlert - 0.08) {
+          al = Math.max(al, maxNAlert - 0.06);
+          const mag = Math.hypot(waveDirX, waveDirY) || 1;
+          ax += (waveDirX / mag) * 0.48;
+          ay += (waveDirY / mag) * 0.48;
+        }
+
+        // Soft tank bounds & calm reform after predator passes
+        if (f.x < 56) ax += ((56 - f.x) / 30) * 0.36;
+        if (f.x > W - 56) ax -= ((f.x - (W - 56)) / 30) * 0.36;
+        if (f.y < 38) ay += ((38 - f.y) / 24) * 0.42;
+        if (f.y > H - 48) ay -= ((f.y - (H - 48)) / 24) * 0.48;
+        if (s.t > 3.2) {
+          // Gently steer back toward calm rightward cruising school
+          ax += (1.5 - f.vx) * 0.035;
+          ay += (114 - f.y) * 0.003;
+        }
+
+        let vx = f.vx + ax;
+        let vy = f.vy + ay;
+        const sp = Math.hypot(vx, vy) || 0.01;
+        const maxSp = al > 0.35 ? 3.9 : 2.1;
+        const minSp = 1.05;
+        if (sp > maxSp) { vx = (vx / sp) * maxSp; vy = (vy / sp) * maxSp; }
+        else if (sp < minSp) { vx = (vx / sp) * minSp; vy = (vy / sp) * minSp; }
+
+        nextVx[i] = vx;
+        nextVy[i] = vy;
+        nextAlert[i] = al;
+      }
+
+      for (let i = 0; i < fish.length; i++) {
+        const f = fish[i];
+        const prevAng = f.angle;
+        f.vx = nextVx[i];
+        f.vy = nextVy[i];
+        f.alert = nextAlert[i];
+        f.x = Math.max(24, Math.min(W - 24, f.x + f.vx * (dt * 52)));
+        f.y = Math.max(24, Math.min(H - 36, f.y + f.vy * (dt * 52)));
+        if ((f.x <= 24 && f.vx < 0) || (f.x >= W - 24 && f.vx > 0)) f.vx = -f.vx * 0.65;
+        if ((f.y <= 24 && f.vy < 0) || (f.y >= H - 36 && f.vy > 0)) f.vy = -f.vy * 0.65;
+        const newAng = Math.atan2(f.vy, f.vx);
+        let diff = Math.abs(newAng - prevAng);
+        if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        // Flash silver side strongly whenever the fish banks hard!
+        const flashBoost = Math.min(1, diff * 7.5 + (f.alert > 0.55 ? 0.55 : 0));
+        f.turnFlash = Math.max(flashBoost, f.turnFlash - dt * 2.2);
+        f.angle = newAng;
+        f.phase += dt * (8 + Math.hypot(f.vx, f.vy) * 3.5);
+      }
+    }
+
+    function drawFishFrame(canvas, s, reducedStill) {
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const { ctx, W, H } = box;
+
+      // Deep ocean gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0284c7');
+      bg.addColorStop(0.55, '#0369a1');
+      bg.addColorStop(1, '#172554');
+      drawRoundRect(ctx, 2, 2, W - 4, H - 4, 18);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#22d3ee';
+      ctx.stroke();
+
+      // Subtle sunlight shafts
+      ctx.save();
+      ctx.globalAlpha = 0.08;
+      ctx.fillStyle = '#e0f2fe';
+      for (let k = 0; k < 4; k++) {
+        ctx.beginPath();
+        ctx.moveTo(80 + k * 140, 2);
+        ctx.lineTo(135 + k * 140, 2);
+        ctx.lineTo(85 + k * 140, H - 2);
+        ctx.lineTo(25 + k * 140, H - 2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // Reduced-motion clear Before / After still card when tested
+      if (reducedStill && s.mode !== 'idle') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(186,230,253,0.45)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(300, 14); ctx.lineTo(300, H - 14); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        drawPillLabel(ctx, 'Before: Calm School', 150, 24, 'rgba(15,23,42,0.85)', '#7dd3fc', '#e0f2fe');
+        drawPillLabel(ctx, s.mode === 'predator' ? 'After: Turn Wave Splits!' : 'After: Neighbour Ripples!', 450, 24, 'rgba(15,23,42,0.85)', '#fde047', '#fef08a');
+        // Left calm school
+        for (let i = 0; i < 16; i++) {
+          drawOneFish(ctx, 64 + (i % 4) * 52, 72 + Math.floor(i / 4) * 34, 0, 0.9, 0.05, s.showLateral, 0);
+        }
+        // Right split school + shark or lateral-line ripple wave
+        if (s.mode === 'predator') {
+          drawShark(ctx, 494, 126);
+          for (let i = 0; i < 16; i++) {
+            const top = i < 8;
+            const fx = 342 + (i % 4) * 42;
+            const fy = top ? (58 + Math.floor(i / 4) * 28) : (164 + Math.floor((i - 8) / 4) * 28);
+            const ang = top ? -0.55 : 0.55;
+            drawOneFish(ctx, fx, fy, ang, 0.9, 0.88, s.showLateral, 0);
+          }
+        } else {
+          for (let i = 0; i < 16; i++) {
+            const fx = 356 + (i % 4) * 52;
+            const fy = 72 + Math.floor(i / 4) * 34;
+            drawOneFish(ctx, fx, fy, -0.22, 0.9, 0.35, true, 0);
+          }
+        }
+        return;
+      }
+
+      // Draw water-ripple rings around focus fish when lateral line is on
+      if (s.showLateral) {
+        const fc = s.fish[s.focusIdx];
+        ctx.save();
+        for (let r = 0; r < 3; r++) {
+          const rad = 18 + ((s.t * 36 + r * 22) % 62);
+          ctx.beginPath();
+          ctx.arc(fc.x, fc.y, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(253, 224, 71, ${Math.max(0, 0.65 - rad / 95)})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Draw all 45 side-on fish with dark outline + silver bank flash
+      for (let i = 0; i < s.fish.length; i++) {
+        const f = s.fish[i];
+        drawOneFish(ctx, f.x, f.y, f.angle, f.size, f.turnFlash, s.showLateral, Math.sin(f.phase) * 3.5);
+      }
+
+      // Draw sweeping predator shark
+      if (s.shark.active) {
+        drawShark(ctx, s.shark.x, s.shark.y);
+      }
+
+      if (s.mode === 'predator' && s.t > 0.2 && s.t < 4.5) {
+        drawPillLabel(ctx, '⚡ Fast turn wave ripples neighbour to neighbour!', 300, 214, 'rgba(15,23,42,0.88)', '#fde047', '#fef08a');
+      } else if (s.showLateral && s.mode === 'lateral') {
+        drawPillLabel(ctx, '〰️ Lateral lines feel neighbour ripples (no boss fish!)', 300, 214, 'rgba(15,23,42,0.88)', '#38bdf8', '#e0f2fe');
+      }
+    }
+
+    function drawOneFish(ctx, x, y, angle, sc, flash, showLat, tailWag) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(sc, sc);
+
+      // Forked tail fin
+      ctx.beginPath();
+      ctx.moveTo(-11, 0);
+      ctx.lineTo(-21, -7 + tailWag * 0.5);
+      ctx.lineTo(-17, tailWag * 0.25);
+      ctx.lineTo(-21, 7 + tailWag * 0.5);
+      ctx.closePath();
+      ctx.fillStyle = flash > 0.35 ? '#f8fafc' : '#38bdf8';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Streamlined fish body (side-on silhouette)
+      ctx.beginPath();
+      ctx.moveTo(14, 0);
+      ctx.quadraticCurveTo(4, -9, -12, 0);
+      ctx.quadraticCurveTo(4, 9, 14, 0);
+      ctx.closePath();
+      ctx.fillStyle = flash > 0.45 ? '#ffffff' : (flash > 0.2 ? '#e0f2fe' : '#7dd3fc');
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Silver flash glint when banking
+      if (flash > 0.35) {
+        ctx.beginPath();
+        ctx.ellipse(1, -1, 7, 2.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.min(0.95, flash)})`;
+        ctx.fill();
+      }
+
+      // Dorsal fin
+      ctx.beginPath();
+      ctx.moveTo(-2, -6);
+      ctx.lineTo(-7, -11);
+      ctx.lineTo(-8, -4);
+      ctx.closePath();
+      ctx.fillStyle = '#0284c7';
+      ctx.fill();
+      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Lateral line highlight
+      if (showLat) {
+        ctx.beginPath();
+        ctx.moveTo(-9, 0.5);
+        ctx.lineTo(7, 0.5);
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([3, 2]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Eye
+      ctx.beginPath();
+      ctx.arc(8.5, -1.6, 1.9, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawShark(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Tail
+      ctx.beginPath();
+      ctx.moveTo(48, 0);
+      ctx.lineTo(72, -22);
+      ctx.lineTo(62, 0);
+      ctx.lineTo(70, 18);
+      ctx.closePath();
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+      ctx.lineWidth = 2.6;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+      // Dorsal fin
+      ctx.beginPath();
+      ctx.moveTo(-6, -15);
+      ctx.lineTo(14, -36);
+      ctx.lineTo(22, -13);
+      ctx.closePath();
+      ctx.fillStyle = '#64748b';
+      ctx.fill();
+      ctx.stroke();
+      // Sleek body pointing left
+      ctx.beginPath();
+      ctx.moveTo(-54, 2);
+      ctx.quadraticCurveTo(-24, -22, 52, -4);
+      ctx.lineTo(52, 4);
+      ctx.quadraticCurveTo(-24, 22, -54, 2);
+      ctx.closePath();
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+      ctx.stroke();
+      // Lighter belly
+      ctx.beginPath();
+      ctx.moveTo(-48, 4);
+      ctx.quadraticCurveTo(-10, 17, 38, 4);
+      ctx.closePath();
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+      // Eye
+      ctx.beginPath();
+      ctx.arc(-34, -3, 3.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#fef08a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-34.8, -3, 1.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // ---------- 2. STARLING MURMURATION (210 dark birds, k=7 topological neighbours + falcon dive + age-6 slow-mo)
+    function initMurmSim() {
+      const birds = [];
+      const count = 210;
+      for (let i = 0; i < count; i++) {
+        const ang = i * 2.39996;
+        const rad = Math.sqrt(i / count) * 86;
+        birds.push({
+          x: 278 + Math.cos(ang) * rad * 1.45,
+          y: 118 + Math.sin(ang) * rad * 0.72,
+          vx: 1.4 + Math.cos(i) * 0.25,
+          vy: -0.25 + Math.sin(i * 1.7) * 0.25,
+          bank: 0,
+          wave: 0,
+          flap: (i * 0.53) % (Math.PI * 2)
+        });
+      }
+      return {
+        type: 'murmuration',
+        mode: 'idle',
+        birds,
+        falcon: { x: 660, y: -30, active: false },
+        showLinks: false,
+        slowMo: false,
+        focusIdx: 12,
+        nearest7: [],
+        t: 0,
+        dur: 5.4
+      };
+    }
+
+    function findNearest7(birds, idx) {
+      const b = birds[idx];
+      const dists = [];
+      for (let j = 0; j < birds.length; j++) {
+        if (j === idx) continue;
+        const dx = birds[j].x - b.x, dy = birds[j].y - b.y;
+        dists.push({ j, d2: dx * dx + dy * dy });
+      }
+      dists.sort((a, b2) => a.d2 - b2.d2);
+      return dists.slice(0, 7).map((o) => o.j);
+    }
+
+    function stepMurm(s, rawDt) {
+      const dt = s.slowMo ? rawDt * 0.34 : rawDt;
+      s.t += dt;
+      const W = 600, H = 240;
+      const birds = s.birds;
+
+      // Falcon dives across upper-right into the flock
+      if (s.mode === 'dive') {
+        if (s.t < 1.85) {
+          s.falcon.active = true;
+          const u = s.t / 1.85;
+          s.falcon.x = 590 - u * 440;
+          s.falcon.y = 14 + Math.sin(u * Math.PI) * 124;
+        } else {
+          s.falcon.active = false;
+        }
+      } else {
+        s.falcon.active = false;
+      }
+
+      // Compute flock centre softly so murmuration holds ribbon cohesion
+      let cx = 0, cy = 0;
+      for (let i = 0; i < birds.length; i++) { cx += birds[i].x; cy += birds[i].y; }
+      cx /= birds.length; cy /= birds.length;
+
+      const nvx = new Float32Array(birds.length);
+      const nvy = new Float32Array(birds.length);
+      const nwave = new Float32Array(birds.length);
+
+      for (let i = 0; i < birds.length; i++) {
+        const b = birds[i];
+        // Sample topological 7 nearest neighbours using a fast partial selection
+        let bestJ = [-1, -1, -1, -1, -1, -1, -1];
+        let bestD = [1e9, 1e9, 1e9, 1e9, 1e9, 1e9, 1e9];
+        let worstSlot = 0;
+        let worstVal = 1e9;
+        for (let j = 0; j < birds.length; j++) {
+          if (i === j) continue;
+          const dx = birds[j].x - b.x, dy = birds[j].y - b.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < worstVal) {
+            bestJ[worstSlot] = j;
+            bestD[worstSlot] = d2;
+            worstVal = bestD[0]; worstSlot = 0;
+            for (let k = 1; k < 7; k++) { if (bestD[k] > worstVal) { worstVal = bestD[k]; worstSlot = k; } }
+          }
+        }
+        if (i === s.focusIdx) s.nearest7 = bestJ.filter((idx) => idx >= 0);
+
+        let aliX = 0, aliY = 0, cohX = 0, cohY = 0, sepX = 0, sepY = 0;
+        let maxW = 0, wvx = 0, wvy = 0;
+        for (let k = 0; k < 7; k++) {
+          const j = bestJ[k];
+          if (j < 0) continue;
+          const o = birds[j];
+          aliX += o.vx; aliY += o.vy;
+          cohX += o.x; cohY += o.y;
+          const dx = b.x - o.x, dy = b.y - o.y;
+          const d = Math.sqrt(bestD[k]) || 0.1;
+          if (d < 18) { sepX += (dx / d) * (18 - d) / 18; sepY += (dy / d) * (18 - d) / 18; }
+          if (o.wave > maxW) { maxW = o.wave; wvx += o.vx; wvy += o.vy; }
+        }
+
+        let ax = (aliX / 7 - b.vx) * 0.13 + (cohX / 7 - b.x) * 0.0065 + sepX * 0.56;
+        let ay = (aliY / 7 - b.vy) * 0.13 + (cohY / 7 - b.y) * 0.0065 + sepY * 0.56;
+
+        // Smooth sky-ribbon home pull keeps the 210-bird cloud centered in the sunset sky
+        const targetX = 300 + Math.cos(s.t * 0.8) * 105;
+        const targetY = 118 + Math.sin(s.t * 1.25) * 26;
+        ax += (targetX - cx) * 0.0028 + (targetX - b.x) * 0.0038;
+        ay += (targetY - cy) * 0.0042 + (targetY - b.y) * 0.0055;
+
+        // Falcon dive initiates crisp dark turn wave at nearest edge
+        let wv = Math.max(0, b.wave - dt * 1.15);
+        if (s.falcon.active) {
+          const fdx = b.x - s.falcon.x, fdy = b.y - s.falcon.y;
+          const fd = Math.hypot(fdx, fdy);
+          if (fd < 105 && fd > 1) {
+            const u = (105 - fd) / 105;
+            ax += (fdx / fd) * u * 1.45;
+            ay += (fdy / fd) * u * 1.45 + 0.28 * u;
+            wv = Math.max(wv, 1.0);
+          }
+        }
+        // Topological neighbour-to-neighbour wave propagation!
+        if (maxW > 0.28 && wv < maxW - 0.07) {
+          wv = Math.max(wv, maxW - 0.055);
+          const mag = Math.hypot(wvx, wvy) || 1;
+          ax += (wvx / mag) * 0.42;
+          ay += (wvy / mag) * 0.42;
+        }
+
+        // Smooth spring boundary cushions so the flock never pins to the ceiling or floor
+        if (b.x < 68) ax += ((68 - b.x) / 34) * 0.58;
+        if (b.x > W - 68) ax -= ((b.x - (W - 68)) / 34) * 0.58;
+        if (b.y < 52) ay += ((52 - b.y) / 28) * 0.72;
+        if (b.y > H - 56) ay -= ((b.y - (H - 56)) / 28) * 0.72;
+
+        let vx = b.vx + ax, vy = b.vy + ay;
+        const sp = Math.hypot(vx, vy) || 0.01;
+        const maxSp = wv > 0.35 ? 3.8 : 2.3;
+        const minSp = 1.2;
+        if (sp > maxSp) { vx = (vx / sp) * maxSp; vy = (vy / sp) * maxSp; }
+        else if (sp < minSp) { vx = (vx / sp) * minSp; vy = (vy / sp) * minSp; }
+
+        nvx[i] = vx; nvy[i] = vy; nwave[i] = wv;
+      }
+
+      for (let i = 0; i < birds.length; i++) {
+        const b = birds[i];
+        const prev = Math.atan2(b.vy, b.vx);
+        b.vx = nvx[i]; b.vy = nvy[i]; b.wave = nwave[i];
+        b.x = Math.max(24, Math.min(W - 24, b.x + b.vx * (dt * 48)));
+        b.y = Math.max(24, Math.min(H - 34, b.y + b.vy * (dt * 48)));
+        if ((b.x <= 24 && b.vx < 0) || (b.x >= W - 24 && b.vx > 0)) b.vx = -b.vx * 0.65;
+        if ((b.y <= 24 && b.vy < 0) || (b.y >= H - 34 && b.vy > 0)) b.vy = -b.vy * 0.65;
+        const cur = Math.atan2(b.vy, b.vx);
+        let diff = Math.abs(cur - prev); if (diff > Math.PI) diff = Math.PI * 2 - diff;
+        b.bank = Math.max(Math.min(1, diff * 7 + b.wave * 0.8), b.bank - dt * 2.1);
+        b.flap += dt * 16;
+      }
+    }
+
+    function drawMurmFrame(canvas, s, reducedStill) {
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const { ctx, W, H } = box;
+
+      // Twilight sunset gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#1e1b4b');
+      bg.addColorStop(0.55, '#6d28d9');
+      bg.addColorStop(1, '#f97316');
+      drawRoundRect(ctx, 2, 2, W - 4, H - 4, 18);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#a5b4fc';
+      ctx.stroke();
+
+      // Reduced-motion clear Before / After still
+      if (reducedStill && s.mode !== 'idle') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(300, 14); ctx.lineTo(300, H - 14); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        drawPillLabel(ctx, 'Before: Calm Flock', 150, 24, 'rgba(15,23,42,0.85)', '#a5b4fc', '#e0e7ff');
+        drawPillLabel(ctx, s.showLinks ? 'After: 7 Neighbour Links' : 'After: Dark Wave Bends Away!', 450, 24, 'rgba(15,23,42,0.85)', '#fde047', '#fef08a');
+        for (let i = 0; i < 64; i++) {
+          const bx = 66 + (i % 8) * 24 + Math.sin(i * 3) * 6;
+          const by = 64 + Math.floor(i / 8) * 18 + Math.cos(i * 2) * 5;
+          drawStarlingDot(ctx, bx, by, 0, 0, 0, false);
+        }
+        for (let i = 0; i < 64; i++) {
+          const bx = 344 + (i % 8) * 24 + Math.sin(i * 3) * 6;
+          const by = 68 + Math.floor(i / 8) * 18 + (bx > 420 ? 22 : -10);
+          const isWave = !s.showLinks && bx > 410;
+          drawStarlingDot(ctx, bx, by, isWave ? 0.55 : -0.1, isWave ? 0.9 : 0, 0, false);
+        }
+        if (s.showLinks) {
+          const cx = 428, cy = 122;
+          const nb = [[402,102],[452,102],[400,140],[456,140],[428,92],[428,154],[388,122]];
+          ctx.save();
+          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.2; ctx.setLineDash([4, 3]);
+          nb.forEach(([nx, ny]) => { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(nx, ny); ctx.stroke(); });
+          ctx.setLineDash([]);
+          ctx.restore();
+          drawStarlingDot(ctx, cx, cy, 0, 0, 0, true);
+        } else {
+          drawFalcon(ctx, 514, 72);
+        }
+        return;
+      }
+
+      // Draw 7-neighbour dashed golden rays if highlighted
+      if (s.showLinks) {
+        const focus = s.birds[s.focusIdx];
+        const nbs = s.nearest7.length ? s.nearest7 : findNearest7(s.birds, s.focusIdx);
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 4]);
+        for (let k = 0; k < nbs.length; k++) {
+          const o = s.birds[nbs[k]];
+          ctx.beginPath();
+          ctx.moveTo(focus.x, focus.y);
+          ctx.lineTo(o.x, o.y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Draw all 210 small dark starlings (darker + slightly broader silhouette as turn wave ripples!)
+      for (let i = 0; i < s.birds.length; i++) {
+        const b = s.birds[i];
+        const ang = Math.atan2(b.vy, b.vx);
+        const isFocus = s.showLinks && i === s.focusIdx;
+        if (s.slowMo && b.wave > 0.45) {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(253, 224, 71, ${b.wave * 0.36})`;
+          ctx.fill();
+        }
+        drawStarlingDot(ctx, b.x, b.y, ang, b.bank, Math.sin(b.flap), isFocus);
+      }
+
+      if (s.falcon.active) {
+        drawFalcon(ctx, s.falcon.x, s.falcon.y);
+      }
+
+      if (s.showLinks && s.mode === 'links') {
+        drawPillLabel(ctx, '👀 Tracking just 7 closest neighbours!', 300, 214, 'rgba(15,23,42,0.88)', '#fde047', '#fef08a');
+      } else if (s.mode === 'dive' && s.t > 0.15) {
+        drawPillLabel(ctx, s.slowMo ? '🐢 Slow Motion: watch the wave pass bird to bird!' : '🦅 Dark turn wave ripples through 210 starlings!', 300, 214, 'rgba(15,23,42,0.88)', '#fde047', '#fef08a');
+      }
+    }
+
+    function drawStarlingDot(ctx, x, y, ang, bank, flap, isFocus) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(ang);
+      const wingSpan = 5.5 + bank * 2.8 + flap * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(5.5, 0);
+      ctx.lineTo(-2.5, -wingSpan);
+      ctx.lineTo(-1, 0);
+      ctx.lineTo(-2.5, wingSpan);
+      ctx.closePath();
+      ctx.fillStyle = isFocus ? '#fde047' : (bank > 0.42 ? '#020617' : '#0f172a');
+      ctx.fill();
+      if (isFocus) {
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFalcon(ctx, x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(-0.35);
+      ctx.beginPath();
+      ctx.moveTo(-22, 2);
+      ctx.quadraticCurveTo(-2, -14, 16, -24);
+      ctx.lineTo(8, -2);
+      ctx.lineTo(24, 2);
+      ctx.lineTo(8, 6);
+      ctx.lineTo(14, 22);
+      ctx.quadraticCurveTo(-2, 12, -22, 2);
+      ctx.closePath();
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#facc15';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ---------- 3. BIRDS IN A V (7 Canada geese flapping + upwash vortices + leader rotation)
+    function initVFlightSim() {
+      // 7 V-formation slots (slot 0 is apex leader on right; slots 1..6 alternate upper & lower wings)
+      const slots = [
+        { x: 486, y: 120 },
+        { x: 404, y: 80 }, { x: 404, y: 160 },
+        { x: 322, y: 46 }, { x: 322, y: 194 },
+        { x: 240, y: 26 }, { x: 240, y: 214 }
+      ];
+      // Assign 7 geese to slots
+      const birds = slots.map((sl, i) => ({
+        id: i + 1,
+        slot: i,
+        x: sl.x, y: sl.y,
+        phase: i * 0.55,
+        resting: false
+      }));
+      return {
+        type: 'vflight',
+        mode: 'idle',
+        slots,
+        birds,
+        showUpwash: false,
+        swapProgress: 0,
+        swapping: false,
+        leaderNum: 1,
+        t: 0,
+        dur: 4.8
+      };
+    }
+
+    function stepVFlight(s, dt) {
+      s.t += dt;
+      for (let i = 0; i < s.birds.length; i++) {
+        const b = s.birds[i];
+        b.phase += dt * 7.8;
+      }
+      if (s.mode === 'swap') {
+        const u = Math.min(1, s.t / 3.4);
+        const ease = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+        s.swapProgress = ease;
+        // Bird in slot 0 peels out along the top arc to slot 5 (tail), while slot 1->0, 3->1, 5->3!
+        for (let i = 0; i < s.birds.length; i++) {
+          const b = s.birds[i];
+          if (b.slot === 0) {
+            const st = s.slots[0], en = s.slots[5];
+            const arcY = -Math.sin(ease * Math.PI) * 32;
+            b.x = st.x + (en.x - st.x) * ease;
+            b.y = st.y + (en.y - st.y) * ease + arcY;
+            b.resting = ease > 0.25;
+          } else if (b.slot === 1) {
+            const st = s.slots[1], en = s.slots[0];
+            b.x = st.x + (en.x - st.x) * ease;
+            b.y = st.y + (en.y - st.y) * ease;
+          } else if (b.slot === 3) {
+            const st = s.slots[3], en = s.slots[1];
+            b.x = st.x + (en.x - st.x) * ease;
+            b.y = st.y + (en.y - st.y) * ease;
+          } else if (b.slot === 5) {
+            const st = s.slots[5], en = s.slots[3];
+            b.x = st.x + (en.x - st.x) * ease;
+            b.y = st.y + (en.y - st.y) * ease;
+          } else {
+            const sl = s.slots[b.slot];
+            b.x = sl.x;
+            b.y = sl.y + Math.sin(s.t * 3 + i) * 3;
+          }
+        }
+        // Finalize rotated slot indices once complete
+        if (u >= 1 && s.swapping) {
+          s.swapping = false;
+          for (let i = 0; i < s.birds.length; i++) {
+            const b = s.birds[i];
+            if (b.slot === 0) { b.slot = 5; b.resting = true; }
+            else if (b.slot === 1) { b.slot = 0; s.leaderNum = b.id; b.resting = false; }
+            else if (b.slot === 3) b.slot = 1;
+            else if (b.slot === 5) b.slot = 3;
+          }
+        }
+      } else {
+        for (let i = 0; i < s.birds.length; i++) {
+          const b = s.birds[i];
+          const sl = s.slots[b.slot];
+          b.x = sl.x + Math.sin(s.t * 2.2 + i) * 2.5;
+          b.y = sl.y + Math.sin(s.t * 3.1 + i * 0.7) * 3.5;
+        }
+      }
+    }
+
+    function drawVFlightFrame(canvas, s, reducedStill) {
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const { ctx, W, H } = box;
+
+      // Bright sky gradient
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#0369a1');
+      bg.addColorStop(1, '#38bdf8');
+      drawRoundRect(ctx, 2, 2, W - 4, H - 4, 18);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#7dd3fc';
+      ctx.stroke();
+
+      // Soft drifting clouds (move backward smoothly during active run)
+      const drift = reducedStill ? 0 : (s.t * 42) % 660;
+      ctx.save();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      [[140, 48, 36], [420, 198, 42], [560, 62, 30]].forEach(([cx, cy, r]) => {
+        const x = ((cx - drift + 660) % 660) - 30;
+        ctx.beginPath();
+        ctx.arc(x, cy, r * 0.65, 0, Math.PI * 2);
+        ctx.arc(x + r * 0.55, cy - 6, r * 0.55, 0, Math.PI * 2);
+        ctx.arc(x + r, cy, r * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+
+      // Wingtip upwash curling ribbons when active
+      if (s.showUpwash) {
+        ctx.save();
+        ctx.strokeStyle = '#a7f3d0';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.setLineDash([12, 8]);
+        ctx.lineDashOffset = reducedStill ? 0 : -s.t * 58;
+        ctx.beginPath();
+        ctx.moveTo(476, 114); ctx.quadraticCurveTo(380, 74, 210, 26);
+        ctx.moveTo(476, 126); ctx.quadraticCurveTo(380, 166, 210, 214);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
+
+      // Draw each goose with animated flapping wings
+      for (let i = 0; i < s.birds.length; i++) {
+        const b = s.birds[i];
+        const flap = reducedStill ? 0.35 : Math.sin(b.phase);
+        const isFront = b.slot === 0 && !s.swapping;
+        drawGoose(ctx, b.x, b.y, flap, isFront, b.id);
+      }
+
+      if (s.mode === 'upwash' || (reducedStill && s.showUpwash)) {
+        drawPillLabel(ctx, '💨 Rising wingtip upwash lifts trailing geese!', 205, 120, 'rgba(15,23,42,0.86)', '#34d399', '#a7f3d0');
+      } else if (s.mode === 'swap') {
+        drawPillLabel(ctx, reducedStill ? '🔄 Tired leader drops back, fresh goose leads!' : `🔄 Goose #${s.leaderNum} leads while tired bird rests at tail!`, 208, 120, 'rgba(15,23,42,0.86)', '#fde047', '#fef08a');
+      }
+    }
+
+    function drawGoose(ctx, x, y, flap, isLeader, num) {
+      ctx.save();
+      ctx.translate(x, y);
+      // Wings flapping up/down
+      const wy = flap * 11;
+      ctx.beginPath();
+      ctx.moveTo(6, -2);
+      ctx.quadraticCurveTo(-8, -16 - wy * 0.7, -22, -12 - wy);
+      ctx.quadraticCurveTo(-12, -3, -8, 0);
+      ctx.quadraticCurveTo(-12, 3, -22, 12 + wy);
+      ctx.quadraticCurveTo(-8, 16 + wy * 0.7, 6, 2);
+      ctx.closePath();
+      ctx.fillStyle = isLeader ? '#fef9c3' : '#f1f5f9';
+      ctx.fill();
+      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Elongated body + Canada goose dark neck & white cheek
+      ctx.beginPath();
+      ctx.ellipse(-2, 0, 14, 5.5, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(8, 0);
+      ctx.lineTo(22, 0);
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // White cheek patch
+      ctx.beginPath();
+      ctx.arc(20, -0.5, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+
+      // Small number badge
+      if (isLeader) {
+        ctx.font = '700 12px Fredoka, sans-serif';
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Lead #${num}`, 0, 26);
+      }
+      ctx.restore();
+    }
+
+    // ---------- 4. FIREFLIES (32 pulse-coupled oscillators nudging into sync!)
+    function initFireflySim() {
+      const flies = [];
+      const count = 32;
+      for (let i = 0; i < count; i++) {
+        const col = i % 8;
+        const row = Math.floor(i / 8);
+        flies.push({
+          x: 58 + col * 69 + Math.sin(i * 4.1) * 18,
+          y: 44 + row * 42 + Math.cos(i * 3.7) * 10,
+          phi: (i * 0.37) % 1, // mixed-up starting phases
+          speed: 0.72 + (i % 5) * 0.015,
+          glow: 0
+        });
+      }
+      return {
+        type: 'fireflies',
+        mode: 'idle',
+        flies,
+        coupled: false,
+        t: 0,
+        dur: 5.5
+      };
+    }
+
+    function stepFireflies(s, dt) {
+      s.t += dt;
+      const flies = s.flies;
+      const flashed = [];
+      for (let i = 0; i < flies.length; i++) {
+        const f = flies[i];
+        f.phi += f.speed * dt;
+        if (f.phi >= 1) {
+          f.phi -= 1;
+          f.glow = 1.0;
+          flashed.push(i);
+        } else {
+          f.glow = Math.max(0, f.glow - dt * 2.1);
+        }
+      }
+      // Pulse-coupled Kuramoto/Mirollo-Strogatz nudge when sync mode is active!
+      if (s.coupled && flashed.length) {
+        for (let k = 0; k < flashed.length; k++) {
+          const src = flies[flashed[k]];
+          for (let j = 0; j < flies.length; j++) {
+            if (j === flashed[k]) continue;
+            const o = flies[j];
+            const d = Math.hypot(o.x - src.x, o.y - src.y);
+            if (d < 220 && o.phi > 0.14 && o.phi < 0.96) {
+              o.phi = Math.min(0.995, o.phi + 0.085);
+            }
+          }
+        }
+      }
+    }
+
+    function drawFireflyFrame(canvas, s, reducedStill) {
+      const box = setupCanvas(canvas);
+      if (!box) return;
+      const { ctx, W, H } = box;
+
+      // Dark night forest sky
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#020617');
+      bg.addColorStop(1, '#0f172a');
+      drawRoundRect(ctx, 2, 2, W - 4, H - 4, 18);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#4ade80';
+      ctx.stroke();
+
+      // Tree silhouettes
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.45)';
+      [42, 138, 250, 386, 496, 558].forEach((tx, idx) => {
+        const h = 88 + (idx % 3) * 24;
+        ctx.beginPath();
+        ctx.moveTo(tx - 34, H - 2);
+        ctx.lineTo(tx, H - h);
+        ctx.lineTo(tx + 34, H - 2);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      if (reducedStill && s.mode !== 'idle') {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(134,239,172,0.45)';
+        ctx.setLineDash([6, 5]);
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(300, 14); ctx.lineTo(300, H - 14); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+        drawPillLabel(ctx, 'Before: Mixed-Up Blinks', 150, 24, 'rgba(15,23,42,0.85)', '#94a3b8', '#e2e8f0');
+        drawPillLabel(ctx, s.coupled ? 'After: All Flashing Together!' : 'Still Mixed-Up Beats', 450, 24, 'rgba(15,23,42,0.85)', '#fde047', '#fef08a');
+        for (let i = 0; i < 16; i++) {
+          const lx = 58 + (i % 4) * 60, ly = 68 + Math.floor(i / 4) * 36;
+          drawFireflyDot(ctx, lx, ly, i % 3 === 0 ? 0.95 : 0.14);
+          const rx = 358 + (i % 4) * 60, ry = 68 + Math.floor(i / 4) * 36;
+          drawFireflyDot(ctx, rx, ry, s.coupled ? 0.98 : (i % 3 === 1 ? 0.9 : 0.14));
+        }
+        return;
+      }
+
+      for (let i = 0; i < s.flies.length; i++) {
+        const f = s.flies[i];
+        const g = s.mode === 'idle' ? (i % 4 === 0 ? 0.85 : 0.18) : Math.max(0.14, f.glow);
+        drawFireflyDot(ctx, f.x, f.y, g);
+      }
+
+      if (s.mode === 'random') {
+        drawPillLabel(ctx, '🎲 Random twinkles: each firefly blinks on its own beat', 300, 214, 'rgba(15,23,42,0.88)', '#94a3b8', '#e2e8f0');
+      } else if (s.mode === 'sync') {
+        drawPillLabel(ctx, s.t > 2.4 ? '✨ Neighbour nudges pulled everyone onto ONE beat!' : '✨ Watching neighbours nudge their clocks together...', 300, 214, 'rgba(15,23,42,0.88)', '#bef264', '#fef08a');
+      }
+    }
+
+    function drawFireflyDot(ctx, x, y, glow) {
+      if (glow > 0.25) {
+        const rad = 10 + glow * 14;
+        const grd = ctx.createRadialGradient(x, y, 2, x, y, rad);
+        grd.addColorStop(0, `rgba(254, 240, 138, ${glow * 0.9})`);
+        grd.addColorStop(0.5, `rgba(190, 242, 100, ${glow * 0.4})`);
+        grd.addColorStop(1, 'rgba(190, 242, 100, 0)');
+        ctx.fillStyle = grd;
+        ctx.beginPath();
+        ctx.arc(x, y, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(x, y, 3.2 + glow * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = glow > 0.35 ? '#fef08a' : '#334155';
+      ctx.fill();
+    }
+
+    function startSimLoop(canvas, s) {
+      stopSim();
+      simState = s;
+      if (WL.reducedMotion()) {
+        renderCurrentSim(canvas, s, true);
+        return;
+      }
+      let last = performance.now();
+      function tick(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        if (s.type === 'fish') stepFish(s, dt);
+        else if (s.type === 'murmuration') stepMurm(s, dt);
+        else if (s.type === 'vflight') stepVFlight(s, dt);
+        else if (s.type === 'fireflies') stepFireflies(s, dt);
+        renderCurrentSim(canvas, s, false);
+        if (s.t < s.dur) {
+          activeRaf = requestAnimationFrame(tick);
+        } else {
+          activeRaf = 0; // Settle cleanly after 4.5 to 5.5 s (rule 11: no infinite loops!)
+        }
+      }
+      activeRaf = requestAnimationFrame(tick);
+    }
+
+    function renderCurrentSim(canvas, s, reducedStill) {
+      if (!canvas || !s) return;
+      if (s.type === 'fish') drawFishFrame(canvas, s, reducedStill);
+      else if (s.type === 'murmuration') drawMurmFrame(canvas, s, reducedStill);
+      else if (s.type === 'vflight') drawVFlightFrame(canvas, s, reducedStill);
+      else if (s.type === 'fireflies') drawFireflyFrame(canvas, s, reducedStill);
+    }
+
     function natById(id) { return PHENOMENA.find((p) => p.id === id) || PHENOMENA[0]; }
     function ageCopy(p) { return WL.age() === 6 ? p.age6 : p.age4; }
 
     function navigate(nextView, nextNat, fromHistory) {
+      stopSim();
       story.cancel();
       WL.stop();
       view = nextView;
@@ -130,9 +1240,9 @@
       } else view = 'menu';
     }
 
-    window.addEventListener('popstate', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
-    window.addEventListener('hashchange', () => { story.cancel(); WL.stop(); syncFromHash(); render(); });
-    document.addEventListener('wl:age', () => { story.cancel(); render(); });
+    window.addEventListener('popstate', () => { stopSim(); story.cancel(); WL.stop(); syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { stopSim(); story.cancel(); WL.stop(); syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { stopSim(); story.cancel(); render(); });
 
     function backHeader(title) {
       return `<div class="sub-nav">
@@ -193,14 +1303,10 @@
                   <linearGradient id="nSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient>
                 </defs>
                 <rect x="6" y="8" width="368" height="284" rx="18" fill="url(#nSky)" stroke="#34d399" stroke-width="2"/>
-                <!-- Meadow middle band -->
                 <path d="M6,120 Q120,104 220,118 Q310,130 374,114 L374,196 L6,196 Z" fill="#15803d"/>
-                <!-- Ocean bottom-left + Night Forest bottom-right -->
                 <rect x="6" y="196" width="184" height="96" rx="14" fill="#0369a1"/>
                 <rect x="190" y="196" width="184" height="96" rx="14" fill="#0f172a"/>
-                <!-- Active halo -->
                 <g transform="translate(${p.pinX}, ${p.pinY})" pointer-events="none"><circle class="map-halo" r="30" fill="none" stroke="#fde047" stroke-width="4"/></g>
-                <!-- 6 clickable nature pins -->
                 ${PHENOMENA.map((it) => {
                   const act = it.id === natId;
                   return `<g class="nat-pin" role="button" tabindex="0" data-pin="${it.id}" aria-label="${esc(it.name)}">
@@ -242,104 +1348,33 @@
       WL.autoSay($('#sp-copy'));
     }
 
-    // ------------------------------------------------------------ 6 Animated Natural Phenomena Labs
+    // ------------------------------------------------------------ 6 Natural Phenomena Labs
     function natStage(id) {
       if (id === 'vflight') {
-        return `<div class="stage-bar" id="vf-badge" style="border-color:#38bdf8" data-say>🦢 Five geese glide across the sky. Tap the buttons to see their secret!</div>
-          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
-            <defs><linearGradient id="vfSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
-            <rect x="6" y="6" width="588" height="202" rx="20" fill="url(#vfSky)" stroke="#7dd3fc" stroke-width="2"/>
-            <!-- Upwash ribbons hidden until tested -->
-            <g id="vf-air" opacity="0" style="transition:opacity .5s ease" fill="none" stroke="#a7f3d0" stroke-width="5" stroke-linecap="round">
-              <path class="upwash-flow" d="M460,104 C400,82 340,68 200,52"/>
-              <path class="upwash-flow" d="M460,114 C400,136 340,150 200,166"/>
-              <text x="320" y="34" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">💨 Rising Wingtip Upwash!</text>
-            </g>
-            <!-- 5 Geese in a V pointing right -->
-            <g id="vf-b1" style="transition:transform .8s ease"><g transform="translate(474, 108)"><g class="bird-flap"><path d="M-24,-18 Q0,-6 24,0 Q0,6 -24,18 Q-10,0 -24,-18 Z" fill="#fff" stroke="#0f172a" stroke-width="2.5"/><circle cx="18" cy="0" r="5" fill="#1e293b"/></g><text id="vf-lead" y="36" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Leader #1</text></g></g>
-            <g id="vf-b2" style="transition:transform .8s ease"><g transform="translate(366, 70)"><g class="bird-flap" style="animation-delay:.18s"><path d="M-22,-16 Q0,-5 22,0 Q0,5 -22,16 Q-9,0 -22,-16 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/><circle cx="16" cy="0" r="4.5" fill="#1e293b"/></g><text id="vf-l2" y="-22" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#e0f2fe">#2</text></g></g>
-            <g transform="translate(366, 146)"><g class="bird-flap" style="animation-delay:.22s"><path d="M-22,-16 Q0,-5 22,0 Q0,5 -22,16 Q-9,0 -22,-16 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/><circle cx="16" cy="0" r="4.5" fill="#1e293b"/></g></g>
-            <g transform="translate(248, 48)"><g class="bird-flap" style="animation-delay:.36s"><path d="M-20,-15 Q0,-5 20,0 Q0,5 -20,15 Q-8,0 -20,-15 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/><circle cx="14" cy="0" r="4" fill="#1e293b"/></g></g>
-            <g transform="translate(248, 168)"><g class="bird-flap" style="animation-delay:.4s"><path d="M-20,-15 Q0,-5 20,0 Q0,5 -20,15 Q-8,0 -20,-15 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="2.5"/><circle cx="14" cy="0" r="4" fill="#1e293b"/></g></g>
-            <text x="108" y="114" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#e0f2fe">Clear view ahead!</text>
-          </svg>`;
+        return `<div class="stage-bar" id="vf-badge" style="border-color:#38bdf8" data-say>🦢 Seven Canada geese fly in a V! Tap the buttons below to test!</div>
+          <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Seven geese flying in a V formation with flapping wings and leader rotation"></canvas>`;
       }
       if (id === 'fish') {
-        const pts = [[140,78],[204,64],[268,78],[120,120],[186,108],[252,118],[318,104],[158,158],[226,154],[294,148]];
-        return `<div class="stage-bar" id="fs-badge" style="border-color:#22d3ee" data-say>🐟 A silvery school of fish swims calmly. Tap both buttons to test!</div>
-          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
-            <defs><linearGradient id="fsSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#172554"/></linearGradient></defs>
-            <rect x="6" y="6" width="588" height="202" rx="20" fill="url(#fsSea)" stroke="#22d3ee" stroke-width="2"/>
-            <!-- School split top / bottom groups -->
-            <g id="fs-top" style="transition:transform .6s cubic-bezier(.34,1.3,.64,1)">
-              ${pts.slice(0, 5).map(([x, y], i) => `
-                <g transform="translate(${x}, ${y})"><g class="fish-bob" style="animation-delay:${i * 0.14}s">
-                  <ellipse rx="22" ry="11" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
-                  <polygon points="-20,0 -32,-10 -32,10" fill="#7dd3fc"/>
-                  <circle cx="12" cy="-2" r="2.6" fill="#0f172a"/>
-                  <line class="fs-lat" x1="-14" y1="2" x2="10" y2="2" stroke="#fde047" stroke-width="3" stroke-dasharray="4 3" opacity="0" style="transition:opacity .4s ease"/>
-                </g></g>`).join('')}
-            </g>
-            <g id="fs-bot" style="transition:transform .6s cubic-bezier(.34,1.3,.64,1)">
-              ${pts.slice(5).map(([x, y], i) => `
-                <g transform="translate(${x}, ${y})"><g class="fish-bob" style="animation-delay:${i * 0.14}s">
-                  <ellipse rx="22" ry="11" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
-                  <polygon points="-20,0 -32,-10 -32,10" fill="#7dd3fc"/>
-                  <circle cx="12" cy="-2" r="2.6" fill="#0f172a"/>
-                  <line class="fs-lat" x1="-14" y1="2" x2="10" y2="2" stroke="#fde047" stroke-width="3" stroke-dasharray="4 3" opacity="0" style="transition:opacity .4s ease"/>
-                </g></g>`).join('')}
-            </g>
-            <!-- Predator shark on right -->
-            <g id="fs-shark" style="transform:translate(508px, 112px);transition:transform .65s ease">
-              <path d="M-54,0 C-36,-22 24,-22 52,-6 L68,-22 L60,0 L68,22 L52,6 C24,22 -36,22 -54,0 Z" fill="#475569" stroke="#cbd5e1" stroke-width="2.5"/>
-              <polygon points="-10,-16 8,-36 18,-14" fill="#64748b"/>
-              <circle cx="-34" cy="-4" r="3.5" fill="#fef08a"/>
-              <text y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fca5a5">🦈 Predator</text>
-            </g>
-            <text id="fs-lbl" class="pre-hide" x="220" y="196" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">〰️ Yellow Lateral Line Feels Ripples!</text>
-          </svg>`;
+        return `<div class="stage-bar" id="fs-badge" style="border-color:#22d3ee" data-say>🐟 A school of 45 silvery fish swims calmly. Tap both buttons to test!</div>
+          <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="School of 45 fish swimming with neighbour rules and turning away from a predator"></canvas>`;
       }
       if (id === 'murmuration') {
-        const birds = [
-          [220,108],[260,82],[298,102],[264,132],[214,142],[184,104],[228,68],[312,68],
-          [346,96],[342,134],[306,156],[172,72],[146,112],[166,152],[386,86],[408,118],
-          [442,100],[468,128],[118,92],[124,138],[376,148],[262,48]
-        ];
-        const links = [[260,82],[298,102],[264,132],[214,142],[184,104],[228,68],[262,48]];
-        return `<div class="stage-bar" id="mu-badge" style="border-color:#a5b4fc" data-say>🐦 A twilight cloud of starlings gathers in the sunset sky!</div>
-          <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
-            <defs><linearGradient id="muSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="65%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#f97316"/></linearGradient></defs>
-            <rect x="6" y="6" width="588" height="202" rx="20" fill="url(#muSky)" stroke="#a5b4fc" stroke-width="2"/>
-            <g id="mu-flock">
-              <g id="mu-links" stroke="#fde047" stroke-width="3" stroke-dasharray="5 4" opacity="0" style="transition:opacity .45s ease">
-                ${links.map(([x, y]) => `<line x1="220" y1="108" x2="${x}" y2="${y}"/>`).join('')}
-              </g>
-              ${birds.map(([x, y], i) => `
-                <g transform="translate(${x}, ${y})">
-                  <path d="M-11,-5 Q0,4 11,-5 Q4,3 0,6 Q-4,3 -11,-5 Z" fill="${i === 0 ? '#fde047' : '#0f172a'}" stroke="${i === 0 ? '#fff' : '#cbd5e1'}" stroke-width="${i === 0 ? 2 : 1}"/>
-                </g>`).join('')}
-            </g>
-            <text id="mu-note" class="pre-hide" x="300" y="196" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Each starling watches its 6 or 7 closest neighbours!</text>
-          </svg>`;
+        return `<div class="stage-bar" id="mu-badge" style="border-color:#a5b4fc" data-say>🐦 A cloud of 210 starlings gathers at dusk! Tap below to test!</div>
+          <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Murmuration of 210 starlings following their 7 closest neighbours"></canvas>`;
       }
       if (id === 'ants') {
         return `<div class="stage-bar" id="an-badge" style="border-color:#fbbf24" data-say>🐜 An ant nest sits on the left and a tasty crumb on the right!</div>
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>
-            <!-- Nest & Crumb -->
             <g transform="translate(76, 114)"><circle r="40" fill="#78350f" stroke="#fbbf24" stroke-width="3"/><text y="10" text-anchor="middle" font-size="30">⛰️</text><text y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Ant Nest</text></g>
             <g transform="translate(524, 114)"><circle r="38" fill="#713f12" stroke="#facc15" stroke-width="3"/><text y="10" text-anchor="middle" font-size="32">🍪</text><text y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Crumb!</text></g>
-            <!-- Direct Trail -->
             <path id="an-main" d="M118,114 L484,114" fill="none" stroke="#fde047" stroke-width="8" stroke-dasharray="10 8" opacity="0.15" style="transition:opacity .5s ease"/>
-            <!-- Short Top Detour & Long Bottom Detour -->
             <path id="an-short" d="M118,114 Q300,48 484,114" fill="none" stroke="#4ade80" stroke-width="8" stroke-dasharray="10 8" opacity="0" style="transition:opacity .5s ease"/>
             <path id="an-long" d="M118,114 Q300,204 484,114" fill="none" stroke="#94a3b8" stroke-width="4" stroke-dasharray="8 8" opacity="0" style="transition:opacity .5s ease"/>
-            <!-- Pebble Obstacle -->
             <g id="an-rock" transform="translate(300, 114)" opacity="0" style="transition:opacity .45s ease">
               <ellipse rx="34" ry="24" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
               <text y="6" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">🪨 Rock</text>
             </g>
-            <!-- Marching Ants -->
             <g id="an-ants" font-size="22" text-anchor="middle" opacity="0.35" style="transition:opacity .5s ease">
               <text x="190" y="106">🐜</text><text x="260" y="106">🐜</text><text x="340" y="106">🐜</text><text x="410" y="106">🐜</text>
             </g>
@@ -350,11 +1385,9 @@
         return `<div class="stage-bar" id="be-badge" style="border-color:#facc15" data-say>🐝 Inside the honeycomb! Tap Near or Far Flowers to watch the waggle dance!</div>
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#451a03" stroke="#facc15" stroke-width="2"/>
-            <!-- Honeycomb dance floor on left -->
             <g transform="translate(174, 108)">
               <circle r="84" fill="#78350f" stroke="#fbbf24" stroke-width="3"/>
               <text y="-60" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">⬆️ Sun Direction</text>
-              <!-- Figure-8 dance path -->
               <g id="be-path" style="transition:transform .6s ease">
                 <path d="M0,34 C-46,34 -46,-34 0,-34 C46,-34 46,34 0,34 Z" fill="none" stroke="#fde047" stroke-width="4" stroke-dasharray="6 4"/>
                 <line x1="0" y1="32" x2="0" y2="-32" stroke="#4ade80" stroke-width="6" stroke-linecap="round"/>
@@ -362,7 +1395,6 @@
               </g>
               <text id="be-len" y="72" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#86efac">Figure-8 Dance</text>
             </g>
-            <!-- Field outside on right -->
             <g transform="translate(454, 108)">
               <rect x="-126" y="-86" width="252" height="172" rx="20" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/>
               <text x="-88" y="-52" text-anchor="middle" font-size="28">☀️</text>
@@ -378,53 +1410,43 @@
             </g>
           </svg>`;
       }
-      const ffs = [[84,64],[164,132],[232,78],[308,148],[384,72],[456,136],[520,76],[132,168],[286,58],[436,174],[532,158]];
       return `<div class="stage-bar" id="ff-badge" style="border-color:#4ade80" data-say>✨ Twilight in the firefly forest! Tap both buttons to test how they flash!</div>
-        <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
-          <rect x="6" y="6" width="588" height="202" rx="20" fill="#020617" stroke="#4ade80" stroke-width="2"/>
-          <!-- Dark tree silhouettes -->
-          <path d="M40,208 L64,108 L88,208 M150,208 L182,92 L214,208 M460,208 L492,98 L524,208 M528,208 L556,118 L584,208" fill="#064e3b" opacity="0.5"/>
-          <g id="ff-group">
-            ${ffs.map(([x, y], i) => `
-              <g transform="translate(${x}, ${y})">
-                <g class="ff-dot ${i % 2 === 0 ? 'ff-r1' : 'ff-r2'}" style="animation-delay:${(i * 0.27) % 1.8}s">
-                  <circle r="18" fill="#bef264" opacity="0.32"/>
-                  <circle r="7" fill="#fef08a" stroke="#fff" stroke-width="1.5"/>
-                </g>
-              </g>`).join('')}
-          </g>
-          <text id="ff-lbl" x="300" y="196" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#bef264">Random twinkles across the forest...</text>
-        </svg>`;
+        <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Forest of 32 fireflies starting out of step and nudging into synchronized flashes"></canvas>`;
     }
 
     function natButtons(id) {
       if (id === 'vflight') return `<button class="btn" id="na-1"><span class="emo">💨</span> Show Wing Upwash</button><button class="btn sun" id="na-2"><span class="emo">🔄</span> Switch the Leader!</button>`;
       if (id === 'fish') return `<button class="btn" id="na-1"><span class="emo">〰️</span> Feel Water Ripples</button><button class="btn pink" id="na-2"><span class="emo">🦈</span> Predator Swoops!</button>`;
-      if (id === 'murmuration') return `<button class="btn sun" id="na-1"><span class="emo">👀</span> Show 7 Neighbours</button><button class="btn space" id="na-2"><span class="emo">🦅</span> Wave Turn!</button>`;
+      if (id === 'murmuration') {
+        const slow = WL.age() === 6 ? `<button class="btn white" id="na-3"><span class="emo">🐢</span> Slow Motion Wave</button>` : '';
+        return `<button class="btn sun" id="na-1"><span class="emo">👀</span> Show 7 Neighbours</button><button class="btn space" id="na-2"><span class="emo">🦅</span> Falcon Dives!</button>${slow}`;
+      }
       if (id === 'ants') return `<button class="btn sun" id="na-1"><span class="emo">🍪</span> Lay Scent Trail</button><button class="btn lab" id="na-2"><span class="emo">🪨</span> Block with a Rock</button>`;
       if (id === 'bees') return `<button class="btn sun" id="na-1"><span class="emo">🌼</span> Near Flowers (Short)</button><button class="btn lab" id="na-2"><span class="emo">🌻</span> Far Flowers (Long)</button>`;
-      return `<button class="btn space" id="na-1"><span class="emo">🎲</span> Random Twinkles</button><button class="btn sun" id="na-2"><span class="emo">✨</span> Sync Together!</button>`;
+      return `<button class="btn space" id="na-1"><span class="emo">🎲</span> Start Mixed Up</button><button class="btn sun" id="na-2"><span class="emo">✨</span> Sync Together!</button>`;
     }
 
     function runNatStory(id) {
       story.cancel();
       const p = natById(id);
+      const canvas = $('#sim-canvas');
       setStep(0, p);
       story.at(1600, () => {
         setStep(1, p);
-        if (id === 'vflight') { const a = $('#vf-air'); if (a) a.setAttribute('opacity', '1'); }
-        if (id === 'fish') $$('.fs-lat').forEach((l) => l.setAttribute('opacity', '1'));
-        if (id === 'murmuration') { const lk = $('#mu-links'); if (lk) lk.setAttribute('opacity', '1'); }
+        if (id === 'vflight' && simState) { simState.mode = 'upwash'; simState.showUpwash = true; simState.t = 0; simState.dur = 3.2; startSimLoop(canvas, simState); }
+        if (id === 'fish' && simState) { simState.mode = 'lateral'; simState.showLateral = true; simState.t = 0; simState.dur = 3.2; startSimLoop(canvas, simState); }
+        if (id === 'murmuration' && simState) { simState.mode = 'links'; simState.showLinks = true; simState.slowMo = false; simState.t = 0; simState.dur = 3.2; startSimLoop(canvas, simState); }
         if (id === 'ants') { const m = $('#an-main'); if (m) m.setAttribute('opacity', '1'); const aa = $('#an-ants'); if (aa) aa.setAttribute('opacity', '1'); }
         if (id === 'bees') { const d = $('#be-dancer'); if (d) d.setAttribute('class', 'bee-fast'); }
+        if (id === 'fireflies' && simState) { simState.mode = 'random'; simState.coupled = false; simState.t = 0; simState.dur = 3.0; startSimLoop(canvas, simState); }
       });
-      story.at(3200, () => {
+      story.at(3400, () => {
         setStep(2, p);
-        if (id === 'vflight') { const b1 = $('#vf-b1'); if (b1) b1.style.transform = 'translate(-226px, -60px)'; const b2 = $('#vf-b2'); if (b2) b2.style.transform = 'translate(108px, 38px)'; }
-        if (id === 'fish') { const t = $('#fs-top'), b = $('#fs-bot'); if (t) t.style.transform = 'translateY(-28px)'; if (b) b.style.transform = 'translateY(28px)'; }
-        if (id === 'murmuration') { const f = $('#mu-flock'); if (f) f.setAttribute('class', 'murm-go'); }
+        if (id === 'vflight' && simState) { simState.mode = 'swap'; simState.swapping = true; simState.t = 0; simState.dur = 4.6; startSimLoop(canvas, simState); }
+        if (id === 'fish' && simState) { simState.mode = 'predator'; simState.t = 0; simState.dur = 5.0; startSimLoop(canvas, simState); }
+        if (id === 'murmuration' && simState) { simState.mode = 'dive'; simState.showLinks = false; simState.slowMo = false; simState.t = 0; simState.dur = 5.0; startSimLoop(canvas, simState); }
         if (id === 'ants') { const rk = $('#an-rock'); if (rk) rk.setAttribute('opacity', '1'); const sh = $('#an-short'); if (sh) sh.setAttribute('opacity', '1'); }
-        if (id === 'fireflies') $$('.ff-dot').forEach((el) => { el.setAttribute('class', 'ff-dot ff-sync'); el.style.animationDelay = '0s'; });
+        if (id === 'fireflies' && simState) { simState.mode = 'sync'; simState.coupled = true; simState.t = 0; simState.dur = 5.4; startSimLoop(canvas, simState); }
       });
     }
 
@@ -433,7 +1455,6 @@
     let labGuess = null;
     let labTried = new Set();
     let labExplained = false;
-    let swapLead = false;
     const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
 
     function setCue(text) {
@@ -506,6 +1527,8 @@
     function guardLabButtons(p) {
       const run = labRun;
       const btns = $$('#lab-btns .btn');
+      // Age 6 slow-mo button is optional bonus, or required? Required core buttons are na-1 & na-2 so kids never get stuck, while na-3 also ticks!
+      const coreIds = new Set(['na-1', 'na-2']);
       btns.forEach((b) => {
         const act = b.onclick;
         b.classList.add('locked');
@@ -513,20 +1536,33 @@
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
           if (act) act.call(b, e);
           if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
-          if (!labExplained && labTried.size === btns.length) {
+          const allCoreDone = Array.from(coreIds).every((cid) => labTried.has(cid));
+          if (!labExplained && allCoreDone) {
             labExplained = true;
             setCue('👀 What did you notice?');
-            WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(p, run));
+            WL.wait(2800).then(() => WL.afterSpeech(9000)).then(() => explainLab(p, run));
           }
         };
       });
+    }
+
+    function initLabCanvas(id) {
+      stopSim();
+      simState = null;
+      const canvas = $('#sim-canvas');
+      if (!canvas) return;
+      if (id === 'fish') simState = initFishSim();
+      else if (id === 'murmuration') simState = initMurmSim();
+      else if (id === 'vflight') simState = initVFlightSim();
+      else if (id === 'fireflies') simState = initFireflySim();
+      if (simState) renderCurrentSim(canvas, simState, WL.reducedMotion());
     }
 
     function renderLab() {
       const p = natById(natId);
       const c = ageCopy(p);
       const run = ++labRun;
-      labTried = new Set(); labExplained = false; labGuess = null; swapLead = false;
+      labTried = new Set(); labExplained = false; labGuess = null;
       app.innerHTML = `
         ${backHeader(`${p.emoji} ${p.name}`)}
         <section class="card panel lab-loop pre-guess" id="lab-panel">
@@ -552,6 +1588,7 @@
           </div>
         </section>`;
       bindBack();
+      initLabCanvas(p.id);
       wireLabButtons(p);
       guardLabButtons(p);
       labGuess = WL.guess($('#guess-host'), {
@@ -574,37 +1611,62 @@
     }
 
     function wireLabButtons(p) {
-      const b1 = $('#na-1'), b2 = $('#na-2');
+      const b1 = $('#na-1'), b2 = $('#na-2'), b3 = $('#na-3');
+      const canvas = $('#sim-canvas');
       if (p.id === 'vflight') {
-        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#vf-air').setAttribute('opacity', '1'); $('#vf-badge').textContent = '💨 Rising wingtip upwash lifts the birds flying behind!'; say('Whoosh! Rising air curls off the front wingtips and gives the trailing birds a free lift.'); };
+        b1.onclick = () => {
+          story.cancel(); sfx('whoosh');
+          simState.mode = 'upwash'; simState.showUpwash = true; simState.t = 0; simState.dur = 4.6;
+          startSimLoop(canvas, simState);
+          $('#vf-badge').textContent = '💨 Rising wingtip upwash lifts the geese flying behind so they save energy!';
+          say('Whoosh! Rising air curls off the front wingtips and gives the trailing geese a free lift!');
+        };
         b2.onclick = () => {
-          story.cancel(); swapLead = !swapLead; sfx('pop');
-          $('#vf-b1').style.transform = swapLead ? 'translate(-226px, -60px)' : 'translate(0px, 0px)';
-          $('#vf-b2').style.transform = swapLead ? 'translate(108px, 38px)' : 'translate(0px, 0px)';
-          $('#vf-lead').textContent = swapLead ? 'Resting!' : 'Leader #1';
-          $('#vf-l2').textContent = swapLead ? 'New Leader!' : '#2';
-          $('#vf-badge').textContent = swapLead ? '🔄 Leader glides back to rest while #2 takes the front!' : '🦢 Birds take turns so nobody gets too tired!';
-          say(swapLead ? 'Teamwork! The tired front goose glides back to rest while a fresh bird leads the V.' : 'They swap leaders again so everyone shares the hard work.');
+          story.cancel(); sfx('pop');
+          simState.mode = 'swap'; simState.swapping = true; simState.t = 0; simState.dur = 4.8;
+          startSimLoop(canvas, simState);
+          $('#vf-badge').textContent = '🔄 Tired front goose drops back to rest while a fresh bird takes the lead!';
+          say('No permanent boss! The tired front goose glides back to rest while another goose takes the lead.');
         };
       } else if (p.id === 'fish') {
-        b1.onclick = () => { story.cancel(); sfx('sparkle'); $$('.fs-lat').forEach((l) => l.setAttribute('opacity', '1')); $('#fs-badge').textContent = '〰️ Lateral lines feel tiny water ripples faster than blinking!'; say('Look at the glowing yellow stripes! Each fish feels neighbour ripples along its lateral line.'); };
+        b1.onclick = () => {
+          story.cancel(); sfx('sparkle');
+          simState.mode = 'lateral'; simState.showLateral = true; simState.t = 0; simState.dur = 4.6;
+          startSimLoop(canvas, simState);
+          $('#fs-badge').textContent = '〰️ Every fish feels neighbour water ripples along its lateral line: no boss fish!';
+          say('Look closely! There is no boss fish in front. Each fish feels its closest neighbours along its lateral line!');
+        };
         b2.onclick = () => {
           story.cancel(); sfx('splash');
-          $('#fs-shark').style.transform = 'translate(260px, 112px)';
-          $('#fs-top').style.transform = 'translateY(-36px)';
-          $('#fs-bot').style.transform = 'translateY(36px)';
-          $('#fs-badge').textContent = '🦈 Whoosh! The school splits in sync to confuse the predator!';
-          say('Splash! The whole school splits together in an instant so the predator cannot catch one!');
-          story.at(1600, () => {
-            const sk = $('#fs-shark'), tp = $('#fs-top'), bt = $('#fs-bot');
-            if (sk) sk.style.transform = 'translate(508px, 112px)';
-            if (tp) tp.style.transform = 'translateY(0px)';
-            if (bt) bt.style.transform = 'translateY(0px)';
-          });
+          simState.mode = 'predator'; simState.t = 0; simState.dur = 5.4;
+          startSimLoop(canvas, simState);
+          $('#fs-badge').textContent = '🦈 Watch the silver turn wave sweep neighbour-to-neighbour across the whole school!';
+          say('Splash! Fish nearest the shark turn first, and a silvery wave sweeps across the whole school in a flash!');
         };
       } else if (p.id === 'murmuration') {
-        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#mu-links').setAttribute('opacity', '1'); $('#mu-badge').textContent = '👀 One starling watches just its 6 or 7 closest neighbours!'; say('Each starling tracks only its six or seven closest neighbours. No boss bird needed!'); };
-        b2.onclick = () => { story.cancel(); sfx('whoosh'); $('#mu-flock').setAttribute('class', 'murm-go'); $('#mu-badge').textContent = '🦅 Wave turn! One edge shifts and the whole sky swirls together!'; say('Whoosh! One turn ripples across thousands of starlings like a giant liquid ribbon in the sky.'); };
+        b1.onclick = () => {
+          story.cancel(); sfx('sparkle');
+          simState.mode = 'links'; simState.showLinks = true; simState.slowMo = false; simState.t = 0; simState.dur = 4.6;
+          startSimLoop(canvas, simState);
+          $('#mu-badge').textContent = '👀 One golden starling tracks ONLY its 7 closest neighbours!';
+          say('Look at the yellow lines! Each starling tracks only its six or seven closest neighbours, not every bird in the sky.');
+        };
+        b2.onclick = () => {
+          story.cancel(); sfx('whoosh');
+          simState.mode = 'dive'; simState.showLinks = false; simState.slowMo = false; simState.t = 0; simState.dur = 5.2;
+          startSimLoop(canvas, simState);
+          $('#mu-badge').textContent = '🦅 A falcon dives and a dark turn wave ripples through all 210 starlings!';
+          say('Whoosh! A falcon dives at the edge, and a dark wave ripples bird to bird as the whole flock bends away!');
+        };
+        if (b3) {
+          b3.onclick = () => {
+            story.cancel(); sfx('pop');
+            simState.mode = 'dive'; simState.showLinks = false; simState.slowMo = true; simState.t = 0; simState.dur = 2.0; // ~5.9 s wall-clock at 0.34x
+            startSimLoop(canvas, simState);
+            $('#mu-badge').textContent = '🐢 Slow motion! Watch the golden wave pass from neighbour to neighbour!';
+            say('Slow motion! Watch the turning wave travel bird by bird from the diving falcon across the whole flock!');
+          };
+        }
       } else if (p.id === 'ants') {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#an-main').setAttribute('opacity', '1'); $('#an-ants').setAttribute('opacity', '1'); $('#an-rock').setAttribute('opacity', '0'); $('#an-short').setAttribute('opacity', '0'); $('#an-long').setAttribute('opacity', '0'); $('#an-badge').textContent = '🍪 Invisible scent trail leads ants straight to the crumb!'; say('The scout ant lays invisible pheromone scent drops so the whole line follows straight to the crumb!'); };
         b2.onclick = () => { story.cancel(); sfx('ding'); $('#an-rock').setAttribute('opacity', '1'); $('#an-main').setAttribute('opacity', '0.2'); $('#an-short').setAttribute('opacity', '1'); $('#an-long').setAttribute('opacity', '0.55'); $('#an-ants').setAttribute('opacity', '1'); $('#an-badge').textContent = '🪨 Rock blocked the road, so the shorter green detour wins!'; say('Smart colony! Ants try both ways around the rock, and the shorter path gets stronger scent fastest!'); };
@@ -614,16 +1676,18 @@
       } else {
         b1.onclick = () => {
           story.cancel(); sfx('tap');
-          $$('.ff-dot').forEach((el, i) => { el.setAttribute('class', 'ff-dot ' + (i % 2 === 0 ? 'ff-r1' : 'ff-r2')); el.style.animationDelay = ((i * 0.27) % 1.8) + 's'; });
-          $('#ff-lbl').textContent = 'Mixed-up twinkles at different times...';
-          $('#ff-badge').textContent = '🎲 Every firefly starts blinking on its own beat!';
-          say('At first, every firefly blinks at its own mixed-up time across the dark trees.');
+          simState = initFireflySim();
+          simState.mode = 'random'; simState.coupled = false; simState.t = 0; simState.dur = 4.6;
+          startSimLoop(canvas, simState);
+          $('#ff-badge').textContent = '🎲 Every firefly starts blinking on its own mixed-up beat!';
+          say('At first, every firefly blinks at its own mixed-up time across the dark forest.');
         };
         b2.onclick = () => {
           story.cancel(); sfx('fanfare');
-          $$('.ff-dot').forEach((el) => { el.setAttribute('class', 'ff-dot ff-sync'); el.style.animationDelay = '0s'; });
-          $('#ff-lbl').textContent = '✨ ALL IN SYNC: ON... OFF... TOGETHER!';
-          $('#ff-badge').textContent = '✨ Watching neighbours pulls the whole forest onto ONE beat!';
+          if (!simState) simState = initFireflySim();
+          simState.mode = 'sync'; simState.coupled = true; simState.t = 0; simState.dur = 5.5;
+          startSimLoop(canvas, simState);
+          $('#ff-badge').textContent = '✨ Watching neighbours nudges every firefly onto ONE shared beat!';
           say('Wow! Each firefly nudges its own tiny clock to match neighbours until the whole forest flashes together!');
         };
       }
@@ -695,6 +1759,7 @@
     }
 
     function render() {
+      stopSim();
       if (view === 'spotter') renderSpotter();
       else if (view === 'lab') renderLab();
       else if (view === 'quiz') renderQuiz();
