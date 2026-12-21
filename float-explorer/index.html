@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Float or Sink! | Wonder Lab</title>
+  <meta name="description" content="Drop things in a water tank, shape a clay boat, float an egg in salt water, load a foil boat with coins and drive a submarine. Guess first, then test it.">
+  <meta name="theme-color" content="#0891b2">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #cffafe 0%, #e0f2fe 55%, #fef9c3 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile-wrap { position: relative; display: flex; }
+    .tile-wrap .tile { flex: 1; }
+    .tile-wrap .hear {
+      position: absolute; top: 10px; right: 10px; z-index: 2; width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid var(--line); background: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--line); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .tile-wrap .hear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+    .tile .art { font-size: 80px; min-height: 140px; }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 17px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .menu-foot { display: flex; justify-content: center; margin: 26px 0 6px; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box > span { font-size: 32px; line-height: 1; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .stage-wrap { border: 4px solid var(--line); border-radius: 24px; overflow: hidden; background: #e0f2fe; max-width: calc(54vh * 2); width: 100%; margin: 0 auto; }
+    .stage-wrap svg { display: block; width: 100%; height: auto; }
+    .ctl { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .ctl .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
+    .ctl .btn { min-height: 72px; }
+    .ctl .btn.big { min-height: 84px; }
+    .ctl .btn.pick { box-shadow: 0 6px 0 var(--line), 0 0 0 5px var(--sun); }
+    .ctl .btn .ico { width: 40px; height: 40px; flex: none; }
+    .prog { display: flex; gap: 10px; justify-content: center; align-items: center; min-height: 44px; }
+    .prog span { font-size: 30px; width: 52px; height: 52px; border-radius: 50%; border: 3px dashed #94a3b8; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .prog span i { font-style: normal; filter: grayscale(1); opacity: .4; }
+    .prog span.done { border: 3px solid var(--line); background: #bbf7d0; }
+    .prog span.done i { filter: none; opacity: 1; }
+    .readout { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 10px 16px; }
+    .readout table { width: 100%; border-collapse: collapse; font-size: 20px; font-weight: 800; }
+    .readout td { padding: 6px 8px; border-bottom: 2px dashed #e2e8f0; }
+    .readout tr:last-child td { border-bottom: 0; }
+    .readout td.n { text-align: right; font-family: var(--font-display); color: #1d4ed8; }
+    .notice { margin: 0; text-align: center; font-size: 22px; font-weight: 800; line-height: 1.35; background: #e0f2fe; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; }
+    .lab-title { font-size: 28px; }
+    .check { background: #f5f3ff; border: 4px dashed #7c3aed; border-radius: 26px; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+    .check .q-row { margin: 0; }
+    .check-q { font-size: 25px; line-height: 1.25; }
+    .check-msg { margin: 0; text-align: center; font-size: 22px; font-weight: 800; line-height: 1.35; }
+    .check svg { display: block; width: 100%; height: auto; max-width: calc(44vh * 2.2); margin: 0 auto; border: 4px solid var(--line); border-radius: 20px; }
+    .end-row { display: flex; justify-content: center; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 560px) {
+      .panel { padding: 12px; }
+      .big-copy { font-size: 19px; }
+      .notice { font-size: 19px; }
+      .lab-title { font-size: 24px; }
+      .check-q { font-size: 21px; }
+      .readout table { font-size: 17px; }
+      .prog span { width: 46px; height: 46px; font-size: 26px; }
+      .sub-nav h2 { min-width: 110px; font-size: 23px; }
+      .tile .art { font-size: 64px; min-height: 112px; }
+      .ctl .btn { font-size: 19px; padding: 6px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const DATA = window.FLOAT_DATA;
+    const LABS = DATA.LABS;
+    const PREFIX = 'float';
+    const WORLD = 'Float or Sink!';
+    const app = $('#app');
+
+    WL.mountTopbar({ title: WORLD, logo: '🛟', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    /* ------------------------------------------------------------ helpers */
+    const NS = 'http://www.w3.org/2000/svg';
+    let run = 0;                       // every screen change starts a new run; old animations stop
+    const rm = () => WL.reducedMotion();
+    const scrollWay = () => (rm() ? 'auto' : 'smooth');
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const E = {
+      in: (t) => t * t,
+      out: (t) => 1 - (1 - t) * (1 - t),
+      inOut: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+    };
+    function mk(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach((k) => e.setAttribute(k, attrs[k]));
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    /* tween(ms, fn): calls fn(0..1) each frame. With reduced motion it jumps to
+       the end (a still). Resolves true when it finished on the current screen. */
+    function tween(ms, fn, ease) {
+      const my = run;
+      return new Promise((resolve) => {
+        if (rm() || ms <= 0) { if (my === run) fn(1); resolve(my === run); return; }
+        const t0 = performance.now();
+        const step = (now) => {
+          if (my !== run) { resolve(false); return; }
+          const t = Math.min(1, (now - t0) / ms);
+          fn(ease ? ease(t) : t);
+          if (t < 1) requestAnimationFrame(step); else resolve(true);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    const pause = (ms) => new Promise((r) => setTimeout(r, rm() ? Math.min(ms, 120) : ms));
+    const at = (g, x, y, extra) => g && g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})${extra || ''}`);
+    function flash(svg, text, x, y, colour) {
+      const g = mk('g', { class: 'flash' }, svg);
+      const w = Math.max(120, text.length * 17 + 30);
+      mk('rect', { x: x - w / 2, y: y - 30, width: w, height: 52, rx: 24, fill: colour || '#facc15', stroke: '#0f172a', 'stroke-width': 4 }, g);
+      const t = mk('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-family': 'Fredoka, sans-serif', 'font-size': 28, 'font-weight': 700, fill: '#0f172a' }, g);
+      t.textContent = text;
+      return g;
+    }
+    function clearFlash(svg) { svg.querySelectorAll('.flash').forEach((f) => f.remove()); }
+
+    /* ------------------------------------------------------------ navigation */
+    let view = 'menu', labId = LABS[0].id;
+    const labById = (id) => LABS.find((l) => l.id === id) || LABS[0];
+    function navigate(v, id) {
+      WL.stop();
+      view = v; if (id) labId = id;
+      const hash = v === 'lab' ? '#lab-' + labId : '';
+      if (location.hash !== hash) history.pushState({ v, id: labId }, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h.startsWith('lab-') && LABS.some((l) => l.id === h.slice(4))) { view = 'lab'; labId = h.slice(4); }
+      else view = 'menu';
+    }
+    window.addEventListener('popstate', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    window.addEventListener('hashchange', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    document.addEventListener('wl:age', () => render());
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> All labs</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+
+    /* ------------------------------------------------------------ menu */
+    function renderMenu() {
+      run++;
+      const got = LABS.filter((l) => WL.has(PREFIX + ':' + l.id)).length;
+      const greet = WL.age() === 6 ? DATA.greet6 : DATA.greet4;
+      const head = got === LABS.length
+        ? `🏆 You have all ${LABS.length} stickers! Try a lab again, or do one for real.`
+        : `Pick a lab! You have ${got} of ${LABS.length} stickers.`;
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="sec-h"><span class="emo">🔬</span><h2 data-say id="menu-h">${esc(head)}</h2></div>
+        <div class="menu-grid">
+          ${LABS.map((l) => {
+            const has = WL.has(PREFIX + ':' + l.id);
+            const sub = has ? '⭐ ' + (WL.age() === 6 ? l.age6.title : l.age4.title) : 'Guess and test!';
+            return `<div class="tile-wrap">
+              <button class="tile" data-lab="${l.id}" style="--c:${l.colour}">
+                ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+                <div class="art"><span aria-hidden="true">${l.emoji}</span></div>
+                <div class="label"><h2>${esc(l.name)}</h2></div>
+                <div class="sub">${esc(sub)}</div>
+              </button>
+              <button class="hear" data-hear="${l.id}" aria-label="Hear ${esc(l.name)}">🔊</button>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="menu-foot"><button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> For grown-ups</button></div>`;
+      $$('[data-lab]').forEach((b) => { b.onclick = () => { sfx('whoosh'); navigate('lab', b.dataset.lab); }; });
+      $$('[data-hear]').forEach((b) => {
+        b.onclick = () => {
+          sfx('tap');
+          const l = labById(b.dataset.hear);
+          say(`${l.name}. ${WL.has(PREFIX + ':' + l.id) ? 'You have this sticker!' : 'Guess and test!'}`);
+        };
+      });
+      $('#grown').onclick = () => {
+        sfx('tap');
+        WL.overlay(`<div class="grown"><h2 class="display" style="font-size:26px;margin:0 60px 10px 0">🧑‍🔬 ${esc(WORLD)} for grown-ups</h2>
+          <ul>${DATA.grown.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`);
+      };
+      WL.autoSay([$('#hi'), $('#menu-h')]);
+    }
+
+    /* ------------------------------------------------------------ the lab loop
+       wonder (Sparky asks) > guess (WL.guess) > test (the child runs it) >
+       notice and explain (after "What happened?") > quick check > sticker >
+       "Your turn, for real!" */
+    function renderLab() {
+      const lab = labById(labId), A = WL.age(), impl = IMPL[lab.id], myRun = ++run;
+      const copy = A === 6 ? lab.age6 : lab.age4;
+      let guessed = false, busy = false, offered = false, explained = false, passed = false, guess = null;
+      const tried = new Set();
+      const need = impl.need(A);
+
+      app.innerHTML = `${backHeader(lab.emoji + ' ' + lab.name)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-wrap"><svg id="stage" viewBox="${impl.view || '0 0 800 400'}" role="img" aria-label="${esc(lab.name)}"></svg></div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="ctl" id="ctl"></div>
+            <div class="prog" id="prog" aria-hidden="true">${need.map((n) => `<span data-need="${n.key}"><i>${n.emoji}</i></span>`).join('')}</div>
+            <div class="readout" id="readout" hidden></div>
+            <div class="stage-actions" id="notice-slot"></div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <p class="notice" id="notice" data-say></p>
+            <h3 class="display lab-title" id="lab-title" data-say>${esc(copy.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(copy.text)}</p>
+            <div class="secret-box"><span aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(copy.fact)}</p></div>
+            <div id="check-host"></div>
+            <div id="real-slot"></div>
+          </div>
+        </section>`;
+      $('#btn-back').onclick = () => { sfx('tap'); navigate('menu'); };
+
+      const L = {
+        lab, age: A, st: {}, svg: $('#stage'),
+        alive: () => myRun === run,
+        q: (sel) => $('#stage').querySelector(sel),
+        cue(text, speak) {
+          const c = $('#lab-cue'); if (!c) return;
+          delete c.dataset.wrapped; c.textContent = text || ''; c.hidden = !text;
+          if (speak !== false && text) say(c);
+        },
+        controls(html) { $('#ctl').innerHTML = html; paintTried(); if (!guessed) $$('#ctl .btn').forEach((b) => b.classList.add('locked')); },
+        readout(html) {
+          const box = $('#readout'); if (!box) return;
+          box.hidden = !html; box.innerHTML = html || '';
+          // a tap reads the table aloud, row by row
+          const rows = $$('tr', box).map((tr) => $$('td', tr).map((td) => td.textContent.trim()).filter(Boolean).join(': ')).filter(Boolean);
+          box.setAttribute('data-say', rows.length ? rows.join('. ') + '.' : '');
+        },
+        tried(key) { if (tried.has(key)) return; tried.add(key); paintTried(); if (!busy) ready(); },
+        has: (key) => tried.has(key),
+        isBusy: () => busy
+      };
+      function paintTried() {
+        $$('#ctl [data-key]').forEach((b) => b.classList.toggle('tried', tried.has(b.dataset.key)));
+        $$('#prog [data-need]').forEach((s) => s.classList.toggle('done', tried.has(s.dataset.need)));
+      }
+      function ready() {
+        if (offered || !L.alive() || !need.every((n) => tried.has(n.key))) return;
+        offered = true;
+        $('#notice-slot').innerHTML = `<button class="btn big sun" id="btn-notice"><span class="emo">👀</span> What happened?</button>`;
+        $('#btn-notice').onclick = () => { sfx('pop'); explain(); };
+        $('#btn-notice').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        WL.afterSpeech(8000).then(() => { if (L.alive() && !explained) L.cue('🎉 You did every test! Tap What happened?'); });
+      }
+      function explain() {
+        if (explained) return;
+        explained = true;
+        $('#notice-slot').innerHTML = '';
+        L.cue('', false);
+        const line = guess.line(); guess.reveal();
+        const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+        $('#guess-line').textContent = (guess.right() ? '🎉 ' : '😮 ') + line;
+        $('#notice').textContent = impl.notice(L);
+        $('#lab-panel').classList.add('explained');
+        $('#explain').hidden = false;
+        renderCheck();
+        $('#explain').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        const seq = [$('#guess-line'), $('#notice'), $('#lab-title'), $('#lab-copy')];
+        const cq = $('#check-q');
+        if (cq) seq.push(...WL.choiceSeq([cq], $$('#check-choices .choice')));
+        say(seq);
+      }
+      function pass() {
+        if (passed || !L.alive()) return;
+        passed = true;
+        WL.award(PREFIX + ':' + lab.id, { emoji: lab.sticker.emoji, name: lab.sticker.name, onClose: () => { if (L.alive()) showReal(); } });
+      }
+      function showReal() {
+        const slot = $('#real-slot'); if (!slot) return;
+        slot.innerHTML = WL.realCard(A === 6 ? lab.try6 : lab.try4, {
+          emoji: lab.tryEmoji, id: 'try-real',
+          link: lab.home ? ['../home-lab/index.html#' + lab.home.id, '🧪 ' + lab.home.label] : null
+        }) + `<div class="end-row"><button class="btn big white" id="btn-more"><span class="emo">🔬</span> Pick another lab</button></div>`;
+        $('#btn-more').onclick = () => { sfx('tap'); navigate('menu'); };
+        $('#try-real').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        say([$('#try-real b'), $('#try-real p')]);
+      }
+      function renderCheck() {
+        const host = $('#check-host');
+        if (impl.check) { impl.check(L, host, pass); return; }
+        const ck = A === 6 ? lab.check6 : lab.check4;
+        const order = WL.shuffle(ck.choices.map((c, i) => i));
+        host.innerHTML = `<div class="check" id="check">
+            <div class="q-row"><h3 class="check-q" id="check-q" data-say>🧠 Quick check! ${esc(ck.q)}</h3>
+              <button class="btn round white" id="check-hear" aria-label="Hear the question"><span class="emo">🔊</span></button></div>
+            <div class="choices" id="check-choices">${order.map((i) => `<button class="choice" data-i="${i}"><span class="emo" aria-hidden="true">${esc(ck.choices[i][0])}</span><span class="lbl">${esc(ck.choices[i][1])}</span></button>`).join('')}</div>
+            <p class="check-msg" id="check-msg" data-say hidden></p>
+          </div>`;
+        $('#check-hear').onclick = () => { sfx('tap'); say(WL.choiceSeq([$('#check-q')], $$('#check-choices .choice'))); };
+        let solved = false;
+        $$('#check-choices .choice').forEach((b) => {
+          b.onclick = () => {
+            if (solved || b.disabled) return;
+            const msg = $('#check-msg'); msg.hidden = false; delete msg.dataset.wrapped;
+            if (+b.dataset.i === ck.answer) {
+              solved = true; b.classList.add('right'); $$('#check-choices .choice').forEach((x) => { x.disabled = true; });
+              sfx('ding'); msg.textContent = '🎉 Yes! You worked it out!';
+              say(msg); WL.afterSpeech(5000).then(pass);
+            } else {
+              b.disabled = true; sfx('pop');
+              msg.textContent = 'Not that one. ' + ck.hint + ' Try again!';
+              say(msg);
+            }
+          };
+        });
+      }
+
+      // The test controls wait for the guess.
+      $('#ctl').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (!b) return;
+        if (!guessed) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+        if (busy) return;
+        busy = true; $('#ctl').classList.add('busy');
+        Promise.resolve(impl.act(L, b.dataset.act, b)).catch((err) => console.error(err)).then(() => {
+          if (!L.alive()) return;
+          busy = false; $('#ctl').classList.remove('busy');
+          ready();
+        });
+      });
+
+      L.svg.innerHTML = impl.svg(A);
+      L.controls(impl.controls(A));
+      if (impl.start) impl.start(L);
+
+      guess = WL.guess($('#guess-host'), {
+        id: PREFIX + ':' + lab.id, q: A === 6 ? lab.guess.q6 : lab.guess.q4,
+        choices: (A === 6 && lab.guess.choices6) || lab.guess.choices, answer: (A === 6 && lab.guess.choices6) ? lab.guess.answer6 : lab.guess.answer,
+        onPick: () => {
+          if (!L.alive()) return;
+          guessed = true;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#ctl .btn').forEach((b) => b.classList.remove('locked'));
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          L.cue('🔬 ' + (A === 6 ? lab.cue6 : lab.cue4));
+        }
+      });
+    }
+
+    /* ============================================================ the labs */
+    const IMPL = {};
+
+    /* ---------------- the water: shared drawing and motion ---------------- */
+    const KITCHEN = `<defs>
+        <linearGradient id="wgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#0369a1"/></linearGradient>
+        <pattern id="tiles" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#fefce8"/><path d="M50 0 V50 H0" fill="none" stroke="#e7e5e4" stroke-width="3"/></pattern>
+      </defs>
+      <rect width="800" height="400" fill="url(#tiles)"/>
+      <rect x="0" y="372" width="800" height="28" fill="#d6a46a"/><path d="M0 372 H800" stroke="#0f172a" stroke-width="4"/>`;
+    function surfPath(T, y) {
+      let d = `M${T.L} ${y.toFixed(1)}`;
+      const n = Math.floor((T.R - T.L) / 40);
+      for (let i = 0; i < n; i++) d += ' q10 -5 20 0 t20 0';
+      return d + ` H${T.R}`;
+    }
+    function waterBack(T) {
+      return `<rect id="wback" x="${T.L}" y="${T.SURF}" width="${T.R - T.L}" height="${T.BOT - T.SURF}" fill="url(#wgrad)"/>`;
+    }
+    function waterFront(T) {
+      return `<rect id="wfront" x="${T.L}" y="${T.SURF}" width="${T.R - T.L}" height="${T.BOT - T.SURF}" fill="#0284c7" fill-opacity=".24"/>
+        <path id="wsurf" d="${surfPath(T, T.SURF)}" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>`;
+    }
+    function glass(T) {
+      return `<path d="M${T.L - 5} ${T.TOP} V${T.BOT + 5} H${T.R + 5} V${T.TOP}" fill="none" stroke="#0f172a" stroke-width="7" stroke-linejoin="round"/>
+        <path d="M${T.L + 12} ${T.TOP + 16} V${T.TOP + 90}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`;
+    }
+    function setLevel(L, y) {
+      const T = L.st.T;
+      L.st.level = y;
+      const h = (T.BOT - y).toFixed(1);
+      ['#wback', '#wfront'].forEach((s) => { const r = L.q(s); if (r) { r.setAttribute('y', y.toFixed(1)); r.setAttribute('height', h); } });
+      const sp = L.q('#wsurf'); if (sp) sp.setAttribute('d', surfPath(T, y));
+    }
+    function splash(L, x, y) {
+      if (rm()) return;
+      const fx = L.q('#fx'); if (!fx) return;
+      const g = mk('g', {}, fx);
+      const ring = mk('ellipse', { cx: x, cy: y, rx: 10, ry: 4, fill: 'none', stroke: '#e0f2fe', 'stroke-width': 4 }, g);
+      const drops = [];
+      for (let i = 0; i < 7; i++) drops.push({ c: mk('circle', { cx: x, cy: y, r: 5, fill: '#bae6fd', stroke: '#0284c7', 'stroke-width': 2 }, g), vx: (i - 3) * 55, vy: -170 - Math.abs(3 - i) * 10 });
+      tween(650, (t) => {
+        ring.setAttribute('rx', (10 + 70 * t).toFixed(1)); ring.setAttribute('ry', (4 + 9 * t).toFixed(1)); ring.setAttribute('opacity', String(1 - t));
+        const s = t * 0.65;
+        drops.forEach((d) => { d.c.setAttribute('cx', (x + d.vx * s).toFixed(1)); d.c.setAttribute('cy', (y + d.vy * s + 520 * s * s).toFixed(1)); d.c.setAttribute('opacity', String(1 - t * t)); });
+      }).then(() => g.remove());
+    }
+    function bubbles(L, x, y0, y1, n) {
+      if (rm()) return;
+      const fx = L.q('#fx'); if (!fx) return;
+      const g = mk('g', {}, fx);
+      const bs = [];
+      for (let i = 0; i < n; i++) bs.push(mk('circle', { cx: x + (i - n / 2) * 9, cy: y0, r: 4 + (i % 3) * 2, fill: '#e0f2fe', 'fill-opacity': '.6', stroke: '#e0f2fe', 'stroke-width': 2 }, g));
+      tween(1000, (t) => bs.forEach((b, i) => {
+        const tt = Math.max(0, Math.min(1, t * 1.4 - i * 0.12));
+        b.setAttribute('cy', lerp(y0, y1, tt).toFixed(1));
+        b.setAttribute('cx', (x + (i - n / 2) * 9 + 5 * Math.sin(tt * 9 + i)).toFixed(1));
+        b.setAttribute('opacity', tt >= 1 ? '0' : '1');
+      })).then(() => g.remove());
+    }
+    /* Drop an object into the water. o.sinkMs: it sinks (slower when it is only a
+       little denser than water). Otherwise o.f is the part that sits under the
+       water (density compared with water): it bobs, then settles there. */
+    async function dropObj(L, g, x, y0, o) {
+      const surf = L.st.level, touch = surf - o.h / 2 + 4;
+      if (!(await tween(380, (t) => at(g, x, lerp(y0, touch, t * t))))) return false;
+      sfx('splash'); splash(L, x, surf);
+      if (o.sinkMs) {
+        const bottom = L.st.T.BOT - 3 - o.h / 2;
+        bubbles(L, x, touch + 14, surf, 4);
+        const ok = await tween(o.sinkMs, (t) => {
+          const p = t < 0.15 ? t * 1.8 : 0.27 + ((t - 0.15) / 0.85) * 0.73;
+          at(g, x, lerp(touch, bottom, p), ` rotate(${(6 * Math.sin(t * 7)).toFixed(1)})`);
+        });
+        if (ok) sfx('tick');
+        return ok;
+      }
+      const eq = surf + (o.f - 0.5) * o.h;
+      return tween(1300, (t) => {
+        const s = t * 1.3, e = Math.exp(-3.2 * s);
+        at(g, x, eq - (eq - touch) * e * Math.cos(8 * s) + 24 * e * Math.sin(8 * s), ` rotate(${(7 * e * Math.sin(9 * s)).toFixed(1)})`);
+      });
+    }
+    const icon = (frag, size) => `<svg class="ico" viewBox="-36 -36 72 72" width="${size || 40}" height="${size || 40}" aria-hidden="true">${frag}</svg>`;
+
+    /* ---------------- sort: float or sink tank ---------------- */
+    const OBJ = {
+      apple: { name: 'Apple', h: 60, f: 0.8, art: '<text y="22" text-anchor="middle" font-size="62">🍎</text>' },
+      grape: { name: 'Grape', h: 36, sinkMs: 1500, art: '<circle r="17" fill="#7c3aed" stroke="#0f172a" stroke-width="3"/><ellipse cx="-6" cy="-6" rx="5" ry="3" fill="#fff" opacity=".6"/><path d="M0 -17 q2 -8 7 -11" stroke="#65a30d" stroke-width="3" fill="none"/>' },
+      key: { name: 'Key', h: 46, sinkMs: 650, art: '<text y="20" text-anchor="middle" font-size="54">🔑</text>' },
+      cork: { name: 'Cork', h: 46, f: 0.25, art: '<rect x="-16" y="-21" width="32" height="42" rx="6" fill="#d6a46a" stroke="#0f172a" stroke-width="3"/><ellipse cx="0" cy="-21" rx="16" ry="5" fill="#e7c496" stroke="#0f172a" stroke-width="3"/><circle cx="-6" cy="0" r="2" fill="#92400e"/><circle cx="6" cy="10" r="2" fill="#92400e"/><circle cx="4" cy="-8" r="1.6" fill="#92400e"/>' },
+      duck: { name: 'Toy duck', h: 50, f: 0.3, art: '<ellipse cx="-2" cy="9" rx="29" ry="15" fill="#facc15" stroke="#0f172a" stroke-width="3"/><circle cx="14" cy="-11" r="13" fill="#facc15" stroke="#0f172a" stroke-width="3"/><path d="M26 -11 l12 3 -12 4 z" fill="#f97316" stroke="#0f172a" stroke-width="2"/><circle cx="17" cy="-14" r="2.5" fill="#0f172a"/><path d="M-14 6 q9 -10 20 0" fill="none" stroke="#ca8a04" stroke-width="3"/>' },
+      orange: { name: 'Orange', h: 60, f: 0.9, art: '<text y="22" text-anchor="middle" font-size="62">🍊</text>' },
+      peeled: { name: 'Peeled orange', h: 54, sinkMs: 1700, art: '<circle r="27" fill="#fdba74" stroke="#0f172a" stroke-width="3"/><path d="M0 -27 V27 M-27 0 H27 M-19 -19 L19 19 M19 -19 L-19 19" stroke="#fb923c" stroke-width="2.5"/><circle r="5" fill="#fff7ed"/>' }
+    };
+    const SORT_T = { L: 150, R: 650, TOP: 110, BOT: 368, SURF: 192 };
+    const sortItems = (A) => (A === 6 ? ['apple', 'grape', 'key', 'cork', 'duck', 'orange', 'peeled'] : ['apple', 'key', 'duck', 'orange', 'peeled']);
+    IMPL.sort = {
+      need: (A) => sortItems(A).map((k) => ({ key: k, emoji: icon(OBJ[k].art, 32) })),
+      svg: () => `${KITCHEN}${waterBack(SORT_T)}<g id="objs"></g>${waterFront(SORT_T)}${glass(SORT_T)}<g id="fx"></g>`,
+      controls: (A) => IMPL.sort.tray(A, {}),
+      tray: (A, done) => `<div class="row">${sortItems(A).filter((k) => !done[k] && (k !== 'peeled' || done.orange)).map((k) =>
+        `<button class="btn white" data-act="obj-${k}">${icon(OBJ[k].art)} ${OBJ[k].name}</button>`).join('')}</div>`,
+      start(L) {
+        L.st.T = SORT_T; L.st.level = SORT_T.SURF; L.st.done = {}; L.st.hold = null; L.st.mini = null; L.st.right = 0; L.st.guessed = 0;
+        const items = sortItems(L.age);
+        L.st.slot = {};
+        items.forEach((k, i) => { L.st.slot[k] = 195 + i * (410 / (items.length - 1)); });
+      },
+      holdControls(L) {
+        const k = L.st.hold;
+        if (k === 'peeled' && !L.st.peeledNow) return `<div class="row"><button class="btn big pink" data-act="peel">${icon(OBJ.orange.art)} Peel it!</button></div>`;
+        if (k !== 'orange' && k !== 'peeled' && !L.st.mini) return `<div class="row"><button class="btn big white" data-act="mini-float"><span class="emo">🛟</span> Float</button><button class="btn big white" data-act="mini-sink"><span class="emo">⬇️</span> Sink</button></div>`;
+        return `<div class="row"><button class="btn big sun" data-act="drop"><span class="emo">✋</span> Drop it in!</button></div>`;
+      },
+      readout(L) {
+        const fl = Object.keys(L.st.done).filter((k) => L.st.done[k] === 'float'), sk = Object.keys(L.st.done).filter((k) => L.st.done[k] === 'sink');
+        const list = (ks) => ks.map((k) => icon(OBJ[k].art, 34) + `<span class="vh">${OBJ[k].name.toLowerCase()}, </span>`).join(' ');
+        let html = `<table><tr><td>🛟 Floats</td><td class="n">${list(fl)}</td></tr><tr><td>⬇️ Sinks</td><td class="n">${list(sk)}</td></tr>`;
+        if (L.age === 6 && L.st.guessed) html += `<tr><td>🤔 Your guesses</td><td class="n">${L.st.right} of ${L.st.guessed} right</td></tr>`;
+        L.readout(html + '</table>');
+      },
+      async act(L, act) {
+        if (act.startsWith('obj-')) {
+          const k = act.slice(4), objs = L.q('#objs');
+          L.st.hold = k; L.st.mini = null; L.st.peeledNow = false;
+          const g = mk('g', { id: 'held' }, objs);
+          g.innerHTML = k === 'peeled' ? OBJ.orange.art : OBJ[k].art;
+          at(g, L.st.slot[k], 62);
+          sfx('pop');
+          L.controls(IMPL.sort.holdControls(L));
+          if (k === 'orange') say('The orange, with its peel on. Drop it in!');
+          else if (k === 'peeled') say('Another orange. Peel it first!');
+          else say(`The ${OBJ[k].name.toLowerCase()}. Will it float or sink?`);
+          return;
+        }
+        if (act === 'peel') {
+          const g = L.q('#held'), x = L.st.slot.peeled;
+          sfx('pop');
+          const fx = L.q('#fx'), bits = [];
+          for (let i = 0; i < 6; i++) bits.push(mk('path', { d: 'M-8 -3 q8 -8 16 0 q-8 4 -16 0 z', fill: '#f97316', stroke: '#0f172a', 'stroke-width': 2 }, fx));
+          g.innerHTML = OBJ.peeled.art;
+          await tween(700, (t) => bits.forEach((b, i) => {
+            const a = (i / 6) * Math.PI * 2;
+            at(b, x + Math.cos(a) * 70 * t, 62 + Math.sin(a) * 40 * t + 120 * t * t, ` rotate(${(t * 300 + i * 40).toFixed(0)})`);
+            b.setAttribute('opacity', String(1 - t));
+          }));
+          bits.forEach((b) => b.remove());
+          L.st.peeledNow = true;
+          L.controls(IMPL.sort.holdControls(L));
+          say('Peeled! Now drop it in.');
+          return;
+        }
+        if (act === 'mini-float' || act === 'mini-sink') {
+          L.st.mini = act.slice(5);
+          sfx('pop');
+          L.controls(IMPL.sort.holdControls(L));
+          say(L.st.mini === 'float' ? 'You think it will float. Drop it in!' : 'You think it will sink. Drop it in!');
+          return;
+        }
+        if (act === 'drop') {
+          const k = L.st.hold; if (!k) return;
+          const o = OBJ[k], g = L.q('#held');
+          g.removeAttribute('id'); g.setAttribute('data-obj', k);
+          L.controls('');
+          const ok = await dropObj(L, g, L.st.slot[k], 62, o);
+          if (!ok) return;
+          const res = o.sinkMs ? 'sink' : 'float';
+          L.st.done[k] = res; L.st.hold = null;
+          let line = `The ${o.name.toLowerCase()} ${res === 'sink' ? 'sinks' : 'floats'}!`;
+          if (k === 'grape') line = 'The grape sinks! Most grapes do.';
+          if (k === 'peeled') line = 'The peeled orange sinks! Without its peel, down it goes!';
+          if (k === 'orange') line = 'The orange floats, low in the water.';
+          if (L.st.mini) {
+            L.st.guessed++;
+            if (L.st.mini === res) { L.st.right++; line += ' You guessed it!'; } else line += ' Surprise!';
+          }
+          flash(L.svg, res === 'sink' ? '⬇️ Sinks!' : '🛟 Floats!', 400, 40, res === 'sink' ? '#fde68a' : '#bbf7d0');
+          setTimeout(() => { if (L.alive()) clearFlash(L.svg); }, 1600);
+          L.tried(k);
+          IMPL.sort.readout(L);
+          L.controls(IMPL.sort.tray(L.age, L.st.done));
+          say(line);
+        }
+      },
+      notice: (L) => (L.age === 6
+        ? 'The cork and the duck floated high, and the apple and the orange floated low. The key sank fast and the grape sank slowly. And the peeled orange sank!'
+        : 'The apple, the toy duck and the orange floated. The key sank. And the peeled orange sank!')
+    };
+
+    /* ---------------- shape: same clay, new shape ---------------- */
+    const SHAPE_T = { L: 300, R: 690, TOP: 110, BOT: 368, SURF: 204 };
+    const CLAY = {
+      lump: { y: 276, art: '<path d="M-42 12 Q-48 -18 -16 -24 Q6 -38 28 -20 Q50 -8 40 12 Q20 26 -6 20 Q-34 26 -42 12 Z" fill="#f97316" stroke="#0f172a" stroke-width="4"/><path d="M-20 -12 q10 -6 20 0" stroke="#fdba74" stroke-width="4" fill="none" stroke-linecap="round"/>' },
+      ball: { y: 270, h: 60, art: '<circle r="30" fill="#f97316" stroke="#0f172a" stroke-width="4"/><path d="M-14 -16 q8 -6 16 -4" stroke="#fdba74" stroke-width="5" fill="none" stroke-linecap="round"/>' },
+      flat: { y: 288, art: '<ellipse rx="68" ry="12" fill="#f97316" stroke="#0f172a" stroke-width="4"/>' },
+      boat: { y: 282, h: 36, art: '<path d="M-76 -18 Q-72 18 0 18 Q72 18 76 -18 L62 -18 Q58 5 0 5 Q-58 5 -62 -18 Z" fill="#f97316" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>' }
+    };
+    const SHAPE_STEPS = [
+      ['roll', '🤲', 'Roll it into a ball'], ['drop-ball', '✋', 'Drop the ball in'], ['take-out', '🎣', 'Take the ball out'],
+      ['squish', '👊', 'Squish it flat'], ['pinch', '🤏', 'Pinch up the sides'], ['float-boat', '✋', 'Put the boat on the water'], ['again', '🔁', 'Start again']
+    ];
+    IMPL.shape = {
+      need: () => [{ key: 'ball', emoji: '⚪' }, { key: 'boat', emoji: '🥣' }],
+      svg: () => `${KITCHEN}
+        <rect x="20" y="300" width="240" height="18" rx="6" fill="#a16207" stroke="#0f172a" stroke-width="4"/><path d="M40 318 V372 M240 318 V372" stroke="#0f172a" stroke-width="8"/>
+        ${waterBack(SHAPE_T)}<g id="objs"><g id="clay"></g></g>${waterFront(SHAPE_T)}${glass(SHAPE_T)}
+        <g id="lv">${IMPL.shape.startMark()}</g>
+        <g id="fx"></g>`,
+      controls: () => IMPL.shape.step(0),
+      step: (i) => { const s = SHAPE_STEPS[i]; return `<div class="row"><button class="btn big sun" data-act="${s[0]}"><span class="emo">${s[1]}</span> ${s[2]}</button></div>`; },
+      start(L) { L.st.T = SHAPE_T; L.st.level = SHAPE_T.SURF; L.st.i = 0; IMPL.shape.setClay(L, 'lump'); at(L.q('#clay'), 140, CLAY.lump.y); },
+      setClay(L, k) { L.st.clay = k; L.q('#clay').innerHTML = CLAY[k].art; },
+      startMark: () => `<rect x="704" y="${SHAPE_T.SURF - 40}" width="88" height="80" rx="10" fill="#fff" stroke="#0f172a" stroke-width="3"/><path d="M704 ${SHAPE_T.SURF} H750" stroke="#64748b" stroke-width="4" stroke-dasharray="6 5"/>`,
+      // A water line mark beside the tank: below its line for the ball, above for the boat
+      mark(L, y, emoji, above) {
+        const lv = L.q('#lv');
+        mk('path', { d: `M704 ${y.toFixed(1)} H750`, stroke: above ? '#ea580c' : '#0284c7', 'stroke-width': 5 }, lv);
+        const t = mk('text', { x: 772, y: (above ? y + 1 : y + 21).toFixed(1), 'text-anchor': 'middle', 'font-size': 24 }, lv); t.textContent = emoji;
+      },
+      async act(L, act) {
+        const clay = L.q('#clay'), tx = 520;
+        const next = () => { L.st.i++; L.controls(IMPL.shape.step(L.st.i)); };
+        if (act === 'roll') {
+          sfx('pop');
+          if (!(await tween(500, (t) => at(clay, 140, CLAY.lump.y, ` rotate(${(t * 360).toFixed(0)}) scale(${(1 - 0.2 * Math.sin(t * Math.PI)).toFixed(2)})`)))) return;
+          IMPL.shape.setClay(L, 'ball'); at(clay, 140, CLAY.ball.y);
+          say('A round ball of clay.'); next(); return;
+        }
+        if (act === 'drop-ball') {
+          if (!(await tween(500, (t) => at(clay, lerp(140, tx, t), lerp(CLAY.ball.y, 60, t) - 80 * Math.sin(t * Math.PI)), E.inOut))) return;
+          const ok = await dropObj(L, clay, tx, 60, { h: 60, sinkMs: 600 });
+          if (!ok) return;
+          // The sunken ball pushes aside only its own size of water: the level rises a little.
+          await tween(300, (t) => setLevel(L, SHAPE_T.SURF - 7 * t));
+          IMPL.shape.mark(L, SHAPE_T.SURF - 7, '⚪', false);
+          L.tried('ball'); say('Plop! The ball sank to the bottom.'); next(); return;
+        }
+        if (act === 'take-out') {
+          sfx('whoosh');
+          const y0 = SHAPE_T.BOT - 33;
+          if (!(await tween(800, (t) => { at(clay, lerp(tx, 140, t * t), t < 0.5 ? lerp(y0, 60, t * 2) : lerp(60, CLAY.ball.y, (t - 0.5) * 2)); if (t > 0.1) setLevel(L, SHAPE_T.SURF - 7 * (1 - Math.min(1, (t - 0.1) * 4))); }))) return;
+          say('Out it comes. Now make a boat!'); next(); return;
+        }
+        if (act === 'squish') {
+          sfx('boing');
+          if (!(await tween(400, (t) => at(clay, 140, lerp(CLAY.ball.y, CLAY.flat.y, t), ` scale(${lerp(1, 1.5, t).toFixed(2)} ${lerp(1, 0.4, t).toFixed(2)})`)))) return;
+          IMPL.shape.setClay(L, 'flat'); at(clay, 140, CLAY.flat.y);
+          say('Squish! Flat as a pancake.'); next(); return;
+        }
+        if (act === 'pinch') {
+          sfx('pop');
+          if (!(await tween(400, (t) => at(clay, 140, CLAY.flat.y, ` scale(1 ${lerp(1, 0.6, Math.sin(t * Math.PI)).toFixed(2)})`)))) return;
+          IMPL.shape.setClay(L, 'boat'); at(clay, 140, CLAY.boat.y);
+          say('Pinch, pinch! Now it is a boat shape.'); next(); return;
+        }
+        if (act === 'float-boat') {
+          if (!(await tween(600, (t) => at(clay, lerp(140, tx, t), lerp(CLAY.boat.y, 120, t) - 60 * Math.sin(t * Math.PI)), E.inOut))) return;
+          // Lowered gently: a little splash, then it floats. It pushes aside its own
+          // weight of water, more than the ball did, so the level rises more.
+          const ok = await dropObj(L, clay, tx, 120, { h: 36, f: 0.35 });
+          if (!ok) return;
+          await tween(300, (t) => setLevel(L, SHAPE_T.SURF - 13 * t));
+          at(clay, tx, SHAPE_T.SURF - 13 + (0.35 - 0.5) * 36);
+          IMPL.shape.mark(L, SHAPE_T.SURF - 13, '🥣', true);
+          L.tried('boat'); say('It floats! The same clay floats as a boat.'); next(); return;
+        }
+        if (act === 'again') {
+          sfx('tap');
+          L.q('#lv').innerHTML = IMPL.shape.startMark();
+          setLevel(L, SHAPE_T.SURF);
+          IMPL.shape.setClay(L, 'lump'); at(clay, 140, CLAY.lump.y);
+          L.st.i = 0; L.controls(IMPL.shape.step(0));
+        }
+      },
+      notice: (L) => (L.age === 6
+        ? 'The ball sank, and the water rose a little. The boat floated, and the water rose even more!'
+        : 'The clay ball sank to the bottom. The same clay made into a boat floated!')
+    };
+
+    /* ---------------- salt: the egg trick ---------------- */
+    const SALT_T = { L: 290, R: 510, TOP: 70, BOT: 368, SURF: 232 };
+    const EGG = '<ellipse rx="24" ry="31" fill="#fef3c7" stroke="#0f172a" stroke-width="4"/><ellipse cx="-8" cy="-12" rx="6" ry="9" fill="#fff" opacity=".8"/>';
+    const SALT = { EGG: 1.08, PER: 0.025, MAX: 8 };   // the egg is a little denser than tap water; each spoon makes the water denser
+    IMPL.salt = {
+      need: (A) => [{ key: 'egg', emoji: '🥚' }, { key: 'salty', emoji: '🧂' }].concat(A === 6 ? [{ key: 'middle', emoji: '💧' }] : []),
+      svg: () => `${KITCHEN}
+        <text x="640" y="362" text-anchor="middle" font-size="86">🧂</text>
+        <g id="meter"><rect x="70" y="150" width="56" height="210" rx="14" fill="#fff" stroke="#0f172a" stroke-width="4"/><rect id="mfill" x="76" y="354" width="44" height="0" rx="8" fill="#94a3b8" stroke="#475569" stroke-width="2"/><path d="M76 179 H120 M76 204 H120 M76 229 H120 M76 254 H120 M76 279 H120 M76 304 H120 M76 329 H120" stroke="#cbd5e1" stroke-width="2"/><text x="98" y="140" text-anchor="middle" font-size="34">🥄</text></g>
+        ${waterBack(SALT_T)}<g id="layers"></g><g id="objs"><g id="pile"></g><g id="egg">${EGG}</g></g>${waterFront(SALT_T)}${glass(SALT_T)}
+        <g id="spoon" opacity="0"><path d="M0 0 L70 -70" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/><ellipse rx="20" ry="11" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/><path id="spoon-salt" d="M-12 -3 q12 -10 24 0 z" fill="#fff"/></g>
+        <g id="fx"></g>`,
+      controls: () => `<div class="row"><button class="btn big sun" data-act="egg" data-key="egg"><span class="emo">🥚</span> Put the egg in</button></div>`,
+      saltControls: (L) => `<div class="row"><button class="btn big white" data-act="salt"><span class="emo">🧂</span> Add a spoon of salt</button><button class="btn big white" data-act="stir"><span class="emo">🥄</span> Stir</button></div>`
+        + (L.age === 6 && L.has('salty') && !L.has('middle') ? `<div class="row"><button class="btn big" data-act="fresh" data-key="middle"><span class="emo">💧</span> Pour plain water on top</button></div>` : ''),
+      start(L) { L.st.T = SALT_T; L.st.level = SALT_T.SURF; L.st.loose = 0; L.st.n = 0; L.st.eggIn = false; L.st.floating = false; at(L.q('#egg'), 190, 341); },
+      rho: (L) => 1 + SALT.PER * Math.min(SALT.MAX, L.st.n),
+      eggEq: (L) => L.st.level + (Math.min(1, SALT.EGG / IMPL.salt.rho(L)) - 0.5) * 62,
+      readout(L) {
+        if (L.age !== 6) return;
+        L.readout(`<table><tr><td>🥄 Spoons of salt stirred in</td><td class="n">${L.st.n}</td></tr>${L.st.floatAt ? `<tr><td>🥚 The egg floated after</td><td class="n">${L.st.floatAt} spoons</td></tr>` : ''}</table>`);
+      },
+      async act(L, act) {
+        const egg = L.q('#egg');
+        if (act === 'egg') {
+          if (L.st.eggIn) return;
+          sfx('pop');
+          if (!(await tween(700, (t) => at(egg, lerp(190, 400, t), lerp(341, 40, t) - 60 * Math.sin(t * Math.PI)), E.inOut))) return;
+          // lowered gently on a spoon, then let go: it sinks
+          if (!(await tween(500, (t) => at(egg, 400, lerp(40, SALT_T.SURF - 10, t))))) return;
+          sfx('splash'); splash(L, 400, SALT_T.SURF);
+          if (!(await tween(1100, (t) => at(egg, 400, lerp(SALT_T.SURF - 10, SALT_T.BOT - 34, 1 - (1 - t) * (1 - t)))))) return;
+          sfx('tick');
+          L.st.eggIn = true; L.tried('egg');
+          L.controls(IMPL.salt.saltControls(L));
+          IMPL.salt.readout(L);
+          say('The egg sinks in tap water. Now add some salt!');
+          return;
+        }
+        if (act === 'salt') {
+          if (L.st.n + L.st.loose >= SALT.MAX) { say('That is lots of salt! Stir it in.'); return; }
+          const sp = L.q('#spoon'), fx = L.q('#fx');
+          sp.setAttribute('opacity', '1'); L.q('#spoon-salt').setAttribute('opacity', '1');
+          sfx('tap');
+          if (!(await tween(550, (t) => at(sp, lerp(640, 430, t), lerp(300, 56, t), ` rotate(${lerp(0, -10, t).toFixed(0)})`), E.inOut))) return;
+          L.q('#spoon-salt').setAttribute('opacity', '0');
+          sfx('sparkle');
+          const grains = [];
+          for (let i = 0; i < 12; i++) grains.push(mk('rect', { width: 4, height: 4, fill: '#fff', stroke: '#94a3b8', 'stroke-width': 1 }, fx));
+          await tween(900, (t) => grains.forEach((gr, i) => {
+            const tt = Math.max(0, Math.min(1, t * 1.3 - (i % 4) * 0.08));
+            const y = tt < 0.3 ? lerp(66, SALT_T.SURF, tt / 0.3) : lerp(SALT_T.SURF, SALT_T.BOT - 8, (tt - 0.3) / 0.7);
+            gr.setAttribute('x', (420 + (i - 6) * 3 + Math.sin(i * 2 + tt * 6) * 6).toFixed(1)); gr.setAttribute('y', y.toFixed(1));
+          }));
+          grains.forEach((gr) => gr.remove());
+          sp.setAttribute('opacity', '0');
+          L.st.loose++;
+          IMPL.salt.drawPile(L);
+          say(L.st.loose === 1 ? 'The salt sinks to the bottom. Now stir!' : 'More salt!');
+          return;
+        }
+        if (act === 'stir') {
+          const sp = L.q('#spoon');
+          sp.setAttribute('opacity', '1'); L.q('#spoon-salt').setAttribute('opacity', '0');
+          const loose = L.st.loose;
+          for (let i = 0; i < 3; i++) setTimeout(() => sfx('tick'), i * 300);
+          if (!(await tween(1000, (t) => {
+            const a = t * Math.PI * 4;
+            at(sp, 400 + 50 * Math.cos(a), SALT_T.BOT - 70 + 14 * Math.sin(a), ' rotate(-20)');
+            if (loose) L.q('#pile').setAttribute('opacity', String(1 - t));
+          }))) return;
+          sp.setAttribute('opacity', '0');
+          if (!loose) { say('Stir, stir! Add some salt first.'); return; }
+          L.st.n += loose; L.st.loose = 0;
+          IMPL.salt.drawPile(L);
+          L.q('#mfill').setAttribute('height', String(Math.min(SALT.MAX, L.st.n) * 25));
+          L.q('#mfill').setAttribute('y', String(354 - Math.min(SALT.MAX, L.st.n) * 25));
+          const floats = IMPL.salt.rho(L) > SALT.EGG;
+          if (floats && !L.st.floating) {
+            L.st.floating = true; L.st.floatAt = L.st.n;
+            sfx('sparkle');
+            const y0 = SALT_T.BOT - 34, y1 = IMPL.salt.eggEq(L);
+            if (!(await tween(1700, (t) => at(egg, 400 + 4 * Math.sin(t * 8), lerp(y0, y1, E.inOut(t)))))) return;
+            sfx('ding');
+            L.tried('salty');
+            L.controls(IMPL.salt.saltControls(L));
+            IMPL.salt.readout(L);
+            say('Look! The egg floats up! The salty water holds it up.');
+          } else if (floats) {
+            const y0 = +egg.getAttribute('transform').split(' ')[1].replace(')', ''), y1 = IMPL.salt.eggEq(L);
+            await tween(600, (t) => at(egg, 400, lerp(y0, y1, t)));
+            IMPL.salt.readout(L);
+            say('Even saltier! The egg floats a little higher.');
+          } else {
+            await tween(500, (t) => at(egg, 400, SALT_T.BOT - 34 - 6 * Math.sin(t * Math.PI), ` rotate(${(10 * Math.sin(t * Math.PI * 2)).toFixed(0)})`));
+            IMPL.salt.readout(L);
+            say(L.st.n >= 3 ? 'It wiggled! Almost. Add more salt.' : 'Not yet. Add more salt!');
+          }
+          return;
+        }
+        if (act === 'fresh') {
+          if (!L.st.floating) return;
+          // Plain water poured very slowly on top stays on top: it is less dense.
+          // The egg sinks through it and stops where the salty water starts.
+          const old = L.st.level, top = SALT_T.TOP + 66, layers = L.q('#layers');
+          const fresh = mk('rect', { x: SALT_T.L, y: old, width: SALT_T.R - SALT_T.L, height: 0, fill: '#e0f2fe', 'fill-opacity': '.85' }, layers);
+          const stream = mk('rect', { x: 445, y: 0, width: 10, height: old, fill: '#bae6fd', opacity: '.9' }, L.q('#fx'));
+          sfx('splash');
+          const eggY0 = IMPL.salt.eggEq(L);
+          if (!(await tween(1600, (t) => {
+            const y = lerp(old, top, t);
+            setLevel(L, y);
+            fresh.setAttribute('y', y.toFixed(1)); fresh.setAttribute('height', (old - y).toFixed(1));
+            stream.setAttribute('height', y.toFixed(1));
+            at(egg, 400, lerp(eggY0, old + 6, Math.min(1, t * 1.5)));
+          }))) return;
+          stream.remove();
+          sfx('ding');
+          L.tried('middle');
+          L.controls(IMPL.salt.saltControls(L));
+          say('The egg hangs in the middle! Plain water on top, salty water underneath.');
+        }
+      },
+      drawPile(L) {
+        const p = L.q('#pile'), n = L.st.loose;
+        p.setAttribute('opacity', '1');
+        p.innerHTML = n ? `<path d="M${400 - 26 - n * 6} ${SALT_T.BOT} Q400 ${SALT_T.BOT - 10 - n * 4} ${400 + 26 + n * 6} ${SALT_T.BOT} Z" fill="#fff" stroke="#94a3b8" stroke-width="2"/>` : '';
+      },
+      notice: (L) => (L.age === 6
+        ? `The egg sank in tap water. After ${L.st.floatAt || 4} spoons of salt it floated up! With plain water on top, it hung in the middle.`
+        : 'The egg sank in plain water. With lots of salt stirred in, it floated up!')
+    };
+
+    /* ---------------- boat: the foil boat challenge ---------------- */
+    const BOAT_T = { L: 110, R: 670, TOP: 96, BOT: 368, SURF: 190 };
+    /* Three boats folded from the same square of foil (3D sizes 24, 34 and 44
+       units across). The space inside grows from narrow to wide, so the wide
+       boat can push aside the most water before its sides go under. Each coin
+       pushes a boat down by (coin / bottom area): far more for the narrow one. */
+    const BOATS = {
+      narrow: { name: 'Tall, narrow boat', short: 'tall, narrow boat', emoji: '🥤', wb: 58, h: 136, cap: 4 },
+      middle: { name: 'Middle boat', short: 'middle boat', emoji: '🥣', wb: 82, h: 85, cap: 5 },
+      wide: { name: 'Wide, flat boat', short: 'wide, flat boat', emoji: '🥘', wb: 106, h: 55, cap: 6 }
+    };
+    const boatShapes = (A) => (A === 6 ? ['narrow', 'middle', 'wide'] : ['narrow', 'wide']);
+    const D0 = 8;
+    const draft = (B, n) => D0 + (n * (B.h - D0)) / (B.cap + 0.6);
+    function boatArt(B) {
+      const wt = B.wb + 12, p = `M${-wt / 2} ${-B.h} L${-B.wb / 2} 0 L${B.wb / 2} 0 L${wt / 2} ${-B.h}`;
+      return `<path d="${p} Z" fill="#f8fafc" fill-opacity=".55"/><path d="${p}" fill="none" stroke="#0f172a" stroke-width="11" stroke-linejoin="round"/><path d="${p}" fill="none" stroke="#cbd5e1" stroke-width="6" stroke-linejoin="round"/><g class="coins"></g>`;
+    }
+    const boatIcon = (k, size) => { const B = BOATS[k], s = 0.42, wt = B.wb + 12; return `<svg class="ico" viewBox="-34 -34 68 68" width="${size || 40}" height="${size || 40}" aria-hidden="true"><path transform="translate(0 ${(B.h * s) / 2}) scale(${s})" d="M${-wt / 2} ${-B.h} L${-B.wb / 2} 0 L${B.wb / 2} 0 L${wt / 2} ${-B.h}" fill="none" stroke="#475569" stroke-width="12" stroke-linejoin="round"/></svg>`; };
+    IMPL.boat = {
+      need: (A) => boatShapes(A).map((k) => ({ key: k, emoji: boatIcon(k, 34) })),
+      svg: () => `${KITCHEN}
+        <g transform="translate(735 300)"><ellipse rx="52" ry="12" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/><text y="-8" text-anchor="middle" font-size="44">🪙</text></g>
+        ${waterBack(BOAT_T)}<g id="objs"></g>${waterFront(BOAT_T)}<g id="boatg"></g>${glass(BOAT_T)}<g id="fx"></g>`,
+      controls: (A) => IMPL.boat.shapeRow(A),
+      shapeRow: (A) => `<div class="row">${boatShapes(A).map((k) => `<button class="btn white" data-act="b-${k}" data-key="${k}">${boatIcon(k)} ${BOATS[k].name}</button>`).join('')}</div>`,
+      coinRow: () => `<div class="row"><button class="btn big sun" data-act="coin"><span class="emo">🪙</span> Add a coin</button></div>`,
+      start(L) { L.st.T = BOAT_T; L.st.level = BOAT_T.SURF; L.st.held = {}; L.st.boat = null; },
+      place(L, d, tilt) { at(L.q('#boatg > g'), 390, BOAT_T.SURF + d, tilt ? ` rotate(${tilt.toFixed(1)})` : ''); },
+      readout(L) {
+        const rows = boatShapes(L.age).filter((k) => L.st.held[k] !== undefined).map((k) => `<tr><td>${boatIcon(k, 30)} ${BOATS[k].name}</td><td class="n">held ${L.st.held[k]} ${L.st.held[k] === 1 ? 'coin' : 'coins'}</td></tr>`);
+        if (L.st.boat) rows.push(`<tr><td>🪙 Coins in the boat now</td><td class="n">${L.st.n}</td></tr>`);
+        L.readout(rows.length ? `<table>${rows.join('')}</table>` : '');
+      },
+      async act(L, act) {
+        if (act.startsWith('b-')) {
+          const k = act.slice(2), B = BOATS[k], bg = L.q('#boatg');
+          L.controls('');
+          const old = bg.querySelector('g');
+          if (old) await tween(300, (t) => old.setAttribute('opacity', String(1 - t)));
+          if (!L.alive()) return;
+          bg.innerHTML = `<g>${boatArt(B)}</g>`;
+          L.st.boat = k; L.st.n = 0; L.st.d = D0;
+          sfx('whoosh');
+          if (!(await tween(600, (t) => IMPL.boat.place(L, lerp(-150, D0, E.out(t)))))) return;
+          splash(L, 390, BOAT_T.SURF); sfx('splash');
+          L.controls(IMPL.boat.coinRow());
+          IMPL.boat.readout(L);
+          say(`The ${B.short}. Add coins one at a time!`);
+          return;
+        }
+        if (act !== 'coin' || !L.st.boat) return;
+        const k = L.st.boat, B = BOATS[k], g = L.q('#boatg > g'), coins = g.querySelector('.coins');
+        const per = Math.max(1, Math.floor((B.wb - 4) / 24)), i = L.st.n;
+        const cx = -(per * 24) / 2 + 12 + (i % per) * 24, cy = -11 - Math.floor(i / per) * 9;
+        const c = mk('rect', { x: -11, y: -4, width: 22, height: 8, rx: 3, fill: '#facc15', stroke: '#a16207', 'stroke-width': 2 }, coins);
+        // the coin falls in from above the boat
+        const startY = -BOAT_T.SURF - L.st.d + 40;
+        if (!(await tween(380, (t) => at(c, cx, lerp(startY, cy, t * t))))) return;
+        sfx('tick');
+        L.st.n++;
+        const nd = draft(B, L.st.n);
+        if (nd < B.h) {
+          const d0 = L.st.d;
+          await tween(450, (t) => IMPL.boat.place(L, d0 + (nd - d0) * (1 - Math.exp(-5 * t) * Math.cos(9 * t))));
+          L.st.d = nd;
+          IMPL.boat.readout(L);
+          say(String(L.st.n));
+          return;
+        }
+        // Water spills over the sides: down it goes.
+        sfx('splash'); bubbles(L, 390, BOAT_T.SURF + 10, BOAT_T.SURF, 5);
+        const d0 = L.st.d, bottom = BOAT_T.BOT - 4 - BOAT_T.SURF;
+        await tween(1300, (t) => IMPL.boat.place(L, lerp(d0, bottom, E.in(t)), 8 * Math.sin(t * Math.PI)));
+        if (!L.alive()) return;
+        sfx('tick');
+        L.st.held[k] = L.st.n - 1;
+        L.st.boat = null;
+        L.tried(k);
+        L.controls(IMPL.boat.shapeRow(L.age));
+        IMPL.boat.readout(L);
+        say(`Glug glug! It sank. The ${B.short} held ${L.st.n - 1} coins.`);
+      },
+      notice: (L) => (L.age === 6
+        ? 'The tall, narrow boat held 4 coins, the middle boat 5, and the wide, flat boat 6. The wide boat held the most!'
+        : 'The tall, narrow boat held 4 coins. The wide, flat boat held 6. The wide boat held more!')
+    };
+
+    /* ---------------- sub: submarine dive ---------------- */
+    const SUB = { X: 330, SKY: 70, BOT: 322, K: 280, BAND: [200, 268] };
+    const subTop = (fill) => 62 + 40 * fill;
+    IMPL.sub = {
+      need: (A) => [{ key: 'bottom', emoji: '🐙' }].concat(A === 6 ? [{ key: 'hover', emoji: '💎' }] : []).concat([{ key: 'top', emoji: '☀️' }]),
+      svg: (A) => `<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
+          <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#fef9c3"/></linearGradient></defs>
+        <rect width="800" height="${SUB.SKY}" fill="url(#skyg)"/>
+        <rect y="${SUB.SKY}" width="800" height="${400 - SUB.SKY}" fill="url(#sea)"/>
+        <path d="M0 ${SUB.SKY} Q50 ${SUB.SKY - 6} 100 ${SUB.SKY} T200 ${SUB.SKY} T300 ${SUB.SKY} T400 ${SUB.SKY} T500 ${SUB.SKY} T600 ${SUB.SKY} T700 ${SUB.SKY} T800 ${SUB.SKY}" fill="none" stroke="#e0f2fe" stroke-width="5"/>
+        <path d="M0 362 Q120 346 240 360 T480 358 T800 356 V400 H0 Z" fill="#fcd34d" stroke="#0f172a" stroke-width="3"/>
+        <path d="M60 362 q-12 -40 6 -70 q-14 -30 2 -56 M90 362 q10 -36 -6 -62" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
+        <path d="M740 358 q-12 -40 6 -70 q-14 -30 2 -56" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
+        <text x="520" y="368" font-size="58">🐙</text>
+        <text x="130" y="190" font-size="36">🐟</text><text x="690" y="140" font-size="30">🐠</text>
+        <path d="M560 300 Q570 262 640 258 Q720 256 740 300 Z" fill="#64748b" stroke="#0f172a" stroke-width="4"/>
+        <g transform="translate(652 238)"><rect x="-30" y="-20" width="60" height="38" rx="6" fill="#a16207" stroke="#0f172a" stroke-width="4"/><path d="M-30 -20 Q0 -44 30 -20" fill="#ca8a04" stroke="#0f172a" stroke-width="4"/><rect x="-6" y="-6" width="12" height="12" fill="#facc15" stroke="#0f172a" stroke-width="2"/><text x="-22" y="-26" font-size="20">✨</text></g>
+        ${A === 6 ? `<g id="band" opacity=".55"><path d="M440 ${SUB.BAND[0]} H780 M440 ${SUB.BAND[1]} H780" stroke="#fde047" stroke-width="3" stroke-dasharray="10 8"/></g>` : ''}
+        <g id="fx"></g>
+        <g id="sub">
+          <rect x="-24" y="-62" width="44" height="32" rx="8" fill="#facc15" stroke="#0f172a" stroke-width="4"/>
+          <path d="M6 -62 V-86 H24" stroke="#0f172a" stroke-width="5" fill="none"/>
+          <path d="M-100 0 l-24 -20 v40 z" fill="#f97316" stroke="#0f172a" stroke-width="4"/>
+          <ellipse rx="100" ry="38" fill="#facc15" stroke="#0f172a" stroke-width="4"/>
+          <circle cx="-44" cy="-12" r="10" fill="#bae6fd" stroke="#0f172a" stroke-width="3"/><circle cx="-8" cy="-12" r="10" fill="#bae6fd" stroke="#0f172a" stroke-width="3"/><circle cx="28" cy="-12" r="10" fill="#bae6fd" stroke="#0f172a" stroke-width="3"/>
+          <clipPath id="tankclip"><rect x="-64" y="6" width="128" height="22" rx="10"/></clipPath>
+          <rect x="-64" y="6" width="128" height="22" rx="10" fill="#f8fafc"/>
+          <rect id="tankw" x="-64" y="28" width="128" height="0" fill="#0284c7" clip-path="url(#tankclip)"/>
+          <rect x="-64" y="6" width="128" height="22" rx="10" fill="none" stroke="#0f172a" stroke-width="3"/>
+        </g>`,
+      controls: () => `<div class="row"><button class="btn big" data-act="water"><span class="emo">💧</span> Let water in</button><button class="btn big white" data-act="air"><span class="emo">💨</span> Blow air in</button></div>`,
+      start(L) { L.st.fill = 0; L.st.y = subTop(0); L.st.hoverT = 0; IMPL.sub.draw(L); },
+      draw(L) {
+        at(L.q('#sub'), SUB.X, L.st.y);
+        const w = L.q('#tankw'); w.setAttribute('height', String(22 * L.st.fill)); w.setAttribute('y', String(28 - 22 * L.st.fill));
+      },
+      /* The sub moves while it is heavier or lighter for its size than the water
+         around it: speed grows with how far the tanks are from half full. It
+         stops at the bottom, at the top, or when the tanks are just right. */
+      loop(L) {
+        if (L.st.looping) return;
+        L.st.looping = true;
+        const my = run, stepMs = rm() ? 250 : 0;
+        let last = performance.now();
+        const step = () => {
+          if (my !== run) return;
+          const now = performance.now(), dt = Math.min(stepMs ? 0.25 : 0.05, (now - last) / 1000); last = now;
+          const v = SUB.K * (L.st.fill - 0.5), top = subTop(L.st.fill);
+          let y;
+          // floating higher than its resting line at the top: it settles down to it
+          if (L.st.y < top - 0.01) y = Math.min(top, L.st.y + Math.max(60, v) * dt);
+          else { y = L.st.y + v * dt; if (y < top) y = top; }
+          y = Math.min(SUB.BOT, y);
+          L.st.y = y; IMPL.sub.draw(L); IMPL.sub.missions(L, v);
+          const still = (Math.abs(y - top) < 0.01 && v <= 0) || (y >= SUB.BOT && v >= 0) || (v === 0 && y > top);
+          if (still) { L.st.looping = false; IMPL.sub.missions(L, 0, true); return; }
+          if (stepMs) setTimeout(step, stepMs); else requestAnimationFrame(step);
+        };
+        if (stepMs) setTimeout(step, stepMs); else requestAnimationFrame(step);
+      },
+      missions(L, v, stopped) {
+        const y = L.st.y, A = L.age;
+        if (!L.has('bottom') && y >= SUB.BOT - 0.5) {
+          L.tried('bottom'); sfx('ding');
+          flash(L.svg, '🐙 Hello, octopus!', 520, 240, '#fbcfe8');
+          setTimeout(() => { if (L.alive()) clearFlash(L.svg); }, 1800);
+          L.cue(A === 6 ? '💎 Now stop next to the treasure chest! Blow in some air, then make the tanks half full.' : '☀️ Now come back up to the top! Blow air into the tanks.');
+          return;
+        }
+        if (A === 6 && stopped && L.has('bottom') && !L.has('hover')) {
+          if (L.st.fill === 0.5 && y >= SUB.BAND[0] && y <= SUB.BAND[1]) {
+            L.tried('hover'); sfx('ding');
+            flash(L.svg, '💎 Hovering by the treasure!', 400, 140, '#fef08a');
+            setTimeout(() => { if (L.alive()) clearFlash(L.svg); }, 1800);
+            L.cue('☀️ Now come back up to the top!');
+          } else if (L.st.fill === 0.5 && y < SUB.BOT - 1 && y > subTop(0.5) + 1) {
+            L.cue(y < SUB.BAND[0] ? 'It is hovering, but above the treasure. Let in a little water to go down.' : 'It is hovering, but below the treasure. Blow in a little air to go up.');
+          }
+        }
+        const readyTop = L.has('bottom') && (A !== 6 || L.has('hover'));
+        if (readyTop && !L.has('top') && stopped && y <= subTop(L.st.fill) + 0.5 && L.st.fill <= 0.5) {
+          L.tried('top'); sfx('fanfare');
+          flash(L.svg, '☀️ Back at the top!', 560, 130, '#bbf7d0');
+          setTimeout(() => { if (L.alive()) clearFlash(L.svg); }, 1800);
+        }
+      },
+      async act(L, act) {
+        const before = L.st.fill;
+        if (act === 'water') L.st.fill = Math.min(1, before + 0.25);
+        if (act === 'air') L.st.fill = Math.max(0, before - 0.25);
+        if (L.st.fill === before) { sfx('tap'); say(before === 1 ? 'The tanks are full of water!' : 'The tanks are full of air!'); return; }
+        IMPL.sub.draw(L);
+        if (act === 'water') { sfx('splash'); bubbles(L, SUB.X - 10, L.st.y - 40, SUB.SKY, 5); say(L.st.fill > 0.5 ? 'Water in. Heavier! Down we go.' : (L.st.fill === 0.5 ? 'Tanks half full.' : 'Water in.')); }
+        else { sfx('whoosh'); bubbles(L, SUB.X + 20, L.st.y + 30, Math.max(SUB.SKY, L.st.y - 120), 6); say(L.st.fill < 0.5 ? 'Air in, water out. Lighter! Up we go.' : (L.st.fill === 0.5 ? 'Tanks half full.' : 'Air in, water out.')); }
+        IMPL.sub.loop(L);
+      },
+      notice: (L) => (L.age === 6
+        ? 'With water in its tanks, the submarine sank down to the octopus. With the tanks half full, it hovered by the treasure. With air in its tanks, it rose back up!'
+        : 'With water in its tanks, the submarine sank down to the octopus. With air in its tanks, it rose back up to the top!')
+    };
+
+    function render() {
+      if (view === 'lab') renderLab(); else renderMenu();
+    }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>
