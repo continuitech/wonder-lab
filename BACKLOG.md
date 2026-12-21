@@ -4,6 +4,8 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
+- [ ] **16. Realistic guess choices, usually three, across every world** (owner, 21 Dec): no silly wrong answers; each wrong choice a real misconception the lab can rule out. Brief and the list of silly choices in `HANDOFF.md`, "Next for Antigravity". Antigravity.
+- [ ] **17. Lifelike fish school, starling flock and V-flight in Nature's Teams** (owner, 21 Dec): neighbour-rule movement, the turn sweeping through the group on a tap, reduced-motion stills. Brief in `HANDOFF.md`. Antigravity.
 - [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
 
 ## Next

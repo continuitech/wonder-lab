@@ -1,6 +1,55 @@
 # Wonder Lab handoff
 
-**Baton:** free (Claude Code, 21 Dec 2026). Antigravity's six new worlds and the Body teeth and digestion upgrade are reviewed, fixed and merged on `main`, with Mirror Peek and a wheel and axle lab added on the owner's request. Not pushed: waiting for the owner's go.
+**Baton:** free (Claude Code, 21 Dec 2026). Antigravity's six new worlds and the Body teeth and digestion upgrade are reviewed, fixed and merged on `main`, with Mirror Peek and a wheel and axle lab added on the owner's request. Not pushed: waiting for the owner's go. Next for Antigravity: realistic guesses and lifelike flocks (section below).
+
+## Next for Antigravity: realistic guesses and lifelike flocks (owner's request, 21 Dec 2026; vetted by Claude Code)
+
+The owner asked for two things. Claude Code checked both against the app and the design rules and sharpened them below. Antigravity builds them; Claude Code reviews before any push.
+
+### 1. Every guess offers realistic choices, usually three
+
+**Why:** a silly choice ("One king fish blowing a whistle") is ruled out by laughing, not by thinking, so the guess teaches nothing and the surprise is lost. A wrong choice that a child (or an adult) really believes makes the guess worth making, and the test then changes his mind. That is the Scientist Loop (rule 4) working as intended. Humour belongs in Sparky's lines, not in the choices.
+
+**Rules for every `predict` (and the stage guesses written inside the Dino, Solar and Earth pages):**
+- Three choices by default: one right answer and two real misconceptions (things children commonly believe, or a sensible-sounding wrong idea).
+- Keep two choices only where the question is truly two-sided (up or down, float or sink, same or opposite way). Where a sensible third exists, add it: "it stays the same" is often the best third choice (heart: faster, slower, stays the same).
+- Exactly one choice may be right. Watch for overlaps (bats use echoes to find bugs AND to find their way, so "find their way" cannot be a wrong choice there).
+- The lab's own buttons must let the child see each wrong choice fail, not only the right one succeed.
+- Choices stay short (five words or fewer), carry a picture, are read aloud, and their emoji must not hint at the answer. Keep the shuffling (`WL.guess` already does it).
+- Facts must stay true; legends keep "The story says".
+
+**Where the silly choices are now (107 guesses checked; right answer first):**
+- Nature's Teams, all 6: "To draw the letter V in the sky", "One king fish blowing a whistle", "Every single bird in the whole sky" (a real idea, keep), "They read a tiny paper map", "It is time for a hive nap", "A cricket beats a tiny forest drum". Better thirds: fish "They follow the biggest fish at the front", "They all hear one signal at once"; ants "They follow the leader ant", "They see the food from far away"; bees "The flowers are very big", "There are lots of flowers"; fireflies "The biggest firefly sets the beat", "They all start at sunset together".
+- Animal Builders, all 5 ("Look at the Moon", "Build giant slides", "High in a tree" is fine, "Right on the road", "Catch airplanes", "Hide in snow", "Wears tiny skates", "Uses soap bubbles", "They like rolling", "Circles melt faster"). Better: termites "Keep the rain out", "A lookout for danger"; spiders "Its feet are sticky too", "It never touches its web".
+- Plant Magic, all 5 ("Eat dirt chunks", "Chase bugs", "Make soft beds", "Sing songs", "Float into space", "Turn into glass", "Birds carry it", "Juicy apple first"). Better: leaves "They drink it from the soil", "From the rain on them"; compost "It just dries up", "It stays rubbish forever".
+- Magnets & Circuits, 5 ("Melt into water", "Wind blows it North", "Birds pull it", "Battery disappears", "Lightbulb freezes", "Just to look pretty", "To make them heavy", "It floats like a balloon", "It changes colour"). Better: poles "Nothing happens", "Pull together"; compass "The North Pole has iron in it"; electromagnet "Turn it up stronger".
+- How Towns Work, 4 ("A giant balloon slows it down", "Moonlight on the roof panels", "To scoop water from clouds", "Hungry little sharks"). Better: power "Thinner wires", "A fuse box"; solar "Panels keep shining at night", "It switches to town power" (careful: grid-tied homes do; word it so only one is right); water "Pumps push it", "It keeps it cold" (only one may be right: tanks use gravity; pumps fill the tank).
+- Radar & Sonar, 3 ("Giant glasses", "A bright light", "Sing to trees"). Better: planes "Big telescopes", "Sound echoes"; whales "Big bright eyes", "Smell in the water".
+- Sound & Light, 2 ("Drum freezes", "Waves disappear"). "Muddy dark brown" for mixing coloured light is a real misconception from paint: keep it.
+- Body Heroes ("Cold snow" for teeth; "Hide from the germs"), Home Lab ("It turns to ice", "Turn black", "It turns rainbow"), Science Heroes ("Paint a picture", "Have a sword fight").
+- The 67 two-choice guesses: add a realistic third where one exists (list them with the helper below).
+- Dino, Solar and Earth stage guesses live in their `index.html` files (search `WL.guess`): check them too ("Cold ice", "Lots of fire", "Rainbow ribbons", "Green and grassy").
+
+To list every guess with its choices: `node` can load each `data.js` in a `vm` context and print `predict.choices`; Claude Code used such a script on 21 Dec (107 guesses).
+
+### 2. Lifelike fish schools and bird flocks (Nature's Teams)
+
+**Why:** the fish, starling and V-flight pictures are stiff, so the child cannot see the very thing the lab teaches: a whole group turning together with no leader. A picture that moves the way real schools and flocks move shows the rule instead of telling it.
+
+**What to build:**
+- **Fish school:** 30 to 60 fish drawn side-on (a real fish shape with a tail fin, in the app's dark-outline style), moving with three simple neighbour rules (keep close, match direction, do not bump: the "boids" model). When the child taps the test button, a shark or barracuda comes in from one side and the school turns away. The turn should start nearest the predator and sweep across the school very fast: real schools look as if they turn in unison, but the turn is a fast wave from neighbour to neighbour, and that is what the lab teaches. Silver sides flash as the fish turn, as real sardines do.
+- **Starling murmuration (Sky Swirls):** 150 to 300 birds as small dark shapes following the 6 or 7 nearest neighbours; a falcon dives and a dark wave ripples through the flock as it bends away. Optional at age 6: a "slow motion" button that shows the wave passing bird to bird.
+- **Birds in a V:** geese with flapping wings, each bird slightly behind and to the side of the one ahead; the leader drops back and another takes the front, as the lab says.
+- **Fireflies (optional, same model):** flashes that start out of step and nudge into sync.
+
+**Guardrails (design rules 8 and 11):**
+- Motion runs only when the child taps a test button, for about 4 to 6 seconds, then the group settles. No motion that loops forever on its own, and nothing before the guess that shows the answer (keep the `.pre-hide` pre-guess pattern).
+- `prefers-reduced-motion`: show a still "before" and "after" picture instead of the movement.
+- Smooth on the Pixel Tablet: one canvas or one SVG per stage, `requestAnimationFrame`, stop the loop when the run ends or the child leaves the lab.
+- The Scientist Loop and sticker rules stay as they are (guess, test every button, explain, sticker, real-world card).
+
+### For Claude Code after Antigravity hands back
+Fact-check every new choice (exactly one right, each wrong one a real misconception, none silly), check the lab buttons can rule each wrong one out, rerun the lab tests for all worlds at both ages and sizes, and look at the new animations on tablet and phone, with reduced motion too.
 
 ## Claude Code review of the six new worlds (20 and 21 Dec 2026)
 
