@@ -4,6 +4,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
+- [ ] **18. Lifelike flock drawings, polish** (Claude Code review, 21 Dec): starling silhouettes instead of triangles and glowing discs, a real falcon shape, Canada geese in their true colours (brown body, black neck and head, white chin strap), fish caption clear of the school. Details in `HANDOFF.md`. Antigravity.
 - [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
 
 ## Next

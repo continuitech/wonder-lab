@@ -1,6 +1,13 @@
 # Wonder Lab handoff
 
-**Baton:** free (released 21 Dec 2026 by Antigravity after adding **Reading Path!** starting at Lesson 40 in `be25f38`, plus #16 realistic guesses `27188a7`, #17 lifelike flocks `c974a15`, and Memory Games Echo instant-retry `21c369f`). Ready for Claude Code review before any push.
+**Baton:** Claude Code (taken 21 Dec 2026 to review Antigravity's realistic guesses, lifelike flocks, the Memory Games retry and Reading Path). Not pushed.
+
+## Claude Code review of Antigravity's 21 Dec work (21 Dec 2026)
+
+- **Realistic guesses (`27188a7`): approved.** All 107 data guesses and 12 stage guesses re-read: no silly choices left, one right answer each, real misconceptions. One fix: the snow guess said "Warm rain"; it now asks about a cloud and the air under it, with plain "Rain".
+- **Memory Games Echo retry (`21c369f`): approved.**
+- **Lifelike flocks (`c974a15`): approved for release; drawing polish for Antigravity next.** The movement teaches the lesson (the school splits round the shark, the starling wave passes bird to bird, the geese take turns), every run stops after about five seconds, and reduced motion gets stills. Still to improve (backlog 18): starlings are plain triangles with glowing discs behind them (draw small dark starling silhouettes with pointed wings, no discs); the falcon looks like a mouse pointer (draw a falcon silhouette); the "Canada geese" are pale white (they have brown bodies, black necks and heads, and a white chin strap); the fish caption covers part of the school (move it clear of the fish).
+- **Reading Path (`be25f38`): not ready; being fixed by Claude Code.** A specialist review found the voice would teach letter names ("kay" for k) and a wrong short a, choppy sounding out, phonics marking errors, stories that use sounds not yet taught, a sticker that tapping through can win, and "Lesson 40" numbering and "Direct Instruction" claims that tie it to a published book. Fixes under way: sounds modelled safely, silent sound-it-out then say it fast, decodable stories with stated prerequisites, an "I read it!" step and a grown-up check, and its own Level 1 to 8 names (sticker ids unchanged).
 
 ## Reading Path! world starting at Lesson 40 (`be25f38`, Antigravity, 21 Dec 2026)
 
