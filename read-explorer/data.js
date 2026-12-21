@@ -1,61 +1,125 @@
 /* Reading Path! data (window.READ_DATA).
-   Starts at Lesson 40 following the Direct Instruction synthetic-phonics method
-   (continuous hold sounds vs. quick stop sounds, macron long vowels, joined digraphs,
-   dimmed silent letters, Sound It Out -> Say It Fast blending, hidden-until-read
-   decodable stories with Picture Reveal and comprehension checks, and off-screen writing).
-   100% original decodable words, stories, and prompts. Canadian English, zero em/en dashes. */
+   Eight phonics levels of our own, for a child who already reads simple
+   short-vowel words. Teaching ideas used: held sounds and quick sounds,
+   sound it out then say it fast, and helper marks that fade into plain print.
+   All words, stories and prompts are original. Canadian English, no em or en dashes.
+
+   THE DEVICE VOICE AND SOUNDS
+   A device voice says letter NAMES for bare letters ("k" is "kay"), so this file
+   never hands the voice a lone consonant. A sound is voiced alone only when the
+   string is itself a word that says that sound (SAYABLE: eye, oh, ooh, shh, are).
+   Every other sound is voiced inside a key word ("the first sound in top").
+   The grown-up models pure sounds; the Parent Guide says so.
+
+   STORY MARKUP (Helper Marks)
+     ā ē ī ō   a line on top: the vowel says its name
+     [ch]      joined letters: one sound (underlined)
+     (e)       small grey letter: silent
+   Plain Print strips all three. */
 window.READ_DATA = (function () {
   'use strict';
 
-  // Helper to build phoneme-chunked words cleanly:
-  // Syntax: "k!|ī~|t!|e."  ->  ! = quick stop sound, ~ = continuous hold sound, . = silent helper letter
-  // Plain letter is derived by stripping macrons unless explicitly provided after "/".
   function stripMarks(s) {
     return s.replace(/ā/g, 'a').replace(/ē/g, 'e').replace(/ī/g, 'i').replace(/ō/g, 'o').replace(/ū/g, 'u');
   }
-  const SOUND_SPOKEN = {
-    'ā': 'ay', 'ē': 'ee', 'ī': 'eye', 'ō': 'oh', 'oo': 'ooo', 'ee': 'eee',
-    'a': 'aah', 'e': 'eh', 'i': 'ih', 'o': 'aw', 'u': 'uh',
-    'm': 'mmm', 's': 'sss', 'r': 'rrr', 'f': 'fff', 'n': 'nnn', 'l': 'lll', 'v': 'vvv', 'z': 'zzz',
-    'sh': 'shhh', 'th': 'thhh', 'ch': 'ch', 'wh': 'wh', 'qu': 'kw', 'er': 'err', 'ar': 'arr', 'ing': 'ing',
-    'k': 'k', 'c': 'k', 't': 't', 'd': 'd', 'p': 'p', 'b': 'b', 'g': 'g', 'h': 'h', 'w': 'w', 'y': 'y', 'j': 'j'
+
+  // ------------------------------------------------------------ what each level assumes
+  // BASE is what a child must know before Level 1. Each level then adds its own sound.
+  // `g` lists the letters and joined letters (graphemes) a word may use; tools and tests read it.
+  const BASE = {
+    sounds: [
+      'the sound of every single letter, with short vowels (as in ant, egg, itch, octopus, up)',
+      'c and k both say the first sound in cat; ck says one sound (as in duck)',
+      'a double letter says one sound (hill, summer)',
+      'an s at the end can say z (has, his, stars)',
+      'sh (as in ship) and th (as in thin and this)',
+      'long a, the letter\'s name: ā in cāk(e), rā(i)n, dā(y)',
+      'long e, the letter\'s name: ē in hē, wē, sē(a); and ee (as in see)'
+    ],
+    marks: 'a line on top means the vowel says its name; underlined joined letters make one sound; small grey letters are silent',
+    tricky: ['the', 'a', 'to', 'of', 'what'],
+    g: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
+        'ck', 'sh', 'th', 'ā', 'ē', 'ee']
   };
 
+  // A sound may be voiced alone only when the string is a real word or interjection with exactly that sound.
+  const SAYABLE = { 'ī': 'eye', 'ō': 'oh', 'oo': 'ooh', 'sh': 'shh', 'ar': 'are' };
+  // Sounds that are neither sayable nor a first sound: voiced as a part of a key word.
+  const PHRASE = {
+    'ā': 'the middle sound in cake', 'ē': 'the middle sound in feet', 'ee': 'the middle sound in feet',
+    'er': 'the last sound in her', 'ing': 'the end of sing', 'qu': 'the first two sounds in quick',
+    'ck': 'the last sound in duck'
+  };
+  // Key words: "the first sound in ..." (KEY), with a second word for when the first is the word itself (ALT).
+  const KEY = {
+    a: 'ant', e: 'egg', i: 'itch', o: 'octopus', u: 'up',
+    b: 'bat', c: 'cat', d: 'dog', f: 'fan', g: 'gum', h: 'hat', j: 'jam', k: 'kit', l: 'leg', m: 'map',
+    n: 'net', p: 'pig', r: 'red', s: 'sun', t: 'top', v: 'van', w: 'wet', x: 'box', y: 'yes', z: 'zip',
+    th: 'thin', ch: 'chick', wh: 'whale', qu: 'quilt'
+  };
+  const ALT = {
+    a: 'apple', e: 'elf', i: 'insect', o: 'otter', u: 'umbrella',
+    b: 'bed', c: 'cup', d: 'den', f: 'fish', g: 'gift', h: 'hen', j: 'jet', k: 'kid', l: 'lip', m: 'mop',
+    n: 'nut', p: 'pan', r: 'rug', s: 'sock', t: 'tub', v: 'vet', w: 'web', y: 'yak', z: 'zap',
+    th: 'thick', ch: 'chin', wh: 'wheel', qu: 'queen'
+  };
+
+  // The string the voice says for one sound (never a bare letter).
+  function soundSay(g) {
+    if (SAYABLE[g]) return SAYABLE[g];
+    if (PHRASE[g]) return PHRASE[g];
+    if (g.length === 2 && g[0] === g[1]) return soundSay(g[0]); // a double letter says one sound
+    const k = KEY[stripMarks(g)];
+    return k ? 'the first sound in ' + k : 'this sound';
+  }
+
+  // A first-tap hint for a story word: how it starts, without saying the word.
+  function startHint(token) {
+    const word = stripMarks(token).replace(/[\[\]()]/g, '').replace(/[^a-zA-Z']/g, '').toLowerCase();
+    const raw = token.replace(/^[^\[a-zA-Zāēīō]+/, '');
+    let g = raw[0] === '[' ? raw.slice(1, raw.indexOf(']')) : raw[0];
+    g = (g || '').toLowerCase();
+    if (SAYABLE[g]) return 'It starts with ' + SAYABLE[g] + '.';
+    if (PHRASE[g] && g !== 'qu') return 'It starts with ' + PHRASE[g] + '.';
+    const p = stripMarks(g);
+    const key = KEY[p] && KEY[p] !== word ? KEY[p] : ALT[p];
+    return key ? 'It starts like ' + key + '.' : 'Sound it out.';
+  }
+
+  // Chunked word: "k!|ī~|t!|e."  ! quick sound, ~ held sound, . silent letter
   function W(word, spec, emoji) {
     const chunks = spec.split('|').map((tok) => {
       const last = tok.slice(-1);
       const kind = last === '~' ? 'hold' : (last === '.' ? 'silent' : 'quick');
       const g = (last === '~' || last === '!' || last === '.') ? tok.slice(0, -1) : tok;
-      const p = stripMarks(g);
-      return { g, p, kind, say: kind === 'silent' ? '' : (SOUND_SPOKEN[g] || g) };
+      return { g, p: stripMarks(g), kind, say: kind === 'silent' ? '' : soundSay(g) };
     });
     return { word, chunks, emoji: emoji || '📖' };
   }
+  // Sound card: { sym, plain, kind, isNew, spoken, hint }
+  function S(sym, kind, isNew, hint, spoken) {
+    return { sym, plain: stripMarks(sym), kind, isNew, spoken: spoken || soundSay(sym), hint };
+  }
 
-  // Helper markup for decodable story text:
-  // Words marked with helper cues (macrons, joined digraphs inside [..], silent letters inside (..))
-  // Render cleanly with Helper Marks ON, and strip to ordinary book print when Plain Print is toggled ON!
   const LESSONS = [
     {
-      id: 'l40',
-      num: 40,
-      name: 'Lesson 40: Long ī',
-      short: 'Lesson 40',
-      badge: 'ī as in kite',
-      emoji: '🪁',
-      colour: '#dc2626',
-      sticker: { emoji: '🪁', name: 'Kite Reader', say: 'You finished Lesson 40 and mastered the long i sound!' },
+      id: 'l40', num: 1,
+      name: 'Level 1: Long i', short: 'Level 1',
+      sayName: 'Level 1: the eye sound, as in kite',
+      badge: 'as in kite, bike, time',
+      teaches: 'ī, long i (its name): kīt(e); later also with other silent letters, as in nī(gh)t and tī(e)s',
+      adds: ['ī'], tricky: [],
+      emoji: '🪁', colour: '#dc2626',
+      sticker: { emoji: '🪁', name: 'Kite Reader', say: 'You finished Level 1: the eye sound, as in kite!' },
       newSound: {
-        sym: 'ī', plain: 'i', kind: 'hold', isNew: true,
-        spoken: 'eye',
-        hint: 'Long i says its own name: eye! Hold it smoothly for 2 seconds.',
-        coach: 'Point to the ball under long i. Slide right along the arrow as your child holds "eee-eye" smoothly!'
+        sym: 'ī', plain: 'i', kind: 'hold', isNew: true, spoken: 'eye',
+        coach: 'Point to the ball under the long i. Slide your finger along the arrow while your child holds "eye" smoothly.'
       },
       sounds: [
-        { sym: 'ī', plain: 'i', kind: 'hold', isNew: true, spoken: 'eye', hint: 'New sound! Says its name: eye, as in kite.' },
-        { sym: 'ā', plain: 'a', kind: 'hold', isNew: false, spoken: 'ay', hint: 'Review: long a says its name, as in cake.' },
-        { sym: 'sh', plain: 'sh', kind: 'hold', isNew: false, spoken: 'shhh', hint: 'Review: two letters joined make one quiet sound, shhh.' },
-        { sym: 't', plain: 't', kind: 'quick', isNew: false, spoken: 't', hint: 'Quick pop sound! Say t cleanly without adding uh.' }
+        S('ī', 'hold', true, 'New sound! The line on top means this letter says its name, as in kite.'),
+        S('ā', 'hold', false, 'Review: the line on top means this letter says its name, as in cake.'),
+        S('sh', 'hold', false, 'Review: two joined letters make one sound, as in ship.'),
+        S('t', 'quick', false, 'Keep it short and crisp, with no extra sound after it.')
       ],
       words: [
         W('kite', 'k!|ī~|t!|e.', '🪁'),
@@ -73,52 +137,42 @@ window.READ_DATA = (function () {
           'The sun can [sh]īn(e) on the kīt(e)!'
         ],
         lines6: [
-          'Sam has a red kīt(e) on a long līn(e).',
+          'Sam has a red kīt(e) on a līn(e).',
           'It is tīm(e) to rīd(e) his bīk(e) up the hill.',
-          'The brī(gh)t sun can [sh]īn(e) on the red kīt(e)!',
-          'The kīt(e) goes up, up, up in the sky.',
-          'Sam has a big smīl(e) on his fāc(e)!'
+          'The hot sun can [sh]īn(e) on the red kīt(e)!',
+          'The wind lifts the kīt(e) up, up, up!',
+          'Sam has a big, wīd(e) smīl(e)!'
         ],
-        ask4: {
-          q: 'What colour is Sam\'s kite in the story?',
-          choices: [['🔴', 'Red'], ['🔵', 'Blue'], ['🟢', 'Green']],
-          answer: 0
-        },
-        ask6: {
-          q: 'Where did Sam ride his bike to fly the red kite?',
-          choices: [['⛰️', 'Up the hill'], ['🏠', 'Inside his room'], ['🌊', 'Into a lake']],
-          answer: 0
-        }
+        ask4: { q: 'What is red?', choices: [['🪁', 'The kite'], ['☀️', 'The sun'], ['⛰️', 'The hill']], answer: 0 },
+        ask6: { q: 'What did Sam ride up?', choices: [['⛰️', 'The hill'], ['🌳', 'A tree'], ['🎂', 'A big cake']], answer: 0 }
       },
       checks: [
-        { target: 'kite', word: W('kite', 'k!|ī~|t!|e.', '🪁'), choices: ['kite', 'kit', 'cake'], hint: 'Listen for the long eye sound in the middle, starting with k!' },
-        { target: 'bike', word: W('bike', 'b!|ī~|k!|e.', '🚲'), choices: ['bike', 'bake', 'bit'], hint: 'Starts with b and has the long eye sound!' },
-        { target: 'shine', word: W('shine', 'sh~|ī~|n~|e.', '☀️'), choices: ['shine', 'ship', 'line'], hint: 'Starts with the quiet shhh sound!' }
+        { target: 'kite', emoji: '🪁', choices: ['kīt(e)', 'kit', 'cāk(e)'], hint: 'Listen for the eye sound in the middle.' },
+        { target: 'bike', emoji: '🚲', choices: ['bīk(e)', 'bāk(e)', 'bit'], hint: 'Bike has the eye sound, like kite.' },
+        { target: 'shine', emoji: '☀️', choices: ['[sh]īn(e)', '[sh]ip', 'līn(e)'], hint: 'Shine starts with shh, then eye.' }
       ],
       tryEmoji: '✏️',
-      try4: 'With a grown-up, write the letter i on paper and add a tiny flat hat on top (ī). Say its long name "eye" three times while tracing it!',
-      try6: 'Write 3 long-i words with a quiet helper e at the end (like kite, bike, time) on paper, then draw your favourite one!'
+      try4: 'With a grown-up, write the letter i on paper and draw a little line on top. Say "eye" three times while you trace it!',
+      try6: 'Write 3 words with a silent e at the end, like kite, bike and time. Then draw your favourite one!'
     },
     {
-      id: 'l41',
-      num: 41,
-      name: 'Lesson 41: Long ō',
-      short: 'Lesson 41',
-      badge: 'ō as in home',
-      emoji: '⛵',
-      colour: '#0284c7',
-      sticker: { emoji: '⛵', name: 'Boat Captain', say: 'You finished Lesson 41 and mastered the long o sound!' },
+      id: 'l41', num: 2,
+      name: 'Level 2: Long o', short: 'Level 2',
+      sayName: 'Level 2: the oh sound, as in home',
+      badge: 'as in home, boat, rope',
+      teaches: 'ō, long o (its name): hōm(e), bō(a)t',
+      adds: ['ō'], tricky: [],
+      emoji: '⛵', colour: '#0284c7',
+      sticker: { emoji: '⛵', name: 'Boat Captain', say: 'You finished Level 2: the oh sound, as in boat!' },
       newSound: {
-        sym: 'ō', plain: 'o', kind: 'hold', isNew: true,
-        spoken: 'oh',
-        hint: 'Long o makes a round mouth and says its name: oh! Hold it smoothly.',
-        coach: 'Notice the silent helper letters dimmed in grey: the silent e in home and the silent a in boat!'
+        sym: 'ō', plain: 'o', kind: 'hold', isNew: true, spoken: 'oh',
+        coach: 'Silent letters are small and grey: the e in home and the a in boat make no sound. Your child says only the big letters.'
       },
       sounds: [
-        { sym: 'ō', plain: 'o', kind: 'hold', isNew: true, spoken: 'oh', hint: 'New sound! Round lips say oh, as in home and boat.' },
-        { sym: 'ī', plain: 'i', kind: 'hold', isNew: false, spoken: 'eye', hint: 'Review from Lesson 40: long i says eye!' },
-        { sym: 'r', plain: 'r', kind: 'hold', isNew: false, spoken: 'rrr', hint: 'Hold smoothly: rrr, as in rope and road.' },
-        { sym: 'b', plain: 'b', kind: 'quick', isNew: false, spoken: 'b', hint: 'Quick pop sound: b, as in boat.' }
+        S('ō', 'hold', true, 'New sound! The line on top means this letter says its name, as in home and boat.'),
+        S('ī', 'hold', false, 'Review from Level 1: as in kite.'),
+        S('r', 'hold', false, 'Hold it smoothly, as in rope and road.'),
+        S('b', 'quick', false, 'Keep it short, as in boat.')
       ],
       words: [
         W('home', 'h!|ō~|m~|e.', '🏠'),
@@ -128,123 +182,103 @@ window.READ_DATA = (function () {
         W('stone', 's~|t!|ō~|n~|e.', '🪨')
       ],
       story: {
-        title: 'A Ride Home',
+        title: 'The Red Boat',
         scene: 'boat',
         lines4: [
           'Nan has a red bō(a)t.',
-          'She ties a rōp(e) to a stōn(e).',
-          'Now Nan can walk hōm(e) on the rō(a)d!'
+          'Nan tī(e)s a rōp(e) to a stōn(e).',
+          '[Th]en Nan jogs hōm(e) on the rō(a)d!'
         ],
         lines6: [
-          'Nan has a red bō(a)t by the wide lāk(e).',
-          'She ties a strong rōp(e) to a flat stōn(e).',
-          'A little gō(a)t stands near the dirt rō(a)d.',
-          'Nan waves and walks hōm(e) before night.',
-          'She had a fine tīm(e) on her bō(a)t!'
+          'Nan has a red bō(a)t on a big lāk(e).',
+          'Nan tī(e)s a [th]i[ck] rōp(e) to a flat stōn(e).',
+          'A big gō(a)t stands on the rō(a)d and nods.',
+          'Nan wāv(e)s at the gō(a)t and jogs hōm(e).',
+          'Nan had a fīn(e) tīm(e) on the bō(a)t!'
         ],
-        ask4: {
-          q: 'What did Nan tie her boat rope to?',
-          choices: [['🪨', 'A stone'], ['🌳', 'A tree'], ['🚲', 'A bike']],
-          answer: 0
-        },
-        ask6: {
-          q: 'Who did Nan see standing near the dirt road?',
-          choices: [['🐐', 'A little goat'], ['🐕', 'A big dog'], ['🦆', 'A green duck']],
-          answer: 0
-        }
+        ask4: { q: 'What did Nan tie the rope to?', choices: [['🪨', 'A stone'], ['🌳', 'A tree'], ['🚲', 'A bike']], answer: 0 },
+        ask6: { q: 'What stands on the road?', choices: [['🐐', 'A big goat'], ['🐕', 'A big dog'], ['🦆', 'A duck']], answer: 0 }
       },
       checks: [
-        { target: 'boat', word: W('boat', 'b!|ō~|a.|t!', '⛵'), choices: ['boat', 'bat', 'bite'], hint: 'Listen for the round oh sound in the middle!' },
-        { target: 'home', word: W('home', 'h!|ō~|m~|e.', '🏠'), choices: ['home', 'hop', 'time'], hint: 'Starts with h and ends with mmm!' },
-        { target: 'rope', word: W('rope', 'r~|ō~|p!|e.', '🪢'), choices: ['rope', 'road', 'ripe'], hint: 'Starts with rrr and ends with a quick p!' }
+        { target: 'boat', emoji: '⛵', choices: ['bō(a)t', 'bat', 'bīt(e)'], hint: 'Listen for the oh sound in the middle.' },
+        { target: 'home', emoji: '🏠', choices: ['hōm(e)', 'hop', 'tīm(e)'], hint: 'Home has the oh sound, like boat.' },
+        { target: 'rope', emoji: '🪢', choices: ['rōp(e)', 'rō(a)d', 'rīp(e)'], hint: 'Listen to the end of the word: rope.' }
       ],
       tryEmoji: '✏️',
-      try4: 'Draw a big round letter o with your finger in the air and say "oooooh"! Now spot two things in the room with the oh sound (like coat, soap, bowl).',
-      try6: 'Write two words with o-e (like home, rope) and two words with o-a (like boat, road) on paper. Circle the silent helper letter in each!'
+      try4: 'Draw a big round o in the air with your finger and say "oh"! Then find two things at home with the oh sound, like a coat or soap.',
+      try6: 'Write home and rope, then boat and road. Circle the silent letter in each word!'
     },
     {
-      id: 'l42',
-      num: 42,
-      name: 'Lesson 42: Joined ch',
-      short: 'Lesson 42',
-      badge: 'ch as in chip',
-      emoji: '🚂',
-      colour: '#ea580c',
-      sticker: { emoji: '🚂', name: 'Choo-Choo Reader', say: 'You finished Lesson 42 and mastered the ch sound!' },
+      id: 'l42', num: 3,
+      name: 'Level 3: ch', short: 'Level 3',
+      sayName: 'Level 3: the first sound in chick',
+      badge: 'as in chick, chin, lunch',
+      teaches: 'ch (one quick sound): [ch]in, lun[ch]',
+      adds: ['ch'], tricky: [],
+      emoji: '🚂', colour: '#ea580c',
+      sticker: { emoji: '🚂', name: 'Choo-Choo Reader', say: 'You finished Level 3: the first sound in chick!' },
       newSound: {
-        sym: 'ch', plain: 'ch', kind: 'quick', isNew: true,
-        spoken: 'ch',
-        hint: 'Joined c and h make one quick train sound: ch, ch, ch!',
-        coach: 'Say ch as a crisp, quick puff of air (like a steam train), without adding "uh" at the end.'
+        sym: 'ch', plain: 'ch', kind: 'quick', isNew: true, spoken: soundSay('ch'),
+        coach: 'Say the sound in chin short and crisp, with no "uh" after it. Compare it with the long, quiet "shh".'
       },
       sounds: [
-        { sym: 'ch', plain: 'ch', kind: 'quick', isNew: true, spoken: 'ch', hint: 'New sound! Two letters joined make one quick sound: ch!' },
-        { sym: 'sh', plain: 'sh', kind: 'hold', isNew: false, spoken: 'shhh', hint: 'Compare with shhh: sh holds smoothly, while ch pops quick!' },
-        { sym: 'ō', plain: 'o', kind: 'hold', isNew: false, spoken: 'oh', hint: 'Review from Lesson 41: round lips say oh!' },
-        { sym: 'n', plain: 'n', kind: 'hold', isNew: false, spoken: 'nnn', hint: 'Hold smoothly through your nose: nnn!' }
+        S('ch', 'quick', true, 'New sound! Two joined letters make one quick sound, as in chin and lunch.'),
+        S('sh', 'hold', false, 'Compare: shh is long and quiet. The sound in chick is quick.'),
+        S('ō', 'hold', false, 'Review from Level 2: as in home.'),
+        S('n', 'hold', false, 'Hold it smoothly through your nose.')
       ],
       words: [
-        W('chip', 'ch!|i~|p!', '🍟'),
-        W('chin', 'ch!|i~|n~', '😊'),
+        W('chick', 'ch!|i~|ck!', '🐥'),
         W('chat', 'ch!|a~|t!', '💬'),
+        W('chin', 'ch!|i~|n~', '🧔'),
         W('lunch', 'l~|u~|n~|ch!', '🥪'),
         W('bench', 'b!|e~|n~|ch!', '🪑')
       ],
       story: {
-        title: 'Chips for Lunch',
+        title: 'Lunch on the Bench',
         scene: 'lunch',
         lines4: [
           'Ben sits on a ben[ch].',
-          'He has a [ch]ip for lun[ch].',
+          'Hē has a pē(a)[ch] at lun[ch].',
           'Ben and Mom [ch]at in the sun!'
         ],
         lines6: [
-          'Ben and Mom sit on a flat ben[ch].',
-          'Ben has a crisp [ch]ip and a pē(a)[ch] for lun[ch].',
-          'A bit of jam drops right on his [ch]in!',
-          'Mom hands him a cloth and they both [ch]at.',
-          'It is a rī[ch], happy lun[ch] tīm(e)!'
+          'Ben and Mom sit on a ben[ch] in the sun.',
+          'Ben has a pē(a)[ch] and a jam bun at lun[ch].',
+          'A bit of jam drops on his [ch]in!',
+          'Mom hands him a napkin to wīp(e) his [ch]in.',
+          'It is a fun lun[ch] on the ben[ch]!'
         ],
-        ask4: {
-          q: 'Where is Ben sitting to eat his lunch?',
-          choices: [['🪑', 'On a bench'], ['⛵', 'In a boat'], ['🛏️', 'On a bed']],
-          answer: 0
-        },
-        ask6: {
-          q: 'What dropped onto Ben\'s chin during lunch?',
-          choices: [['🍓', 'A bit of jam'], ['💧', 'A drop of rain'], ['🍃', 'A green leaf']],
-          answer: 0
-        }
+        ask4: { q: 'Ben sits on a...', choices: [['🪑', 'bench'], ['⛵', 'boat'], ['🛏️', 'bed']], answer: 0 },
+        ask6: { q: 'What drops on Ben\'s chin?', choices: [['🍓', 'A bit of jam'], ['🥛', 'A drop of milk'], ['🐜', 'An ant']], answer: 0 }
       },
       checks: [
-        { target: 'chip', word: W('chip', 'ch!|i~|p!', '🍟'), choices: ['chip', 'ship', 'chin'], hint: 'Starts with quick ch and ends with p!' },
-        { target: 'lunch', word: W('lunch', 'l~|u~|n~|ch!', '🥪'), choices: ['lunch', 'bench', 'line'], hint: 'Starts with lll and ends with ch!' },
-        { target: 'bench', word: W('bench', 'b!|e~|n~|ch!', '🪑'), choices: ['bench', 'boat', 'chat'], hint: 'Starts with b and ends with ch!' }
+        { target: 'chin', emoji: '🧔', choices: ['[ch]in', '[sh]in', '[ch]ip'], hint: 'Chin rhymes with fin, and starts like chick.' },
+        { target: 'lunch', emoji: '🥪', choices: ['lun[ch]', 'ben[ch]', 'līn(e)'], hint: 'Lunch starts like leg and ends like bench.' },
+        { target: 'bench', emoji: '🪑', choices: ['ben[ch]', 'bō(a)t', '[ch]at'], hint: 'Bench starts like bat and ends like lunch.' }
       ],
       tryEmoji: '🚂',
-      try4: 'Chug around the room like a train saying "ch, ch, ch!" Then spot 2 things at home that start with ch (like chair, chin, cheese)!',
-      try6: 'Write 2 words that START with ch (chip, chat) and 2 words that END with ch (lunch, bench), and underline both letters together!'
+      try4: 'Chug around the room like a train: choo, choo! Then find 2 things at home that start like chick, like a chair or your chin.',
+      try6: 'Write 2 words that start like chick (chin, chat) and 2 words that end like lunch (bench, bunch). Underline the joined letters!'
     },
     {
-      id: 'l43',
-      num: 43,
-      name: 'Lesson 43: Long oo',
-      short: 'Lesson 43',
-      badge: 'oo as in moon',
-      emoji: '🌕',
-      colour: '#4f46e5',
-      sticker: { emoji: '🌕', name: 'Moon Reader', say: 'You finished Lesson 43 and mastered the oo sound!' },
+      id: 'l43', num: 4,
+      name: 'Level 4: oo', short: 'Level 4',
+      sayName: 'Level 4: the ooh sound, as in moon',
+      badge: 'as in moon, zoo, spoon',
+      teaches: 'oo (as in moon): m[oo]n',
+      adds: ['oo'], tricky: [],
+      emoji: '🌕', colour: '#4f46e5',
+      sticker: { emoji: '🌕', name: 'Moon Reader', say: 'You finished Level 4: the ooh sound, as in moon!' },
       newSound: {
-        sym: 'oo', plain: 'oo', kind: 'hold', isNew: true,
-        spoken: 'ooo',
-        hint: 'Two o letters joined together say ooo, like an owl or the moon! Hold it smoothly.',
-        coach: 'Keep lips rounded tightly for a smooth 2-second "oooo" sound as your finger slides along the arrow.'
+        sym: 'oo', plain: 'oo', kind: 'hold', isNew: true, spoken: 'ooh',
+        coach: 'Two joined o letters make one sound, as in moon. Keep the lips round and hold it while your finger slides along the arrow.'
       },
       sounds: [
-        { sym: 'oo', plain: 'oo', kind: 'hold', isNew: true, spoken: 'ooo', hint: 'New sound! Hold smoothly: ooo, as in moon and spoon.' },
-        { sym: 'ch', plain: 'ch', kind: 'quick', isNew: false, spoken: 'ch', hint: 'Review from Lesson 42: quick ch sound!' },
-        { sym: 'm', plain: 'm', kind: 'hold', isNew: false, spoken: 'mmm', hint: 'Hold smoothly with closed lips: mmm!' },
-        { sym: 'z', plain: 'z', kind: 'hold', isNew: false, spoken: 'zzz', hint: 'Buzz like a bee: zzz, as in zoo!' }
+        S('oo', 'hold', true, 'New sound! Two joined letters say ooh, as in moon and spoon.'),
+        S('ch', 'quick', false, 'Review from Level 3: a quick sound, as in chin.'),
+        S('m', 'hold', false, 'Hold it with your lips shut, as in moon.'),
+        S('z', 'hold', false, 'Hold it and buzz, as in zoo.')
       ],
       words: [
         W('moon', 'm~|oo~|n~', '🌕'),
@@ -258,124 +292,104 @@ window.READ_DATA = (function () {
         scene: 'moon',
         lines4: [
           'It is s[oo]n nī(gh)t tīm(e).',
-          'Look up at the big m[oo]n!',
-          'We can z[oo]m to the m[oo]n!'
+          'S[ee] the big m[oo]n!',
+          'Wē can z[oo]m to the m[oo]n!'
         ],
         lines6: [
-          'The sky turns dark s[oo]n after n[oo]n.',
-          'A big, c[oo]l m[oo]n rises high above the z[oo].',
-          'Min holds a silver sp[oo]n and a toy br[oo]m.',
-          'She pretends to z[oo]m right up to the m[oo]n!',
-          'She smiles in her cozy r[oo]m at bedtīm(e).'
+          'It is s[oo]n nī(gh)t tīm(e) at the z[oo].',
+          'A big m[oo]n [sh]īn(e)s on the z[oo].',
+          'Min has a sp[oo]n and a br[oo]m.',
+          'Min hops on the br[oo]m and z[oo]ms up to the m[oo]n!',
+          '[Th]en Min hops in bed wi[th] a big smīl(e).'
         ],
-        ask4: {
-          q: 'What do we look up to see in the night sky?',
-          choices: [['🌕', 'The big moon'], ['🌈', 'A rainbow'], ['🪁', 'A red kite']],
-          answer: 0
-        },
-        ask6: {
-          q: 'What two things did Min hold while pretending to zoom to the moon?',
-          choices: [['🥄', 'A spoon and broom'], ['⛵', 'A boat and rope'], ['🍟', 'Chips and jam']],
-          answer: 0
-        }
+        ask4: { q: 'What can we zoom to?', choices: [['🌕', 'The moon'], ['☀️', 'The sun'], ['🪁', 'A red kite']], answer: 0 },
+        ask6: { q: 'Min has a spoon and a...', choices: [['🧹', 'broom'], ['⛵', 'boat'], ['🚲', 'bike']], answer: 0 }
       },
       checks: [
-        { target: 'moon', word: W('moon', 'm~|oo~|n~', '🌕'), choices: ['moon', 'soon', 'man'], hint: 'Starts with mmm and holds ooo in the middle!' },
-        { target: 'spoon', word: W('spoon', 's~|p!|oo~|n~', '🥄'), choices: ['spoon', 'stone', 'zoo'], hint: 'Starts with sss and p, then holds ooo!' },
-        { target: 'broom', word: W('broom', 'b!|r~|oo~|m~', '🧹'), choices: ['broom', 'boat', 'bench'], hint: 'Starts with b and rrr, and ends with mmm!' }
+        { target: 'moon', emoji: '🌕', choices: ['m[oo]n', 's[oo]n', 'man'], hint: 'Moon starts like map, with ooh in the middle.' },
+        { target: 'spoon', emoji: '🥄', choices: ['sp[oo]n', 'stōn(e)', 'z[oo]'], hint: 'Spoon has ooh in the middle, like moon.' },
+        { target: 'broom', emoji: '🧹', choices: ['br[oo]m', 'bō(a)t', 'ben[ch]'], hint: 'Broom has ooh in the middle, like moon.' }
       ],
       tryEmoji: '🌕',
-      try4: 'Trace two round o letters side by side (oo) on paper with a grown-up and howl "oooo" like a friendly wolf at the moon!',
-      try6: 'Write a rhyming oo word ladder on paper: moon, soon, noon, spoon! Read all four fast to a grown-up!'
+      try4: 'With a grown-up, draw two round o letters side by side. Then howl "ooh" like a friendly wolf at the moon!',
+      try6: 'Write a rhyming ladder on paper: moon, soon, noon, spoon. Read all four fast to a grown-up!'
     },
     {
-      id: 'l44',
-      num: 44,
-      name: 'Lesson 44: Joined er',
-      short: 'Lesson 44',
-      badge: 'er as in fern',
-      emoji: '🌿',
-      colour: '#059669',
-      sticker: { emoji: '🌿', name: 'River Reader', say: 'You finished Lesson 44 and mastered the er sound!' },
+      id: 'l44', num: 5,
+      name: 'Level 5: er', short: 'Level 5',
+      sayName: 'Level 5: the last sound in her',
+      badge: 'as in her, fern, river',
+      teaches: 'er (one sound): h[er], riv[er]',
+      adds: ['er'], tricky: [],
+      emoji: '🌿', colour: '#059669',
+      sticker: { emoji: '🌿', name: 'River Reader', say: 'You finished Level 5: the sound in her and fern!' },
       newSound: {
-        sym: 'er', plain: 'er', kind: 'hold', isNew: true,
-        spoken: 'err',
-        hint: 'Joined e and r make one smooth sound: err, as in her and fern!',
-        coach: 'Teach e and r together as ONE continuous sound "errr", not two separate sounds!'
+        sym: 'er', plain: 'er', kind: 'hold', isNew: true, spoken: soundSay('er'),
+        coach: 'Joined e and r make one sound, as in her. Teach it as one smooth sound, not two.'
       },
       sounds: [
-        { sym: 'er', plain: 'er', kind: 'hold', isNew: true, spoken: 'err', hint: 'New sound! Hold smoothly: err, as in fern and river.' },
-        { sym: 'oo', plain: 'oo', kind: 'hold', isNew: false, spoken: 'ooo', hint: 'Review from Lesson 43: ooo as in moon!' },
-        { sym: 'f', plain: 'f', kind: 'hold', isNew: false, spoken: 'fff', hint: 'Hold smoothly: fff, as in fern!' },
-        { sym: 'v', plain: 'v', kind: 'hold', isNew: false, spoken: 'vvv', hint: 'Feel your lip buzz: vvv, as in river!' }
+        S('er', 'hold', true, 'New sound! Two joined letters make one smooth sound, as in her and fern.'),
+        S('oo', 'hold', false, 'Review from Level 4: as in moon.'),
+        S('f', 'hold', false, 'Hold it smoothly, as in fern.'),
+        S('v', 'hold', false, 'Feel your lip buzz, as in river.')
       ],
       words: [
         W('her', 'h!|er~', '👧'),
         W('fern', 'f~|er~|n~', '🌿'),
-        W('term', 't!|er~|m~', '📅'),
         W('river', 'r~|i~|v~|er~', '🏞️'),
-        W('summer', 's~|u~|m~|m.|er~', '☀️')
+        W('summer', 's~|u~|mm~|er~', '☀️'),
+        W('hammer', 'h!|a~|mm~|er~', '🔨')
       ],
       story: {
-        title: 'By the River',
+        title: 'At the River',
         scene: 'river',
         lines4: [
-          'A green f[er]n grows by the riv[er].',
-          'H[er] big sist[er] sits on a log.',
-          'They watch the c[oo]l riv[er] flow!'
+          'A gr[ee]n f[er]n is at the riv[er].',
+          'Liv and h[er] sist[er] sit on a log.',
+          'An ott[er] swims in the riv[er]!'
         ],
         lines6: [
-          'A soft green f[er]n grows by the c[oo]l riv[er].',
-          'H[er] big sist[er] sits on a smooth stōn(e).',
-          'It is a warm summ[er] afternoon.',
-          'An ott[er] dives und[er] the clear wat[er]!',
-          'Both girls smīl(e) and [ch]at by the riv[er].'
+          'A soft gr[ee]n f[er]n is at the c[oo]l riv[er].',
+          'Liv and h[er] big sist[er] sit on a flat stōn(e).',
+          'It is a hot summ[er] dā(y).',
+          'An ott[er] dīv(e)s und[er] a big log!',
+          'The sist[er]s grin and [ch]at at the riv[er].'
         ],
-        ask4: {
-          q: 'What green plant grows right beside the river?',
-          choices: [['🌿', 'A green fern'], ['🌵', 'A tall cactus'], ['🍎', 'An apple tree']],
-          answer: 0
-        },
-        ask6: {
-          q: 'Which playful animal dived under the clear river water?',
-          choices: [['🦦', 'An otter'], ['🦈', 'A shark'], ['🐐', 'A goat']],
-          answer: 0
-        }
+        ask4: { q: 'What swims in the river?', choices: [['🦦', 'An otter'], ['🐐', 'A goat'], ['🐈', 'A cat']], answer: 0 },
+        ask6: { q: 'What dives under a log?', choices: [['🦦', 'An otter'], ['🐟', 'A big fish'], ['🐸', 'A frog']], answer: 0 }
       },
       checks: [
-        { target: 'fern', word: W('fern', 'f~|er~|n~', '🌿'), choices: ['fern', 'fun', 'her'], hint: 'Starts with fff and has smooth err in the middle!' },
-        { target: 'river', word: W('river', 'r~|i~|v~|er~', '🏞️'), choices: ['river', 'rope', 'summer'], hint: 'Starts with rrr and ends with err!' },
-        { target: 'summer', word: W('summer', 's~|u~|m~|m.|er~', '☀️'), choices: ['summer', 'soon', 'sister'], hint: 'Starts with sss and has mmm in the middle!' }
+        { target: 'fern', emoji: '🌿', choices: ['f[er]n', 'fun', 'h[er]'], hint: 'Fern starts like fan, then has the sound in her.' },
+        { target: 'river', emoji: '🏞️', choices: ['riv[er]', 'rōp(e)', 'summ[er]'], hint: 'River starts like red and ends like sister.' },
+        { target: 'summer', emoji: '☀️', choices: ['summ[er]', 's[oo]n', 'hamm[er]'], hint: 'Summer starts like sun and ends like hammer.' }
       ],
       tryEmoji: '🌿',
-      try4: 'Say "errr" smoothly while tracing e and r side by side on paper. Can you name a family word that ends with er (like sister, brother, mother, father)?',
-      try6: 'Write 4 words ending in er on paper (river, summer, sister, otter) and draw a box around the joined er in every word!'
+      try4: 'Say "her" and "fern" with a grown-up. Can you think of a family word that ends like sister, such as brother, mother or father?',
+      try6: 'Write 4 words that end like sister: river, summer, otter and hammer. Draw a box around the joined letters!'
     },
     {
-      id: 'l45',
-      num: 45,
-      name: 'Lesson 45: Ending ing',
-      short: 'Lesson 45',
-      badge: 'ing as in sing',
-      emoji: '🌧️',
-      colour: '#7c3aed',
-      sticker: { emoji: '🌧️', name: 'Rain Singer', say: 'You finished Lesson 45 and mastered the ing ending!' },
+      id: 'l45', num: 6,
+      name: 'Level 6: ing', short: 'Level 6',
+      sayName: 'Level 6: the end of sing',
+      badge: 'as in sing, ring, jumping',
+      teaches: 'ing (one ringing sound): s[ing], jump[ing]',
+      adds: ['ing'], tricky: [],
+      emoji: '🌧️', colour: '#7c3aed',
+      sticker: { emoji: '🌧️', name: 'Rain Singer', say: 'You finished Level 6: the end of sing and jumping!' },
       newSound: {
-        sym: 'ing', plain: 'ing', kind: 'hold', isNew: true,
-        spoken: 'ing',
-        hint: 'Three letters joined together say ing, as in sing, ring, and jumping!',
-        coach: 'Treat ing as one smooth ringing sound! Notice how adding ing turns action words like jump into jumping.'
+        sym: 'ing', plain: 'ing', kind: 'hold', isNew: true, spoken: soundSay('ing'),
+        coach: 'Treat ing as one ringing sound. Show how adding it turns jump into jumping.'
       },
       sounds: [
-        { sym: 'ing', plain: 'ing', kind: 'hold', isNew: true, spoken: 'ing', hint: 'New sound! Rings smoothly: ing, as in sing and wing!' },
-        { sym: 'er', plain: 'er', kind: 'hold', isNew: false, spoken: 'err', hint: 'Review from Lesson 44: err as in fern and river!' },
-        { sym: 'ā', plain: 'a', kind: 'hold', isNew: false, spoken: 'ay', hint: 'Review: long a says ay, as in rain!' },
-        { sym: 's', plain: 's', kind: 'hold', isNew: false, spoken: 'sss', hint: 'Hold smoothly like a gentle breeze: sss!' }
+        S('ing', 'hold', true, 'New sound! Three joined letters ring together, as in sing and jumping.'),
+        S('er', 'hold', false, 'Review from Level 5: as in fern and river.'),
+        S('ā', 'hold', false, 'Review: as in rain.', 'the middle sound in rain'),
+        S('s', 'hold', false, 'Hold it like a soft hiss.')
       ],
       words: [
         W('sing', 's~|ing~', '🎵'),
         W('ring', 'r~|ing~', '🔔'),
-        W('wing', 'w!|ing~', '🪶'),
+        W('wing', 'w~|ing~', '🪶'),
         W('bring', 'b!|r~|ing~', '🎁'),
         W('jumping', 'j!|u~|m~|p!|ing~', '🦘')
       ],
@@ -383,120 +397,100 @@ window.READ_DATA = (function () {
         title: 'Singing in the Rain',
         scene: 'rain',
         lines4: [
-          'Rain drops r[ing] on the tin r[oo]f.',
+          'Rā(i)n drops r[ing] on the tin r[oo]f.',
           'A robin lifts its wet w[ing].',
-          'Two kids are jump[ing] and s[ing][ing]!'
+          'Pat is jump[ing] and Tam is s[ing][ing]!'
         ],
         lines6: [
           'Soft rā(i)n drops r[ing] on the tin r[oo]f.',
-          'A little bird shakes its wet brown w[ing].',
-          'Kofi and Tam br[ing] out their big boots.',
-          'They are jump[ing] in puddles and s[ing][ing] a song!',
-          'Spr[ing] rā(i)n makes the whole garden green.'
+          'A robin [sh]āk(e)s its wet w[ing].',
+          'Pat and Tam br[ing] big red b[oo]ts.',
+          'Pat is jump[ing] and Tam is s[ing][ing]!',
+          'Spr[ing] rā(i)n is the best!'
         ],
-        ask4: {
-          q: 'Where do the raindrops ring in the story?',
-          choices: [['🏠', 'On the tin roof'], ['⛵', 'On a red boat'], ['🪑', 'On a bench']],
-          answer: 0
-        },
-        ask6: {
-          q: 'What did Kofi and Tam bring outside for the rain?',
-          choices: [['🥾', 'Their big boots'], ['🪁', 'A red kite'], ['🥄', 'A silver spoon']],
-          answer: 0
-        }
+        ask4: { q: 'What rings on the tin roof?', choices: [['💧', 'Rain drops'], ['🔔', 'A bell'], ['🐦', 'A robin']], answer: 0 },
+        ask6: { q: 'What did Pat and Tam bring?', choices: [['🥾', 'Big red boots'], ['🪁', 'A red kite'], ['🥄', 'A spoon']], answer: 0 }
       },
       checks: [
-        { target: 'sing', word: W('sing', 's~|ing~', '🎵'), choices: ['sing', 'ring', 'soon'], hint: 'Starts with sss and ends with ing!' },
-        { target: 'wing', word: W('wing', 'w!|ing~', '🪶'), choices: ['wing', 'bring', 'win'], hint: 'Starts with w and rings with ing!' },
-        { target: 'jumping', word: W('jumping', 'j!|u~|m~|p!|ing~', '🦘'), choices: ['jumping', 'summer', 'sing'], hint: 'An action word starting with j and ending with ing!' }
+        { target: 'sing', emoji: '🎵', choices: ['s[ing]', 'r[ing]', 's[oo]n'], hint: 'Sing starts like sun and ends like ring.' },
+        { target: 'wing', emoji: '🪶', choices: ['w[ing]', 'br[ing]', 'win'], hint: 'Wing starts like wet and ends like sing.' },
+        { target: 'jumping', emoji: '🦘', choices: ['jump[ing]', 'summ[er]', 's[ing]'], hint: 'Jumping starts like jam and ends like sing.' }
       ],
       tryEmoji: '🎵',
-      try4: 'Play the Action -ing Game! Do an action (hop, clap, wave) and tell a grown-up what you are doing with ing at the end: "I am hopping! I am clapping!"',
-      try6: 'Write 3 action words on paper (jump, sing, look), then add ing to the end of each one and read both versions aloud!'
+      try4: 'Play the action game! Hop, clap or spin, and tell a grown-up what you are doing: I am hopping! I am clapping!',
+      try6: 'Write 3 action words: jump, zoom and kick. Now write jumping, zooming and kicking, and read them all aloud!'
     },
     {
-      id: 'l46',
-      num: 46,
-      name: 'Lesson 46: wh & qu',
-      short: 'Lesson 46',
-      badge: 'wh & qu as in whale, quick',
-      emoji: '🐋',
-      colour: '#0891b2',
-      sticker: { emoji: '🐋', name: 'Whale Reader', say: 'You finished Lesson 46 and mastered wh and qu!' },
+      id: 'l46', num: 7,
+      name: 'Level 7: wh and qu', short: 'Level 7',
+      sayName: 'Level 7: the first sounds in whale and quick',
+      badge: 'as in whale, quick, wheel',
+      teaches: 'wh (a held sound, as in whale) and qu (two sounds that stick together, as in quick)',
+      adds: ['wh', 'qu'], tricky: [],
+      emoji: '🐋', colour: '#0891b2',
+      sticker: { emoji: '🐋', name: 'Whale Reader', say: 'You finished Level 7: whale and quick!' },
       newSound: {
-        sym: 'wh', plain: 'wh', kind: 'quick', isNew: true,
-        spoken: 'wh',
-        hint: 'Joined wh says wuh (like whale), and qu always travel together to say kw (like quick)!',
-        coach: 'Tell your child: q and u are best friends that almost always walk together to say "kw"!'
+        sym: 'wh, qu', plain: 'wh, qu', kind: 'hold', isNew: true, spoken: soundSay('wh'),
+        coach: 'Q and u always travel together and make the first two sounds in quick. Joined w and h say the first sound in whale (most Canadian speakers say it just like w).'
       },
       sounds: [
-        { sym: 'wh', plain: 'wh', kind: 'quick', isNew: true, spoken: 'wh', hint: 'New sound! Joined wh says wh, as in whale and wheel.' },
-        { sym: 'qu', plain: 'qu', kind: 'quick', isNew: true, spoken: 'kw', hint: 'New team! Q and u together say kw, as in quick and quilt.' },
-        { sym: 'ing', plain: 'ing', kind: 'hold', isNew: false, spoken: 'ing', hint: 'Review from Lesson 45: ing as in singing!' },
-        { sym: 'ee', plain: 'ee', kind: 'hold', isNew: false, spoken: 'eee', hint: 'Review: double e holds smoothly as eee, like wheel!' }
+        S('wh', 'hold', true, 'New sound! Two joined letters make one smooth sound, as in whale and wheel.'),
+        S('qu', 'quick', true, 'New team! These two letters always stick together, as in quick and quilt.'),
+        S('ing', 'hold', false, 'Review from Level 6: as in singing.'),
+        S('ee', 'hold', false, 'Review: two joined letters make one long sound, as in see and wheel.')
       ],
       words: [
-        W('whale', 'wh!|ā~|l~|e.', '🐋'),
-        W('wheel', 'wh!|ee~|l~', '🎡'),
-        W('when', 'wh!|e~|n~', '🕒'),
-        W('quick', 'qu!|i~|c.|k!', '⚡'),
-        W('quilt', 'qu!|i~|l~|t!', '🛏️')
+        W('whale', 'wh~|ā~|l~|e.', '🐋'),
+        W('quick', 'qu!|i~|ck!', '⚡'),
+        W('wheel', 'wh~|ee~|l~', '🎡'),
+        W('quilt', 'qu!|i~|l~|t!', '🛏️'),
+        W('when', 'wh~|e~|n~', '🕒')
       ],
       story: {
         title: 'The Quick Whale',
         scene: 'whale',
         lines4: [
-          'A big [wh]āl(e) swims in the deep sē(a).',
-          'It is [qu]i(c)k and strong!',
-          'We watch [wh]en its tā(i)l flips up!'
+          'A big [wh]āl(e) swims in the d[ee]p sē(a).',
+          'It is [qu]i[ck]!',
+          'Wē clap [wh]en its tā(i)l flips up!'
         ],
         lines6: [
-          'A huge [wh]āl(e) glides under the deep blue wāv(e)s.',
-          'The [wh]āl(e) is [qu]i(c)k and dives down low.',
-          'On the deck, Eli turns the big ship [wh][ee]l.',
-          'He smīl(e)s [wh]en the [wh]āl(e) pops up [sh][oo]t[ing] sprā(y)!',
-          'Later, Eli wraps up warm in his soft [qu]ilt.'
+          'A big [wh]āl(e) swims und[er] the wāv(e)s.',
+          'The [wh]āl(e) is [qu]i[ck], and it dīv(e)s d[ee]p.',
+          'On the de[ck], Ed spins the big [sh]ip [wh][ee]l.',
+          'Hē smīl(e)s [wh]en the [wh]āl(e) pops up [sh][oo]t[ing] sprā(y)!',
+          'At nī(gh)t, Ed is in bed wi[th] his soft [qu]ilt.'
         ],
-        ask4: {
-          q: 'What flips up out of the sea in the story?',
-          choices: [['🐋', 'The whale\'s tail'], ['🎡', 'A bike wheel'], ['🪁', 'A red kite']],
-          answer: 0
-        },
-        ask6: {
-          q: 'What did Eli turn on the ship deck while watching the whale?',
-          choices: [['🎡', 'The big ship wheel'], ['🪢', 'A heavy rope'], ['🔔', 'A shiny bell']],
-          answer: 0
-        }
+        ask4: { q: 'What flips up?', choices: [['🐋', 'The whale\'s tail'], ['🚲', 'A bike'], ['🪁', 'A red kite']], answer: 0 },
+        ask6: { q: 'What did Ed spin on the ship?', choices: [['🎡', 'The ship wheel'], ['🪢', 'A thick rope'], ['🔔', 'A bell']], answer: 0 }
       },
       checks: [
-        { target: 'whale', word: W('whale', 'wh!|ā~|l~|e.', '🐋'), choices: ['whale', 'wheel', 'while'], hint: 'Starts with wh and has the long ay sound!' },
-        { target: 'wheel', word: W('wheel', 'wh!|ee~|l~', '🎡'), choices: ['wheel', 'whale', 'quilt'], hint: 'Has double eee in the middle!' },
-        { target: 'quick', word: W('quick', 'qu!|i~|c.|k!', '⚡'), choices: ['quick', 'quilt', 'when'], hint: 'Starts with kw and ends with a crisp k!' }
+        { target: 'whale', emoji: '🐋', choices: ['[wh]āl(e)', '[wh][ee]l', '[wh]īl(e)'], hint: 'Whale has the middle sound in cake.' },
+        { target: 'wheel', emoji: '🎡', choices: ['[wh][ee]l', '[wh]āl(e)', '[qu]ilt'], hint: 'Wheel has the middle sound in feet.' },
+        { target: 'quick', emoji: '⚡', choices: ['[qu]i[ck]', '[qu]ilt', '[wh]en'], hint: 'Quick ends like duck.' }
       ],
       tryEmoji: '🐋',
-      try4: 'Write the best-friend letters q and u side by side with a grown-up and quack like a quick duck: "kw-ack, kw-ick!"',
-      try6: 'Ask a grown-up 3 "wh" question words (When? Where? Why?) and write down your favourite wh word plus one qu word!'
+      try4: 'With a grown-up, write the two letters that start quick, side by side. Then waddle and quack like a quick duck!',
+      try6: 'Ask a grown-up for 3 question words that start like whale: when, where and why. Write one of them, and one word that starts like quick!'
     },
     {
-      id: 'l47',
-      num: 47,
-      name: 'Lesson 47: Joined ar',
-      short: 'Lesson 47',
-      badge: 'ar as in star',
-      emoji: '⭐',
-      colour: '#d97706',
-      sticker: { emoji: '⭐', name: 'Star Reader', say: 'You finished Lesson 47 and mastered the ar sound! What a super reader!' },
+      id: 'l47', num: 8,
+      name: 'Level 8: ar', short: 'Level 8',
+      sayName: 'Level 8: the are sound, as in star',
+      badge: 'as in star, car, farm',
+      teaches: 'ar (one sound, the word "are"): st[ar], f[ar]m',
+      adds: ['ar'], tricky: [],
+      emoji: '⭐', colour: '#d97706',
+      sticker: { emoji: '⭐', name: 'Star Reader', say: 'You finished Level 8: the are sound, as in star! What a super reader!' },
       newSound: {
-        sym: 'ar', plain: 'ar', kind: 'hold', isNew: true,
-        spoken: 'arr',
-        hint: 'Joined a and r say arr, as in star, car, and farm! Hold it smoothly.',
-        coach: 'Just like er, teach a and r together as ONE smooth continuous sound: "arrr"!'
+        sym: 'ar', plain: 'ar', kind: 'hold', isNew: true, spoken: 'are',
+        coach: 'Joined a and r make one sound, the word "are", as in star. Compare it with er in fern.'
       },
       sounds: [
-        { sym: 'ar', plain: 'ar', kind: 'hold', isNew: true, spoken: 'arr', hint: 'New sound! Hold smoothly: arr, as in star and farm.' },
-        { sym: 'er', plain: 'er', kind: 'hold', isNew: false, spoken: 'err', hint: 'Compare: er says err (fern), while ar says arr (star)!' },
-        { sym: 'qu', plain: 'qu', kind: 'quick', isNew: false, spoken: 'kw', hint: 'Review from Lesson 46: qu says kw!' },
-        { sym: 'wh', plain: 'wh', kind: 'quick', isNew: false, spoken: 'wh', hint: 'Review from Lesson 46: wh as in whale!' }
+        S('ar', 'hold', true, 'New sound! Two joined letters say are, as in star and farm.'),
+        S('er', 'hold', false, 'Compare: fern has the sound in her. Star has are.'),
+        S('qu', 'quick', false, 'Review from Level 7: as in quilt.'),
+        S('wh', 'hold', false, 'Review from Level 7: as in wheel.')
       ],
       words: [
         W('star', 's~|t!|ar~', '⭐'),
@@ -509,38 +503,39 @@ window.READ_DATA = (function () {
         title: 'Stars at the Farm',
         scene: 'farm',
         lines4: [
-          'We drive our c[ar] to the f[ar]m.',
-          'The d[ar]k sky has a brī(gh)t st[ar]!',
-          'We stand in the g[ar]den and look up!'
+          'Wē rīd(e) in the c[ar] to the f[ar]m.',
+          'In the d[ar]k, wē s[ee] a st[ar]!',
+          'Wē sit in the g[ar]den and s[ee] ten st[ar]s!'
         ],
         lines6: [
-          'Dad p[ar]ks our c[ar] by the red b[ar]n at the f[ar]m.',
-          'The warm sun sinks f[ar] down past the p[ar]k.',
-          'S[oo]n, one brī(gh)t st[ar] [sh]īn(e)s in the d[ar]k sky!',
-          'Then ten mōr(e) st[ar]s twinkle above the g[ar]den.',
-          'You read all the way through Lesson 47, super st[ar]!'
+          'Dad p[ar]ks the c[ar] at the red b[ar]n on the f[ar]m.',
+          'The sun dips past the hill.',
+          'S[oo]n, a big st[ar] [sh]īn(e)s in the d[ar]k!',
+          '[Th]en ten st[ar]s [sh]īn(e) on the g[ar]den.',
+          'Wē sit in the g[ar]den and s[ing] to the st[ar]s!'
         ],
-        ask4: {
-          q: 'Where did the family drive their car?',
-          choices: [['🚜', 'To the farm'], ['🦒', 'To the zoo'], ['🌊', 'To the sea']],
-          answer: 0
-        },
-        ask6: {
-          q: 'Where did Dad park the car at the farm?',
-          choices: [['🏠', 'By the red barn'], ['🏞️', 'In the river'], ['🪑', 'By a park bench']],
-          answer: 0
-        }
+        ask4: { q: 'We ride in the car to the...', choices: [['🚜', 'farm'], ['🦒', 'zoo'], ['🌊', 'sea']], answer: 0 },
+        ask6: { q: 'Dad parks the car at the red...', choices: [['🏠', 'barn'], ['🪑', 'bench'], ['⛵', 'boat']], answer: 0 }
       },
       checks: [
-        { target: 'star', word: W('star', 's~|t!|ar~', '⭐'), choices: ['star', 'car', 'stone'], hint: 'Starts with sss and t, then holds arr!' },
-        { target: 'farm', word: W('farm', 'f~|ar~|m~', '🚜'), choices: ['farm', 'fern', 'park'], hint: 'Listen carefully: fff + arr + mmm (not fern)!' },
-        { target: 'garden', word: W('garden', 'g!|ar~|d!|e~|n~', '🌻'), choices: ['garden', 'river', 'park'], hint: 'Starts with g and has arr in the first part!' }
+        { target: 'star', emoji: '⭐', choices: ['st[ar]', 'c[ar]', 'stōn(e)'], hint: 'Star starts like stop and ends with are.' },
+        { target: 'farm', emoji: '🚜', choices: ['f[ar]m', 'f[er]n', 'p[ar]k'], hint: 'Farm has are in the middle, not the sound in her.' },
+        { target: 'garden', emoji: '🌻', choices: ['g[ar]den', 'riv[er]', 'p[ar]k'], hint: 'Garden starts like gum, then are.' }
       ],
       tryEmoji: '⭐',
-      try4: 'Write the word star on paper with a grown-up and draw a big shiny star next to it! Read it slowly, then SAY IT FAST!',
-      try6: 'Write your own 2-sentence mini story on paper using at least two ar words (star, car, farm, park, garden) and read it aloud to your family!'
+      try4: 'Write the word star on paper with a grown-up and draw a big star next to it. Sound it out slowly, then say it fast!',
+      try6: 'Write your own 2-line story with two words like star, car, farm, park or garden. Read it to your family!'
     }
   ];
 
-  return { LESSONS, stripMarks };
+  // Everything a child is expected to know when a level starts (BASE plus earlier levels).
+  function knownBefore(idx) {
+    return {
+      sounds: BASE.sounds.concat(LESSONS.slice(0, idx).map((l) => l.teaches)),
+      g: BASE.g.concat(...LESSONS.slice(0, idx).map((l) => l.adds)),
+      tricky: BASE.tricky.concat(...LESSONS.slice(0, idx + 1).map((l) => l.tricky))
+    };
+  }
+
+  return { LESSONS, BASE, stripMarks, soundSay, startHint, knownBefore, SAYABLE };
 })();
