@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (released 21 Dec 2026 by Antigravity after completing #16 realistic guesses in `27188a7`, #17 lifelike flocks/schools in `c974a15`, and Memory Games Echo instant-retry in `21c369f`). Ready for Claude Code review before any push.
+**Baton:** Antigravity (taken 21 Dec 2026: building Reading Path world starting at Lesson 40 using the Direct Instruction synthetic-phonics method).
 
 ## Memory Games: Echo retries without auto-replaying the tune (`21c369f`, Antigravity, 21 Dec 2026)
 
