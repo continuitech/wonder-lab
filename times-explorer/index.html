@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Times Table Treehouse! | Wonder Lab</title>
+  <meta name="description" content="Times Table Treehouse: equal groups of eggs, skip counting with a hopping frog, arrays and the turn around trick, the easy 2, 5 and 10 tables, and a 10 by 10 tree of leaves to light. Ages 4 and 6. No timers.">
+  <meta name="theme-color" content="#16a34a">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 88% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #e0f2fe 0%, #dcfce7 55%, #fef9c3 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 6px; }
+    .canopy { display: flex; justify-content: center; align-items: flex-end; gap: 12px; font-size: 44px; margin: 4px 0 8px; }
+    .canopy span { display: inline-block; animation: bob 3.4s ease-in-out infinite; }
+    .canopy span:nth-child(2n) { animation-delay: .7s; }
+    .tree-prog { font-family: var(--font-display); font-size: 20px; font-weight: 600; background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 6px 14px; align-self: center; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 170px; font-size: clamp(24px, 4.6vw, 34px); }
+    .sub-nav #btn-back { --c: #fff; color: var(--ink); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .stage-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+
+    /* the test */
+    .task { display: flex; align-items: center; gap: 12px; background: #14532d; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 10px 14px; }
+    .task .dots { color: #fde047; font-size: 18px; letter-spacing: 3px; font-weight: 900; white-space: nowrap; }
+    .task .cue { flex: 1; margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.25; color: #dcfce7; }
+    .test-grid { display: grid; gap: 14px; }
+    @media (min-width: 900px) { .test-grid { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); align-items: start; } .test-grid.wide { grid-template-columns: 1fr; } .test-grid.wide .side { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; } .test-grid.wide .note { flex: 1 1 360px; } }
+    .stage { background: linear-gradient(180deg, #bae6fd 0%, #dcfce7 70%); border: 4px solid var(--line); border-radius: 26px; padding: 10px; min-height: 120px; }
+    .side { display: flex; flex-direction: column; gap: 12px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+    .acts:empty { display: none; }
+    .note { border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; font-size: 21px; font-weight: 800; line-height: 1.38; background: #fff; margin: 0; }
+    .note.good { background: #dcfce7; }
+    .note.hmm { background: #fef3c7; }
+    .math { font-family: var(--font-display); font-size: 34px; font-weight: 600; text-align: center; }
+    .eq-card { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 8px 18px; box-shadow: 0 5px 0 var(--line); cursor: pointer; font-family: var(--font-display); font-size: 34px; font-weight: 600; }
+    .sym-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .stepper { display: flex; align-items: center; gap: 8px; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 6px 10px; }
+    .stepper .lab { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+    .stepper .val { font-family: var(--font-display); font-size: 34px; font-weight: 700; min-width: 44px; text-align: center; }
+
+    /* nests */
+    .branch { display: flex; flex-wrap: wrap; gap: 14px 10px; justify-content: center; padding: 30px 6px 10px; background: linear-gradient(180deg, transparent 0 34px, #92400e 34px 50px, transparent 50px); }
+    .nest-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .nest { position: relative; width: 132px; height: 118px; border: 0; background: transparent; cursor: pointer; padding: 0; }
+    .nest .eggs { position: absolute; left: 10px; right: 10px; bottom: 34px; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 2px; }
+    .nest .bowl { position: absolute; left: 4px; right: 4px; bottom: 0; height: 52px; border-radius: 10px 10px 60px 60px; border: 3px solid #451a03;
+      background: repeating-linear-gradient(160deg, #a16207 0 7px, #854d0e 7px 12px, #b45309 12px 18px); }
+    .nest.look .bowl { box-shadow: 0 0 0 6px #facc15; }
+    .egg { width: 26px; height: 33px; border-radius: 50% 50% 50% 50% / 58% 58% 42% 42%; background: radial-gradient(circle at 35% 30%, #fff 0 18%, #fef3c7 19%); border: 2.5px solid #a16207; position: relative; display: inline-block; }
+    .egg.pop { animation: pop .3s cubic-bezier(.34,1.56,.64,1); }
+    .egg.lit { background: #fde047; border-color: #0f172a; }
+    .egg i { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 16px; background: #fff; border: 2px solid #0f172a; border-radius: 999px; padding: 0 5px; }
+    .nest-total { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); background: #facc15; border: 3px solid #0f172a; border-radius: 999px; font-family: var(--font-display); font-size: 22px; font-weight: 700; padding: 0 10px; animation: pop .3s; }
+    .minus { min-height: 64px; min-width: 64px; padding: 4px 10px; font-size: 18px; }
+
+    /* hop path */
+    .path-wrap { position: relative; }
+    .start-pad { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+    .start-pad .pad { width: 64px; height: 64px; border-radius: 50%; background: #4ade80; border: 3px solid #14532d; display: flex; align-items: center; justify-content: center; }
+    .path { display: grid; grid-template-columns: repeat(var(--cols, 10), minmax(0, 1fr)); gap: 6px; }
+    .stone { min-height: 64px; border-radius: 18px; border: 3px solid #475569; background: #e2e8f0; font-family: var(--font-display); font-size: 22px; font-weight: 700; color: #334155; padding: 0; position: relative; }
+    .stone:disabled { opacity: 1; cursor: default; }
+    .stone.pick { cursor: pointer; background: #fff; border-color: #0f172a; }
+    .stone.land, .stone.pick.land { background: #fde047; border-color: #0f172a; color: #0f172a; font-size: 26px; }
+    .stone.nah { animation: wiggle .4s ease 2; }
+    .frog { position: absolute; left: 0; top: 0; font-size: 46px; line-height: 1; pointer-events: none; z-index: 3; filter: drop-shadow(0 4px 0 rgba(0,0,0,.2)); }
+    .bag { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; min-height: 48px; font-size: 34px; }
+    .bag span { display: inline-flex; flex-direction: column; align-items: center; animation: pop .3s; }
+    .bag small { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
+    @media (max-width: 560px) { .panel { padding: 10px; } .stage { padding: 4px; } .path { gap: 4px; } .stone { font-size: 18px; } .frog { font-size: 38px; } }
+
+    /* arrays */
+    .tray-box { display: flex; justify-content: center; align-items: center; min-height: 250px; padding: 14px; }
+    .tray { display: grid; gap: 8px; padding: 14px; border-radius: 22px; background: #a5f3fc; border: 4px solid #155e75; transition: transform .9s cubic-bezier(.34,1.2,.64,1); }
+    .tray.windows { background: #fca5a5; border-color: #7f1d1d; border-radius: 10px; }
+    .cell { width: 40px; height: 48px; display: flex; align-items: center; justify-content: center; position: relative; }
+    .cell .egg { width: 34px; height: 42px; }
+    .cell .win { width: 38px; height: 42px; background: #7dd3fc; border: 3px solid #0f172a; border-radius: 6px; }
+    .cell.lit .egg, .cell.lit .win { background: #fde047; border-color: #0f172a; }
+    .cell i { position: absolute; top: -8px; font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 15px; background: #fff; border: 2px solid #0f172a; border-radius: 999px; padding: 0 5px; z-index: 2; }
+    .row-total { font-family: var(--font-display); font-weight: 700; font-size: 20px; background: #facc15; border: 2px solid #0f172a; border-radius: 999px; padding: 0 8px; align-self: center; justify-self: start; }
+    @media (max-width: 560px) { .cell { width: 26px; height: 32px; } .cell .egg { width: 24px; height: 30px; } .cell .win { width: 26px; height: 30px; } .tray { gap: 5px; padding: 10px; } }
+    .fold-grid svg { width: 100%; max-width: 420px; display: block; margin: 0 auto; }
+    .fold-grid rect.up { transition: opacity .9s ease, fill .5s; }
+
+    /* easy tables */
+    .pics { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; font-size: 42px; line-height: 1.1; padding: 8px; }
+    .pics span { display: inline-flex; flex-direction: column; align-items: center; transition: transform .2s; }
+    .pics span.lit { transform: translateY(-6px); }
+    .pics small { font-family: var(--font-display); font-size: 18px; font-weight: 700; min-height: 22px; }
+    .eq-list { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-display); font-size: 26px; font-weight: 600; align-items: center; }
+    .eq-list .hl { background: #fde047; border-radius: 8px; padding: 0 4px; }
+    .q-card { font-family: var(--font-display); font-size: 48px; font-weight: 700; text-align: center; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 6px 12px; cursor: pointer; }
+    .num-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; }
+    .num-choices .choice { min-height: 96px; font-size: 40px; }
+    .num-choices .choice.nope { opacity: .4; }
+    .big-total { font-family: var(--font-display); font-size: 56px; font-weight: 700; text-align: center; }
+
+    /* the treehouse grid */
+    .leafgrid svg { width: 100%; max-width: 520px; display: block; margin: 0 auto; }
+    .leaf { transition: fill .4s; }
+    .leaf.new { animation: glow 1.2s ease-in-out 3; transform-box: fill-box; transform-origin: center; }
+    @keyframes glow { 50% { transform: scale(1.35); } }
+    .tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+    .tables .btn { flex-direction: column; gap: 0; padding: 6px; min-height: 84px; }
+    .tables .btn small { font-size: 15px; font-family: var(--font-body); font-weight: 800; }
+    .pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 10px; justify-content: center; }
+    .pad .btn { font-size: 30px; padding: 0; min-height: 72px; }
+    .answer-box { display: inline-block; min-width: 90px; border-bottom: 5px solid var(--line); text-align: center; }
+    .band { display: flex; gap: 6px; padding: 8px; border-radius: 18px; border: 3px solid transparent; cursor: pointer; min-height: 64px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    .band.tapme { border-color: #0f172a; background: rgba(255,255,255,.6); }
+    .band.lit { background: #fef08a; border-color: #0f172a; }
+    .band .lf { width: 30px; height: 30px; background: #22c55e; border: 2px solid #14532d; border-radius: 0 70% 0 70%; display: inline-block; }
+    .band.alt .lf { background: #a3e635; }
+    .band[data-r] .lf { width: 42px; height: 42px; }
+    .band.ghost .lf { background: #e2e8f0; border-style: dashed; }
+    .band .tot { font-family: var(--font-display); font-weight: 700; font-size: 22px; background: #facc15; border: 2px solid #0f172a; border-radius: 999px; padding: 0 10px; margin-left: 6px; }
+    .helper { display: flex; flex-direction: column; gap: 6px; background: #f0fdf4; border: 3px dashed #16a34a; border-radius: 20px; padding: 10px; }
+    .helper .band { min-height: 0; padding: 3px 6px; cursor: default; gap: 3px; }
+    .helper .band .lf { width: 18px; height: 18px; }
+    .helper p { margin: 0; font-size: 19px; font-weight: 800; text-align: center; }
+    @media (max-width: 560px) { .band .lf { width: 24px; height: 24px; } .q-card { font-size: 40px; } .pad { grid-template-columns: repeat(3, 72px); } .task .cue { font-size: 20px; } .note { font-size: 18px; } }
+
+    /* explain and check */
+    .lab-title { font-size: 28px; }
+    .check-card { border: 4px dashed #16a34a; border-radius: 24px; padding: 14px; background: #f0fdf4; display: flex; flex-direction: column; gap: 12px; }
+    .check-card:empty { display: none; }
+    .check-head { display: flex; align-items: center; gap: 10px; }
+    .check-head h3 { flex: 1; font-size: 25px; line-height: 1.25; }
+    .check-head .emo { font-size: 34px; }
+    .chk-pic { display: flex; justify-content: center; }
+    .chk-choices .choice { min-height: 120px; }
+    .chk-choices .choice.nope { opacity: .45; }
+    @media (max-width: 560px) { .lab-title { font-size: 24px; } .check-head h3 { font-size: 21px; } .eq-card, .math { font-size: 28px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, wait } = WL;
+    const D = window.TIMES_DATA;
+    const app = $('#app');
+    WL.mountTopbar({ title: 'Times Table Treehouse!', logo: '🌳', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    // ------------------------------------------------------------ words for the voice
+    // Sums are shown with signs (3 × 4 = 12) but always spoken in words.
+    function words(t) {
+      return String(t)
+        .replace(/×/g, ' times ')
+        .replace(/\s=\s/g, ' is ')
+        .replace(/\s+\+\s+/g, ' and ')
+        .replace(/\s+[−-]\s+/g, ' take away ')
+        .replace(/\s{2,}/g, ' ');
+    }
+    const talk = (t) => say(words(t));
+    function setText(el, t) { if (!el) return; el.textContent = t; delete el.dataset.wrapped; el.setAttribute('data-say', words(t)); }
+    const eq = (t, cls) => `<div class="${cls || 'eq-card'}" data-say="${esc(words(t))}">${esc(t)}</div>`;
+    const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+    async function sayStep(t) { const t0 = Date.now(); await talk(t); const left = 420 - (Date.now() - t0); if (left > 0) await wait(left); }
+
+    // ------------------------------------------------------------ the treehouse grid memory
+    const GRID_KEY = 'wonderLabTimesGrid';
+    function gridLoad() { try { const g = JSON.parse(localStorage.getItem(GRID_KEY) || '{}'); return g && g.lit ? g : { lit: {} }; } catch (e) { return { lit: {} }; } }
+    function gridLight(a, b) { const g = gridLoad(); const fresh = !g.lit[a + 'x' + b]; g.lit[a + 'x' + b] = 1; g.lit[b + 'x' + a] = 1; try { localStorage.setItem(GRID_KEY, JSON.stringify(g)); } catch (e) {} return fresh; }
+    const gridCount = () => Object.keys(gridLoad().lit).length;
+
+    // ------------------------------------------------------------ the lab frame
+    let view = 'menu', labId = D.LABS[0].id, labRun = 0, G = null;
+    const labOf = (id) => D.LABS.find((l) => l.id === id) || D.LABS[0];
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+
+    function go(v, id, fromHist) {
+      WL.stop(); labRun++;
+      view = v; if (id) labId = id;
+      const hash = v === 'lab' ? '#lab-' + labId : '';
+      if (!fromHist && location.hash !== hash) history.pushState({ v, id: labId }, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h.startsWith('lab-') && D.LABS.some((l) => l.id === h.slice(4))) { view = 'lab'; labId = h.slice(4); } else view = 'menu';
+    }
+    window.addEventListener('popstate', () => { WL.stop(); labRun++; syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { WL.stop(); labRun++; syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { labRun++; render(); });
+
+    function renderMenu() {
+      const got = D.LABS.filter((l) => WL.has('times:' + l.id)).length, n = D.LABS.length, leaves = gridCount();
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(WL.age() === 6 ? D.GREET6 : D.GREET4, 'hi')}</div>
+        <div class="canopy" aria-hidden="true"><span>🐣</span><span>🐸</span><span>🌳</span><span>🧇</span><span>✋</span></div>
+        <div class="sec-h"><span class="emo">🪜</span><h2 data-say="Climb up and pick a branch! You have ${got} of ${n} stickers.">Pick a branch! (${got} / ${n} ⭐)</h2>
+          ${WL.age() === 6 ? `<span class="tree-prog" data-say="${leaves} of 100 leaves are lit on your times table tree.">🍃 ${leaves} / 100</span>` : ''}</div>
+        <div class="menu-grid">
+          ${D.LABS.map((l) => {
+            const has = WL.has('times:' + l.id), c = l['age' + WL.age()];
+            return `<button class="tile" data-lab="${l.id}" style="--c:${l.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${l.id}" aria-label="Hear ${esc(l.name)}">🔊</span>
+              <div class="art"><span class="bob">${l.emoji}</span></div>
+              <div class="label"><h2>${esc(l.name)}</h2></div>
+              <div class="sub">${esc(has ? c.title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $$('[data-lab]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); go('lab', b.dataset.lab); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const hear = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const l = labOf(sp.dataset.hear); say(`${l.name}. ${WL.has('times:' + l.id) ? l['age' + WL.age()].title : 'Guess and test!'}`); };
+        sp.onclick = hear; sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') hear(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    function renderLab() {
+      const L = labOf(labId), C = L['age' + WL.age()], run = ++labRun;
+      app.innerHTML = `
+        <div class="sub-nav"><button class="btn white" id="btn-back"><span class="emo">⬅️</span> Treehouse</button><h2 data-say>${L.emoji} ${esc(L.name)}</h2></div>
+        <section class="card panel" id="lab-panel">
+          <div id="guess-host"></div>
+          <div id="test-host" hidden></div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line"></p>
+            <h3 class="display lab-title" id="lab-title" data-say>${esc(C.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(C.text)}</p>
+            <div class="sym-row" id="lab-sym"></div>
+            <div class="check-card" id="check-host"></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+          </div>
+        </section>`;
+      $('#btn-back').onclick = () => { sfx('tap'); go('menu'); };
+      G = WL.guess($('#guess-host'), {
+        id: 'times:' + L.id, q: C.guess.q, choices: C.guess.choices, answer: C.guess.answer,
+        onPick: () => { if (run === labRun) startTest(L, run); }
+      });
+    }
+
+    function startTest(L, run) {
+      const host = $('#test-host'), A = WL.age();
+      const steps = ACT[L.id](A);
+      host.hidden = false;
+      host.innerHTML = `
+        <div class="task"><span class="dots" id="t-dots"></span><p class="cue" id="t-cue"></p><button class="btn round white" id="t-hear" aria-label="Hear it again"><span class="emo">🔊</span></button></div>
+        <div class="test-grid" id="t-grid">
+          <div class="stage" id="t-stage"></div>
+          <div class="side"><p class="note" id="t-note" hidden></p><div class="acts" id="t-acts"></div><div class="stage-actions" id="t-next"></div></div>
+        </div>`;
+      let idx = 0;
+      const ctx = {
+        age: A, run,
+        alive: () => run === labRun,
+        stage(html, wide) { $('#t-stage').innerHTML = html; $('#t-grid').classList.toggle('wide', !!wide); },
+        cue(t, quiet) { setText($('#t-cue'), t); if (!quiet) return talk(t); return Promise.resolve(); },
+        note(t, mood) { const n = $('#t-note'); n.hidden = !t; setText(n, t || ''); n.className = 'note ' + (mood || ''); if (t) return talk(t); return Promise.resolve(); },
+        acts(html, on) {
+          const a = $('#t-acts'); a.innerHTML = html || '';
+          a.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || run !== labRun) return; sfx('tap'); on && on(b); };
+        },
+        done(keepActs) {
+          if (run !== labRun) return;
+          const last = idx === steps.length - 1;
+          if (!keepActs) $('#t-acts').innerHTML = '';
+          setText($('#t-cue'), last ? 'All done! Tap the green button.' : 'Well done! Tap the green arrow.');
+          $('#t-next').innerHTML = `<button class="btn big lab" id="t-go"><span class="emo">${last ? '👀' : '➡️'}</span> ${last ? 'What did we find?' : 'Next'}</button>`;
+          $('#t-go').onclick = () => { sfx('pop'); $('#t-next').innerHTML = ''; if (last) explain(L, run); else { idx++; runStep(); } };
+        }
+      };
+      function runStep() {
+        $('#t-dots').textContent = steps.map((_, i) => (i <= idx ? '●' : '○')).join(' ');
+        ctx.note('');
+        ctx.acts('');
+        steps[idx](ctx);
+        $('#t-stage').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      }
+      $('#t-hear').onclick = () => { sfx('tap'); say($('#t-cue').getAttribute('data-say') || ''); };
+      host.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      runStep();
+    }
+
+    function explain(L, run) {
+      if (run !== labRun) return;
+      const line = G.line(); G.reveal();
+      const bub = $('#guess-host .bubble'); if (bub) setText(bub, line);
+      setText($('#guess-line'), (G.right() ? '🎉 ' : '😮 ') + line);
+      $('#explain').hidden = false;
+      if (WL.age() === 6 && L.sym6) $('#lab-sym').innerHTML = L.sym6.map((s) => eq(s)).join('');
+      sfx('ding');
+      $('#explain').scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const chk = CHECK[L.id] ? CHECK[L.id](WL.age()) : null;
+      if (chk) renderCheck(L, chk, run); else refreshEarn(L, run);
+      const had = WL.has('times:' + L.id);
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')]).then(() => {
+        if (run !== labRun) return;
+        if (chk && !chk.solved) chk.hear(); else if (!chk && had) sayReal();
+      });
+    }
+
+    function renderCheck(L, chk, run) {
+      const host = $('#check-host');
+      const order = WL.shuffle(chk.choices.map((c, i) => i));
+      host.innerHTML = `
+        <div class="check-head"><span class="emo" aria-hidden="true">🔎</span><h3 class="display" id="chk-q" data-say="${esc(words(chk.q))}">${esc(chk.q)}</h3>
+          <button class="btn round white" id="chk-hear" aria-label="Hear the question"><span class="emo">🔊</span></button></div>
+        ${chk.pic ? `<div class="chk-pic">${chk.pic}</div>` : ''}
+        <div class="choices chk-choices">${order.map((i) => `<button class="choice" data-c="${i}" aria-label="${esc(words(chk.choices[i].say))}">${chk.choices[i].html}</button>`).join('')}</div>
+        <p class="note" id="chk-note" hidden></p>`;
+      chk.hear = () => {
+        const s = [words(chk.q)];
+        order.forEach((i, k) => { if (k === order.length - 1 && order.length > 1) s.push('or'); s.push(words(chk.choices[i].say) + (k < order.length - 1 ? ',' : '?')); });
+        say(s.join(' '));
+      };
+      $('#chk-hear').onclick = () => { sfx('tap'); chk.hear(); };
+      $$('.chk-choices .choice', host).forEach((b) => {
+        b.onclick = () => {
+          if (chk.solved || b.disabled || run !== labRun) return;
+          const c = chk.choices[+b.dataset.c], note = $('#chk-note');
+          note.hidden = false;
+          if (c.right) {
+            chk.solved = true; b.classList.add('right');
+            $$('.chk-choices .choice', host).forEach((x) => { x.disabled = true; });
+            sfx('ding'); note.className = 'note good'; setText(note, 'Yes! ' + chk.yes);
+            const had = WL.has('times:' + L.id);
+            refreshEarn(L, run);
+            talk(note.textContent).then(() => { if (had && run === labRun) sayReal(); });
+          } else {
+            b.disabled = true; b.classList.add('nope'); sfx('tap');
+            note.className = 'note hmm'; setText(note, c.why || chk.why);
+            talk(note.textContent);
+          }
+        };
+      });
+    }
+
+    function showReal(L) {
+      const slot = $('#real-slot'); if (!slot || slot.childElementCount) return;
+      slot.innerHTML = WL.realCard(WL.age() === 6 ? L.real6 : L.real4, { emoji: L.realEmoji, id: 'try-real', link: L.home ? ['../home-lab/index.html#' + L.home[0], '🧪 ' + L.home[1]] : null });
+    }
+    function sayReal() { const c = $('#try-real'); if (!c) return; c.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
+    function refreshEarn(L, run) {
+      const slot = $('#earn-slot'), sid = 'times:' + L.id;
+      if (WL.has(sid)) { slot.innerHTML = `<span class="earned-badge" data-say="${esc(L.sticker.name)} sticker: earned!">${L.sticker.emoji} ${esc(L.sticker.name)} sticker: earned!</span>`; showReal(L); return; }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect your sticker!</button>`;
+      $('#btn-earn').onclick = () => { WL.award(sid, { emoji: L.sticker.emoji, name: L.sticker.name, onClose: () => { if (run === labRun) { refreshEarn(L, run); sayReal(); } } }); };
+    }
+
+    // ------------------------------------------------------------ GROUPS: fill nests with eggs
+    function groupsRound(g, e) {
+      return function (ctx) {
+        const A = ctx.age;
+        let nests = [0], counting = false;
+        ctx.stage('<div class="branch" id="nests"></div>');
+        const draw = () => {
+          $('#nests').innerHTML = nests.map((n, i) => `<div class="nest-wrap">
+              <button class="nest" data-i="${i}" aria-label="Nest ${i + 1}: add an egg"><span class="eggs">${'<span class="egg"></span>'.repeat(n)}</span><span class="bowl"></span></button>
+              <button class="btn white minus" data-m="${i}" aria-label="Take an egg out of nest ${i + 1}" ${n ? '' : 'disabled'}>➖ 🥚</button></div>`).join('');
+        };
+        draw();
+        $('#nests').onclick = (ev) => {
+          if (counting || !ctx.alive()) return;
+          const add = ev.target.closest('.nest'), rem = ev.target.closest('[data-m]');
+          if (add) {
+            const i = +add.dataset.i;
+            if (nests[i] >= 6) { say('This nest is full!'); return; }
+            nests[i]++; draw(); sfx('pop');
+            const eg = $$('.nest')[i].querySelectorAll('.egg'); eg[eg.length - 1].classList.add('pop');
+            say(String(nests[i]));
+          } else if (rem && !rem.disabled) { const i = +rem.dataset.m; nests[i] = Math.max(0, nests[i] - 1); draw(); sfx('tap'); say(String(nests[i])); }
+        };
+        const tools = () => ctx.acts(`<button class="btn white" id="n-add"><span class="emo">➕</span> Nest</button>
+            <button class="btn white" id="n-rem" ${nests.length > 1 ? '' : 'disabled'}><span class="emo">➖</span> Nest</button>
+            <button class="btn big lab" id="n-done"><span class="emo">✅</span> Done</button>`, (b) => {
+          if (counting) return;
+          if (b.id === 'n-add' && nests.length < 6) { nests.push(0); draw(); tools(); sfx('pop'); say(nests.length + ' nests'); }
+          if (b.id === 'n-rem' && nests.length > 1) { nests.pop(); draw(); tools(); say(nests.length + (nests.length === 1 ? ' nest' : ' nests')); }
+          if (b.id === 'n-done') check();
+        });
+        tools();
+        async function check() {
+          $$('.nest.look').forEach((x) => x.classList.remove('look'));
+          if (nests.length !== g) {
+            const list = range(1, nests.length).join(', ');
+            ctx.note(`Let us count the nests: ${list}. That is ${nests.length}. We need ${g} nests.`, 'hmm');
+            return;
+          }
+          const bad = nests.findIndex((n) => n !== e);
+          if (bad >= 0) {
+            $$('.nest')[bad].classList.add('look');
+            ctx.note(`Look at this nest. It has ${nests[bad]} ${nests[bad] === 1 ? 'egg' : 'eggs'}. Each nest needs ${e} eggs.`, 'hmm');
+            return;
+          }
+          counting = true; ctx.acts(''); ctx.note('');
+          $$('#nests .minus').forEach((x) => x.remove());
+          await ctx.cue(A === 6 ? `Count by ${e}s, one nest at a time!` : 'Let us count them all!');
+          let total = 0;
+          const nestEls = $$('.nest');
+          for (let i = 0; i < g; i++) {
+            const eggs = nestEls[i].querySelectorAll('.egg');
+            if (A === 6) {
+              eggs.forEach((x) => x.classList.add('lit')); total += e;
+              nestEls[i].insertAdjacentHTML('beforeend', `<span class="nest-total">${total}</span>`); sfx('tick');
+              await sayStep(String(total));
+            } else {
+              for (const x of eggs) { total++; x.classList.add('lit'); x.innerHTML = `<i>${total}</i>`; sfx('tick'); await sayStep(String(total)); if (!ctx.alive()) return; }
+            }
+            if (!ctx.alive()) return;
+          }
+          sfx('ding');
+          if (A === 6) ctx.acts(eq(`${g} × ${e} = ${g * e}`));
+          ctx.note(A === 6 ? `${g} groups of ${e} is ${g * e}. We write it ${g} × ${e} = ${g * e}.` : `${g} groups of ${e} is ${g * e} eggs!`, 'good');
+          ctx.done(true);
+        }
+        ctx.cue(A === 6 ? `Make ${g} nests with ${e} eggs in each nest. Tap a nest to add an egg. Then tap Done.` : `Make ${g} nests. Put ${e} eggs in each nest. Tap a nest to add an egg.`);
+      };
+    }
+
+    // ------------------------------------------------------------ SKIP: hop along the number path
+    function skipTask(step, target, pic, picName, predict) {
+      return function (ctx) {
+        const A = ctx.age, N = A === 6 ? 50 : 30;
+        ctx.stage(`<div class="start-pad"><span class="pad" id="st-0">🪷</span><span data-say="Froggy starts here.">Start</span></div>
+          <div class="path-wrap" id="pw"><div class="path" id="path">${range(1, N).map((n) => `<button class="stone" data-n="${n}" ${predict ? '' : 'disabled'} aria-label="${n}">${n}</button>`).join('')}</div><span class="frog" id="frog" aria-hidden="true">🐸</span></div>
+          <div class="bag" id="bag" aria-live="polite"></div>`, true);
+        const path = $('#path'), frog = $('#frog');
+        const setCols = () => { const w = path.clientWidth; path.style.setProperty('--cols', w >= 640 ? 10 : 5); };
+        setCols();
+        let pos = 0, busy = false;
+        const at = (n) => {
+          const el = n ? path.querySelector(`[data-n="${n}"]`) : $('#st-0');
+          const wr = $('#pw').getBoundingClientRect(), r = el.getBoundingClientRect();
+          return [r.left - wr.left + r.width / 2 - 23, r.top - wr.top + r.height / 2 - 30];
+        };
+        const place = (n) => { const p = at(n); frog.style.transform = `translate(${p[0]}px,${p[1]}px)`; };
+        place(0);
+        if (predict) path.querySelectorAll('.stone').forEach((s) => s.classList.add('pick'));
+        async function hop() {
+          const from = at(pos); pos += step; const to = at(pos);
+          sfx('boing');
+          if (!WL.reducedMotion()) await frog.animate([{ transform: `translate(${from[0]}px,${from[1]}px)` }, { transform: `translate(${(from[0] + to[0]) / 2}px,${Math.min(from[1], to[1]) - 70}px)`, offset: .5 }, { transform: `translate(${to[0]}px,${to[1]}px)` }], { duration: 650, easing: 'ease-in-out' }).finished;
+          frog.style.transform = `translate(${to[0]}px,${to[1]}px)`;
+          const st = path.querySelector(`[data-n="${pos}"]`); st.classList.add('land');
+          $('#bag').insertAdjacentHTML('beforeend', `<span>${pic}<small>${pos}</small></span>`);
+          frog.scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        }
+        const counted = () => range(1, pos / step).map((k) => k * step).join(', ');
+        async function finish() {
+          if (!ctx.alive()) return;
+          sfx('ding');
+          const hops = pos / step;
+          ctx.acts(A === 6 ? eq(`${hops} × ${step} = ${pos}`) : '');
+          ctx.note(A === 6 ? `You counted by ${step}s: ${counted()}. ${hops} hops of ${step} is ${pos}, so ${hops} × ${step} = ${pos}!` : `You counted by ${step}s: ${counted()}! ${hops} ${picName} make ${pos}.`, 'good');
+          ctx.done(true);
+        }
+        if (predict) {
+          path.onclick = async (ev) => {
+            const s = ev.target.closest('.stone'); if (!s || busy || pos >= target || !ctx.alive()) return;
+            busy = true; const guessN = +s.dataset.n, land = pos + step;
+            if (guessN === land) { sfx('pop'); await hop(); await talk(`Yes! ${land}.`); }
+            else {
+              s.classList.add('nah'); setTimeout(() => s.classList.remove('nah'), 900);
+              await hop();
+              await ctx.note(`Froggy landed on ${land}. Count the jump: ${range(land - step + 1, land).join(', ')}.`, 'hmm');
+            }
+            busy = false;
+            if (pos >= target) finish(); else ctx.cue(`Where will Froggy land next? He hops ${step} each time.`, true);
+          };
+          ctx.cue(`Froggy hops ${step} at a time. Where will he land? Tap the stone!`);
+        } else {
+          ctx.acts(`<button class="btn big lab" id="hop"><span class="emo">🐸</span> Hop ${step}!</button>`, async () => {
+            if (busy || pos >= target || !ctx.alive()) return;
+            busy = true; await hop(); await sayStep(String(pos)); busy = false;
+            if (pos >= target) { finish(); }
+          });
+          ctx.cue(A === 6 ? `Count by ${step}s to ${target}. Each hop is ${step}, like ${picName}. Tap Hop!` : `Each hop is ${step}, like ${step === 2 ? 'a pair of socks' : step === 5 ? 'one hand' : 'two hands'}. Tap Hop and count to ${target}!`);
+        }
+      };
+    }
+
+    // ------------------------------------------------------------ ARRAYS: build rows, then turn the box
+    function arrayTask(r, c, kind) {
+      return function (ctx) {
+        const A = ctx.age, thing = kind === 'win' ? 'windows' : 'eggs';
+        let R = 1, C = 1, phase = 'build';
+        ctx.stage(`<div class="tray-box"><div class="tray ${kind === 'win' ? 'windows' : ''}" id="tray"></div></div>`);
+        const tray = $('#tray');
+        const draw = (rows, cols) => {
+          tray.style.gridTemplateColumns = `repeat(${cols}, auto)`;
+          tray.innerHTML = range(1, rows * cols).map(() => `<span class="cell">${kind === 'win' ? '<span class="win"></span>' : '<span class="egg"></span>'}</span>`).join('');
+        };
+        draw(R, C);
+        const tools = () => ctx.acts(`
+          <div class="stepper"><span class="lab" data-say="Rows">Rows</span><button class="btn white" data-a="r-">➖</button><span class="val">${R}</span><button class="btn white" data-a="r+">➕</button></div>
+          <div class="stepper"><span class="lab" data-say="In each row">In each row</span><button class="btn white" data-a="c-">➖</button><span class="val">${C}</span><button class="btn white" data-a="c+">➕</button></div>
+          <button class="btn big lab" data-a="done"><span class="emo">✅</span> Done</button>`, (b) => {
+          const a = b.dataset.a;
+          if (a === 'r+' && R < 8) R++; if (a === 'r-' && R > 1) R--; if (a === 'c+' && C < 8) C++; if (a === 'c-' && C > 1) C--;
+          if (a === 'done') return check();
+          draw(R, C); tools(); sfx('pop');
+          say(a.startsWith('r') ? `${R} ${R === 1 ? 'row' : 'rows'}` : `${C} in each row`);
+        });
+        tools();
+        async function count(rows, cols) {
+          const cells = $$('.cell', tray); let total = 0;
+          for (let i = 0; i < rows; i++) {
+            const row = cells.slice(i * cols, i * cols + cols);
+            if (A === 6) { row.forEach((x) => x.classList.add('lit')); total += cols; row[cols - 1].insertAdjacentHTML('beforeend', `<i>${total}</i>`); sfx('tick'); await sayStep(String(total)); }
+            else for (const x of row) { total++; x.classList.add('lit'); x.insertAdjacentHTML('beforeend', `<i>${total}</i>`); sfx('tick'); await sayStep(String(total)); if (!ctx.alive()) return total; }
+            if (!ctx.alive()) return total;
+          }
+          return total;
+        }
+        async function check() {
+          if (R !== r) { ctx.note(`Count the rows with me: ${range(1, R).join(', ')}. We need ${r} rows.`, 'hmm'); return; }
+          if (C !== c) { ctx.note(`Count the ${thing} in one row: ${range(1, C).join(', ')}. We need ${c} in each row.`, 'hmm'); return; }
+          phase = 'count'; ctx.acts(''); ctx.note('');
+          await ctx.cue(A === 6 ? `Count by ${c}s, one row at a time.` : 'Let us count them!');
+          const t = await count(r, c); if (!ctx.alive()) return;
+          await ctx.note(A === 6 ? `${r} rows of ${c} is ${t}. ${r} × ${c} = ${t}.` : `${r} rows of ${c} is ${t} ${thing}!`, 'good');
+          if (!ctx.alive()) return;
+          ctx.cue(kind === 'win' ? 'Now turn the building on its side!' : 'Now turn the box around!');
+          ctx.acts(`<button class="btn big sun" id="turn"><span class="emo">🔄</span> Turn it!</button>`, async () => {
+            ctx.acts(''); ctx.note('');
+            tray.style.transform = 'rotate(90deg)'; sfx('whoosh');
+            await wait(WL.reducedMotion() ? 0 : 1000);
+            tray.style.transition = 'none'; tray.style.transform = ''; draw(c, r); tray.getBoundingClientRect(); tray.style.transition = '';
+            await ctx.note(`Now there are ${c} rows of ${r}. More, fewer, or the same? Count again!`);
+            if (!ctx.alive()) return;
+            ctx.acts(`<button class="btn big lab" id="again"><span class="emo">🔢</span> Count again</button>`, async () => {
+              ctx.acts(''); ctx.note('');
+              const t2 = await count(c, r); if (!ctx.alive()) return;
+              sfx('ding');
+              if (A === 6) ctx.acts(eq(`${r} × ${c} = ${c} × ${r}`));
+              ctx.note(A === 6 ? `${c} × ${r} = ${t2}. The same as ${r} × ${c}! That is the turn around trick.` : `Still ${t2}! Turning it does not change how many ${thing}.`, 'good');
+              ctx.done(true);
+            });
+          });
+        }
+        ctx.cue(A === 6 ? `Build ${r} rows with ${c} ${thing} in each row. Use the plus and minus buttons, then tap Done.` : `Make ${r} rows of ${c} ${thing}. Tap plus to add, then tap Done.`);
+      };
+    }
+    // Age 6: fold the 10 by 10 grid along the diagonal
+    function foldTask(ctx) {
+      const cells = [];
+      for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) cells.push(`<rect class="${b > a ? 'up' : b === a ? 'dia' : 'lo'}" x="${b * 36 - 30}" y="${a * 36 - 30}" width="32" height="32" rx="6" fill="${b === a ? '#facc15' : '#4ade80'}" stroke="#14532d" stroke-width="2"/>`);
+      ctx.stage(`<div class="fold-grid"><svg viewBox="0 0 372 372" role="img" aria-label="A 10 by 10 grid of times facts">${cells.join('')}<line x1="4" y1="4" x2="368" y2="368" stroke="#0f172a" stroke-width="3" stroke-dasharray="8 6"/></svg></div>`);
+      ctx.note('This grid has 100 squares: one for every fact from 1 × 1 to 10 × 10.');
+      ctx.cue('Fold the grid along the dotted line!', true);
+      ctx.acts('<button class="btn big sun"><span class="emo">📐</span> Fold it!</button>', async () => {
+        ctx.acts('');
+        $$('.fold-grid rect.up').forEach((x) => { x.style.fill = '#e2e8f0'; x.style.opacity = '.35'; });
+        sfx('whoosh');
+        await wait(900);
+        if (!ctx.alive()) return;
+        ctx.note('Every square above the line has a turn around twin below it, like 3 × 4 and 4 × 3. Only 55 facts are left to learn!', 'good');
+        ctx.done();
+      });
+    }
+
+    // ------------------------------------------------------------ EASY: the 2, 5 and 10 tables
+    const EASY = { 2: { pic: '🧦', name: 'pairs of socks', one: 'pair' }, 5: { pic: '✋', name: 'hands', one: 'hand' }, 10: { pic: '🙌', name: 'two hands', one: 'two hands' } };
+    function easyExplore(t, max) {
+      return function (ctx) {
+        const A = ctx.age, E = EASY[t];
+        let n = 0;
+        ctx.stage(`<div class="pics" id="pics"></div>${A === 6 ? '<div class="eq-list" id="eqs"></div>' : '<div class="big-total" id="tot" data-say="0">0</div>'}`);
+        const add = () => {
+          if (n >= max || !ctx.alive()) return;
+          n++;
+          $('#pics').insertAdjacentHTML('beforeend', `<span class="lit">${E.pic}<small>${n * t}</small></span>`);
+          if (A === 6) {
+            const v = String(n * t);
+            const shown = t === 5 ? `${n} × 5 = ${v.slice(0, -1)}<span class="hl">${v.slice(-1)}</span>`
+              : t === 10 ? `${n} × 10 = ${n}<span class="hl">0</span>` : `${n} × 2 = <span class="hl">${n} + ${n}</span> = ${v}`;
+            $('#eqs').insertAdjacentHTML('beforeend', `<div data-say="${esc(words(t === 2 ? `${n} × 2 = ${n} + ${n} = ${v}` : `${n} × ${t} = ${v}`))}">${shown}</div>`);
+            talk(t === 2 ? `${n} and ${n} is ${v}` : `${n} times ${t} is ${v}`);
+          } else { setText($('#tot'), String(n * t)); talk(String(n * t)); }
+          sfx('pop');
+          if (n === max) {
+            ctx.acts('');
+            wait(900).then(() => {
+              if (!ctx.alive()) return;
+              const pat = A === 6
+                ? (t === 5 ? 'Look at the last digits: 5, 0, 5, 0. The 5s always end in 0 or 5!' : t === 10 ? 'Every answer is the number with a zero on the end!' : 'The 2s are doubles: 3 times 2 is 3 and 3.')
+                : `You counted by ${t}s: ${range(1, max).map((k) => k * t).join(', ')}!`;
+              ctx.note(pat, 'good'); ctx.done();
+            });
+          }
+        };
+        ctx.acts(`<button class="btn big lab" id="addg"><span class="emo">${E.pic}</span> Add ${E.one === 'two hands' ? 'two hands' : 'one ' + E.one}</button>`, add);
+        ctx.cue(`The ${t}s! Tap the button to add ${E.name}, one at a time. Count by ${t}s.`);
+      };
+    }
+    function easyQuestion(t, n, A) {
+      const right = t * n;
+      const pool = A === 6 ? [right - t, right + t, right + 1, right - 1, right + 10] : [right - t, right + t, right + 1, right - 1];
+      const wrong = WL.shuffle(pool.filter((x) => x > 0 && x !== right)).slice(0, 2);
+      return { t, n, right, choices: WL.shuffle([right, ...wrong]) };
+    }
+    function easyRound(ctx) {
+      const A = ctx.age, R = 6;
+      const plan = A === 6 ? WL.shuffle([[2, 3 + Math.floor(Math.random() * 7)], [2, 2 + Math.floor(Math.random() * 8)], [5, 3 + Math.floor(Math.random() * 7)], [5, 2 + Math.floor(Math.random() * 8)], [10, 2 + Math.floor(Math.random() * 8)], [10, 3 + Math.floor(Math.random() * 7)]])
+        : WL.shuffle([[2, 2 + Math.floor(Math.random() * 3)], [2, 3 + Math.floor(Math.random() * 3)], [5, 2], [5, 3], [10, 1], [10, 2]]);
+      let qi = 0;
+      function show() {
+        const [t, n] = plan[qi], E = EASY[t], q = easyQuestion(t, n, A);
+        let helped = false, missed = false, solved = false;
+        const qText = A === 6 ? `${n} × ${t} = ?` : `How many ${t === 2 ? 'socks' : 'fingers'}?`;
+        ctx.stage(`<div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+            <div class="q-card" id="qc" data-say="${esc(A === 6 ? `${n} times ${t}?` : qText)}">${esc(qText)}</div>
+            <div class="pics" id="qpics" ${A === 6 ? 'hidden' : ''}>${range(1, n).map(() => `<span>${E.pic}<small></small></span>`).join('')}</div>
+            <div class="num-choices" id="qch">${q.choices.map((v) => `<button class="choice" data-v="${v}" aria-label="${v}">${v}</button>`).join('')}</div></div>`);
+        ctx.cue(`Question ${qi + 1} of ${R}. ` + (A === 6 ? `What is ${n} times ${t}? Tap Show me for a picture.` : `Count the ${E.name} by ${t}s. How many ${t === 2 ? 'socks' : 'fingers'}?`));
+        const countAlong = async () => {
+          const sp = $$('#qpics span');
+          for (let k = 0; k < sp.length; k++) { sp[k].classList.add('lit'); $('small', sp[k]).textContent = (k + 1) * t; sfx('tick'); await sayStep(String((k + 1) * t)); if (!ctx.alive()) return; }
+        };
+        const helpBtn = () => ctx.acts(`<button class="btn white" id="help"><span class="emo">🖼️</span> ${A === 6 ? 'Show me' : 'Count with me'}</button>`, async () => {
+          helped = true; $('#qpics').hidden = false; ctx.acts(''); await countAlong(); if (!solved && ctx.alive()) helpBtn();
+        });
+        helpBtn();
+        $('#qch').onclick = async (ev) => {
+          const b = ev.target.closest('.choice'); if (!b || b.disabled || solved || !ctx.alive()) return;
+          if (+b.dataset.v === q.right) {
+            solved = true; b.classList.add('right'); $$('#qch .choice').forEach((x) => { x.disabled = true; }); sfx('ding'); ctx.acts('');
+            const praise = t === 2 ? `Doubles! ${n} and ${n} make ${q.right}.` : t === 5 ? `The 5s end in 0 or 5, and ${q.right} does!` : `Add a zero: ${n} tens is ${q.right}.`;
+            const how = helped && !missed ? `You counted by ${t}s. Great thinking! ` : '';
+            ctx.note(A === 6 ? `Yes! ${how}${praise}` : `Yes! ${q.right}! ${how}`, 'good');
+            const last = qi === R - 1;
+            if (last) { await wait(300); ctx.done(); return; }
+            ctx.acts(`<button class="btn big lab" id="nq"><span class="emo">➡️</span> Next question</button>`, () => { qi++; show(); });
+          } else {
+            missed = true; b.disabled = true; b.classList.add('nope'); sfx('tap');
+            $('#qpics').hidden = false; ctx.acts('');
+            await ctx.note(`Not ${b.dataset.v}. Let us count by ${t}s together.`, 'hmm');
+            if (!ctx.alive()) return;
+            await countAlong();
+            if (ctx.alive() && !solved) ctx.note('Now tap the answer.', 'hmm');
+          }
+        };
+      }
+      show();
+    }
+
+    // ------------------------------------------------------------ GRID: rows of leaves and the 10 by 10 tree
+    function bandsHTML(rows, cols, cls) { return rows.map((r, i) => `<div class="band ${cls || ''} ${r.alt ? 'alt' : ''} ${r.ghost ? 'ghost' : ''}" ${r.id ? `id="${r.id}"` : ''}>${'<span class="lf"></span>'.repeat(cols)}${r.tot ? `<span class="tot">${r.tot}</span>` : ''}</div>`).join(''); }
+    // Age 4: tap rows to count, then pick the total
+    function leafRows(rows, per, ask) {
+      return function (ctx) {
+        let k = 0, solved = !ask;
+        ctx.stage(`<div style="display:flex;flex-direction:column;gap:8px">${range(1, rows).map((i) => `<div class="band tapme" role="button" tabindex="0" data-r="${i}" aria-label="Row ${i}">${'<span class="lf"></span>'.repeat(per)}</div>`).join('')}</div>`);
+        const finish = () => { if (!ctx.alive()) return; ctx.note(`${rows} rows of ${per} is ${rows * per} leaves! You counted by ${per}s.`, 'good'); ctx.done(); };
+        $$('.band[data-r]').forEach((b) => {
+          b.onclick = async () => {
+            if (b.classList.contains('lit') || !ctx.alive()) return;
+            k++; b.classList.add('lit'); b.insertAdjacentHTML('beforeend', `<span class="tot">${k * per}</span>`); sfx('tick'); await sayStep(String(k * per));
+            if (k === rows && solved) finish();
+          };
+        });
+        if (ask) {
+          const right = rows * per, wrong = WL.shuffle([right - per, right + per, right + 1, right - 1].filter((x) => x > 0 && x !== right)).slice(0, 2);
+          ctx.acts(`<div class="num-choices">${WL.shuffle([right, ...wrong]).map((v) => `<button class="choice" data-v="${v}" aria-label="${v}">${v}</button>`).join('')}</div>`, async (b) => {
+            if (solved || !b.classList.contains('choice')) return;
+            if (+b.dataset.v === right) {
+              solved = true; b.classList.add('right'); $$('#t-acts .choice').forEach((x) => { x.disabled = true; }); sfx('ding');
+              $$('.band[data-r]:not(.lit)').forEach((x, i) => { x.classList.add('lit'); });
+              finish();
+            } else {
+              b.disabled = true; b.classList.add('nope');
+              ctx.note(`Not ${b.dataset.v}. Tap each row and count by ${per}s with me.`, 'hmm');
+            }
+          });
+          ctx.cue(`Leaves in rows of ${per}. How many leaves? Tap the rows to count by ${per}s, then pick the number.`);
+        } else ctx.cue(`Leaves grow in rows of ${per}. Tap each row to count by ${per}s!`);
+      };
+    }
+    function leafRound(ctx) {
+      const all = WL.shuffle([[4, 2], [2, 10], [2, 5], [3, 2], [4, 5], [3, 10]]).slice(0, 4);
+      let i = 0;
+      const next = () => {
+        const sub = leafRows(all[i][0], all[i][1], true);
+        const realDone = ctx.done;
+        const sctx = Object.assign({}, ctx, {
+          done() {
+            if (i < all.length - 1) {
+              ctx.acts(`<button class="btn big lab"><span class="emo">➡️</span> Next tree</button>`, () => { i++; next(); });
+            } else realDone();
+          }
+        });
+        sctx.cue = (t, q) => ctx.cue(`Tree ${i + 1} of ${all.length}. ` + t, q);
+        sub(sctx);
+      };
+      next();
+    }
+    // Age 6: test the guess, 4 times 6 is double 2 times 6
+    function doubleTest(ctx) {
+      ctx.stage(`<div style="display:flex;flex-direction:column;gap:8px">
+        <div class="band tapme" role="button" tabindex="0" id="b-top" aria-label="The top 2 rows"><div style="display:flex;flex-direction:column;gap:4px">${bandsHTML([{}, {}], 6)}</div></div>
+        <div class="band tapme alt" role="button" tabindex="0" id="b-bot" aria-label="The bottom 2 rows"><div style="display:flex;flex-direction:column;gap:4px">${bandsHTML([{ alt: 1 }, { alt: 1 }], 6)}</div></div></div>`);
+      const seen = new Set();
+      const tap = async (id) => {
+        if (seen.has(id) || !ctx.alive()) return;
+        seen.add(id); $('#' + id).classList.add('lit'); $('#' + id).insertAdjacentHTML('beforeend', '<span class="tot">12</span>'); sfx('pop');
+        await ctx.note(seen.size === 1 ? 'These 2 rows of 6: 2 × 6 = 12.' : 'And 2 more rows of 6: another 12.');
+        if (seen.size === 2 && ctx.alive()) {
+          gridLight(4, 6); sfx('ding');
+          ctx.acts(eq('4 × 6 = 12 + 12 = 24'));
+          ctx.note('12 and 12 make 24. Double! So 4 × 6 = 24. Your first leaf lights up!', 'good');
+          ctx.done(true);
+        }
+      };
+      $('#b-top').onclick = () => tap('b-top'); $('#b-bot').onclick = () => tap('b-bot');
+      ctx.cue('Here are 4 rows of 6 leaves. Tap the top 2 rows, then the bottom 2 rows.');
+    }
+    // The strategy for each table. full = false gives the first step only, so the child still works out the answer.
+    function hint(t, n, full) {
+      const p = t * n;
+      switch (t) {
+        case 1: return { bands: [{ rows: 1 }], text: `1 × ${n} is just ${n}.` };
+        case 2: return { bands: [{ rows: 1 }, { rows: 1, alt: 1 }], text: full ? `Doubles! ${n} + ${n} = ${p}.` : `Doubles! What is ${n} + ${n}?` };
+        case 3: return { bands: [{ rows: 2 }, { rows: 1, alt: 1 }], text: full ? `2 × ${n} = ${2 * n}. Add one more ${n}: ${p}.` : `2 × ${n} = ${2 * n}. Now add one more ${n}.` };
+        case 4: return { bands: [{ rows: 2 }, { rows: 2, alt: 1 }], text: full ? `2 × ${n} = ${2 * n}. Double it: ${2 * n} + ${2 * n} = ${p}.` : `2 × ${n} = ${2 * n}. Now double it!` };
+        case 5: return { bands: [{ rows: 5 }], text: full ? `Count by 5s: ${range(1, n).map((k) => 5 * k).join(', ')}.` : 'Count by 5s. The answer ends in 0 or 5.' };
+        case 6: return { bands: [{ rows: 5 }, { rows: 1, alt: 1 }], text: full ? `5 × ${n} = ${5 * n}. Add one more ${n}: ${p}.` : `5 × ${n} = ${5 * n}. Now add one more ${n}.` };
+        case 7: return { bands: [{ rows: 5 }, { rows: 2, alt: 1 }], text: full ? `5 × ${n} = ${5 * n} and 2 × ${n} = ${2 * n}. Together: ${p}.` : `5 × ${n} = ${5 * n} and 2 × ${n} = ${2 * n}. Put them together.` };
+        case 8: return { bands: [{ rows: 4 }, { rows: 4, alt: 1 }], text: full ? `4 × ${n} = ${4 * n}. Double it: ${p}.` : `4 × ${n} = ${4 * n}. Now double it!` };
+        case 9: return { bands: [{ rows: 9 }, { rows: 1, ghost: 1 }], text: full ? `10 × ${n} = ${10 * n}. Take away one ${n}: ${p}. The digits add up to 9!` : `10 × ${n} = ${10 * n}. Now take away one ${n}.` };
+        default: return { bands: [{ rows: 10 }], text: full ? `Put a zero on the end: ${p}.` : `Put a zero on the end of ${n}.` };
+      }
+    }
+    function helperHTML(t, n, shown, full) {
+      const h = hint(t, n, full);
+      const rows = [];
+      h.bands.forEach((b) => { for (let k = 0; k < b.rows; k++) rows.push({ alt: b.alt, ghost: b.ghost }); });
+      const turned = shown[0] !== t;
+      return `<div class="helper">${bandsHTML(rows, n)}<p data-say="${esc(words((turned ? `${shown[0]} × ${shown[1]} is the same as ${t} × ${n}. ` : '') + h.text))}">${esc((turned ? `${shown[0]} × ${shown[1]} is the same as ${t} × ${n}. ` : '') + h.text)}</p></div>`;
+    }
+    function leafGridSVG(fresh) {
+      const lit = gridLoad().lit; let h = '';
+      for (let i = 1; i <= 10; i++) h += `<text x="${i * 46 + 23}" y="30" text-anchor="middle" font-size="20" font-family="Fredoka,sans-serif" font-weight="700" fill="#14532d">${i}</text><text x="23" y="${i * 46 + 30}" text-anchor="middle" font-size="20" font-family="Fredoka,sans-serif" font-weight="700" fill="#14532d">${i}</text>`;
+      for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) {
+        const on = lit[a + 'x' + b], nw = fresh && fresh.has(a + 'x' + b);
+        h += `<path class="leaf ${nw ? 'new' : ''}" d="M${b * 46 + 6} ${a * 46 + 38} C${b * 46 + 6} ${a * 46 + 14} ${b * 46 + 18} ${a * 46 + 6} ${b * 46 + 40} ${a * 46 + 6} C${b * 46 + 40} ${a * 46 + 30} ${b * 46 + 28} ${a * 46 + 38} ${b * 46 + 6} ${a * 46 + 38} Z" fill="${on ? (nw ? '#facc15' : '#22c55e') : '#f1f5f9'}" stroke="${on ? '#14532d' : '#cbd5e1'}" stroke-width="2"/>`;
+      }
+      return `<div class="leafgrid"><svg viewBox="0 0 506 506" role="img" aria-label="The times table tree: ${Object.keys(lit).length} of 100 leaves lit"><rect x="2" y="2" width="502" height="502" rx="24" fill="#ecfccb" stroke="#14532d" stroke-width="3"/><text x="23" y="30" text-anchor="middle" font-size="22" font-family="Fredoka,sans-serif" font-weight="700" fill="#14532d">×</text>${h}</svg></div>`;
+    }
+    function gridRound(ctx) {
+      const RN = 8;
+      const pick = () => {
+        const lit = gridLoad().lit;
+        ctx.stage(leafGridSVG(), false);
+        ctx.note(`${Object.keys(lit).length} of 100 leaves are lit. Pick a table to practise.`);
+        const tables = [3, 4, 6, 7, 8, 9, 2, 5, 10];
+        ctx.acts(`<div class="tables">${tables.map((t) => `<button class="btn ${[3, 4, 6, 7, 8, 9].includes(t) ? 'white' : 'sun'}" data-t="${t}" aria-label="The ${t}s"><span>${t}s</span><small>🍃 ${range(1, 10).filter((n) => lit[t + 'x' + n]).length}/10</small></button>`).join('')}</div>`, (b) => { if (b.dataset.t) start(+b.dataset.t); });
+        ctx.cue('Pick a table. Every fact you know lights a leaf on your tree!');
+      };
+      function start(T) {
+        const lit = gridLoad().lit;
+        const ns = range(1, 10), unlit = WL.shuffle(ns.filter((n) => !lit[T + 'x' + n])), litN = WL.shuffle(ns.filter((n) => lit[T + 'x' + n]));
+        const qs = unlit.concat(litN).slice(0, RN).map((n) => ({ n, shown: Math.random() < .4 && n !== T ? [n, T] : [T, n] }));
+        const fresh = new Set();
+        let qi = 0;
+        const ask = () => {
+          const q = qs[qi], ans = T * q.n; let typed = '', missed = false, helped = false, solved = false;
+          ctx.stage(`<div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+              <div class="q-card" data-say="${q.shown[0]} times ${q.shown[1]}?">${q.shown[0]} × ${q.shown[1]} = <span class="answer-box" id="ans">&nbsp;</span></div>
+              <div id="help-slot" style="width:100%"></div></div>`, false);
+          ctx.cue(`Leaf ${qi + 1} of ${RN}. What is ${q.shown[0]} times ${q.shown[1]}? Type the answer.`);
+          const pad = () => ctx.acts(`<div class="pad">${['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', '✔'].map((k) => `<button class="btn ${k === '✔' ? 'lab' : 'white'}" data-k="${k}" aria-label="${k === '⌫' ? 'Rub out' : k === '✔' ? 'Check' : k}">${k}</button>`).join('')}</div>
+              <button class="btn white" id="show"><span class="emo">🖼️</span> Show me a picture</button>`, (b) => {
+            if (solved) return;
+            if (b.id === 'show') { helped = true; $('#help-slot').innerHTML = helperHTML(T, q.n, q.shown, false); b.remove(); say($('#help-slot p').getAttribute('data-say')); return; }
+            const k = b.dataset.k; if (!k) return;
+            if (k === '⌫') typed = typed.slice(0, -1);
+            else if (k === '✔') { if (typed) checkIt(); return; }
+            else if (typed.length < 3) typed += k;
+            $('#ans').textContent = typed || ' ';
+          });
+          pad();
+          const checkIt = async () => {
+            if (+typed === ans) {
+              solved = true; sfx('ding');
+              let line;
+              if (!missed) {
+                const nw = gridLight(T, q.n); if (nw) { fresh.add(T + 'x' + q.n); fresh.add(q.n + 'x' + T); }
+                const praise = { 2: 'Doubles!', 3: 'Two groups and one more!', 4: 'Double, then double again!', 5: 'It ends in 0 or 5!', 6: 'Five groups and one more!', 7: 'Five groups and two more!', 8: 'Double, double, double!', 9: `The digits ${String(ans).split('').join(' and ')} add up to 9!`, 10: 'A zero on the end!', 1: 'Just the number!' }[T] || '';
+                line = `Yes! ${q.shown[0]} × ${q.shown[1]} = ${ans}. ${q.shown[0] !== T ? 'You used the turn around trick! ' : ''}${helped ? praise : ''} ${nw ? 'A new leaf lights up!' : 'That leaf was lit already. You know it!'}`;
+              } else line = `Yes! ${q.shown[0]} × ${q.shown[1]} = ${ans}. That leaf will light up next time.`;
+              ctx.acts(qi < RN - 1 ? `<button class="btn big lab" id="nq"><span class="emo">➡️</span> Next leaf</button>` : `<button class="btn big lab" id="nq"><span class="emo">🌳</span> See my tree</button>`, () => {
+                if (qi < RN - 1) { qi++; ask(); } else end();
+              });
+              ctx.note(line.replace(/\s{2,}/g, ' '), 'good');
+            } else {
+              missed = true; sfx('tap');
+              $('#help-slot').innerHTML = helperHTML(T, q.n, q.shown, true);
+              typed = ''; $('#ans').textContent = ' ';
+              const sb = $('#show'); if (sb) sb.remove();
+              ctx.note(`Not quite. Let us look at the picture. ${hint(T, q.n, true).text}`, 'hmm');
+            }
+          };
+        };
+        const end = () => {
+          ctx.stage(leafGridSVG(fresh), false);
+          const k = fresh.size / 2 + (fresh.has(T + 'x' + T) ? .5 : 0);
+          ctx.note(`You lit ${Math.round(k)} new ${Math.round(k) === 1 ? 'leaf' : 'leaves'}! ${gridCount()} of 100 leaves are lit on your tree.`, 'good');
+          ctx.done();
+        };
+        ask();
+      }
+      pick();
+    }
+
+    // ------------------------------------------------------------ the tests, by lab and age
+    const ACT = {
+      groups: (A) => (A === 6 ? [groupsRound(4, 3), groupsRound(5, 2), groupsRound(3, 5)] : [groupsRound(3, 2), groupsRound(2, 4)]),
+      skip: (A) => (A === 6 ? [skipTask(5, 30, '✋', 'hands'), skipTask(10, 50, '🙌', 'two hands'), skipTask(3, 18, '☘️', 'shamrock leaves', true), skipTask(4, 24, '🍀', 'clover leaves', true)]
+        : [skipTask(5, 20, '✋', 'hands'), skipTask(2, 10, '🧦', 'pairs of socks'), skipTask(10, 30, '🙌', 'pairs of hands')]),
+      arrays: (A) => (A === 6 ? [arrayTask(2, 6, 'egg'), arrayTask(3, 4, 'win'), foldTask] : [arrayTask(2, 3, 'egg'), arrayTask(2, 5, 'egg')]),
+      easy: (A) => (A === 6 ? [easyExplore(5, 6), easyExplore(2, 5), easyExplore(10, 4), easyRound] : [easyExplore(2, 5), easyExplore(5, 4), easyExplore(10, 3), easyRound]),
+      grid: (A) => (A === 6 ? [doubleTest, gridRound] : [leafRows(3, 5, false), leafRound])
+    };
+
+    // ------------------------------------------------------------ the quick checks (easy and grid: the round is the check)
+    const nestPic = (g, e) => `<div class="branch" style="padding-top:26px">${range(1, g).map(() => `<div class="nest" style="cursor:default" aria-hidden="true"><span class="eggs">${'<span class="egg"></span>'.repeat(e)}</span><span class="bowl"></span></div>`).join('')}</div>`;
+    const trayPic = (r, c) => `<div class="tray" style="grid-template-columns:repeat(${c},auto);gap:4px;padding:8px">${range(1, r * c).map(() => '<span class="cell" style="width:24px;height:30px"><span class="egg" style="width:20px;height:26px"></span></span>').join('')}</div>`;
+    const big = (t) => `<span class="display" style="font-size:40px">${esc(t)}</span>`;
+    const CHECK = {
+      groups: (A) => (A === 6 ? {
+        q: 'Which one matches the picture?', pic: nestPic(3, 4),
+        choices: [{ html: big('3 × 4 = 12'), say: '3 × 4 = 12', right: true }, { html: big('3 + 4 = 7'), say: '3 + 4 = 7', why: 'Count the eggs: 4, 8, 12. That is 12, not 7. 3 groups of 4 is 3 × 4.' }, { html: big('4 × 4 = 16'), say: '4 × 4 = 16', why: 'Count the nests: 1, 2, 3. There are 3 nests, not 4.' }],
+        yes: '3 nests of 4 eggs: 3 × 4 = 12.'
+      } : {
+        q: 'How many eggs are there in all?', pic: nestPic(2, 3),
+        choices: [{ html: big('6'), say: '6', right: true }, { html: big('5'), say: '5' }, { html: big('3'), say: '3' }],
+        why: 'Let us count them together: 1, 2, 3, 4, 5, 6. 2 nests of 3 is 6 eggs.',
+        yes: '2 nests of 3 eggs is 6 eggs.'
+      }),
+      skip: (A) => (A === 6 ? {
+        q: 'Count by 4s: 4, 8, 12, 16. What comes next?',
+        choices: [{ html: big('20'), say: '20', right: true }, { html: big('17'), say: '17', why: '17 is only one more. Hop 4 from 16: 17, 18, 19, 20.' }, { html: big('18'), say: '18', why: 'Hop 4 from 16: 17, 18, 19, 20. We land on 20.' }],
+        yes: '16 and 4 more is 20.'
+      } : {
+        q: 'Count by 5s. How many fingers are on 3 hands?', pic: '<div style="font-size:56px;text-align:center" aria-hidden="true">✋✋✋</div>',
+        choices: [{ html: big('15'), say: '15', right: true }, { html: big('8'), say: '8' }, { html: big('10'), say: '10' }],
+        why: 'Count with me by 5s: 5, 10, 15. 3 hands have 15 fingers.',
+        yes: '5, 10, 15. 3 hands have 15 fingers.'
+      }),
+      arrays: (A) => (A === 6 ? {
+        q: '3 × 5 = 15. So what is 5 × 3?',
+        choices: [{ html: big('15'), say: '15', right: true }, { html: big('8'), say: '8', why: '8 is 5 + 3. Turn the array around: 5 rows of 3 is still 15.' }, { html: big('20'), say: '20', why: 'Turning an array does not add any. 5 × 3 is the same as 3 × 5.' }],
+        yes: 'The turn around trick: 5 × 3 = 15 too.'
+      } : {
+        q: 'Which box has more eggs?',
+        choices: [{ html: trayPic(2, 4), say: 'this box', why: 'Count them: both boxes have 8 eggs. Turning a box does not change the eggs.' }, { html: trayPic(4, 2), say: 'this box', why: 'Count them: both boxes have 8 eggs. Turning a box does not change the eggs.' }, { html: '<span class="emo" style="font-size:56px">🤝</span><span class="lbl">The same</span>', say: 'the same', right: true }],
+        yes: 'Both boxes have 8 eggs. It is the same box, turned!'
+      })
+    };
+
+    function render() { if (view === 'lab') renderLab(); else renderMenu(); }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>
