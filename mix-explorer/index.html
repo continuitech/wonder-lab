@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mix &amp; Fizz! | Wonder Lab</title>
+  <meta name="description" content="Mix paint colours, stir things into water, shake oil and water, make baking soda fizz and turn red cabbage juice into a colour changer.">
+  <meta name="theme-color" content="#c026d3">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #fae8ff 0%, #e0f2fe 50%, #dcfce7 100%);
+      background-attachment: fixed;
+    }
+    /* ---------- world shell (the same in Hot, Cold & Melting) ---------- */
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .sub-nav #btn-back { --c: var(--sun); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .stage-box { position: relative; border: 4px solid var(--line); border-radius: 24px; background: #f8fafc; overflow: hidden; }
+    .stage-box svg.stage { overflow: hidden; display: block; width: 100%; height: auto; max-height: 54vh; margin: 0 auto; }
+    .ctrls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+    .ctrls .btn.wait { opacity: .45; filter: grayscale(.6); }
+    .lab-loop.pre-guess .ctrls .btn, .lab-loop.pre-guess .lane-row .btn { opacity: .5; filter: grayscale(.7); }
+    .lane-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .lane-row .btn { min-height: 76px; padding: 6px 8px; flex-direction: column; gap: 2px; font-size: 19px; }
+    .lane-row .btn .emo { font-size: 30px; }
+    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; }
+    .result-box.win { background: #dcfce7; }
+    .result-box.try { background: #fef3c7; }
+    .check-card { background: #f0f9ff; border: 3px solid var(--line); border-radius: 22px; padding: 14px; }
+    .check-card .ck-q { font-size: 24px; line-height: 1.25; }
+    .check-card .choices { margin-bottom: 12px; }
+    .grown-note { border-radius: 16px; padding: 10px 14px; background: #fff7ed; border: 2px solid #fdba74; font-family: var(--font-body); font-size: 15px; line-height: 1.5; color: var(--ink); user-select: text; -webkit-user-select: text; }
+    .grown-note b { font-weight: 800; }
+    .end-row { display: flex; justify-content: center; }
+    .done-line { text-align: center; font-family: var(--font-display); font-size: 24px; font-weight: 600; margin: 6px 0 0; }
+    @media (max-width: 560px) {
+      .panel { padding: 12px; }
+      .big-copy { font-size: 19px; }
+      .lane-row { gap: 6px; }
+      .lane-row .btn { font-size: 16px; padding: 4px; }
+      .lane-row .btn .emo { font-size: 26px; }
+      .check-card .ck-q { font-size: 21px; }
+    }
+    svg text { font-family: Fredoka, 'Baloo 2', sans-serif; font-weight: 700; }
+
+    /* ---------- shared stage motion (finite; reduced motion shows the end still) ---------- */
+    .fb { transform-box: fill-box; transform-origin: 50% 100%; }
+    .fc { transform-box: fill-box; transform-origin: 50% 50%; }
+    .t-slow { transition: transform 1.4s ease, opacity .8s ease, fill .9s ease; }
+    .t-med { transition: transform .8s ease, opacity .5s ease, fill .6s ease; }
+    @keyframes jig {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(var(--a), calc(var(--a) * -1)); }
+      50% { transform: translate(calc(var(--a) * -1), 0); }
+      75% { transform: translate(0, var(--a)); }
+    }
+    .lens.go .pt { animation: jig var(--jd, .5s) ease-in-out 4; }
+    @keyframes rise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-80px); opacity: 0; } }
+    .bub.go circle { animation: rise 1.1s ease-in 3; }
+    @keyframes drift { 0% { transform: translateY(16px); opacity: 0; } 35% { opacity: .95; } 100% { transform: translateY(-18px); opacity: .95; } }
+    .drift { animation: drift 1.8s ease-out 1 forwards; }
+    @keyframes dropIn { 0% { transform: translateY(-90px); opacity: 0; } 60% { transform: translateY(6px); opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+    .drop-in { animation: dropIn .6s ease-out 1 forwards; }
+    @keyframes popIn { 0% { transform: scale(0); opacity: 0; } 70% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+    .pop-in { transform-box: fill-box; transform-origin: 50% 50%; animation: popIn .5s ease-out 1 forwards; }
+    @keyframes bob { 0% { transform: translateY(-120px); } 45% { transform: translateY(26px); } 70% { transform: translateY(-6px); } 85% { transform: translateY(4px); } 100% { transform: translateY(0); } }
+    .bob-in { animation: bob 1.6s ease-out 1 forwards; }
+    @keyframes shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-7deg); } 40% { transform: rotate(7deg); } 60% { transform: rotate(-5deg); } 80% { transform: rotate(5deg); } }
+    .shake { transform-box: fill-box; transform-origin: 50% 100%; animation: shake .45s ease-in-out 2; }
+    @keyframes spinOnce { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+    .spin1 { transform-box: fill-box; transform-origin: 50% 50%; animation: spinOnce 1.2s ease-in-out 1; }
+    @keyframes hand { from { transform: rotate(0); } to { transform: rotate(720deg); } }
+    .clock-go { transform-box: view-box; animation: hand 1.2s ease-in-out 1; }
+
+    /* ---------- Mix & Fizz extras ---------- */
+    .btn.paint.red { --c: #ef4444; }
+    .btn.paint.yellow { --c: #facc15; color: var(--ink); }
+    .btn.paint.blue { --c: #2563eb; }
+    @keyframes lava { 0% { transform: translateY(0); } 45% { transform: translateY(-120px); } 60% { transform: translateY(-120px); } 100% { transform: translateY(0); } }
+    .lava-go { animation: lava 2.2s ease-in-out 2; }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const CFG = {
+      prefix: 'mix',
+      title: 'Mix & Fizz!',
+      back: 'Mix & Fizz',
+      logo: '🫧',
+      greet4: 'Welcome to Mix and Fizz! Tap a picture to mix paint, stir things into water, shake oil and water, make fizz, and try a colour changer!',
+      greet6: 'Welcome to Mix and Fizz! Mix paint colours, test what dissolves, shake oil and water, make a gas with baking soda and vinegar, and try a cabbage colour changer. Guess first, then test!',
+      allDone: 'You earned every Mix and Fizz sticker! You are a real kitchen chemist.'
+    };
+    const { LABS } = window.MIX_DATA;
+    const app = $('#app');
+
+    WL.mountTopbar({ title: CFG.title, logo: CFG.logo, root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    let view = 'menu';
+    let labId = LABS[0].id;
+    let labRun = 0;
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+    const labById = (id) => LABS.find((l) => l.id === id) || LABS[0];
+    const six = () => WL.age() === 6;
+    const copy = (l) => (six() ? l.age6 : l.age4);
+    const sid = (l) => CFG.prefix + ':' + l.id;
+
+    function navigate(nextView, nextLab, fromHistory) {
+      WL.stop();
+      labRun++;
+      view = nextView;
+      if (nextLab) labId = nextLab;
+      const hash = view === 'menu' ? '' : '#lab-' + labId;
+      if (!fromHistory && location.hash !== hash) history.pushState({ view, labId }, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h.startsWith('lab-') && LABS.some((l) => l.id === h.slice(4))) { view = 'lab'; labId = h.slice(4); }
+      else view = 'menu';
+    }
+    window.addEventListener('popstate', () => { WL.stop(); labRun++; syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { WL.stop(); labRun++; syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { labRun++; render(); });
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> ${esc(CFG.back)}</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
+
+    // ------------------------------------------------------------ Menu
+    function renderMenu() {
+      const got = LABS.filter((l) => WL.has(sid(l))).length;
+      const greet = got === LABS.length ? CFG.allDone : (six() ? CFG.greet6 : CFG.greet4);
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="sec-h"><span class="emo">${CFG.logo}</span><h2 data-say>Pick a lab! (${got} of ${LABS.length} stickers)</h2></div>
+        <div class="menu-grid">
+          ${LABS.map((l) => {
+            const has = WL.has(sid(l));
+            return `<button class="tile" data-lab="${l.id}" style="--c:${l.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${l.id}" aria-label="Hear ${esc(l.name)}">🔊</span>
+              <div class="art"><span class="bob">${l.emoji}</span></div>
+              <div class="label"><h2>${esc(l.name)}</h2></div>
+              <div class="sub">${esc(has ? copy(l).title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $$('[data-lab]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lab', b.dataset.lab); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const l = labById(sp.dataset.hear); say(`${l.name}. ${WL.has(sid(l)) ? copy(l).title : 'Guess and test!'}`); };
+        sp.onclick = speak;
+        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    // ------------------------------------------------------------ The lab loop
+    // 1. Wonder and guess (WL.guess): the stage and its buttons wait for the guess.
+    // 2. Test: the child does the lab; the lab calls api.done() when the real steps are done.
+    // 3. Notice and explain: the guess line, the reason for this age, a fact.
+    // 4. A short check (kind: a wrong pick fades and gives a clue). Right: the sticker.
+    // 5. "Your turn, for real!" and the grown-up note.
+    let labGuess = null;
+
+    function setCue(text, speak) {
+      const cue = $('#lab-cue');
+      if (!cue) return;
+      cue.hidden = !text;
+      delete cue.dataset.wrapped;
+      cue.textContent = text || '';
+      if (speak && text) say(cue);
+    }
+
+    function makeApi(lab, run) {
+      const alive = () => run === labRun;
+      return {
+        six: six(),
+        rm: WL.reducedMotion(),
+        alive,
+        later: (ms, fn) => setTimeout(() => { if (alive()) fn(); }, WL.reducedMotion() ? Math.min(ms, 80) : ms),
+        say: (t) => (alive() ? say(t) : Promise.resolve()),
+        cue: (t, speak) => { if (alive()) setCue(t, speak); },
+        sfx,
+        done: () => testDone(lab, run)
+      };
+    }
+
+    let doneOnce = false;
+    function testDone(lab, run) {
+      if (run !== labRun || doneOnce) return;
+      doneOnce = true;
+      setCue('👀 What did you notice?');
+      WL.wait(WL.reducedMotion() ? 600 : 1800).then(() => WL.afterSpeech(12000)).then(() => explain(lab, run));
+    }
+
+    function explain(lab, run) {
+      if (run !== labRun || !labGuess) return;
+      const c = copy(lab);
+      const line = labGuess.line();
+      labGuess.reveal();
+      const bubble = $('#guess-host .bubble');
+      if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+      setCue('');
+      $('#lab-panel').classList.add('explained');
+      $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
+      const box = $('#explain');
+      box.hidden = false;
+      renderCheck(lab, run);
+      sfx('ding');
+      box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy'), $('#lab-fact')]).then(() => {
+        if (run === labRun && !WL.isSpeaking() && !checkTouched) {
+          $('#check-host').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+          readCheck();
+        }
+      });
+    }
+
+    let checkTouched = false;
+    function readCheck() { const q = $('#ck-q'); if (q) WL.sayChoices(q, $$('#ck-choices .choice')); }
+
+    function renderCheck(lab, run) {
+      const k = six() ? lab.check6 : lab.check4;
+      const order = WL.shuffle(k.choices.map((c, i) => i));
+      $('#check-host').innerHTML = `<div class="check-card">
+          <div class="q-row"><h3 class="display ck-q" id="ck-q" data-say>🧠 Quick check: ${esc(k.q)}</h3>
+            <button class="btn round white" id="ck-hear" aria-label="Hear the question"><span class="emo">🔊</span></button></div>
+          <div class="choices" id="ck-choices">${order.map((i) => `<button class="choice" data-i="${i}"><span class="emo" aria-hidden="true">${esc(k.choices[i][0])}</span><span class="lbl">${esc(k.choices[i][1])}</span></button>`).join('')}</div>
+          <div id="ck-res"></div>
+        </div>`;
+      $('#ck-hear').onclick = () => { sfx('tap'); checkTouched = true; readCheck(); };
+      let solved = false;
+      $$('#ck-choices .choice').forEach((b) => {
+        b.onclick = () => {
+          if (solved || b.disabled) return;
+          checkTouched = true;
+          if (+b.dataset.i === k.answer) {
+            solved = true;
+            $$('#ck-choices .choice').forEach((x) => { x.disabled = true; });
+            b.classList.add('right');
+            sfx('ding');
+            $('#ck-res').innerHTML = `<div class="result-box win" id="ck-msg" data-say>Yes! You worked it out!</div>`;
+            say($('#ck-msg'));
+            setTimeout(() => {
+              if (run !== labRun) return;
+              WL.award(sid(lab), { emoji: lab.sticker.emoji, name: lab.sticker.name, onClose: () => { if (run === labRun) showReal(lab); } });
+            }, 1300);
+          } else {
+            b.disabled = true;
+            sfx('pop');
+            $('#ck-res').innerHTML = `<div class="result-box try" id="ck-msg" data-say>Not that one. ${esc(k.hint)}</div>`;
+            say($('#ck-msg'));
+          }
+        };
+      });
+    }
+
+    function showReal(lab) {
+      const slot = $('#real-slot');
+      if (!slot) return;
+      const text = six() ? lab.try6 : lab.try4;
+      slot.innerHTML = `<p class="done-line" data-say>⭐ ${esc(lab.sticker.name)} sticker!</p>
+        ${WL.realCard(text, { emoji: lab.tryEmoji, id: 'try-real', link: lab.home ? ['../home-lab/index.html#' + lab.home, '🧪 ' + lab.homeLabel] : null })}
+        <div class="end-row"><button class="btn big lab" id="btn-more"><span class="emo">${CFG.logo}</span> Pick another lab</button></div>`;
+      $('#btn-more').onclick = () => { sfx('tap'); navigate('menu'); };
+      $('#grown-note').hidden = false;
+      $('#try-real').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      say([$('#try-real b'), $('#try-real p')]);
+    }
+
+    function renderLab() {
+      const lab = labById(labId);
+      const c = copy(lab);
+      const p = six() ? lab.predict6 : lab.predict4;
+      const run = ++labRun;
+      const impl = LAB[lab.id];
+      doneOnce = false; checkTouched = false; labGuess = null;
+      app.innerHTML = `
+        ${backHeader(`${lab.emoji} ${lab.name}`)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-box" id="stage" style="background:${impl.bg || '#f8fafc'}">${impl.stage(six())}</div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            ${impl.controls(six())}
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
+            <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
+            <div id="real-slot"></div>
+            <div class="grown-note" id="grown-note" hidden><b>🧑‍🔬 For grown-ups:</b> ${esc(lab.grown)}</div>
+          </div>
+        </section>`;
+      bindBack();
+      let guessed = false;
+      // Before the guess, every button and tap spot on the test waits.
+      $('#lab-test').addEventListener('click', (e) => {
+        if (guessed) return;
+        const t = e.target.closest('button, [data-act]');
+        if (!t) return;
+        e.stopPropagation(); e.preventDefault();
+        sfx('tap'); say('Guess first! Tap a picture.');
+      }, true);
+      impl.init(makeApi(lab, run));
+      labGuess = WL.guess($('#guess-host'), {
+        id: sid(lab), q: p.q, choices: p.choices, answer: p.answer,
+        onPick: () => {
+          if (run !== labRun) return;
+          guessed = true;
+          $('#lab-panel').classList.remove('pre-guess');
+          setCue(impl.firstCue(six()));
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          WL.wait(350).then(() => { if (run === labRun) say($('#lab-cue')); });
+        }
+      });
+    }
+
+    // ------------------------------------------------------------ The five labs
+    const LAB = {};
+    const svgOpen = (vb, label) => `<svg class="stage" viewBox="${vb}" role="img" aria-label="${esc(label)}">`;
+    function restart(el, cls) { if (!el) return; el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
+    function setText(el, t) { if (el) el.textContent = t; }
+    function tri(el, on) { if (el) el.classList.toggle('wait', !on); }
+    function hide(el) { if (!el) return; el.classList.remove('drop-in', 'pop-in'); el.setAttribute('opacity', 0); }
+
+    /* ---------------- 1. Paint Mixer ---------------- */
+    const PAINT = { red: '#ef4444', yellow: '#facc15', blue: '#2563eb' };
+    const MIXES = {
+      'red+yellow': ['orange', '#f97316', 'Orange'],
+      'blue+yellow': ['green', '#16a34a', 'Green'],
+      'blue+red': ['purple', '#7e22ce', 'Purple'],
+      'blue+red+yellow': ['brown', '#6b3f1d', 'Muddy brown']
+    };
+    const POTS = [['red', 70, 'Red'], ['yellow', 160, 'Yellow'], ['blue', 250, 'Blue']];
+    LAB.colours = {
+      bg: '#fffbeb',
+      firstCue: (s) => (s ? '🎨 Tap two paints, then Mix! Then try all three.' : '🎨 Tap two paints, then Mix!'),
+      stage(s) {
+        const cards = s ? ['orange', 'green', 'purple', 'brown'] : ['orange', 'green', 'purple'];
+        const gap = s ? 68 : 80;
+        return `${svgOpen('0 0 660 320', 'Three paint pots and a mixing dish')}
+          <rect width="660" height="320" fill="#fffbeb"/>
+          ${POTS.map(([k, y, n]) => `<g id="cm-pot-${k}"><g transform="translate(78,${y})">
+              <rect x="-40" y="-26" width="80" height="54" rx="12" fill="#fff" stroke="#0f172a" stroke-width="4"/>
+              <ellipse cx="0" cy="-22" rx="36" ry="10" fill="${PAINT[k]}" stroke="#0f172a" stroke-width="3"/>
+              <text y="18" text-anchor="middle" font-size="17" fill="#0f172a">${n}</text></g></g>`).join('')}
+          <!-- the dish -->
+          <ellipse cx="320" cy="200" rx="160" ry="92" fill="#e2e8f0" stroke="#0f172a" stroke-width="5"/>
+          <ellipse cx="320" cy="192" rx="138" ry="74" fill="#fff"/>
+          <ellipse id="cm-b-red" class="fc" cx="270" cy="185" rx="46" ry="28" fill="${PAINT.red}" opacity="0"/>
+          <ellipse id="cm-b-yellow" class="fc" cx="365" cy="178" rx="46" ry="28" fill="${PAINT.yellow}" opacity="0"/>
+          <ellipse id="cm-b-blue" class="fc" cx="318" cy="222" rx="46" ry="26" fill="${PAINT.blue}" opacity="0"/>
+          <ellipse id="cm-mix" class="t-med" cx="320" cy="194" rx="112" ry="56" fill="#fff" opacity="0"/>
+          <g id="cm-swirl" opacity="0"><g id="cm-sw" style="transform-origin:320px 194px;transform-box:view-box">
+            <path id="cm-sw1" d="M320 194 m -100 0 a 100 50 0 0 1 200 0 a 50 25 0 0 1 -100 0 a 50 25 0 0 0 -100 0 Z" fill="#ef4444"/>
+            <path id="cm-sw2" d="M320 194 m 100 0 a 100 50 0 0 1 -200 0 a 50 25 0 0 1 100 0 a 50 25 0 0 0 100 0 Z" fill="#facc15"/>
+          </g></g>
+          <g id="cm-brush" opacity="0" transform="translate(420,100) rotate(30)"><rect x="-6" y="-70" width="12" height="70" rx="5" fill="#a16207"/><path d="M-10 0 H10 L6 26 H-6 Z" fill="#0f172a"/></g>
+          <text id="cm-name" x="320" y="72" text-anchor="middle" font-size="30" fill="#0f172a"></text>
+          <circle id="cm-fly" r="14" fill="#ef4444" opacity="0"/>
+          <!-- colour cards -->
+          <text x="584" y="30" text-anchor="middle" font-size="17" fill="#0f172a">Colours found</text>
+          ${cards.map((c, i) => `<g transform="translate(584,${70 + i * gap})"><circle id="cm-card-${c}" r="${s ? 20 : 25}" fill="#f1f5f9" stroke="#0f172a" stroke-width="3" class="t-med"/>
+            <text id="cm-cardq-${c}" y="8" text-anchor="middle" font-size="22" fill="#94a3b8">?</text>
+            <text id="cm-cardn-${c}" y="${s ? 36 : 44}" text-anchor="middle" font-size="${s ? 14 : 15}" fill="#0f172a"></text></g>`).join('')}
+        </svg>`;
+      },
+      controls() {
+        return `<div class="ctrls">
+          <button class="btn big paint red" id="cm-red"><span class="emo">🔴</span> Red</button>
+          <button class="btn big paint yellow" id="cm-yellow"><span class="emo">🟡</span> Yellow</button>
+          <button class="btn big paint blue" id="cm-blue"><span class="emo">🔵</span> Blue</button>
+          <button class="btn big white wait" id="cm-mixb"><span class="emo">🖌️</span> Mix!</button>
+        </div>`;
+      },
+      init(api) {
+        let dish = [], mixed = false, busy = false;
+        const found = new Set();
+        const need = api.six ? ['orange', 'green', 'purple', 'brown'] : ['orange', 'green', 'purple'];
+        function clearDish() {
+          dish = []; mixed = false;
+          Object.keys(PAINT).forEach((k) => { const b = $('#cm-b-' + k); b.setAttribute('opacity', 0); b.classList.remove('pop-in'); });
+          $('#cm-mix').setAttribute('opacity', 0);
+          setText($('#cm-name'), '');
+        }
+        function fly(k) {
+          const f = $('#cm-fly'), y = POTS.find((p) => p[0] === k)[1];
+          f.setAttribute('fill', PAINT[k]);
+          f.style.transition = 'none';
+          f.style.transform = `translate(110px,${y - 20}px)`;
+          f.setAttribute('opacity', 1);
+          void f.getBoundingClientRect();
+          f.style.transition = 'transform .45s ease-in';
+          f.style.transform = 'translate(300px,190px)';
+          api.later(460, () => f.setAttribute('opacity', 0));
+        }
+        Object.keys(PAINT).forEach((k) => {
+          $('#cm-' + k).onclick = () => {
+            if (busy) return;
+            if (mixed) clearDish();
+            if (dish.includes(k)) { api.sfx('tap'); api.say(`${k[0].toUpperCase() + k.slice(1)} is in already. Pick another colour!`); return; }
+            if (dish.length >= 3) return;
+            dish.push(k);
+            api.sfx('splash');
+            fly(k);
+            restart($('#cm-pot-' + k), 'shake');
+            api.later(450, () => { const b = $('#cm-b-' + k); b.setAttribute('opacity', 1); restart(b, 'pop-in'); });
+            tri($('#cm-mixb'), dish.length >= 2);
+            api.say(dish.length === 1 ? `${k[0].toUpperCase() + k.slice(1)}! Now pick another colour.` : (dish.length === 2 ? 'Two colours! Tap Mix.' : 'All three colours! Tap Mix.'));
+          };
+        });
+        $('#cm-mixb').onclick = () => {
+          if (busy) return;
+          if (mixed) { api.sfx('tap'); api.say('Tap a paint to start a new mix!'); return; }
+          if (dish.length < 2) { api.sfx('tap'); api.say('Add two different colours first!'); return; }
+          busy = true;
+          const key = dish.slice().sort().join('+');
+          const m = MIXES[key];
+          api.sfx('whoosh');
+          tri($('#cm-mixb'), false);
+          $('#cm-sw1').setAttribute('fill', PAINT[dish[0]]);
+          $('#cm-sw2').setAttribute('fill', PAINT[dish[1]]);
+          $('#cm-swirl').setAttribute('opacity', 1);
+          $('#cm-brush').setAttribute('opacity', 1);
+          restart($('#cm-sw'), 'spin1');
+          api.later(api.rm ? 50 : 1150, () => {
+            $('#cm-swirl').setAttribute('opacity', 0);
+            $('#cm-brush').setAttribute('opacity', 0);
+            Object.keys(PAINT).forEach((c) => hide($('#cm-b-' + c)));
+            const mx = $('#cm-mix'); mx.setAttribute('fill', m[1]); mx.setAttribute('opacity', 1);
+            setText($('#cm-name'), m[2] + '!');
+            const fresh = !found.has(m[0]);
+            found.add(m[0]);
+            const card = $('#cm-card-' + m[0]);
+            if (card) { card.setAttribute('fill', m[1]); setText($('#cm-cardq-' + m[0]), ''); setText($('#cm-cardn-' + m[0]), m[2]); }
+            api.sfx(fresh ? 'sparkle' : 'pop');
+            mixed = true; busy = false;
+            const names = dish.map((c) => c).join(' and ').replace(/ and (?=.* and )/, ', ');
+            const left = need.filter((c) => !found.has(c));
+            let line = `${names[0].toUpperCase() + names.slice(1)} make ${m[2].toLowerCase()}!`;
+            if (m[0] === 'brown') line = 'All three colours make a dark, muddy brown!';
+            if (!left.length) { api.say(line + ' You found them all!'); api.done(); return; }
+            if (api.six && left.length === 1 && left[0] === 'brown') line += ' Now try all three colours at once!';
+            else line += fresh ? ' A new colour card! Try a different pair.' : ' You found that one already. Try a different pair!';
+            api.say(line);
+          });
+        };
+      }
+    };
+
+    /* ---------------- 2. Stir It In ---------------- */
+    const DS = [
+      { k: 'sugar', n: 'Sugar', e: '🍬', x: 92, dis: true, col: '#ffffff' },
+      { k: 'salt', n: 'Salt', e: '🧂', x: 250, dis: true, col: '#f8fafc' },
+      { k: 'sand', n: 'Sand', e: '🏖️', x: 408, dis: false, col: '#d6a35c' },
+      { k: 'rice', n: 'Rice', e: '🍚', x: 566, dis: false, col: '#fefce8' }
+    ];
+    LAB.dissolve = {
+      bg: '#f0f9ff',
+      firstCue: () => '🥄 Tap each one to put it in. Tap again to stir!',
+      stage(s) {
+        const glass = (d, i) => `<g>
+            <text x="${d.x}" y="44" text-anchor="middle" font-size="40">${d.e}</text>
+            <text x="${d.x}" y="78" text-anchor="middle" font-size="18" fill="#0f172a">${d.n}</text>
+            <path d="M${d.x - 56} 110 H${d.x + 56} L${d.x + 48} 290 H${d.x - 48} Z" fill="rgba(186,230,253,.35)"/>
+            <path d="M${d.x - 54} 140 H${d.x + 54} L${d.x + 48} 290 H${d.x - 48} Z" fill="#7dd3fc" opacity=".55"/>
+            <g id="ds-cloud-${i}" opacity="0" class="t-slow">${[0, 1, 2, 3, 4, 5, 6, 7].map((j) => `<circle cx="${d.x - 36 + (j % 4) * 24}" cy="${170 + Math.floor(j / 4) * 40 + (j % 2) * 12}" r="3.5" fill="${d.col}" stroke="#94a3b8" stroke-width="1"/>`).join('')}</g>
+            <g id="ds-drop-${i}" opacity="0"><g id="ds-pile-${i}" class="fb t-slow">
+              ${d.k === 'rice'
+                ? [0, 1, 2, 3, 4, 5].map((j) => `<ellipse cx="${d.x - 24 + (j % 3) * 24}" cy="${280 - Math.floor(j / 3) * 9}" rx="10" ry="4.5" fill="#fff" stroke="#a8a29e" stroke-width="1.5" transform="rotate(${(j * 37) % 50 - 25} ${d.x - 24 + (j % 3) * 24} ${280 - Math.floor(j / 3) * 9})"/>`).join('')
+                : `<path d="M${d.x - 36} 288 Q${d.x} 252 ${d.x + 36} 288 Z" fill="${d.col}" stroke="${d.dis ? '#94a3b8' : '#92400e'}" stroke-width="2"/>`}
+            </g></g>
+            <g id="ds-swirl-${i}" opacity="0"><g id="ds-sw-${i}" style="transform-origin:${d.x}px 215px;transform-box:view-box">
+              <path d="M${d.x - 30} 215 a 30 14 0 1 1 60 0 a 22 10 0 1 1 -44 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g></g>
+            <path d="M${d.x - 56} 110 H${d.x + 56} L${d.x + 48} 290 H${d.x - 48} Z" fill="none" stroke="#0f172a" stroke-width="4"/>
+            <text id="ds-res-${i}" x="${d.x}" y="312" text-anchor="middle" font-size="16" fill="#0f172a"></text>
+          </g>`;
+        const p2 = s ? `${svgOpen('0 0 660 300', 'A cold glass and a warm glass, each with a sugar cube')}
+            <rect width="660" height="300" fill="#f0f9ff"/>
+            ${[[150, 'Cold', '#bae6fd', '🧊'], [400, 'Warm', '#fed7aa', '♨️']].map(([x, n, c, e], i) => `<g>
+              <text x="${x}" y="40" text-anchor="middle" font-size="22" fill="#0f172a">${e} ${n} water</text>
+              <path d="M${x - 70} 60 H${x + 70} L${x + 60} 270 H${x - 60} Z" fill="${c}" opacity=".8"/>
+              <g id="ds-cube-${i}" class="fb t-slow"><rect x="${x - 24}" y="214" width="48" height="48" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="3"/></g>
+              <g id="ds-sw2-${i}" opacity="0"><path d="M${x - 40} 150 a 40 16 0 1 1 80 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+              <path d="M${x - 70} 60 H${x + 70} L${x + 60} 270 H${x - 60} Z" fill="none" stroke="#0f172a" stroke-width="4"/>
+              <text id="ds-left-${i}" x="${x}" y="292" text-anchor="middle" font-size="16" fill="#0f172a"></text></g>`).join('')}
+            <g id="ds-lens" opacity="0">
+              <circle cx="575" cy="150" r="78" fill="#7dd3fc" stroke="#0f172a" stroke-width="5"/>
+              ${[[522, 110], [548, 98], [578, 104], [606, 112], [630, 130], [512, 138], [540, 128], [566, 134], [596, 140], [624, 158], [520, 166], [548, 158], [580, 166], [608, 172], [532, 192], [560, 188], [590, 198], [618, 196], [546, 214], [576, 222], [604, 220], [506, 184]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#2563eb"/>`).join('')}
+              ${[[528, 146], [586, 118], [610, 146], [554, 170], [596, 180], [538, 202], [568, 148]].map(([x, y]) => `<rect x="${x}" y="${y}" width="11" height="11" rx="2" fill="#fff" stroke="#0f172a" stroke-width="1.5"/>`).join('')}
+              <text x="575" y="252" text-anchor="middle" font-size="15" fill="#0f172a">Sugar bits (white)</text>
+              <text x="575" y="270" text-anchor="middle" font-size="15" fill="#0f172a">among the water</text>
+            </g>
+          </svg>` : '';
+        return `${svgOpen('0 0 660 320', 'Four glasses of water with sugar, salt, sand and rice')}
+          <rect width="660" height="320" fill="#f0f9ff"/>
+          ${DS.map(glass).join('')}
+        </svg>${s ? `<div id="ds-p2" hidden style="border-top:4px solid var(--line)">${p2}</div>` : ''}`;
+      },
+      controls(s) {
+        return `<div class="lane-row">${DS.map((d, i) => `<button class="btn white" data-glass="${i}"><span class="emo">${d.e}</span><span class="gl">${d.n}</span></button>`).join('')}</div>
+          ${s ? '<div class="ctrls"><button class="btn big" id="ds-stir2" hidden><span class="emo">🥄</span> Stir both</button><button class="btn big hero" id="ds-zoom" hidden><span class="emo">🔍</span> Zoom into the sugar water</button></div>' : ''}`;
+      },
+      init(api) {
+        const st = DS.map(() => 0); // 0 empty, 1 in, 2 stirred
+        let stirs = 0, zoomed = false;
+        $$('[data-glass]').forEach((b) => {
+          b.onclick = () => {
+            const i = +b.dataset.glass, d = DS[i];
+            if (st[i] === 0) {
+              st[i] = 1;
+              api.sfx('pop');
+              const g = $('#ds-drop-' + i); g.setAttribute('opacity', 1); restart(g, 'drop-in');
+              $('.gl', b).textContent = 'Stir';
+              $('.emo', b).textContent = '🥄';
+              api.say(`${d.n} goes in. Plop! Tap again to stir.`);
+              return;
+            }
+            if (st[i] === 1) {
+              st[i] = 2;
+              b.classList.add('tried');
+              $('.gl', b).textContent = d.n;
+              $('.emo', b).textContent = d.e;
+              api.sfx('whoosh');
+              const sw = $('#ds-swirl-' + i); sw.setAttribute('opacity', 1); restart($('#ds-sw-' + i), 'spin1');
+              const cl = $('#ds-cloud-' + i); cl.setAttribute('opacity', 1);
+              api.later(1200, () => {
+                sw.setAttribute('opacity', 0);
+                if (d.dis) {
+                  $('#ds-pile-' + i).style.transform = 'scale(.001)';
+                  api.later(900, () => cl.setAttribute('opacity', 0));
+                  setText($('#ds-res-' + i), 'Gone?');
+                  api.say(`Stir, stir! Where did the ${d.k} go?`);
+                } else {
+                  api.later(900, () => cl.setAttribute('opacity', 0));
+                  setText($('#ds-res-' + i), 'On the bottom');
+                  api.say(`Stir, stir! The ${d.k} sinks back to the bottom.`);
+                }
+                if (st.every((v) => v === 2)) {
+                  api.later(400, () => WL.afterSpeech(8000).then(() => {
+                    if (!api.alive()) return;
+                    if (!api.six) { api.say('Sugar and salt seem to disappear. Sand and rice stay at the bottom!'); api.done(); return; }
+                    $('#ds-p2').hidden = false; $('#ds-stir2').hidden = false;
+                    $('#ds-p2').scrollIntoView({ block: 'center', behavior: api.rm ? 'auto' : 'smooth' });
+                    api.cue('🥄 Warm water or cold water? Stir both, three times!', true);
+                  }));
+                }
+              });
+              return;
+            }
+            api.sfx('tap');
+            api.say(d.dis ? `The ${d.k} has dissolved.` : `The ${d.k} is on the bottom.`);
+          };
+        });
+        const s2 = $('#ds-stir2');
+        if (s2) s2.onclick = () => {
+          if (stirs >= 3) { api.sfx('tap'); api.say('All done stirring!'); return; }
+          stirs++;
+          api.sfx('whoosh');
+          const warm = [1, 0.55, 0.2, 0.001][stirs], cold = [1, 0.86, 0.72, 0.58][stirs];
+          [0, 1].forEach((i) => { const g = $('#ds-sw2-' + i); g.setAttribute('opacity', 1); api.later(700, () => g.setAttribute('opacity', 0)); });
+          $('#ds-cube-0').style.transform = `scale(${cold})`;
+          $('#ds-cube-1').style.transform = `scale(${warm})`;
+          if (stirs < 3) { api.say(stirs === 1 ? 'Stir number one.' : 'Stir number two.'); return; }
+          setText($('#ds-left-0'), 'Some left'); setText($('#ds-left-1'), 'All gone!');
+          s2.classList.add('tried'); tri(s2, false);
+          api.later(1400, () => {
+            api.say('Three stirs. The warm water dissolved its sugar first! The cold water still has some left. Now zoom in to see where the sugar went.');
+            $('#ds-zoom').hidden = false;
+            api.cue('🔍 Zoom into the sugar water!');
+          });
+        };
+        const z = $('#ds-zoom');
+        if (z) z.onclick = () => {
+          if (zoomed) { api.sfx('tap'); return; }
+          zoomed = true; z.classList.add('tried');
+          api.sfx('sparkle');
+          const l = $('#ds-lens'); l.setAttribute('opacity', 1); restart(l, 'pop-in');
+          api.say('Look! The sugar is still there, in bits far too small to see, all through the water.');
+          api.done();
+        };
+      }
+    };
+
+    /* ---------------- 3. Oil and Water ---------------- */
+    const OIL_DROPS = [[240, 178, 8], [286, 170, 6], [330, 182, 10], [362, 174, 6], [256, 206, 6], [304, 200, 9], [346, 214, 7], [236, 236, 10], [278, 232, 7],
+      [322, 244, 6], [364, 240, 9], [250, 266, 6], [296, 262, 10], [340, 272, 7], [268, 284, 5], [316, 222, 5], [234, 198, 5], [358, 196, 5]];
+    LAB.oil = {
+      bg: '#fefce8',
+      firstCue: () => '🫗 Pour the oil into the water!',
+      stage(s) {
+        return `${svgOpen('0 0 660 320', 'A bottle of water, a jug of oil and dish soap')}
+          <defs><clipPath id="oilClip"><path d="M222 126 Q222 104 252 96 V58 H348 V96 Q378 104 378 126 V282 Q378 296 364 296 H236 Q222 296 222 282 Z"/></clipPath>
+          <clipPath id="lavaClip"><path d="M500 130 Q500 112 520 106 V80 H580 V106 Q600 112 600 130 V286 Q600 296 590 296 H510 Q500 296 500 286 Z"/></clipPath></defs>
+          <rect width="660" height="320" fill="#fefce8"/>
+          <rect y="296" width="660" height="24" fill="#a16207"/>
+          <!-- oil jug -->
+          <g id="oil-jug" style="transform-origin:150px 170px;transform-box:view-box" class="t-med">
+            <path d="M70 120 H140 L150 250 Q150 262 138 262 H72 Q60 262 62 250 Z" fill="#fde68a" stroke="#0f172a" stroke-width="4"/>
+            <path d="M74 170 H138 L146 250 Q146 258 138 258 H72 Q64 258 66 250 Z" fill="#eab308"/>
+            <path d="M140 120 L168 108" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/>
+            <text x="106" y="226" text-anchor="middle" font-size="22" fill="#0f172a">Oil</text>
+          </g>
+          <path id="oil-stream" d="M170 110 Q220 100 262 132 L262 200" fill="none" stroke="#eab308" stroke-width="9" stroke-linecap="round" opacity="0"/>
+          <!-- big bottle -->
+          <g id="oil-bottle">
+            <path d="M222 126 Q222 104 252 96 V58 H348 V96 Q378 104 378 126 V282 Q378 296 364 296 H236 Q222 296 222 282 Z" fill="rgba(255,255,255,.6)"/>
+            <g clip-path="url(#oilClip)">
+              <rect id="oil-water" x="210" y="160" width="180" height="140" fill="#38bdf8" class="t-slow"/>
+              <rect id="oil-layer" class="t-slow" x="210" y="112" width="180" height="48" fill="#facc15" style="transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)"/>
+              <g id="oil-drops" opacity="0">${OIL_DROPS.map((d, i) => `<circle id="od-${i}" cx="${d[0]}" cy="${d[1]}" r="${d[2]}" fill="#facc15" stroke="#ca8a04" stroke-width="1.5"/>`).join('')}</g>
+              <g id="oil-cloudy" opacity="0" class="t-slow">${Array.from({ length: 40 }, (_, i) => `<circle cx="${228 + (i * 41) % 146}" cy="${120 + (i * 29) % 170}" r="2.5" fill="#fef9c3"/>`).join('')}</g>
+            </g>
+            <path d="M222 126 Q222 104 252 96 V58 H348 V96 Q378 104 378 126 V282 Q378 296 364 296 H236 Q222 296 222 282 Z" fill="none" stroke="#0f172a" stroke-width="5"/>
+            <rect id="oil-cap" x="244" y="38" width="112" height="24" rx="6" fill="#ef4444" stroke="#0f172a" stroke-width="4" opacity="0"/>
+          </g>
+          <!-- dish soap -->
+          <g transform="translate(420,150)"><path d="M0 30 H46 V130 Q46 140 36 140 H10 Q0 140 0 130 Z" fill="#4ade80" stroke="#0f172a" stroke-width="4"/>
+            <rect x="14" y="14" width="18" height="18" fill="#16a34a" stroke="#0f172a" stroke-width="3"/><text x="23" y="96" text-anchor="middle" font-size="24">🧴</text></g>
+          <circle id="oil-soapdrop" cx="300" cy="70" r="8" fill="#4ade80" stroke="#0f172a" stroke-width="2" opacity="0"/>
+          ${s ? `<!-- lava bottle (a grown-up job) -->
+          <g id="lava" opacity=".35">
+            <path d="M500 130 Q500 112 520 106 V80 H580 V106 Q600 112 600 130 V286 Q600 296 590 296 H510 Q500 296 500 286 Z" fill="rgba(255,255,255,.6)"/>
+            <g clip-path="url(#lavaClip)">
+              <rect x="490" y="90" width="120" height="130" fill="#facc15"/><rect x="490" y="220" width="120" height="80" fill="#ef4444"/>
+              <g id="lava-blobs">${[[525, 0], [552, 0.5], [578, 1]].map(([x, d]) => `<g class="lava-b" style="animation-delay:${d}s"><circle cx="${x}" cy="246" r="11" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><circle cx="${x + 4}" cy="236" r="4" fill="#fff" opacity=".8"/></g>`).join('')}</g>
+            </g>
+            <path d="M500 130 Q500 112 520 106 V80 H580 V106 Q600 112 600 130 V286 Q600 296 590 296 H510 Q500 296 500 286 Z" fill="none" stroke="#0f172a" stroke-width="4"/>
+            <text x="550" y="70" text-anchor="middle" font-size="16" fill="#0f172a">Lava bottle</text>
+          </g>
+          <circle id="lava-tab" cx="550" cy="60" r="10" fill="#fff" stroke="#0f172a" stroke-width="2" opacity="0"/>` : ''}
+        </svg>`;
+      },
+      controls(s) {
+        return `<div class="ctrls">
+          <button class="btn big sun" id="oil-pour"><span class="emo">🫗</span> Pour oil</button>
+          <button class="btn big dino wait" id="oil-shake"><span class="emo">🫨</span> Shake!</button>
+          <button class="btn big lab wait" id="oil-soap"><span class="emo">🧴</span> Add soap</button>
+          ${s ? '<button class="btn big hero" id="oil-lava" hidden><span class="emo">💊</span> Grown-up: fizzy tablet</button>' : ''}
+        </div>`;
+      },
+      init(api) {
+        let oil = false, shakes = 0, soap = false, settling = false, done1 = false, lava = false;
+        $('#oil-pour').onclick = () => {
+          if (oil) { api.sfx('tap'); api.say('The oil is in. Now shake it!'); return; }
+          oil = true; tri($('#oil-pour'), false);
+          api.sfx('splash');
+          $('#oil-jug').style.transform = 'rotate(-35deg)';
+          $('#oil-stream').setAttribute('opacity', 1);
+          api.later(900, () => { $('#oil-stream').setAttribute('opacity', 0); $('#oil-jug').style.transform = 'rotate(0)'; });
+          api.later(300, () => { $('#oil-layer').style.transform = 'scaleY(1)'; });
+          api.later(1300, () => { $('#oil-cap').setAttribute('opacity', 1); tri($('#oil-shake'), true); });
+          api.say('Glug, glug. The oil sits on top of the water! Lid on. Now shake it hard!');
+          api.cue('🫨 Shake it!');
+        };
+        function scatter() {
+          $('#oil-layer').style.transform = 'scaleY(0.001)';
+          $('#oil-drops').setAttribute('opacity', 1);
+          OIL_DROPS.forEach((d, i) => { const c = $('#od-' + i); c.style.transition = 'none'; c.style.transform = 'translateY(0)'; c.style.opacity = 1; });
+        }
+        $('#oil-shake').onclick = () => {
+          if (!oil) { api.sfx('tap'); api.say('Pour in the oil first!'); return; }
+          if (settling) return;
+          if (soap && shakes >= 2) { api.sfx('tap'); api.say('It stays cloudy and mixed!'); return; }
+          shakes++;
+          settling = true;
+          api.sfx('boing');
+          restart($('#oil-bottle'), 'shake');
+          if (!soap) {
+            scatter();
+            api.say('Shake, shake, shake! Little oil drops everywhere. Now watch...');
+            api.later(1300, () => {
+              OIL_DROPS.forEach((d, i) => {
+                const c = $('#od-' + i);
+                c.style.transition = `transform ${1.2 + (i % 4) * 0.3}s ease-in, opacity .4s ease ${1.1 + (i % 4) * 0.3}s`;
+                c.style.transform = `translateY(${130 - d[1]}px)`;
+                c.style.opacity = 0;
+              });
+              api.later(1500, () => { $('#oil-layer').style.transform = 'scaleY(1)'; });
+              api.later(2600, () => {
+                settling = false;
+                $('#oil-drops').setAttribute('opacity', 0);
+                api.say('The oil floated back up to the top! Oil and water do not mix. Can soap help?');
+                tri($('#oil-shake'), false); tri($('#oil-soap'), true);
+                api.cue('🧴 Add a drop of soap!');
+              });
+            });
+          } else {
+            $('#oil-layer').style.transform = 'scaleY(0.18)';
+            $('#oil-water').setAttribute('fill', '#a5d8e6');
+            $('#oil-cloudy').setAttribute('opacity', 1);
+            api.later(1400, () => {
+              settling = false;
+              tri($('#oil-shake'), false);
+              api.say('Cloudy! With soap, tiny oil drops stay mixed in the water much longer.').then(() => {
+                if (done1) return;
+                done1 = true;
+                if (!api.six) { api.done(); return; }
+                $('#oil-lava').hidden = false;
+                $('#lava').setAttribute('opacity', 1);
+                api.cue('💊 A grown-up drops a fizzy tablet into the lava bottle!', true);
+              });
+            });
+          }
+        };
+        $('#oil-soap').onclick = () => {
+          if (shakes < 1) { api.sfx('tap'); api.say(oil ? 'Shake it first!' : 'Pour in the oil first!'); return; }
+          if (soap) { api.sfx('tap'); api.say('One drop is enough. Shake it again!'); return; }
+          if (settling) return;
+          soap = true; tri($('#oil-soap'), false); tri($('#oil-shake'), true);
+          api.sfx('pop');
+          $('#oil-cap').setAttribute('opacity', 0);
+          const d = $('#oil-soapdrop'); d.setAttribute('opacity', 1); restart(d, 'drop-in');
+          api.later(700, () => { hide(d); $('#oil-cap').setAttribute('opacity', 1); });
+          api.say('One drop of dish soap. Lid on. Now shake it again!');
+          api.cue('🫨 Shake it again!');
+        };
+        const lb = $('#oil-lava');
+        if (lb) lb.onclick = () => {
+          if (lava) { api.sfx('tap'); api.say('The fizz has run out.'); return; }
+          lava = true; lb.classList.add('tried'); tri(lb, false);
+          const t = $('#lava-tab'); t.setAttribute('opacity', 1); restart(t, 'drop-in');
+          api.sfx('fizz');
+          api.later(500, () => { hide(t); $$('.lava-b').forEach((b) => restart(b, 'lava-go')); });
+          api.say('Fizz! Bubbles carry blobs of red water up through the oil. At the top they pop, and the blobs sink down.');
+          api.later(5200, () => { api.say('The fizz ran out, so the blobs stay down.'); api.done(); });
+        };
+      }
+    };
+
+    /* ---------------- 4. Fizz Lab ---------------- */
+    LAB.fizz = {
+      bg: '#f0fdf4',
+      firstCue: () => '🍶 Pour vinegar on the baking soda. Again and again!',
+      stage(s) {
+        return `${svgOpen('0 0 660 320', 'A cup of baking soda on a tray, and vinegar')}
+          <defs><clipPath id="fzCup"><path d="M150 130 H300 L288 284 H162 Z"/></clipPath></defs>
+          <rect width="660" height="320" fill="#f0fdf4"/>
+          <rect x="110" y="284" width="230" height="16" rx="6" fill="#94a3b8" stroke="#0f172a" stroke-width="3"/>
+          <rect y="300" width="660" height="20" fill="#a16207"/>
+          <!-- vinegar bottle and soda box -->
+          <g id="fz-vb" style="transform-origin:60px 200px;transform-box:view-box" class="t-med">
+            <path d="M22 150 H96 V280 Q96 290 86 290 H32 Q22 290 22 280 Z" fill="#fef9c3" stroke="#0f172a" stroke-width="4"/>
+            <rect x="46" y="118" width="26" height="34" fill="#fef9c3" stroke="#0f172a" stroke-width="4"/>
+            <text x="59" y="230" text-anchor="middle" font-size="15" fill="#0f172a">Vinegar</text>
+          </g>
+          <path id="fz-vstream" d="M70 120 Q130 80 200 140" fill="none" stroke="#fde68a" stroke-width="8" stroke-linecap="round" opacity="0"/>
+          <g transform="translate(36,30)"><rect width="92" height="62" rx="8" fill="#fb923c" stroke="#0f172a" stroke-width="4"/><text x="46" y="27" text-anchor="middle" font-size="14" fill="#fff">Baking</text><text x="46" y="46" text-anchor="middle" font-size="14" fill="#fff">soda</text></g>
+          <g data-say="Eyes safe! Wear sunglasses as lab goggles."><text x="322" y="52" font-size="34">🕶️</text><text x="366" y="45" font-size="15" fill="#0f172a">Eyes safe!</text></g>
+          <!-- the cup -->
+          <path d="M150 130 H300 L288 284 H162 Z" fill="rgba(255,255,255,.7)"/>
+          <g clip-path="url(#fzCup)">
+            <rect id="fz-vin" class="fb t-slow" x="140" y="150" width="170" height="134" fill="#fde68a" opacity=".75" style="transform:scaleY(0)"/>
+            <g id="fz-soda" class="fb t-slow"><path d="M170 284 Q225 236 280 284 Z" fill="#fff" stroke="#94a3b8" stroke-width="2"/></g>
+            <g id="fz-bub" class="bub" opacity="0" fill="#fff" stroke="#94a3b8" stroke-width="1.5">
+              ${[0, 1, 2, 3, 4, 5, 6, 7].map((j) => `<circle cx="${176 + j * 15}" cy="276" r="${4 + (j % 3) * 2}" style="animation-delay:${(j * 0.13).toFixed(2)}s"/>`).join('')}
+            </g>
+          </g>
+          <g id="fz-foam" class="fb t-slow" style="transform:scaleY(0)">
+            <path d="M162 284 L150 150 Q142 112 168 106 Q172 80 200 88 Q216 66 240 82 Q264 70 276 92 Q304 94 300 126 L300 150 L288 284 Z" fill="#fff" opacity=".94" stroke="#cbd5e1" stroke-width="3"/>
+            ${[[186, 110, 6], [246, 102, 7], [276, 118, 5], [178, 170, 8], [220, 150, 6], [262, 186, 9], [196, 222, 7], [240, 246, 8], [270, 230, 5], [182, 262, 6]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#cbd5e1" stroke-width="2"/>`).join('')}
+          </g>
+          <path d="M150 130 H300 L288 284 H162 Z" fill="none" stroke="#0f172a" stroke-width="5"/>
+          <text id="fz-msg" x="225" y="320" text-anchor="middle" font-size="1" fill="#0f172a"></text>
+          ${s ? `<!-- baking soda gauge -->
+          <g transform="translate(330,100)"><text x="0" y="0" font-size="15" fill="#0f172a">Baking soda left</text>
+            ${[0, 1, 2].map((j) => `<rect id="fz-g-${j}" x="${j * 42}" y="10" width="36" height="26" rx="6" fill="#fb923c" stroke="#0f172a" stroke-width="3" class="t-med"/>`).join('')}</g>
+          <!-- balloon bottle -->
+          <g id="fz-bb" opacity=".35" class="t-med">
+            <path d="M486 196 Q486 178 506 172 V150 H548 V172 Q568 178 568 196 V286 Q568 296 558 296 H496 Q486 296 486 286 Z" fill="rgba(255,255,255,.7)" stroke="#0f172a" stroke-width="4"/>
+            <path d="M489 240 H565 V286 Q565 293 558 293 H496 Q489 293 489 286 Z" fill="#fde68a" opacity=".8"/>
+            <g id="fz-bbub" class="bub" opacity="0" fill="#fff" stroke="#94a3b8" stroke-width="1.5">${[0, 1, 2, 3].map((j) => `<circle cx="${504 + j * 16}" cy="286" r="5" style="animation-delay:${(j * 0.2).toFixed(1)}s"/>`).join('')}</g>
+            <rect x="512" y="138" width="30" height="16" rx="5" fill="#ec4899" stroke="#0f172a" stroke-width="3"/>
+            <g id="fz-ball" style="transform-origin:527px 140px;transform-box:view-box;transition:transform 2.2s ease-out">
+              <path d="M527 141 C506 141 509 113 527 106 C545 113 548 141 527 141 Z" fill="#ec4899" stroke="#0f172a" stroke-width="2.5"/>
+              <ellipse cx="521" cy="118" rx="3" ry="5" fill="#fff" opacity=".7"/>
+            </g>
+            <text x="527" y="80" text-anchor="middle" font-size="15" fill="#0f172a" id="fz-blab">Balloon test</text>
+          </g>` : ''}
+        </svg>`;
+      },
+      controls(s) {
+        return `<div class="ctrls">
+          <button class="btn big sun" id="fz-pourv"><span class="emo">🍶</span> Pour vinegar</button>
+          <button class="btn big white wait" id="fz-soda-b"><span class="emo">🥄</span> Add baking soda</button>
+          ${s ? '<button class="btn big pink" id="fz-lift" hidden><span class="emo">🎈</span> Lift the balloon</button>' : ''}
+        </div>`;
+      },
+      init(api) {
+        let soda = 2.5, vin = 0, extra = 0, pours = 0, stopped = false, refilled = false, lifted = false;
+        const gauge = () => [0, 1, 2].forEach((j) => { const g = $('#fz-g-' + j); if (g) g.setAttribute('fill', soda > j + 0.25 ? '#fb923c' : (soda > j - 0.25 && soda > 0 ? '#fdba74' : '#e2e8f0')); });
+        function fizz(size) {
+          const f = $('#fz-foam'), b = $('#fz-bub');
+          f.style.transform = `scaleY(${size})`;
+          b.setAttribute('opacity', 1);
+          if (!api.rm) restart(b, 'go');
+          api.sfx('fizz');
+          api.later(2400, () => { f.style.transform = `scaleY(${size * 0.15})`; b.setAttribute('opacity', 0); });
+        }
+        function pourAnim() {
+          $('#fz-vb').style.transform = 'rotate(40deg)';
+          $('#fz-vstream').setAttribute('opacity', 1);
+          api.later(700, () => { $('#fz-vb').style.transform = 'rotate(0)'; $('#fz-vstream').setAttribute('opacity', 0); });
+        }
+        $('#fz-pourv').onclick = () => {
+          if (refilled) { api.sfx('tap'); api.say('The cup is full!'); return; }
+          if (vin >= 4) { api.sfx('tap'); api.say('The cup is nearly full. Try adding baking soda!'); return; }
+          vin++; pours++;
+          pourAnim();
+          api.later(250, () => { $('#fz-vin').style.transform = `scaleY(${0.18 * vin})`; });
+          const use = Math.min(1, soda);
+          soda = Math.max(0, soda - 1);
+          extra += 1 - use;
+          $('#fz-soda').style.transform = `scale(${soda > 0 ? 0.35 + soda * 0.26 : 0.001})`;
+          gauge();
+          if (use > 0.9) { api.later(300, () => fizz(1)); api.say(pours === 1 ? 'Fizz! Big bubbles! Pour again!' : 'Fizz again! Pour more vinegar!'); }
+          else if (use > 0) { api.later(300, () => fizz(0.5)); api.say('A smaller fizz this time. Pour again!'); }
+          else {
+            api.sfx('tap');
+            stopped = true;
+            tri($('#fz-soda-b'), true);
+            api.say('Hmm. No bubbles at all! The baking soda is all gone. What could we add?');
+            api.cue('🥄 Add more baking soda!');
+          }
+        };
+        $('#fz-soda-b').onclick = () => {
+          if (!stopped) { api.sfx('tap'); api.say('There is still baking soda in the cup. Keep pouring vinegar!'); return; }
+          if (refilled) { api.sfx('tap'); api.say('It fizzed again!'); return; }
+          refilled = true; tri($('#fz-soda-b'), false); tri($('#fz-pourv'), false);
+          api.sfx('pop');
+          soda = 2; gauge();
+          $('#fz-soda').style.transform = 'scale(.8)';
+          api.later(500, () => { fizz(1); soda = Math.max(0, soda - extra); gauge(); $('#fz-soda').style.transform = `scale(${0.35 + soda * 0.26})`; });
+          api.say('More baking soda... Fizz! The leftover vinegar fizzes again.').then(() => {
+            if (!api.six) { api.done(); return; }
+            $('#fz-lift').hidden = false;
+            $('#fz-bb').setAttribute('opacity', 1);
+            api.cue('🎈 Catch the gas! Lift the balloon to tip its baking soda into the vinegar.', true);
+          });
+        };
+        const lift = $('#fz-lift');
+        if (lift) lift.onclick = () => {
+          if (lifted) { api.sfx('tap'); api.say('The balloon is full of gas!'); return; }
+          lifted = true; lift.classList.add('tried'); tri(lift, false);
+          api.sfx('fizz');
+          const bb = $('#fz-bbub'); bb.setAttribute('opacity', 1); if (!api.rm) restart(bb, 'go');
+          $('#fz-ball').style.transform = 'scale(2.6, 2.4)';
+          setText($('#fz-blab'), '');
+          api.later(2400, () => {
+            bb.setAttribute('opacity', 0);
+            api.say('The balloon blew up all by itself! It is full of a new gas, carbon dioxide.');
+            api.done();
+          });
+        };
+      }
+    };
+
+    /* ---------------- 5. Cabbage Colours ---------------- */
+    const CB = [
+      { e: '🍋', n: 'Lemon', lab: 'Lemon juice', full: 'lemon juice', c: '#f43f5e', name: 'pink', x: 100, kind: 'Acid' },
+      { e: '🍶', n: 'Vinegar', lab: 'Vinegar', full: 'vinegar', c: '#ec4899', name: 'pink', x: 253, kind: 'Acid' },
+      { e: '💧', n: 'Water', lab: 'Water', full: 'plain water', c: '#7c3aed', name: 'purple', x: 406, kind: 'Neither' },
+      { e: '🥄', n: 'Soda', lab: 'Baking soda', full: 'baking soda water', c: '#0d9488', name: 'blue green', x: 559, kind: 'Base' }
+    ];
+    LAB.cabbage = {
+      bg: '#faf5ff',
+      firstCue: () => '🧪 Tap each cup to add something from the kitchen!',
+      stage(s) {
+        const cup = (d, i) => `<g>
+            <text x="${d.x}" y="46" text-anchor="middle" font-size="40">${d.e}</text>
+            <text x="${d.x}" y="80" text-anchor="middle" font-size="17" fill="#0f172a">${d.lab}</text>
+            <circle id="cb-drop-${i}" cx="${d.x}" cy="104" r="9" fill="${i === 2 ? '#bae6fd' : (i === 3 ? '#f8fafc' : '#fef08a')}" stroke="#0f172a" stroke-width="2" opacity="0"/>
+            <clipPath id="cbClip${i}"><path d="M${d.x - 54} 150 H${d.x + 54} L${d.x + 46} 290 H${d.x - 46} Z"/></clipPath>
+            <path d="M${d.x - 60} 120 H${d.x + 60} L${d.x + 48} 292 H${d.x - 48} Z" fill="rgba(255,255,255,.5)"/>
+            <g clip-path="url(#cbClip${i})">
+              <rect id="cb-j-${i}" x="${d.x - 60}" y="150" width="120" height="150" fill="#7c3aed" style="transition:fill 1.4s ease .5s"/>
+              <circle id="cb-sw-${i}" class="fc" cx="${d.x}" cy="160" r="70" fill="${d.c}" opacity="0" style="transform:scale(0);transition:transform 1.2s ease, opacity .6s ease 1.3s"/>
+              <g id="cb-bub-${i}" class="bub" opacity="0" fill="#fff">${[0, 1, 2, 3].map((j) => `<circle cx="${d.x - 30 + j * 20}" cy="284" r="5" style="animation-delay:${(j * 0.2).toFixed(1)}s"/>`).join('')}</g>
+            </g>
+            <path d="M${d.x - 60} 120 H${d.x + 60} L${d.x + 48} 292 H${d.x - 48} Z" fill="none" stroke="#0f172a" stroke-width="4"/>
+            ${s ? `<text id="cb-k-${i}" x="${d.x}" y="314" text-anchor="middle" font-size="17" fill="#0f172a" opacity="0">${d.kind}</text>` : ''}
+          </g>`;
+        return `${svgOpen('0 0 660 320', 'Four cups of purple cabbage juice')}
+          <rect width="660" height="320" fill="#faf5ff"/>
+          ${CB.map(cup).join('')}
+        </svg>`;
+      },
+      controls(s) {
+        return `<div class="lane-row">${CB.map((d, i) => `<button class="btn white" data-cup="${i}"><span class="emo">${d.e}</span>${d.n}</button>`).join('')}</div>
+          ${s ? '<div class="ctrls"><button class="btn big lab" id="cb-fix" hidden><span class="emo">🥄</span> Baking soda into the lemon cup</button></div>' : ''}`;
+      },
+      init(api) {
+        const did = new Set();
+        let fixed = false;
+        $$('[data-cup]').forEach((b) => {
+          b.onclick = () => {
+            const i = +b.dataset.cup, d = CB[i];
+            if (did.has(i)) { api.sfx('tap'); api.say(`The ${d.full} cup is ${i === 0 && fixed ? 'blue green now' : d.name}.`); return; }
+            did.add(i); b.classList.add('tried');
+            api.sfx('pop');
+            const dr = $('#cb-drop-' + i); dr.setAttribute('opacity', 1); restart(dr, 'drop-in');
+            api.later(600, () => {
+              hide(dr);
+              api.sfx(i === 2 ? 'splash' : 'sparkle');
+              if (i !== 2) { const sw = $('#cb-sw-' + i); sw.style.opacity = 0.95; sw.style.transform = 'scale(1.6)'; }
+              $('#cb-j-' + i).setAttribute('fill', d.c);
+              if (api.six) $('#cb-k-' + i).setAttribute('opacity', 1);
+            });
+            const lines = [
+              'A few drops of lemon juice... It turns pink!',
+              'Now vinegar... pink again!',
+              'Plain water... it stays purple.',
+              'Baking soda water... it turns blue green!'
+            ];
+            api.later(400, () => {
+              api.say(lines[i]).then(() => {
+                if (did.size < 4 || !api.alive()) return;
+                if (!api.six) { api.done(); return; }
+                const f = $('#cb-fix');
+                if (f.hidden) { f.hidden = false; api.cue('🥄 Can you change the pink lemon cup? Add baking soda!', true); }
+              });
+            });
+          };
+        });
+        const f = $('#cb-fix');
+        if (f) f.onclick = () => {
+          if (fixed) { api.sfx('tap'); return; }
+          fixed = true; f.classList.add('tried'); tri(f, false);
+          const bub = $('#cb-bub-0'); bub.setAttribute('opacity', 1); if (!api.rm) restart(bub, 'go');
+          api.sfx('fizz');
+          const j = $('#cb-j-0'), sw = $('#cb-sw-0');
+          sw.style.opacity = 0;
+          api.later(700, () => j.setAttribute('fill', '#7c3aed'));
+          api.later(2300, () => { j.setAttribute('fill', '#0d9488'); setText($('#cb-k-0'), 'Base now!'); });
+          api.say('Fizz! The baking soda uses up the lemon acid. Pink, then purple, then blue green!');
+          api.later(3600, () => { bub.setAttribute('opacity', 0); api.done(); });
+        };
+      }
+    };
+
+    function render() {
+      if (view === 'lab') renderLab();
+      else renderMenu();
+    }
+
+    syncFromHash();
+    render();
+  })();
+  </script>
+</body>
+</html>
