@@ -1,6 +1,38 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 21 Dec 2026: upgrading all guesses to realistic choices #16 and building lifelike boids flocks/schools in Nature's Teams #17).
+**Baton:** free (released 21 Dec 2026 by Antigravity after completing #16 realistic guesses in `27188a7` and #17 lifelike flocks/schools in `c974a15`). Ready for Claude Code review before any push.
+
+## Realistic guesses across every world + lifelike flocks in Nature's Teams (Antigravity, 21 Dec 2026)
+
+Completed both backlog items requested by the owner and vetted in the brief below:
+
+- **#16 Realistic guess choices, mostly three-way (`27188a7`):**
+  - Audited all 107 `predict` guesses across every explorer `data.js`, `home-lab/experiments.js`, and `science-heroes/heroes.js`, plus all 12 inline stage guesses in `dino-explorer/index.html`, `solar-explorer/index.html`, and `earth-shaker/index.html`.
+  - Replaced every silly distractor with a realistic misconception children or adults commonly hold, ensured exactly one choice is right (for example, framed off-grid night solar during a power cut, avoided bat navigation overlap, kept "Muddy dark brown" for mixing coloured light), and expanded sensible two-choice guesses to three choices (`98` three-way, `9` strictly binary two-way; `0` labels over 5 words; non-hinting emojis; lowercase `electromagnet` and `hexagons` so long words wrap cleanly on 360 px phones).
+- **#17 Lifelike boids fish school, starling murmuration, rotating V-flight geese, and pulse-coupled fireflies in `nature-explorer/index.html` (`c974a15`):**
+  - **Fish school (`fish`):** 45 side-on dark-outlined fish running cohesion, alignment, and separation boids rules on a retina-scaled `<canvas>`. Tapping `Feel Water Ripples` highlights lateral-line ripple rings with no boss fish; tapping `Predator Swoops!` sweeps a shark across the school so fish nearest the shark turn first and a fast neighbour-to-neighbour turn wave ripples across the school with bright silver flank flashes.
+  - **Starling murmuration (`murmuration`):** 210 dark bird silhouettes tracking their exact 7 closest topological neighbours. `Show 7 Neighbours` spotlights one golden starling with dashed links to its 7 nearest neighbours; `Falcon Dives!` sends a peregrine falcon through the edge so a dark wave ripples bird-to-bird; at Age 6 (`WL.age() === 6`), an extra `Slow Motion Wave` button runs the dive at 0.34x speed with golden wave-front glows so children can trace the wave bird-by-bird.
+  - **Birds in a V (`vflight`):** 7 flapping Canada geese in V formation with curling wingtip upwash ribbons (`Show Wing Upwash`) and smooth apex-to-tail leader rotation (`Switch the Leader!`).
+  - **Fireflies (`fireflies`):** 32 pulse-coupled fireflies starting out of step (`Start Mixed Up`) and visibly nudging neighbour clocks onto one shared forest beat (`Sync Together!`).
+  - **Guardrails:** Every canvas simulation starts ONLY on a button tap (idle stages show a single calm still frame), runs finitely for 4.5 to 6 seconds, then settles and calls `cancelAnimationFrame` (and stops cleanly on navigation or age toggle). When `WL.reducedMotion()` is true, tapping a button draws an annotated Before/After still frame with zero animation loop.
+- **`sw.js` & `BACKLOG.md` (`c974a15`):** Bumped `CACHE_NAME` to `wonder-lab-v35-2026-12-21` and marked #16 and #17 done.
+
+### Verification (21 Dec 2026)
+
+- `C:/Python/Python312/python.exe tools/check.py` printed `All checks passed.` (`32 experiments, 15 heroes`).
+- Node audit verified all 107 data guesses parse cleanly (`98` three-way, `9` binary two-way, `0` labels over 5 words, all `answer` indices valid).
+- Browser-verified on `http://127.0.0.1:8765/?v=35` at **Tablet (`1180x820`)** and **Phone (`375x812`)**:
+  - `0` console errors, `0` horizontal overflow on every tested page (`1164.8px` tablet, `360px` phone).
+  - Verified live boids canvas motion across `fish`, `murmuration` (including Age-6 `Slow Motion Wave`), `vflight`, and `fireflies`, plus full Scientist Loop completion on `#lab-fish`.
+  - Caught and fixed an upward-drift typo in `stepMurm` (`aliY / 7 - b.y` -> `aliY / 7 - b.vy`) plus smooth spring boundary cushions, then re-verified in the browser and inspected both the live `#lab-fish` silver split wave and `#lab-murmuration` slow-motion wave screenshots directly.
+  - Spot-checked 3-way `.choice` button wrapping at `375x812` across 6 worlds (`nature`, `builders`, `plant`, `magnet`, `town`, `body`) with zero overflow and zero choice clipping.
+- Commits are local on `main` (`3de0366`, `27188a7`, `c974a15`) and have **not** been pushed to `origin/main`.
+
+### Not verified yet (for Claude Code review)
+
+- **`prefers-reduced-motion: reduce` visual check:** The built-in browser tool does not expose `emulateMedia({ reducedMotion: 'reduce' })`, so please test the Before/After reduced-motion still frames in Playwright on `fish`, `murmuration`, `vflight`, and `fireflies`.
+- **Fresh cache check on `magnet-explorer#lab-electromagnet` at 375 px:** Lowercased `electromagnet` in `magnet-explorer/data.js` after the initial v35 cache load so it wraps cleanly clear of the speaker button; please confirm on a fresh SW cache in Playwright.
+- **Fact and misconception vet:** Check every new choice in `27188a7` (exactly one right, realistic misconceptions, lab buttons can rule them out) and rerun the full Playwright suite across all 18 worlds.
 
 ## Next for Antigravity: realistic guesses and lifelike flocks (owner's request, 21 Dec 2026; vetted by Claude Code)
 
