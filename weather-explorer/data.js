@@ -133,7 +133,7 @@
       haloX: 281, haloY: 235,
       sticker: { id: 'snow', emoji: '❄️', name: 'Snowflake Scientist' },
       home: { id: 'ice-melt', label: 'Try the Ice Melt Race at Home!' },
-      predict: { q: 'A cloud gets very, very cold. What falls out?', choices: [['❄️', 'Snow'], ['🌧️', 'Warm rain'], ['☁️', 'Nothing falls']], answer: 0 },
+      predict: { q: 'A cloud and the air under it get very, very cold. What falls out?', choices: [['❄️', 'Snow'], ['🌧️', 'Rain'], ['☁️', 'Nothing falls']], answer: 0 },
       try4: 'Ask a grown-up for an ice cube on a plate. Look again after your snack. What happened? Ice is for looking, not for eating.',
       try6: 'Put one ice cube on a plate in a sunny spot and one in the shade. Which one melts first? Check every 10 minutes.',
       tryEmoji: '🧊',
