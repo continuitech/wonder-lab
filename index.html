@@ -41,16 +41,19 @@
     .wotd .explain { flex-basis: 100%; background: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 12px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
     .wotd .explain p { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.45; }
     .wotd .explain[hidden] { display: none; }
-    /* Eighteen worlds, zero half-empty rows: Home Lab and Science Heroes lead as two wide tiles (span 6 each),
-       then 4 + 4 + 4 + 4 on a 12-column landscape tablet (16 explorers at span 3 each); two columns on portrait tablet (9 full rows); one on phone. */
+    /* Nineteen worlds, zero half-empty rows: Home Lab, Science Heroes, and Reading Path lead as three wide tiles (span 4 each),
+       then 4 + 4 + 4 + 4 on a 12-column landscape tablet (16 explorers at span 3 each); two columns on portrait tablet (Home Lab wide + 9 full rows of 2); one on phone. */
     .worlds { display: grid; gap: 20px; grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 561px) and (max-width: 999px) {
+      .worlds > .tile:first-child { grid-column: span 2; }
+    }
     @media (min-width: 1000px) {
       .worlds { grid-template-columns: repeat(12, 1fr); gap: 16px; }
       .worlds > .tile { grid-column: span 3; }
-      .worlds > .tile:nth-child(-n+2) { grid-column: span 6; }
-      .worlds > .tile:nth-child(n+3) .art { min-height: 144px; font-size: 80px; }
-      .worlds > .tile:nth-child(n+3) .label h2 { font-size: 22px; }
-      .worlds > .tile:nth-child(n+3) .art .d2 { right: 64px; }
+      .worlds > .tile:nth-child(-n+3) { grid-column: span 4; }
+      .worlds > .tile:nth-child(n+4) .art { min-height: 144px; font-size: 80px; }
+      .worlds > .tile:nth-child(n+4) .label h2 { font-size: 22px; }
+      .worlds > .tile:nth-child(n+4) .art .d2 { right: 64px; }
     }
     @media (max-width: 560px) { .worlds { grid-template-columns: 1fr; } }
     .tile .art { min-height: 170px; font-size: 96px; }
@@ -234,12 +237,25 @@
       { id: 'electromagnet', emoji: '🏗️', name: 'Magnet Crane Boss' }
     ];
 
+    const READ_STICKERS = [
+      { id: 'l40', emoji: '🪁', name: 'Kite Reader' },
+      { id: 'l41', emoji: '⛵', name: 'Boat Captain' },
+      { id: 'l42', emoji: '🚂', name: 'Choo-Choo Reader' },
+      { id: 'l43', emoji: '🌕', name: 'Moon Reader' },
+      { id: 'l44', emoji: '🌿', name: 'River Reader' },
+      { id: 'l45', emoji: '🌧️', name: 'Rain Singer' },
+      { id: 'l46', emoji: '🐋', name: 'Whale Reader' },
+      { id: 'l47', emoji: '⭐', name: 'Star Reader' }
+    ];
+
     // Worlds on the home screen. New explorers go here (see AGENTS.md).
     const WORLDS = [
       { id: 'home-lab', title: 'Home Lab', say: 'Home Lab. Real experiments to do at home!', emoji: '🧪', deco: ['🌋', '🫧'], url: './home-lab/index.html', color: '#22c55e',
         prog: () => `🧪 ${X.filter((x) => WL.has('lab:' + x.id)).length} / ${X.length} done` },
       { id: 'heroes', title: 'Science Heroes', say: 'Science Heroes. Travel back in time to famous experiments!', emoji: '⏳', deco: ['🛁', '🚀'], url: './science-heroes/index.html', color: '#8b5cf6',
         prog: () => `🦸 ${H.filter((h) => WL.has('hero:' + h.id)).length} / ${H.length} heroes` },
+      { id: 'read', title: 'Reading Path!', say: 'Reading Path! Starting at Lesson 40, practise sounds, sound out words, say them fast, and read hidden-picture stories!', emoji: '📖', deco: ['🪁', '⭐'], url: './read-explorer/index.html', color: '#dc2626', ribbon: 'NEW',
+        prog: () => `⭐ ${READ_STICKERS.filter((s) => WL.has('read:' + s.id)).length} / ${READ_STICKERS.length} lessons` },
       { id: 'machines', title: 'Simple Machines!', say: 'Simple Machines! Lift heavy boulders with levers, hoist buckets with pulleys, spin toothed gears, roll up gentle ramps, and wind a bucket up a well!', emoji: '⚙️', deco: ['⚖️', '🎡'], url: './machines-explorer/index.html', color: '#d97706', ribbon: 'NEW',
         prog: () => `⭐ ${MACHINES_STICKERS.filter((s) => WL.has('machines:' + s.id)).length} / ${MACHINES_STICKERS.length} stickers` },
       { id: 'plant', title: 'Plant Magic!', say: 'Plant Magic! Wake sleeping seeds, watch Zambian baobabs and Canadian maples drink, cook food with sunlight, help busy pollinators, and meet wiggly soil worms!', emoji: '🌱', deco: ['🌳', '🐝'], url: './plant-explorer/index.html', color: '#16a34a', ribbon: 'NEW',
@@ -526,6 +542,7 @@
       const wavesGot = WAVES_STICKERS.filter((s) => WL.has('waves:' + s.id)).length;
       const buildersGot = BUILDERS_STICKERS.filter((s) => WL.has('builders:' + s.id)).length;
       const magnetGot = MAGNET_STICKERS.filter((s) => WL.has('magnet:' + s.id)).length;
+      const readGot = READ_STICKERS.filter((s) => WL.has('read:' + s.id)).length;
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0">⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
@@ -533,6 +550,8 @@
         <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
         <h3>🦸 Science Heroes (${heroGot} / ${H.length})</h3>
         <div class="sticker-grid">${H.map((h) => { const got = WL.has('hero:' + h.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? h.name : 'Not yet! ' + h.name)}"><span>${h.emoji}</span></div>`; }).join('')}</div>
+        <h3>📖 Reading Path! (${readGot} / ${READ_STICKERS.length})</h3>
+        <div class="sticker-grid">${READ_STICKERS.map((s) => { const got = WL.has('read:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>⚙️ Simple Machines! (${machinesGot} / ${MACHINES_STICKERS.length})</h3>
         <div class="sticker-grid">${MACHINES_STICKERS.map((s) => { const got = WL.has('machines:' + s.id); return `<div class="stk ${got ? 'got' : ''}" data-say="${esc(got ? s.name : 'Not yet! ' + s.name)}"><span>${s.emoji}</span></div>`; }).join('')}</div>
         <h3>🌱 Plant Magic! (${plantGot} / ${PLANT_STICKERS.length})</h3>
