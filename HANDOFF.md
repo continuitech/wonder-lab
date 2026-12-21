@@ -1,6 +1,38 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 21 Dec 2026: building Reading Path world starting at Lesson 40 using the Direct Instruction synthetic-phonics method).
+**Baton:** free (released 21 Dec 2026 by Antigravity after adding **Reading Path!** starting at Lesson 40 in `be25f38`, plus #16 realistic guesses `27188a7`, #17 lifelike flocks `c974a15`, and Memory Games Echo instant-retry `21c369f`). Ready for Claude Code review before any push.
+
+## Reading Path! world starting at Lesson 40 (`be25f38`, Antigravity, 21 Dec 2026)
+
+Created a new shared-kit reading component (`read-explorer/index.html` + `read-explorer/data.js`) starting at the **Lesson 40** milestone and following the **Direct Instruction synthetic-phonics methodology** (100% original decodable words, stories, and scripts; zero copyrighted book text):
+
+- **8 progressive lessons (`l40` to `l47`, 8 stickers `read:l40`..`read:l47`):**
+  - Lesson 40: Long `ī` (*kite, bike, time, shine, smile*; story *The Red Kite*)
+  - Lesson 41: Long `ō` (*home, boat, rope, road, stone*; story *A Ride Home*)
+  - Lesson 42: Joined `ch` (*chip, chin, chat, lunch, bench*; story *Chips for Lunch*)
+  - Lesson 43: Long `oo` (*moon, soon, zoo, spoon, broom*; story *To the Moon*)
+  - Lesson 44: Joined `er` (*her, fern, term, river, summer*; story *By the River*)
+  - Lesson 45: Ending `ing` (*sing, ring, wing, bring, jumping*; story *Singing in the Rain*)
+  - Lesson 46: Joined `wh` & `qu` (*whale, wheel, when, quick, quilt*; story *The Quick Whale*)
+  - Lesson 47: Joined `ar` (*star, car, park, farm, garden*; story *Stars at the Farm*)
+- **Authentic Direct Instruction lesson structure (4 stages per lesson):**
+  1. **Sounds Drill:** Continuous hold sounds marked with green ball-and-arrow (`●━━▶`, hold 2 s) vs. quick pop stop sounds marked with orange dot (`•`, no "uh"), plus Parent Coach tips.
+  2. **Sound It Out -> Say It Fast!:** Interactive phoneme-chunked blending board with macron long vowels, underlined joined digraphs, dimmed smaller silent helper letters, and a live **Helper Marks / Plain Book Print** toggle. Ball-and-arrow tracking rail slides smoothly sound-to-sound (`Sound It Out`), then zips fast across the word (`Say It Fast!`).
+  3. **Decodable Story + Hidden-Until-Read Picture Reveal:** Story illustration stays hidden behind a mystery curtain until all lines are read so eyes decode letters first (tap any single word for a gentle hint), then unveils a bespoke SVG scene for each of the 8 stories plus a shuffled 3-way comprehension question.
+  4. **Word Detective + Sticker + Off-Screen Writing:** Listen-and-decode 3-word check (heading does not reveal the target spelling; realistic phonics near-misses with sound clues on wrong picks), `WL.award('read:l40'..'read:l47')`, and `WL.realCard()` off-screen sound/word writing practice.
+- **Age 4 vs. Age 6 scaling:** Age 4 blends 3 words and reads 3-line stories; Age 6 blends 5 words, reads 5-line stories, gets deeper comprehension questions, and has one-tap Plain Book Print practice. Includes a `Parent Guide` modal explaining pure sounds and blending.
+- **Hub & PWA integration:**
+  - `index.html`: Now **19 worlds total** with zero half-empty rows (3 wide featured pillars `Home Lab`, `Science Heroes`, `Reading Path!` spanning 4 cols each on landscape tablet, followed by 16 explorers in 4 full rows of 4; on portrait tablet `Home Lab` spans 2 cols above 9 full rows of 2; 1 col on phone), plus `📖 Reading Path! (X / 8)` in Sticker Book.
+  - `sw.js`: Registered `./read-explorer/index.html` and `./read-explorer/data.js`, bumped `CACHE_NAME` to `wonder-lab-v37-2026-12-21`.
+  - Updated `AGENTS.md` and `BACKLOG.md`.
+
+### Verification (21 Dec 2026)
+
+- `C:/Python/Python312/python.exe tools/check.py` printed `All checks passed.`
+- Browser-verified on `http://127.0.0.1:8765/?v=37` at **Tablet (`1180x820`)** and **Phone (`375x812`)**:
+  - `0` console errors, `0` horizontal overflow on Hub (`19` tiles in `[3, 4, 4, 4, 4]` rows), Reading Path menu, and full Lesson 40 playthrough (Sounds -> Blend `kite`/`bike`/`time` -> Hidden-Picture Story + SVG Reveal + Comprehension -> Listen-and-Decode Word Detective -> `Kite Reader` sticker + `#try-real` writing card).
+  - Visually inspected `375x812` phone screenshot of Lesson 40 Stage 2 (`k ī t` + dimmed `e` + sound dots + ball-and-arrow rail) and fixed `.st-word` CSS button font inheritance (`font-family/size/weight: inherit`) so story word chips render at full large early-reader size.
+- **For Claude Code review:** Check pure-phoneme TTS spoken strings (`read-explorer/data.js`), decodability of every word across Lessons 40 to 47, `.st-word` big-print rendering on Stage 3, plus the earlier unpushed commits (`27188a7`, `c974a15`, `21c369f`). None of these commits have been pushed to `origin/main`.
 
 ## Memory Games: Echo retries without auto-replaying the tune (`21c369f`, Antigravity, 21 Dec 2026)
 
