@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fraction Kitchen! | Wonder Lab</title>
+  <meta name="description" content="Fraction Kitchen: cut fair halves, quarters and thirds, fold to check, compare pieces, and share berries onto plates. Ages 4 and 6.">
+  <meta name="theme-color" content="#f97316">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 88% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #ffedd5 0%, #fef9c3 50%, #fce7f3 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 6px; }
+    .shelf { display: flex; justify-content: center; gap: 14px; font-size: 44px; margin: 4px 0 8px; filter: drop-shadow(0 5px 0 rgba(0,0,0,.12)); }
+    .shelf span { display: inline-block; animation: bob 3.2s ease-in-out infinite; }
+    .shelf span:nth-child(2n) { animation-delay: .6s; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 170px; font-size: clamp(24px, 4.6vw, 34px); }
+    .sub-nav #btn-back { --c: #fff; color: var(--ink); }
+    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 23px; } }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); gap: 16px; } }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .stage-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+
+    /* the test */
+    .task { display: flex; align-items: center; gap: 12px; background: #7c2d12; color: #fff; border: 3px solid var(--line); border-radius: 22px; padding: 10px 14px; }
+    .task .dots { color: #fde047; font-size: 18px; letter-spacing: 3px; font-weight: 900; white-space: nowrap; }
+    .task .cue { flex: 1; margin: 0; font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.25; color: #fef3c7; }
+    .test-grid { display: grid; gap: 14px; }
+    @media (min-width: 900px) { .test-grid { grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr); align-items: start; } }
+    .stage { background: #fff7ed; border: 4px solid var(--line); border-radius: 26px; padding: 8px; }
+    .stage svg.st { width: 100%; height: auto; max-height: 64vh; display: block; margin: 0 auto; }
+    .side { display: flex; flex-direction: column; gap: 12px; }
+    .acts { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .acts:empty { display: none; }
+    .note { border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; font-size: 21px; font-weight: 800; line-height: 1.38; background: #fff; margin: 0; }
+    .note.good { background: #dcfce7; }
+    .note.hmm { background: #fef3c7; }
+    .snip { min-width: 110px; }
+    .snip .chip { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--line); flex: none; }
+    .way { flex-direction: column; gap: 4px; min-width: 120px; padding: 8px 12px; }
+    .way svg { width: 64px; height: 64px; }
+    .way.tried { opacity: .75; }
+    .count-card { display: flex; align-items: center; justify-content: center; gap: 14px; font-family: var(--font-display); font-size: 28px; font-weight: 600; background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 10px; }
+
+    /* SVG pieces */
+    .pc, .pc-mv { transition: transform .65s cubic-bezier(.34,1.25,.64,1), opacity .4s ease; }
+    .noanim .pc, .noanim .pc-mv { transition: none !important; }
+    .knife { stroke-dasharray: 100; stroke-dashoffset: 100; animation: knife .45s ease-out forwards; }
+    @keyframes knife { to { stroke-dashoffset: 0; } }
+    .tint { transition: opacity .35s ease, fill .2s; }
+    .tapme { cursor: pointer; }
+    .tapme:focus-visible { outline: none; }
+    .mood { animation: pop .35s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
+    .hit { cursor: pointer; }
+    .pc-lbl .sfrac, .pc-lbl .num { animation: pop .35s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
+
+    /* stacked fractions in HTML */
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; font-family: var(--font-display); font-weight: 700; line-height: 1; margin: 0 4px; }
+    .frac b { font-size: 1em; font-weight: 700; }
+    .frac i { display: block; width: 1.2em; height: 0; border-top: .12em solid currentColor; margin: .08em 0; border-radius: 4px; }
+    .math { font-family: var(--font-display); font-size: 34px; font-weight: 600; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
+    .math .frac { font-size: 30px; }
+    .sym-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .sym-card { background: #fff7ed; border: 3px solid var(--line); border-radius: 20px; padding: 10px 18px; box-shadow: 0 5px 0 var(--line); cursor: pointer; }
+
+    /* sharing onto plates */
+    .share { display: flex; flex-direction: column; gap: 14px; padding: 6px; }
+    .bowl { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; background: radial-gradient(ellipse at 50% 20%, #fff 0 40%, #e0f2fe 41%); border: 4px solid var(--line); border-radius: 30px 30px 80px 80px; padding: 14px 14px 26px; min-height: 100px; }
+    .fruit { width: 68px; height: 68px; border: 0; background: transparent; font-size: 48px; line-height: 1; cursor: pointer; border-radius: 50%; padding: 0; }
+    .fruit:active { transform: scale(.92); }
+    .fruit-gap { width: 68px; height: 68px; }
+    .plates { display: grid; grid-template-columns: repeat(var(--k), minmax(0, 1fr)); gap: 10px; }
+    .plate { background: radial-gradient(circle, #fff 0 58%, #e2e8f0 59% 64%, #fff 65%); border: 3px solid #94a3b8; border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; max-width: 190px; width: 100%; margin: 0 auto; }
+    .plate .who { position: absolute; top: -18px; font-size: 34px; }
+    .plate .on { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 2px; max-width: 74%; font-size: 28px; line-height: 1.1; }
+    .plate .cnt { position: absolute; bottom: -14px; background: var(--sun); border: 3px solid var(--line); border-radius: 999px; min-width: 44px; padding: 0 8px; text-align: center; font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+    .plate.even { box-shadow: 0 0 0 5px #86efac; }
+    @media (max-width: 560px) { .fruit { width: 64px; height: 64px; font-size: 42px; } .fruit-gap { width: 64px; height: 64px; } .plate .on { font-size: 20px; } .plate .who { font-size: 26px; top: -14px; } }
+
+    /* explain and check */
+    .lab-title { font-size: 28px; }
+    .check-card { border: 4px dashed #fb923c; border-radius: 24px; padding: 14px; background: #fff7ed; display: flex; flex-direction: column; gap: 12px; }
+    .check-card:empty { display: none; }
+    .check-head { display: flex; align-items: center; gap: 10px; }
+    .check-head h3 { flex: 1; font-size: 25px; line-height: 1.25; }
+    .check-head .emo { font-size: 34px; }
+    .chk-pic { display: flex; justify-content: center; }
+    .chk-pic svg { width: 220px; height: auto; max-width: 70%; }
+    .chk-choices .choice { min-height: 140px; }
+    .chk-choices .choice svg.mini { width: 120px; height: 120px; }
+    .chk-choices .choice .frac { font-size: 40px; }
+    .chk-choices .choice.nope { opacity: .45; }
+    .why-pic { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .why-pic svg { width: 140px; height: auto; }
+    @media (max-width: 560px) { .task .cue { font-size: 20px; } .note { font-size: 18px; } .lab-title { font-size: 24px; } .check-head h3 { font-size: 21px; } .math { font-size: 28px; } .chk-choices .choice svg.mini { width: 96px; height: 96px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say, wait } = WL;
+    const D = window.FRAC_DATA;
+    const app = $('#app');
+    WL.mountTopbar({ title: 'Fraction Kitchen!', logo: '🍕', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    // ------------------------------------------------------------ words for the voice
+    // Fractions are shown as stacked numbers but always spoken in words.
+    const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const DEN = { 2: ['half', 'halves'], 3: ['third', 'thirds'], 4: ['quarter', 'quarters'], 6: ['sixth', 'sixths'], 8: ['eighth', 'eighths'] };
+    function fracWords(a, b) { const d = DEN[b]; if (!d) return a + ' over ' + b; return (NUM[a] || a) + ' ' + (a === 1 ? d[0] : d[1]); }
+    function words(t) {
+      return String(t)
+        .replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => fracWords(+a, +b))
+        .replace(/×/g, ' times ')
+        .replace(/\s=\s/g, ' is ')
+        .replace(/\s+\+\s+/g, ' and ');
+    }
+    const talk = (t) => say(words(t));
+    function setText(el, t) { if (!el) return; el.textContent = t; delete el.dataset.wrapped; el.setAttribute('data-say', words(t)); }
+    function fracHTML(a, b) { const w = fracWords(a, b); return `<span class="frac" role="img" aria-label="${w}"><b>${a}</b><i></i><b>${b}</b></span>`; }
+    function mathHTML(t) { return esc(t).replace(/(\d+)\s*\/\s*(\d+)/g, (m, a, b) => fracHTML(+a, +b)); }
+
+    const FRIENDS = [['🐻', 'Bear'], ['🐰', 'Bunny'], ['🐸', 'Frog'], ['🐱', 'Kitty'], ['🐶', 'Puppy'], ['🐼', 'Panda'], ['🦊', 'Fox'], ['🐨', 'Koala']];
+    const LINE_COLS = [['#ef4444', 'red'], ['#2563eb', 'blue']];
+
+    // ------------------------------------------------------------ food drawings (each in a 200 by 200 box)
+    let UID = 0;
+    function foodBody(name) {
+      if (name === 'pizza') {
+        let pep = '';
+        for (let k = 0; k < 8; k++) {
+          const a = (22.5 + k * 45) * Math.PI / 180, x = 100 + 47 * Math.cos(a), y = 100 + 47 * Math.sin(a);
+          pep += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="11" fill="#b91c1c"/><circle cx="${(x - 3).toFixed(1)}" cy="${(y - 3).toFixed(1)}" r="3.5" fill="#f87171"/>`;
+        }
+        for (let k = 0; k < 4; k++) {
+          const a = (45 + k * 90) * Math.PI / 180;
+          pep += `<ellipse cx="${(100 + 20 * Math.cos(a)).toFixed(1)}" cy="${(100 + 20 * Math.sin(a)).toFixed(1)}" rx="7" ry="4" fill="#16a34a" transform="rotate(${45 + k * 90} ${(100 + 20 * Math.cos(a)).toFixed(1)} ${(100 + 20 * Math.sin(a)).toFixed(1)})"/>`;
+        }
+        return { box: [12, 12, 188, 188], sil: '<circle cx="100" cy="100" r="88"/>',
+          body: `<circle cx="100" cy="100" r="88" fill="#d97706"/><circle cx="100" cy="100" r="80" fill="#f59e0b"/><circle cx="100" cy="100" r="73" fill="#dc2626"/><circle cx="100" cy="100" r="69" fill="#fde047"/>${pep}<circle cx="100" cy="100" r="87" fill="none" stroke="#92400e" stroke-width="3"/>` };
+      }
+      if (name === 'sandwich') {
+        let frill = '';
+        for (let k = 0; k < 9; k++) { const t = 22 + k * 19.5; frill += `<circle cx="${t}" cy="16" r="9"/><circle cx="${t}" cy="184" r="9"/><circle cx="16" cy="${t}" r="9"/><circle cx="184" cy="${t}" r="9"/>`; }
+        let seeds = '';
+        [[60, 62], [140, 62], [100, 100], [60, 138], [140, 138], [100, 52], [100, 148], [52, 100], [148, 100]].forEach(([x, y]) => { seeds += `<ellipse cx="${x}" cy="${y}" rx="3" ry="5" fill="#d6a35c"/>`; });
+        return { box: [10, 10, 190, 190], sil: '<rect x="10" y="10" width="180" height="180" rx="30"/>',
+          body: `<g fill="#4ade80">${frill}</g><rect x="18" y="18" width="164" height="164" rx="28" fill="#d97706" stroke="#92400e" stroke-width="3"/><rect x="30" y="30" width="140" height="140" rx="20" fill="#fef3c7"/>${seeds}` };
+      }
+      if (name === 'apple') {
+        const p = 'M100 44 C130 26 176 40 178 96 C180 150 142 188 100 182 C58 188 20 150 22 96 C24 40 70 26 100 44 Z';
+        return { box: [22, 30, 178, 186], sil: `<path d="${p}"/>`,
+          body: `<rect x="96" y="18" width="8" height="30" rx="4" fill="#78350f"/><path d="${p}" fill="#ef4444" stroke="#991b1b" stroke-width="3"/><ellipse cx="66" cy="82" rx="14" ry="24" fill="#fff" opacity=".28"/>` };
+      }
+      // chocolate bars: bar42 is 4 columns by 2 rows, bar32 is 3 by 2
+      const cols = +name.charAt(3), rows = +name.charAt(4), y0 = 100 - rows * 22, h = rows * 44, cw = 160 / cols;
+      let sq = '';
+      for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) {
+        sq += `<rect x="${(20 + c * cw + 5).toFixed(1)}" y="${y0 + r * 44 + 5}" width="${(cw - 10).toFixed(1)}" height="34" rx="6" fill="#92400e"/><rect x="${(20 + c * cw + 9).toFixed(1)}" y="${y0 + r * 44 + 9}" width="${(cw - 24).toFixed(1)}" height="6" rx="3" fill="#b45309"/>`;
+      }
+      return { box: [20, y0, 180, y0 + h], cols, sil: `<rect x="20" y="${y0}" width="160" height="${h}" rx="10"/>`,
+        body: `<rect x="20" y="${y0}" width="160" height="${h}" rx="10" fill="#5b2a0e" stroke="#3b1906" stroke-width="3"/>${sq}` };
+    }
+
+    // ------------------------------------------------------------ cuts: lines to draw and the pieces they make
+    const rectPoly = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+    function strips(axis, cs, box) {
+      const lo = axis === 'x' ? box[0] : box[1], hi = axis === 'x' ? box[2] : box[3];
+      const mid = axis === 'x' ? (box[1] + box[3]) / 2 : (box[0] + box[2]) / 2;
+      const e = [-40, ...cs, 240];
+      return {
+        axis, cs,
+        lines: cs.map((c) => (axis === 'x' ? [c, -10, c, 210] : [-10, c, 210, c])),
+        pieces: e.slice(0, -1).map((a, i) => {
+          const b = e[i + 1], m = (Math.max(a, lo) + Math.min(b, hi)) / 2;
+          return { poly: axis === 'x' ? rectPoly(a, -40, b, 240) : rectPoly(-40, a, 240, b), c: axis === 'x' ? [m, mid] : [mid, m], size: Math.min(b, hi) - Math.max(a, lo) };
+        })
+      };
+    }
+    function crossCut(box) {
+      const cx = (box[0] + box[2]) / 2, cy = (box[1] + box[3]) / 2;
+      const q = (x0, y0, x1, y1) => ({ poly: rectPoly(x0, y0, x1, y1), c: [(Math.max(x0, box[0]) + Math.min(x1, box[2])) / 2, (Math.max(y0, box[1]) + Math.min(y1, box[3])) / 2] });
+      return { axis: 'both', lines: [[cx, -10, cx, 210], [-10, cy, 210, cy]], pieces: [q(-40, -40, cx, cy), q(cx, -40, 240, cy), q(cx, cy, 240, 240), q(-40, cy, cx, 240)] };
+    }
+    function wedgeCut(n, a0) {
+      a0 = a0 == null ? -90 : a0;
+      const step = 360 / n, rad = Math.PI / 180, pieces = [], lines = [];
+      for (let k = 0; k < n; k++) {
+        const s = a0 + k * step, pts = [[100, 100]];
+        for (let a = s; a <= s + step + 0.01; a += Math.min(6, step / 2)) pts.push([100 + 150 * Math.cos(a * rad), 100 + 150 * Math.sin(a * rad)]);
+        pts.push([100 + 150 * Math.cos((s + step) * rad), 100 + 150 * Math.sin((s + step) * rad)]);
+        const m = (s + step / 2) * rad, r = n === 2 ? 40 : 52;
+        pieces.push({ poly: pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1)]), c: [100 + r * Math.cos(m), 100 + r * Math.sin(m)], ang: s });
+        lines.push([100, 100, 100 + 100 * Math.cos(s * rad), 100 + 100 * Math.sin(s * rad)]);
+      }
+      return { axis: 'wedge', n, step, lines, pieces };
+    }
+
+    // A stacked fraction drawn in SVG (for labels on pieces)
+    function svgFrac(a, b, x, y, s) {
+      return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><g class="sfrac"><rect x="${-s * .62}" y="${-s * 1.12}" width="${s * 1.24}" height="${s * 2.24}" rx="${s * .34}" fill="#fff" stroke="#0f172a" stroke-width="2.5" opacity=".94"/>
+        <text y="${-s * .16}" text-anchor="middle" font-size="${s}" font-family="Fredoka,sans-serif" font-weight="700" fill="#0f172a">${a}</text>
+        <line x1="${-s * .34}" x2="${s * .34}" y1="${s * .06}" y2="${s * .06}" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
+        <text y="${s * .94}" text-anchor="middle" font-size="${s}" font-family="Fredoka,sans-serif" font-weight="700" fill="#0f172a">${b}</text></g></g>`;
+    }
+    function svgNum(n, x, y) {
+      return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><g class="num"><circle r="17" fill="#facc15" stroke="#0f172a" stroke-width="3"/><text y="8" text-anchor="middle" font-size="22" font-family="Fredoka,sans-serif" font-weight="700" fill="#0f172a">${n}</text></g></g>`;
+    }
+
+    /* makeFood(g, name): draws a food into an SVG group and cuts it.
+       Each piece is the whole drawing clipped to a polygon, so any food can
+       be cut along any line, and pieces can slide, fold over and move. */
+    function makeFood(g, name) {
+      const F = foodBody(name), id = 'f' + (++UID);
+      g.innerHTML = `<defs><clipPath id="${id}-s">${F.sil}</clipPath><g id="${id}-b">${F.body}</g><g id="${id}-sil">${F.sil}</g></defs>
+        <g class="whole"><use href="#${id}-b"/></g><g class="pieces"></g><g class="cuts" clip-path="url(#${id}-s)"></g><g class="hits"></g>`;
+      const defs = $('defs', g), whole = $('.whole', g), piecesG = $('.pieces', g), cutsG = $('.cuts', g), hitsG = $('.hits', g);
+      let cutN = 0, cur = null, slideK = 10;
+      const pcs = () => $$('.pc', piecesG);
+      function setSlide(k) {
+        slideK = k;
+        if (!cur) return;
+        cur.pieces.forEach((p, i) => {
+          const el = pcs()[i]; if (!el) return;
+          let dx = p.c[0] - 100, dy = p.c[1] - 100; const len = Math.hypot(dx, dy) || 1;
+          if (Math.hypot(dx, dy) < 2) { dx = 0; dy = 0; } else { dx = dx / len * k; dy = dy / len * k; }
+          $('.pc-mv', el).style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+        });
+      }
+      const api = {
+        box: F.box, cols: F.cols,
+        cur: () => cur,
+        pcs,
+        guides(list, onTap) {
+          cutsG.innerHTML = list.map((L) => `<line x1="${L.line[0]}" y1="${L.line[1]}" x2="${L.line[2]}" y2="${L.line[3]}" stroke="${L.colour}" stroke-width="6" stroke-dasharray="12 9" stroke-linecap="round"/>`).join('');
+          hitsG.innerHTML = list.map((L) => {
+            const v = L.line[0] === L.line[2];
+            const bx = v ? L.line[0] : F.box[0] - 16, by = v ? F.box[1] - 16 : L.line[1];
+            const h = v ? [L.line[0], F.box[1], L.line[0], F.box[3]] : [F.box[0], L.line[1], F.box[2], L.line[1]];
+            return `<g class="hit" data-k="${L.k}"><line x1="${h[0]}" y1="${h[1]}" x2="${h[2]}" y2="${h[3]}" stroke="rgba(0,0,0,0.001)" stroke-width="34"/>
+              <circle cx="${bx}" cy="${by}" r="16" fill="${L.colour}" stroke="#0f172a" stroke-width="3"/><text x="${bx}" y="${by + 6}" text-anchor="middle" font-size="16">✂️</text></g>`;
+          }).join('');
+          $$('.hit', hitsG).forEach((h) => { h.onclick = () => onTap(+h.dataset.k); });
+        },
+        clearGuides() { cutsG.innerHTML = ''; hitsG.innerHTML = ''; },
+        async cut(c, o) {
+          o = o || {};
+          const draw = o.draw === false ? [] : (o.newLines || c.lines);
+          if (draw.length) {
+            hitsG.innerHTML = '';
+            cutsG.innerHTML = draw.map((l) => `<line class="knife" pathLength="100" x1="${l[0]}" y1="${l[1]}" x2="${l[2]}" y2="${l[3]}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`).join('');
+            sfx('whoosh');
+            await wait(WL.reducedMotion() ? 0 : 480);
+          }
+          cutN++;
+          $$('.pclip', defs).forEach((x) => x.remove());
+          defs.insertAdjacentHTML('beforeend', c.pieces.map((p, i) => `<clipPath class="pclip" id="${id}-c${cutN}-${i}"><polygon points="${p.poly.map((q) => q.join(',')).join(' ')}"/></clipPath>`).join(''));
+          piecesG.innerHTML = c.pieces.map((p, i) => `<g class="pc" data-i="${i}"><g class="pc-mv"><g clip-path="url(#${id}-c${cutN}-${i})"><use href="#${id}-b"/><use href="#${id}-sil" class="tint" style="opacity:0"/></g><g class="pc-lbl"></g></g></g>`).join('');
+          whole.style.display = 'none';
+          cutsG.innerHTML = ''; hitsG.innerHTML = '';
+          cur = c;
+          const k = o.slide == null ? 10 : o.slide;
+          if (o.instant || !draw.length) { g.classList.add('noanim'); setSlide(k); g.getBoundingClientRect(); g.classList.remove('noanim'); }
+          else { g.getBoundingClientRect(); requestAnimationFrame(() => setSlide(k)); await wait(WL.reducedMotion() ? 0 : 450); }
+          if (draw.length) sfx('pop');
+        },
+        reset() { cur = null; piecesG.innerHTML = ''; whole.style.display = ''; cutsG.innerHTML = ''; hitsG.innerHTML = ''; },
+        slide: setSlide,
+        place(i, tf, origin, op) { const el = pcs()[i]; if (!el) return; el.style.transformOrigin = origin || '0px 0px'; el.style.transform = tf || ''; el.style.opacity = op == null ? '' : op; },
+        fade(i, op) { const el = pcs()[i]; if (el) el.style.opacity = op == null ? '' : op; },
+        label(i, html) { const el = pcs()[i]; if (el) $('.pc-lbl', el).innerHTML = html || ''; },
+        labelFrac(a, b) { cur.pieces.forEach((p, i) => api.label(i, svgFrac(a, b, p.c[0], p.c[1], cur.pieces.length > 4 ? 14 : 18))); },
+        tint(i, col, op) { const el = pcs()[i]; if (!el) return; const t = $('.tint', el); t.style.fill = col || '#fff'; t.style.opacity = col ? (op || .4) : 0; },
+        async fold(i, axis, c) {
+          setSlide(0); await wait(WL.reducedMotion() ? 0 : 260);
+          api.place(i, axis === 'x' ? `translate(${2 * c}px,0px) scale(-1,1)` : `translate(0px,${2 * c}px) scale(1,-1)`, '0px 0px', .82);
+          sfx('whoosh');
+          await wait(WL.reducedMotion() ? 0 : 900);
+        },
+        async unfold(i, k) { api.place(i, ''); await wait(WL.reducedMotion() ? 0 : 500); setSlide(k == null ? 12 : k); await wait(WL.reducedMotion() ? 0 : 300); }
+      };
+      return api;
+    }
+
+    // A small still picture of a cut food, for the checks
+    function miniFood(name, cut, o) {
+      o = o || {};
+      const F = foodBody(name), id = 'm' + (++UID), k = o.slide == null ? 7 : o.slide;
+      if (!cut) return `<svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><defs><g id="${id}-b">${F.body}</g></defs><use href="#${id}-b"/></svg>`;
+      const clips = cut.pieces.map((p, i) => `<clipPath id="${id}-c${i}"><polygon points="${p.poly.map((q) => q.join(',')).join(' ')}"/></clipPath>`).join('');
+      const pcsH = cut.pieces.map((p, i) => {
+        if ((o.missing || []).includes(i) || (o.only && !o.only.includes(i))) return '';
+        let dx = p.c[0] - 100, dy = p.c[1] - 100; const len = Math.hypot(dx, dy);
+        if (len < 2) { dx = 0; dy = 0; } else { dx = dx / len * k; dy = dy / len * k; }
+        const tinted = (o.tint || []).includes(i);
+        return `<g transform="translate(${dx.toFixed(1)},${dy.toFixed(1)})"><g clip-path="url(#${id}-c${i})"><use href="#${id}-b"/>${tinted ? `<use href="#${id}-sil" fill="${o.tintCol || '#2563eb'}" opacity=".5"/>` : ''}</g></g>`;
+      }).join('');
+      return `<svg class="mini" viewBox="-14 -14 228 228" aria-hidden="true"><defs><g id="${id}-b">${F.body}</g><g id="${id}-sil">${F.sil}</g>${clips}</defs>${pcsH}</svg>`;
+    }
+
+    // ------------------------------------------------------------ stage pieces
+    function friendSVG(x, y, i, size) {
+      return `<g id="fr-${i}"><text x="${x}" y="${y}" font-size="${size || 44}" text-anchor="middle">${FRIENDS[i][0]}</text><text class="mood-slot" id="mood-${i}" x="${x + 34}" y="${y - 26}" font-size="28" text-anchor="middle"></text></g>`;
+    }
+    function setMood(i, emo) { const m = $('#mood-' + i); if (!m) return; m.textContent = emo || ''; m.classList.remove('mood'); m.getBoundingClientRect(); if (emo) m.classList.add('mood'); }
+    function plateSVG(x, y, rx, i, label) {
+      return `<g class="plate-g tapme" id="plate-${i}" role="button" tabindex="0" aria-label="${esc(label)}">
+        <rect x="${x - rx - 4}" y="${y - rx * .62}" width="${rx * 2 + 8}" height="${rx * 1.24 + 44}" fill="rgba(0,0,0,0.001)"/>
+        <ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${rx * .36}" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
+        <ellipse cx="${x}" cy="${y}" rx="${rx * .68}" ry="${rx * .22}" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+        <text x="${x}" y="${y + rx * .36 + 36}" font-size="34" text-anchor="middle">${FRIENDS[i][0]}</text></g>`;
+    }
+    const BOARD = '<rect x="8" y="8" width="384" height="234" rx="26" fill="#fcd9a8" stroke="#b45309" stroke-width="4"/><rect x="20" y="20" width="360" height="210" rx="20" fill="none" stroke="#f5b971" stroke-width="2"/>';
+
+    // ------------------------------------------------------------ the lab frame
+    let view = 'menu', labId = D.LABS[0].id, labRun = 0, G = null;
+    const labOf = (id) => D.LABS.find((l) => l.id === id) || D.LABS[0];
+    const scrollWay = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+
+    function go(v, id, fromHist) {
+      WL.stop(); labRun++;
+      view = v; if (id) labId = id;
+      const hash = v === 'lab' ? '#lab-' + labId : '';
+      if (!fromHist && location.hash !== hash) history.pushState({ v, id: labId }, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h.startsWith('lab-') && D.LABS.some((l) => l.id === h.slice(4))) { view = 'lab'; labId = h.slice(4); } else view = 'menu';
+    }
+    window.addEventListener('popstate', () => { WL.stop(); labRun++; syncFromHash(); render(); });
+    window.addEventListener('hashchange', () => { WL.stop(); labRun++; syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { labRun++; render(); });
+
+    function renderMenu() {
+      const got = D.LABS.filter((l) => WL.has('frac:' + l.id)).length, n = D.LABS.length;
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(WL.age() === 6 ? D.GREET6 : D.GREET4, 'hi')}</div>
+        <div class="shelf" aria-hidden="true"><span>🥪</span><span>🍕</span><span>🍫</span><span>🥧</span><span>🍓</span></div>
+        <div class="sec-h"><span class="emo">🍽️</span><h2 data-say="Pick a kitchen job! You have ${got} of ${n} stickers.">Pick a kitchen job! (${got} / ${n} ⭐)</h2></div>
+        <div class="menu-grid">
+          ${D.LABS.map((l) => {
+            const has = WL.has('frac:' + l.id), c = l['age' + WL.age()];
+            return `<button class="tile" data-lab="${l.id}" style="--c:${l.colour}">
+              ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+              <span class="hear" role="button" tabindex="0" data-hear="${l.id}" aria-label="Hear ${esc(l.name)}">🔊</span>
+              <div class="art"><span class="bob">${l.emoji}</span></div>
+              <div class="label"><h2>${esc(l.name)}</h2></div>
+              <div class="sub">${esc(has ? c.title : 'Guess and test!')}</div>
+            </button>`;
+          }).join('')}
+        </div>`;
+      $$('[data-lab]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); go('lab', b.dataset.lab); }; });
+      $$('[data-hear]').forEach((sp) => {
+        const hear = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const l = labOf(sp.dataset.hear); say(`${l.name}. ${WL.has('frac:' + l.id) ? l['age' + WL.age()].title : 'Guess and test!'}`); };
+        sp.onclick = hear; sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') hear(e); };
+      });
+      WL.autoSay($('#hi'));
+    }
+
+    function renderLab() {
+      const L = labOf(labId), C = L['age' + WL.age()], run = ++labRun;
+      app.innerHTML = `
+        <div class="sub-nav"><button class="btn white" id="btn-back"><span class="emo">⬅️</span> Kitchen</button><h2 data-say>${L.emoji} ${esc(L.name)}</h2></div>
+        <section class="card panel" id="lab-panel">
+          <div id="guess-host"></div>
+          <div id="test-host" hidden></div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line"></p>
+            <h3 class="display lab-title" id="lab-title" data-say>${esc(C.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(C.text)}</p>
+            <div class="sym-row" id="lab-sym"></div>
+            <div class="check-card" id="check-host"></div>
+            <div class="stage-actions" id="earn-slot"></div>
+            <div id="real-slot"></div>
+          </div>
+        </section>`;
+      $('#btn-back').onclick = () => { sfx('tap'); go('menu'); };
+      G = WL.guess($('#guess-host'), {
+        id: 'frac:' + L.id, q: C.guess.q, choices: C.guess.choices, answer: C.guess.answer,
+        onPick: () => { if (run === labRun) startTest(L, run); }
+      });
+    }
+
+    function startTest(L, run) {
+      const host = $('#test-host'), A = WL.age();
+      const steps = ACT[L.id](A);
+      host.hidden = false;
+      host.innerHTML = `
+        <div class="task"><span class="dots" id="t-dots"></span><p class="cue" id="t-cue"></p><button class="btn round white" id="t-hear" aria-label="Hear it again"><span class="emo">🔊</span></button></div>
+        <div class="test-grid">
+          <div class="stage" id="t-stage"></div>
+          <div class="side"><p class="note" id="t-note" hidden></p><div class="acts" id="t-acts"></div><div class="stage-actions" id="t-next"></div></div>
+        </div>`;
+      let idx = 0;
+      const ctx = {
+        age: A, run,
+        alive: () => run === labRun,
+        stage(html) { $('#t-stage').innerHTML = html; },
+        cue(t, quiet) { setText($('#t-cue'), t); if (!quiet) talk(t); },
+        note(t, mood) { const n = $('#t-note'); n.hidden = !t; setText(n, t || ''); n.className = 'note ' + (mood || ''); if (t) return talk(t); return Promise.resolve(); },
+        acts(html, on) {
+          const a = $('#t-acts'); a.innerHTML = html || '';
+          a.onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || run !== labRun) return; sfx('tap'); on && on(b); };
+        },
+        done(keepActs) {
+          if (run !== labRun) return;
+          const last = idx === steps.length - 1;
+          if (!keepActs) $('#t-acts').innerHTML = '';
+          setText($('#t-cue'), last ? 'All done! Tap the green button.' : 'Well done! Tap the green arrow.');
+          $('#t-next').innerHTML = `<button class="btn big lab" id="t-go"><span class="emo">${last ? '👀' : '➡️'}</span> ${last ? 'What did we find?' : 'Next'}</button>`;
+          $('#t-go').onclick = () => { sfx('pop'); $('#t-next').innerHTML = ''; if (last) explain(L, run); else { idx++; runStep(); } };
+        }
+      };
+      function runStep() {
+        $('#t-dots').textContent = steps.map((_, i) => (i <= idx ? '●' : '○')).join(' ');
+        ctx.note('');
+        ctx.acts('');
+        steps[idx](ctx);
+        $('#t-stage').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+      }
+      $('#t-hear').onclick = () => { sfx('tap'); say($('#t-cue').getAttribute('data-say') || ''); };
+      host.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      runStep();
+    }
+
+    function explain(L, run) {
+      if (run !== labRun) return;
+      const line = G.line(); G.reveal();
+      const bub = $('#guess-host .bubble'); if (bub) setText(bub, line);
+      setText($('#guess-line'), (G.right() ? '🎉 ' : '😮 ') + line);
+      $('#explain').hidden = false;
+      if (WL.age() === 6 && L.sym6) $('#lab-sym').innerHTML = L.sym6.map((s) => `<div class="sym-card math" data-say="${esc(words(s))}">${mathHTML(s)}</div>`).join('');
+      sfx('ding');
+      $('#explain').scrollIntoView({ block: 'start', behavior: scrollWay() });
+      const chk = CHECK[L.id](WL.age());
+      renderCheck(L, chk, run);
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')]).then(() => { if (run === labRun && !chk.solved) chk.hear(); });
+    }
+
+    function renderCheck(L, chk, run) {
+      const host = $('#check-host');
+      const order = WL.shuffle(chk.choices.map((c, i) => i));
+      host.innerHTML = `
+        <div class="check-head"><span class="emo" aria-hidden="true">🔎</span><h3 class="display" id="chk-q" data-say="${esc(words(chk.q))}">${esc(chk.q)}</h3>
+          <button class="btn round white" id="chk-hear" aria-label="Hear the question"><span class="emo">🔊</span></button></div>
+        ${chk.pic ? `<div class="chk-pic">${chk.pic}</div>` : ''}
+        <div class="choices chk-choices">${order.map((i) => `<button class="choice" data-c="${i}" aria-label="${esc(chk.choices[i].say)}">${chk.choices[i].html}</button>`).join('')}</div>
+        <p class="note" id="chk-note" hidden></p>
+        <div class="why-pic" id="chk-why"></div>`;
+      chk.hear = () => {
+        const s = [words(chk.q)];
+        if (chk.readChoices) order.forEach((i, k) => { if (k === order.length - 1 && order.length > 1) s.push('or'); s.push(chk.choices[i].say + (k < order.length - 1 ? ',' : '?')); });
+        say(s.join(' '));
+      };
+      $('#chk-hear').onclick = () => { sfx('tap'); chk.hear(); };
+      $$('.chk-choices .choice', host).forEach((b) => {
+        b.onclick = () => {
+          if (chk.solved || b.disabled || run !== labRun) return;
+          const c = chk.choices[+b.dataset.c], note = $('#chk-note');
+          note.hidden = false;
+          if (c.right) {
+            chk.solved = true; b.classList.add('right');
+            $$('.chk-choices .choice', host).forEach((x) => { x.disabled = true; });
+            sfx('ding'); note.className = 'note good'; setText(note, 'Yes! ' + chk.yes);
+            $('#chk-why').innerHTML = '';
+            const had = WL.has('frac:' + L.id);
+            refreshEarn(L, run);
+            talk(note.textContent).then(() => { if (had && run === labRun) sayReal(); });
+          } else {
+            b.disabled = true; b.classList.add('nope'); sfx('tap');
+            note.className = 'note hmm'; setText(note, c.why || chk.why);
+            $('#chk-why').innerHTML = chk.whyPic || '';
+            talk(note.textContent);
+          }
+        };
+      });
+    }
+
+    function showReal(L) {
+      const slot = $('#real-slot'); if (!slot || slot.childElementCount) return;
+      slot.innerHTML = WL.realCard(WL.age() === 6 ? L.real6 : L.real4, { emoji: L.realEmoji, id: 'try-real', link: L.home ? ['../home-lab/index.html#' + L.home[0], '🧪 ' + L.home[1]] : null });
+    }
+    function sayReal() { const c = $('#try-real'); if (!c) return; c.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
+    function refreshEarn(L, run) {
+      const slot = $('#earn-slot'), sid = 'frac:' + L.id;
+      if (WL.has(sid)) { slot.innerHTML = `<span class="earned-badge" data-say="${esc(L.sticker.name)} sticker: earned!">${L.sticker.emoji} ${esc(L.sticker.name)} sticker: earned!</span>`; showReal(L); return; }
+      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect your sticker!</button>`;
+      $('#btn-earn').onclick = () => { WL.award(sid, { emoji: L.sticker.emoji, name: L.sticker.name, onClose: () => { if (run === labRun) { refreshEarn(L, run); sayReal(); } } }); };
+    }
+
+    // ------------------------------------------------------------ shared step helpers
+    function snipButtons(ks) { return ks.map((k) => `<button class="btn white snip" data-k="${k}" aria-label="${LINE_COLS[k][1]} scissors"><span class="chip" style="background:${LINE_COLS[k][0]}"></span><span class="emo">✂️</span></button>`).join(''); }
+    const halfStage = () => `<svg class="st" viewBox="0 0 400 320" role="img" aria-label="Cutting board">${BOARD}<g id="food-g" transform="translate(100,26)"></g>${friendSVG(110, 300, 0)}${friendSVG(290, 300, 1)}</svg>`;
+    const lineFor = (axis, c) => (axis === 'x' ? [c, -10, c, 210] : [-10, c, 210, c]);
+
+    // Halves: cut one way, fold to check, then the other way
+    function halfTry(ctx) {
+      const A = ctx.age, off = Math.random() < .5 ? 52 : 148;
+      const cs = WL.shuffle([100, off]);
+      ctx.stage(halfStage());
+      const F = makeFood($('#food-g'), 'sandwich');
+      const tried = new Set();
+      const offer = () => {
+        const ks = [0, 1].filter((k) => !tried.has(k));
+        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor('x', cs[k]) })), (k) => doCut(k));
+        ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
+      };
+      let busy = false;
+      async function doCut(k) {
+        if (busy || tried.has(k) || !ctx.alive()) return;
+        busy = true; tried.add(k); ctx.acts('');
+        const c = cs[k], cut = strips('x', [c], F.box);
+        await F.cut(cut, { slide: 14 });
+        if (!ctx.alive()) return;
+        ctx.note('Two pieces! Are they the same size? Fold one over to check.');
+        ctx.acts('<button class="btn sun" id="fold"><span class="emo">📄</span> Fold to check</button>', async () => {
+          ctx.acts('');
+          await F.fold(1, 'x', c);
+          if (!ctx.alive()) return;
+          const fair = c === 100;
+          if (fair) {
+            setMood(0, '😋'); setMood(1, '😋');
+            await F.unfold(1, 14);
+            if (A === 6) F.labelFrac(1, 2);
+            await ctx.note(A === 6 ? 'They match! Two fair halves. Each piece is 1/2.' : 'They match! Two fair halves. Yum for Bear and Bunny!', 'good');
+          } else {
+            const big = cut.pieces[0].size > cut.pieces[1].size ? 0 : 1;
+            setMood(big, '😃'); setMood(1 - big, '😢');
+            await ctx.note(`They do not match. One piece is bigger. ${FRIENDS[1 - big][1]} gets less. Not fair!`, 'hmm');
+          }
+          if (!ctx.alive()) return;
+          if (tried.size < 2) {
+            ctx.acts('<button class="btn white"><span class="emo">✂️</span> Try the other scissors</button>', () => {
+              F.reset(); setMood(0, ''); setMood(1, ''); ctx.note(''); busy = false; offer();
+              ctx.cue('Now try the other scissors.');
+            });
+          } else ctx.done();
+        });
+      }
+      ctx.cue(A === 6 ? 'Tap a pair of scissors to cut the sandwich for Bear and Bunny.' : 'Tap a pair of scissors to cut the sandwich.');
+      offer();
+    }
+
+    // Halves: pick the fair cut on a new food
+    function halfPick(food, axis) {
+      return function (ctx) {
+        const A = ctx.age;
+        const offs = food === 'bar42' ? [60, 140] : [56, 144];
+        const fairC = 100, off = offs[Math.floor(Math.random() * 2)];
+        const cs = WL.shuffle([fairC, off]);
+        ctx.stage(halfStage());
+        const F = makeFood($('#food-g'), food);
+        const tried = new Set(); let busy = false;
+        const offer = () => {
+          const ks = [0, 1].filter((k) => !tried.has(k));
+          F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor(axis, cs[k]) })), (k) => doCut(k));
+          ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
+        };
+        async function doCut(k) {
+          if (busy || tried.has(k) || !ctx.alive()) return;
+          busy = true; tried.add(k); ctx.acts('');
+          const c = cs[k], cut = strips(axis, [c], F.box);
+          await F.cut(cut, { slide: 14 });
+          await wait(300);
+          await F.fold(1, axis, c);
+          if (!ctx.alive()) return;
+          if (c === fairC) {
+            setMood(0, '😋'); setMood(1, '😋');
+            await F.unfold(1, 14);
+            if (A === 6) F.labelFrac(1, 2);
+            ctx.note(A === 6 ? 'They match! Fair halves: 1/2 for Bear and 1/2 for Bunny.' : 'They match! Fair halves!', 'good');
+            ctx.done();
+          } else {
+            const big = cut.pieces[0].size > cut.pieces[1].size ? 0 : 1;
+            setMood(big, '😃'); setMood(1 - big, '😢');
+            ctx.note('Not the same size. Let us put it back and try the other scissors.', 'hmm');
+            ctx.acts('<button class="btn white"><span class="emo">↩️</span> Put it back</button>', () => {
+              F.reset(); setMood(0, ''); setMood(1, ''); ctx.note(''); busy = false; offer();
+              ctx.cue('Try the other scissors.');
+            });
+          }
+        }
+        const what = { pizza: 'pizza', apple: 'apple', bar42: 'chocolate bar' }[food];
+        ctx.cue(`Which scissors cut the ${what} into fair halves? Tap one.`);
+        offer();
+      };
+    }
+
+    // Quarters: two cuts, then count the pieces
+    const quarterStage = (plates) => `<svg class="st" viewBox="0 0 400 ${plates ? 350 : 250}" role="img" aria-label="Pizza board">${BOARD}${plates || ''}<g id="food-g" transform="translate(100,22)"></g></svg>`;
+    function quarterCut(ctx) {
+      const A = ctx.age;
+      ctx.stage(quarterStage());
+      const F = makeFood($('#food-g'), 'pizza');
+      const axes = WL.shuffle(['x', 'y']), done = new Set(); let busy = false;
+      const offer = () => {
+        const ks = [0, 1].filter((k) => !done.has(k));
+        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor(axes[k], 100) })), (k) => doCut(k));
+        ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
+      };
+      async function doCut(k) {
+        if (busy || done.has(k) || !ctx.alive()) return;
+        busy = true; done.add(k); ctx.acts('');
+        if (done.size === 1) {
+          await F.cut(strips(axes[k], [100], F.box), { slide: 8 });
+          if (!ctx.alive()) return;
+          ctx.note(A === 6 ? 'Two halves. Now cut each half in half again!' : 'Two pieces. Now use the other scissors!');
+          busy = false; offer();
+          ctx.cue('Tap the other scissors.', true);
+        } else {
+          F.slide(0); await wait(200);
+          await F.cut(crossCut(F.box), { slide: 12, newLines: [lineFor(axes[k], 100)] });
+          if (!ctx.alive()) return;
+          ctx.cue('How many pieces now? Tap each piece to count it.');
+          ctx.note('');
+          let n = 0;
+          F.pcs().forEach((p, i) => {
+            p.classList.add('tapme'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', 'Pizza piece');
+            p.onclick = () => {
+              if (p.dataset.counted || !ctx.alive()) return;
+              p.dataset.counted = '1'; n++; sfx('pop');
+              const c = F.cur().pieces[i].c; F.label(i, svgNum(n, c[0], c[1]));
+              say(String(n));
+              if (n === 4) {
+                F.pcs().forEach((q) => { q.onclick = null; q.classList.remove('tapme'); q.removeAttribute('role'); });
+                wait(700).then(() => {
+                  if (!ctx.alive()) return;
+                  if (A === 6) F.labelFrac(1, 4);
+                  ctx.note(A === 6 ? '4 pieces, all the same size. Each piece is 1/4, one quarter!' : '4 pieces, all the same size. Each piece is a quarter!', 'good');
+                  ctx.done();
+                });
+              }
+            };
+          });
+        }
+      }
+      ctx.cue('Tap a pair of scissors. Cut the pizza in half.');
+      offer();
+    }
+    // Quarters, age 4: one quarter for each of 4 friends
+    function quarterShare(ctx) {
+      const xs = [62, 154, 246, 338];
+      ctx.stage(quarterStage(xs.map((x, i) => plateSVG(x, 282, 40, i, FRIENDS[i][1] + "'s plate")).join('')));
+      const F = makeFood($('#food-g'), 'pizza');
+      F.cut(crossCut(F.box), { slide: 12, draw: false, instant: true });
+      const given = new Set(); let next = 0;
+      ctx.cue('Tap each friend to give them a piece of pizza.');
+      xs.forEach((x, i) => {
+        const p = $('#plate-' + i);
+        p.onclick = () => {
+          if (given.has(i) || next > 3 || !ctx.alive()) return;
+          given.add(i); const j = next++;
+          const c = F.cur().pieces[j].c;
+          // the food group sits at (100,22): move the piece's centre onto the plate, half size
+          F.place(j, `translate(${(x - 100 - c[0]).toFixed(1)}px,${(268 - 22 - c[1]).toFixed(1)}px) scale(.55)`, `${c[0].toFixed(1)}px ${c[1].toFixed(1)}px`);
+          sfx('pop'); say('A quarter for ' + FRIENDS[i][1] + '!');
+          if (given.size === 4) wait(900).then(() => { if (!ctx.alive()) return; ctx.note('Everyone has one quarter. 4 quarters make the whole pizza!', 'good'); ctx.done(); });
+        };
+      });
+    }
+    // Quarters, age 6: give Bear three quarters, then the last piece
+    function quarterBear(ctx) {
+      ctx.stage(quarterStage(`<g class="plate-g tapme" id="plate-0" role="button" tabindex="0" aria-label="Bear's plate">
+          <rect x="80" y="230" width="240" height="116" fill="rgba(0,0,0,0.001)"/>
+          <ellipse cx="200" cy="292" rx="104" ry="34" fill="#fff" stroke="#94a3b8" stroke-width="3"/><ellipse cx="200" cy="292" rx="72" ry="22" fill="none" stroke="#e2e8f0" stroke-width="3"/>
+          <text x="345" y="315" font-size="46" text-anchor="middle">🐻</text></g>`));
+      const F = makeFood($('#food-g'), 'pizza');
+      F.cut(crossCut(F.box), { slide: 12, draw: false, instant: true });
+      F.labelFrac(1, 4);
+      const on = [false, false, false, false];
+      let stage2 = false;
+      const count = () => on.filter(Boolean).length;
+      const show = () => {
+        ctx.acts(`<div class="count-card" data-say="${esc('Bear has ' + fracWords(count(), 4))}">🐻 ${fracHTML(count(), 4)}</div>
+          ${stage2 ? '' : `<button class="btn white" id="back1"><span class="emo">↩️</span> Take one back</button><button class="btn lab" id="done1"><span class="emo">✅</span> Done</button>`}`, (b) => {
+          if (b.id === 'back1') { const j = on.lastIndexOf(true); if (j >= 0) { on[j] = false; F.place(j, ''); F.label(j, svgFrac(1, 4, F.cur().pieces[j].c[0], F.cur().pieces[j].c[1], 18)); sfx('pop'); show(); talk('Bear has ' + count() + '/4'); } }
+          if (b.id === 'done1') check();
+        });
+      };
+      const give = () => {
+        const j = on.indexOf(false); if (j < 0 || !ctx.alive()) return;
+        on[j] = true; F.label(j, '');
+        // pieces keep their places around the middle, so they build a small pizza on the plate
+        F.place(j, 'translate(0px,152px) scale(.42)', '100px 100px');
+        sfx('pop'); show(); talk(count() + '/4');
+        if (stage2 && count() === 4) wait(800).then(() => { if (!ctx.alive()) return; F.pcs().forEach((p, i) => F.place(i, 'translate(0px,155px) scale(.42)', '100px 100px')); ctx.note('4/4 is the whole pizza! Four quarters make one whole.', 'good'); sfx('sparkle'); ctx.done(true); });
+      };
+      const check = () => {
+        const n = count();
+        if (n === 3) {
+          stage2 = true; show();
+          ctx.note('Yes! Bear has 3/4: 3 of the 4 pieces. Now give Bear the last piece.', 'good');
+          ctx.cue('Tap the plate to give Bear the last piece.', true);
+        } else {
+          ctx.note(`Bear has ${n} ${n === 1 ? 'piece' : 'pieces'}. That is ${n}/4. Three quarters means 3 pieces. Count with me: 1, 2, 3.`, 'hmm');
+        }
+      };
+      $('#plate-0').onclick = give;
+      F.pcs().forEach((p, i) => { p.classList.add('tapme'); p.onclick = () => { if (!on[i]) give(); }; });
+      ctx.cue('Give Bear three quarters of the pizza. Tap the plate, then tap Done.');
+      show();
+    }
+
+    // Thirds: three ways to cut a round pizza
+    const WAYS = [
+      { key: 'stripes', name: 'Two cuts across', cut: (box) => strips('x', [70.7, 129.3], box) },
+      { key: 'middle', name: 'Cuts from the middle', cut: () => wedgeCut(3, -90) },
+      { key: 'one', name: 'One cut', cut: (box) => strips('x', [100], box) }
+    ];
+    function wayIcon(key) {
+      const lines = key === 'stripes' ? '<line x1="23" y1="6" x2="23" y2="58"/><line x1="41" y1="6" x2="41" y2="58"/>'
+        : key === 'middle' ? '<line x1="32" y1="32" x2="32" y2="6"/><line x1="32" y1="32" x2="54.5" y2="45"/><line x1="32" y1="32" x2="9.5" y2="45"/>'
+        : '<line x1="32" y1="6" x2="32" y2="58"/>';
+      return `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#fde047" stroke="#d97706" stroke-width="5"/><g stroke="#0f172a" stroke-width="4" stroke-linecap="round">${lines}</g></svg>`;
+    }
+    function thirdWays(ctx) {
+      const A = ctx.age;
+      ctx.stage(`<svg class="st" viewBox="0 0 400 320" role="img" aria-label="Pizza board">${BOARD}<g id="food-g" transform="translate(100,26)"></g>${friendSVG(80, 300, 0)}${friendSVG(200, 300, 1)}${friendSVG(320, 300, 2)}</svg>`);
+      const F = makeFood($('#food-g'), 'pizza');
+      const tried = new Set(); let busy = false;
+      const order = WL.shuffle([0, 1, 2]);
+      const offer = () => ctx.acts(order.map((w) => `<button class="btn white way ${tried.has(w) ? 'tried' : ''}" data-w="${w}" aria-label="${WAYS[w].name}">${wayIcon(WAYS[w].key)}<span style="font-size:17px">${WAYS[w].name}</span></button>`).join(''), (b) => doWay(+b.dataset.w));
+      async function doWay(w) {
+        if (busy || !ctx.alive()) return;
+        busy = true; ctx.acts('');
+        F.reset(); [0, 1, 2].forEach((i) => setMood(i, ''));
+        const cut = WAYS[w].cut(F.box);
+        await F.cut(cut, { slide: 12 });
+        if (!ctx.alive()) return;
+        tried.add(w);
+        if (WAYS[w].key === 'stripes') {
+          F.tint(1, '#facc15', .45); setMood(0, '😢'); setMood(1, '😃'); setMood(2, '😢');
+          await ctx.note('3 pieces, but the middle piece is much bigger! Not fair.', 'hmm');
+        } else if (WAYS[w].key === 'middle') {
+          setMood(0, '😋'); setMood(1, '😋'); setMood(2, '😋');
+          if (A === 6) F.labelFrac(1, 3);
+          await ctx.note(A === 6 ? '3 pieces, all the same size. Fair thirds! Each piece is 1/3.' : '3 pieces, all the same size. Fair thirds!', 'good');
+        } else {
+          setMood(0, '😋'); setMood(1, '😋'); setMood(2, '😢');
+          await ctx.note('Only 2 pieces! Frog gets nothing. 3 friends need 3 pieces.', 'hmm');
+        }
+        busy = false;
+        if (!ctx.alive()) return;
+        if (tried.size < 3) { offer(); ctx.cue('Try another way to cut.', true); }
+        else ctx.done();
+      }
+      ctx.cue('Tap a way to cut the pizza for 3 friends. Try all 3 ways!');
+      offer();
+    }
+    // Thirds: a long bar, two straight cuts, then share
+    function thirdBar(ctx) {
+      const A = ctx.age, xs = [80, 200, 320];
+      ctx.stage(`<svg class="st" viewBox="0 0 400 340" role="img" aria-label="Chocolate board">${BOARD}${xs.map((x, i) => plateSVG(x, 272, 50, i, FRIENDS[i][1] + "'s plate")).join('')}<g id="food-g" transform="translate(100,26)"></g></svg>`);
+      const F = makeFood($('#food-g'), 'bar32');
+      const cs = [73.3, 126.7], done = new Set(); let busy = false, cut3 = false, next = 0;
+      const offer = () => {
+        const ks = [0, 1].filter((k) => !done.has(k));
+        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor('x', cs[k]) })), (k) => doCut(k));
+        ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
+      };
+      async function doCut(k) {
+        if (busy || done.has(k) || !ctx.alive()) return;
+        busy = true; done.add(k); ctx.acts('');
+        const have = cs.filter((c, i) => done.has(i));
+        await F.cut(strips('x', have, F.box), { slide: 10, newLines: [lineFor('x', cs[k])] });
+        busy = false;
+        if (!ctx.alive()) return;
+        if (done.size < 2) { offer(); ctx.cue('Now the other scissors.', true); return; }
+        cut3 = true;
+        ctx.cue('3 pieces! Tap each friend to give them a piece.');
+      }
+      xs.forEach((x, i) => {
+        $('#plate-' + i).onclick = () => {
+          if (!cut3 || next > 2 || $('#plate-' + i).dataset.got || !ctx.alive()) return;
+          $('#plate-' + i).dataset.got = '1';
+          const j = next++, c = F.cur().pieces[j].c;
+          F.place(j, `translate(${(x - 100 - c[0]).toFixed(1)}px,${(258 - 26 - c[1]).toFixed(1)}px) scale(.72)`, `${c[0].toFixed(1)}px ${c[1].toFixed(1)}px`);
+          sfx('pop'); say('A piece for ' + FRIENDS[i][1] + '!');
+          if (next === 3) wait(800).then(() => {
+            if (!ctx.alive()) return;
+            ctx.note(A === 6 ? 'Each friend has 2 squares: 1/3 of the bar each. On a long bar, straight cuts can be fair!' : 'Each friend has 2 squares. Fair thirds! On a long bar, straight cuts can be fair.', 'good');
+            ctx.done();
+          });
+        };
+      });
+      ctx.cue('This chocolate bar is long. Tap both scissors to cut it for 3 friends.');
+      offer();
+    }
+
+    // Compare: two same size pizzas, side by side
+    const PZ = { L: [10, 64], R: [220, 64], s: .95 };
+    function cmpStage() {
+      return `<svg class="st" viewBox="0 0 420 300" role="img" aria-label="Two pizzas">${'<rect x="4" y="44" width="412" height="214" rx="26" fill="#fcd9a8" stroke="#b45309" stroke-width="4"/>'}
+        <text id="fw-L" x="105" y="34" text-anchor="middle" font-size="22"></text><text id="fw-R" x="315" y="34" text-anchor="middle" font-size="22"></text>
+        <g id="pz-L" class="tapme" role="button" tabindex="0" aria-label="Left pizza" transform="translate(${PZ.L[0]},${PZ.L[1]}) scale(${PZ.s})"></g>
+        <g id="pz-R" class="tapme" role="button" tabindex="0" aria-label="Right pizza" transform="translate(${PZ.R[0]},${PZ.R[1]}) scale(${PZ.s})"></g>
+        <g id="lb-L"></g><g id="lb-R"></g></svg>`;
+    }
+    function friendsRow(side, n) { $('#fw-' + side).textContent = FRIENDS.slice(0, n).map((f) => f[0]).join(''); $('#fw-' + side).setAttribute('font-size', n > 4 ? 19 : 24); }
+    function sideLabel(side, a, b) { const x = side === 'L' ? 105 : 315; $('#lb-' + side).innerHTML = svgFrac(a, b, x, 278, 15); }
+    // Move right pieces (in order) onto the left pizza's slots 0, 1, ..., turning them to fit
+    async function overlay(FL, FR, sel, nR) {
+      FL.slide(0); FR.slide(0);
+      await wait(WL.reducedMotion() ? 0 : 300);
+      const dx = (PZ.L[0] - PZ.R[0]) / PZ.s, step = 360 / nR;
+      sel.forEach((j, s) => { FR.place(j, `translate(${dx.toFixed(2)}px,0px) rotate(${(s - j) * step}deg)`, '100px 100px', .88); FR.tint(j, '#f97316', .5); });
+      FR.pcs().forEach((p, i) => { if (!sel.includes(i)) FR.fade(i, .3); });
+      sfx('whoosh');
+      await wait(WL.reducedMotion() ? 0 : 900);
+    }
+    function unOverlay(FR, sel) { sel.forEach((j) => { FR.place(j, ''); FR.tint(j, null); }); FR.pcs().forEach((p, i) => FR.fade(i, null)); }
+    function cmpCut(nL, nR) {
+      return function (ctx) {
+        const A = ctx.age;
+        ctx.stage(cmpStage());
+        const FL = makeFood($('#pz-L'), 'pizza'), FR = makeFood($('#pz-R'), 'pizza');
+        friendsRow('L', nL); friendsRow('R', nR);
+        const cutDone = { L: false, R: false };
+        const cutSide = async (side) => {
+          if (cutDone[side] || !ctx.alive()) return;
+          cutDone[side] = true;
+          const n = side === 'L' ? nL : nR, Fd = side === 'L' ? FL : FR;
+          await Fd.cut(wedgeCut(n), { slide: 5 });
+          if (A === 6) sideLabel(side, 1, n);
+          talk(`${n} pieces for ${n} friends.` + (A === 6 ? ` Each piece is 1/${n}.` : ''));
+          offer();
+        };
+        const offer = () => {
+          if (cutDone.L && cutDone.R) {
+            ctx.cue('Now compare one piece from each pizza.', true);
+            ctx.acts('<button class="btn sun big"><span class="emo">🔍</span> Compare a piece</button>', async () => {
+              ctx.acts('');
+              FL.tint(0, '#2563eb', .35); FL.pcs().forEach((p, i) => { if (i) FL.fade(i, .3); });
+              await overlay(FL, FR, [0], nR);
+              if (!ctx.alive()) return;
+              const nm = (n) => fracWords(1, n);
+              ctx.note(A === 6 ? `${nm(nL)[0].toUpperCase() + nm(nL).slice(1)} is bigger! One ${DEN[nR][0]} fits inside it. More pieces, smaller pieces.` : 'The half is bigger! The quarter fits inside it, with room to spare.', 'good');
+              ctx.done();
+            });
+          } else {
+            ctx.acts(['L', 'R'].filter((s) => !cutDone[s]).map((s) => `<button class="btn white" data-s="${s}"><span class="emo">✂️</span> ${s === 'L' ? '⬅️' : '➡️'} ${(s === 'L' ? nL : nR)} friends</button>`).join(''), (b) => cutSide(b.dataset.s));
+          }
+        };
+        $('#pz-L').onclick = () => cutSide('L'); $('#pz-R').onclick = () => cutSide('R');
+        ctx.cue(`Tap each pizza to cut it for its friends: ${nL} friends here, ${nR} friends there.`);
+        offer();
+      };
+    }
+    function cmpPredict(ctx) {
+      const A = ctx.age, big = Math.random() < .5 ? 'L' : 'R', n = { L: big === 'L' ? 2 : 8, R: big === 'R' ? 2 : 8 };
+      ctx.stage(cmpStage());
+      const FL = makeFood($('#pz-L'), 'pizza'), FR = makeFood($('#pz-R'), 'pizza');
+      FL.cut(wedgeCut(n.L), { slide: 4, draw: false, instant: true }); FR.cut(wedgeCut(n.R), { slide: 4, draw: false, instant: true });
+      friendsRow('L', n.L); friendsRow('R', n.R);
+      if (A === 6) { sideLabel('L', 1, n.L); sideLabel('R', 1, n.R); }
+      let picked = false;
+      const pick = async (side) => {
+        if (picked || !ctx.alive()) return;
+        picked = true; sfx('pop'); ctx.acts('');
+        const Fp = side === 'L' ? FL : FR; Fp.pcs().forEach((p, i) => Fp.tint(i, '#facc15', .3));
+        await wait(500);
+        Fp.pcs().forEach((p, i) => Fp.tint(i, null));
+        FL.tint(0, '#2563eb', .35); FL.pcs().forEach((p, i) => { if (i) FL.fade(i, .3); });
+        await overlay(FL, FR, [0], n.R);
+        if (!ctx.alive()) return;
+        ctx.note(side === big ? `Yes! ${A === 6 ? '1/2 is bigger than 1/8.' : 'The half is bigger.'} The pizza for 2 friends has the bigger pieces.`
+          : `Look! The tiny eighth fits inside the half many times. More friends, smaller pieces.`, side === big ? 'good' : 'hmm');
+        ctx.done();
+      };
+      $('#pz-L').onclick = () => pick('L'); $('#pz-R').onclick = () => pick('R');
+      ctx.acts('<button class="btn white" data-s="L"><span class="emo">⬅️</span> This pizza</button><button class="btn white" data-s="R">This pizza <span class="emo">➡️</span></button>', (b) => pick(b.dataset.s));
+      ctx.cue('Which pizza has the bigger pieces? Tap it!');
+    }
+    function cmpEquiv(ctx) {
+      ctx.stage(cmpStage());
+      const FL = makeFood($('#pz-L'), 'pizza'), FR = makeFood($('#pz-R'), 'pizza');
+      FL.cut(wedgeCut(2), { slide: 4, draw: false, instant: true }); FR.cut(wedgeCut(4), { slide: 4, draw: false, instant: true });
+      FL.tint(0, '#2563eb', .45);
+      $('#fw-L').textContent = '🐻'; $('#fw-R').textContent = '🐰';
+      sideLabel('L', 1, 2);
+      const sel = new Set(); let busy = false;
+      const update = () => { $('#lb-R').innerHTML = sel.size ? svgFrac(sel.size, 4, 315, 278, 15) : ''; };
+      FR.pcs().forEach((p, i) => {
+        p.classList.add('tapme'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', 'Quarter piece');
+        p.onclick = (e) => { e.stopPropagation(); if (busy) return; if (sel.has(i)) { sel.delete(i); FR.tint(i, null); } else { sel.add(i); FR.tint(i, '#f97316', .5); } sfx('pop'); update(); talk(sel.size + '/4'); };
+      });
+      ctx.acts('<button class="btn sun big"><span class="emo">🔍</span> Compare</button>', async () => {
+        if (busy || !ctx.alive()) return;
+        if (!sel.size) { ctx.note('Tap some pieces on Bunny\'s pizza first.', 'hmm'); return; }
+        busy = true;
+        const list = Array.from(sel).sort();
+        FL.pcs().forEach((p, i) => { if (i) FL.fade(i, .3); });
+        await overlay(FL, FR, list, 4);
+        if (!ctx.alive()) return;
+        if (list.length === 2) {
+          ctx.note('They match exactly! 2/4 is the same amount as 1/2.', 'good');
+          ctx.done();
+        } else {
+          await ctx.note(list.length < 2 ? 'Not enough to cover the half. Tap to change, then compare again.' : 'Too much! It covers more than the half. Tap to change, then compare again.', 'hmm');
+          unOverlay(FR, list); list.forEach((j) => FR.tint(j, '#f97316', .5)); FL.pcs().forEach((p, i) => FL.fade(i, null)); FL.slide(4); FR.slide(4);
+          busy = false;
+        }
+      });
+      ctx.cue('Bear ate 1/2 of his pizza. Colour the same amount on Bunny\'s pizza. Tap pieces, then tap Compare.');
+    }
+
+    // A fraction of a group: share fruit onto plates
+    function hop(el, toParent) {
+      const r0 = el.getBoundingClientRect();
+      const span = document.createElement('span'); span.textContent = el.textContent; span.className = 'on-fruit';
+      el.replaceWith(Object.assign(document.createElement('span'), { className: 'fruit-gap' }));
+      toParent.appendChild(span);
+      if (WL.reducedMotion()) return;
+      const r1 = span.getBoundingClientRect(), dx = r0.left + r0.width / 2 - (r1.left + r1.width / 2), dy = r0.top + r0.height / 2 - (r1.top + r1.height / 2);
+      span.animate([{ transform: `translate(${dx}px,${dy}px) scale(1.6)` }, { transform: `translate(${dx / 2}px,${dy / 2 - 70}px) scale(1.3)`, offset: .5 }, { transform: 'none' }], { duration: 620, easing: 'ease-in-out' });
+    }
+    function setRound(fruit, one, fname, n, k) {
+      return function (ctx) {
+        const A = ctx.age;
+        ctx.stage(`<div class="share"><div class="bowl" id="bowl">${Array.from({ length: n }, (_, i) => `<button class="fruit" data-i="${i}" aria-label="${fname}">${fruit}</button>`).join('')}</div>
+          <div class="plates" style="--k:${k}">${FRIENDS.slice(0, k).map((f, j) => `<div class="plate" id="sp-${j}"><span class="who" aria-hidden="true">${f[0]}</span><div class="on"></div><span class="cnt" id="sc-${j}">0</span></div>`).join('')}</div></div>`);
+        let turn = 0; const cnt = new Array(k).fill(0);
+        $('#bowl').onclick = (e) => {
+          const b = e.target.closest('.fruit'); if (!b || !ctx.alive()) return;
+          const j = turn % k; turn++; cnt[j]++;
+          hop(b, $('#sp-' + j + ' .on')); $('#sc-' + j).textContent = cnt[j];
+          sfx('pop'); say('One for ' + FRIENDS[j][1] + '.');
+          if (turn === n) {
+            $$('.plate').forEach((p) => p.classList.add('even'));
+            const each = n / k, fr = { 2: '1/2', 3: '1/3', 4: '1/4' }[k];
+            wait(700).then(() => {
+              if (!ctx.alive()) return;
+              if (A === 6) ctx.acts(`<div class="count-card math" data-say="${esc(words(fr + ' of ' + n + ' = ' + each))}">${mathHTML(fr + ' of ' + n + ' = ' + each)}</div>`);
+              ctx.note(A === 6 ? `Each plate has ${each}. ${fracWords(1, k)[0].toUpperCase() + fracWords(1, k).slice(1)} of ${n} is ${each}!` : `Each plate has ${each}. Fair and square!`, 'good');
+              ctx.done(true);
+            });
+          }
+        };
+        ctx.cue(`Share ${n} ${fname} onto ${k} plates. Tap a ${one}: one for each friend, again and again!`);
+      };
+    }
+
+    // ------------------------------------------------------------ the tests, by lab and age
+    const ACT = {
+      half: (A) => (A === 6 ? [halfTry, halfPick('pizza', 'y'), halfPick('bar42', 'x')] : [halfTry, halfPick('pizza', 'x'), halfPick('apple', 'x')]),
+      quarter: (A) => (A === 6 ? [quarterCut, quarterBear] : [quarterCut, quarterShare]),
+      third: () => [thirdWays, thirdBar],
+      compare: (A) => (A === 6 ? [cmpCut(3, 4), cmpPredict, cmpEquiv] : [cmpCut(2, 4), cmpPredict]),
+      set: (A) => (A === 6 ? [setRound('🍓', 'strawberry', 'strawberries', 8, 2), setRound('🍇', 'grape', 'grapes', 12, 4), setRound('🍒', 'cherry', 'cherries', 9, 3)]
+        : [setRound('🍓', 'strawberry', 'strawberries', 6, 2), setRound('🍪', 'cookie', 'cookies', 6, 3)])
+    };
+
+    // ------------------------------------------------------------ the quick checks
+    const BOXP = foodBody('pizza').box, BOXS = foodBody('sandwich').box, BOXB = foodBody('bar32').box;
+    function dots(n) { return `<svg viewBox="0 0 ${n * 26 + 6} 30" width="${n * 26 + 6}" height="30" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<circle cx="${16 + i * 26}" cy="15" r="10" fill="#db2777"/>`).join('')}</svg>`; }
+    const numChoice = (n, right, why) => ({ html: `<span class="display" style="font-size:52px">${n}</span>${dots(n)}`, say: String(n), right, why });
+    const fracChoice = (a, b, right, why) => ({ html: fracHTML(a, b), say: fracWords(a, b), right, why });
+    const CHECK = {
+      half: () => ({
+        q: 'Which one is cut into fair halves? Tap it.',
+        choices: [
+          { html: miniFood('sandwich', strips('x', [100], BOXS)), say: 'a sandwich', right: true },
+          { html: miniFood('sandwich', strips('x', [146], BOXS)), say: 'a sandwich', why: 'Look again. One piece is much bigger. Fair halves are the same size.' },
+          { html: miniFood('pizza', strips('y', [62], BOXP)), say: 'a pizza', why: 'Look again. The top piece is small and the bottom piece is big. Not fair halves.' }
+        ],
+        yes: 'Both pieces are the same size. Fair halves!'
+      }),
+      quarter: (A) => (A === 6 ? {
+        q: 'Bear ate one piece. How much of the pizza is left?',
+        pic: miniFood('pizza', crossCut(BOXP), { missing: [Math.floor(Math.random() * 4)], slide: 6 }),
+        readChoices: true,
+        choices: [fracChoice(3, 4, true), fracChoice(1, 4, false), fracChoice(4, 4, false)],
+        why: 'Count the pieces left: 1, 2, 3. 3 of the 4 pieces. That is three quarters.',
+        yes: '3 of the 4 pieces are left: three quarters.'
+      } : {
+        q: 'Which pizza is cut into 4 fair pieces? Tap it.',
+        choices: [
+          { html: miniFood('pizza', crossCut(BOXP)), say: 'a pizza', right: true },
+          { html: miniFood('pizza', strips('x', [56, 100, 144], BOXP)), say: 'a pizza', why: 'Look at the pieces. The middle ones are bigger than the side ones. Not fair.' },
+          { html: miniFood('pizza', wedgeCut(3)), say: 'a pizza', why: 'Count the pieces: 1, 2, 3. That pizza has only 3 pieces.' }
+        ],
+        yes: '4 pieces, all the same size. Quarters!'
+      }),
+      third: (A) => (A === 6 ? {
+        q: 'How much of the chocolate bar is coloured?',
+        pic: miniFood('bar32', strips('x', [73.3, 126.7], BOXB), { tint: WL.shuffle([[0, 1], [1, 2], [0, 2]])[0], tintCol: '#ec4899', slide: 8 }),
+        readChoices: true,
+        choices: [fracChoice(2, 3, true), fracChoice(1, 3, false), fracChoice(3, 3, false)],
+        why: 'Count the coloured pieces: 1, 2. There are 3 pieces in all. That is two thirds.',
+        yes: '2 of the 3 pieces are coloured: two thirds.'
+      } : {
+        q: 'Which pizza is cut into 3 fair pieces? Tap it.',
+        choices: [
+          { html: miniFood('pizza', wedgeCut(3)), say: 'a pizza', right: true },
+          { html: miniFood('pizza', strips('x', [70.7, 129.3], BOXP)), say: 'a pizza', why: 'Look at the middle piece. It is much bigger. Not fair.' },
+          { html: miniFood('pizza', crossCut(BOXP)), say: 'a pizza', why: 'Count the pieces: 1, 2, 3, 4. That one has 4 pieces.' }
+        ],
+        yes: '3 pieces, cut from the middle, all the same size!'
+      }),
+      compare: (A) => (A === 6 ? {
+        q: 'Which one is the same amount as one half?',
+        readChoices: true,
+        choices: [fracChoice(2, 4, true), fracChoice(1, 4, false, 'One quarter is only half of a half. Look: 2 quarters cover one half.'), fracChoice(2, 3, false, 'Two thirds is more than a half. Look: 2 quarters cover one half exactly.')],
+        whyPic: miniFood('pizza', wedgeCut(2), { tint: [0], slide: 4 }) + miniFood('pizza', wedgeCut(4), { tint: [0, 1], tintCol: '#f97316', slide: 4 }),
+        yes: 'Two quarters cover one half exactly.'
+      } : {
+        q: 'Which piece is bigger? Tap it.',
+        choices: [
+          { html: miniFood('pizza', wedgeCut(2), { only: [0], slide: 0 }), say: 'a piece', right: true },
+          { html: miniFood('pizza', wedgeCut(4), { only: [0], slide: 0 }), say: 'a piece', why: 'That is a quarter. It is smaller: it fits inside the half.' },
+          { html: '<span class="emo" style="font-size:64px">⚖️</span><span class="lbl">The same</span>', say: 'the same', why: 'Look at them side by side. The half is bigger than the quarter.' }
+        ],
+        yes: 'The half is bigger than the quarter.'
+      }),
+      set: (A) => (A === 6 ? {
+        q: 'What is half of 10 strawberries?',
+        pic: `<div style="font-size:40px;text-align:center" aria-hidden="true">${'🍓'.repeat(10)}</div>`,
+        readChoices: true,
+        choices: [numChoice(5, true), numChoice(4, false), numChoice(6, false)],
+        why: 'Share 10 onto 2 plates: 5 on each plate. Half of 10 is 5.',
+        yes: 'Half of 10 is 5.'
+      } : {
+        q: 'Share 4 cookies on 2 plates. How many go on each plate?',
+        pic: '<div style="font-size:48px;text-align:center" aria-hidden="true">🍪🍪🍪🍪</div>',
+        readChoices: true,
+        choices: [numChoice(2, true), numChoice(1, false), numChoice(3, false)],
+        why: 'Let us share: one for Bear, one for Bunny, one for Bear, one for Bunny. 2 on each plate!',
+        yes: '2 cookies on each plate.'
+      })
+    };
+
+    function render() { if (view === 'lab') renderLab(); else renderMenu(); }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>
