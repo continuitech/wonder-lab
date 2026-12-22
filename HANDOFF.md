@@ -1,6 +1,17 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 22 Dec 2026 for two owner requests in every world: a sticker only after everything in the lab, ending with a check question, and tapping the object in the scene does what its button does). Antigravity's flock drawings (`7fe927d`) are approved: code read, all four points fixed. Not pushed. Live: `e299da2`.
+**Baton:** Claude Code. Released on 23 Dec 2026 (cache `wonder-lab-v52-2026-12-22`). Still held for one piece of work: an independent review and rework of `read-explorer/`, on its own branch, to be shown to the owner before it goes live. Antigravity: please do not edit `read-explorer/` until that lands; ask the owner for the baton for anything else.
+
+**In this release:**
+- **Tap the thing itself.** Tapping an object in a scene does what its button does, in every world (`WL.sceneTap` in the kit; the salt lab in `float-explorer/` is the pattern). The buttons stay. Objects ready to tap have a still yellow edge.
+- **Stricter stickers.** Guess, every test, explanation, one check question, then the sticker (`WL.check`). Exceptions, on purpose: finished quiz and detective rounds, Times Tables "easy" and "grid" (they end in a practice round), Home Lab (done for real: the gold sticker comes after "Find out why"), and Reading Path (the grown-up gate). Earned stickers are kept.
+- **Follow the Drop** (`drop-explorer/`), a water cycle world with six labs, on the Earth and Space island.
+- **Antigravity's flock drawings** (`7fe927d`, backlog 18): approved, in code and on screen.
+- Fixes: a squashed foam cup stays small; labels that hinted at the guess; long answers no longer spill out of their boxes; dead ends in Reading Path, Memory Games and Fraction Kitchen.
+
+**Tests:** every world played to its stickers by tapping the objects, at ages 4 and 6, tablet and phone sizes, plus the hub, the shared kit and all 27 Reading Path levels: no failures. Not tested: a real tablet, real touch, the real voice. One thing to watch: the test browser crashed twice in the Follow the Drop journey with several browsers open, and not again.
+
+**The project moved** on 22 Dec to a folder outside the owner's cloud backup, which was locking files in `.git`. Work only in the new folder.
 
 ## Backlog #18: Nature's Teams flock drawings polish (`7fe927d`, Antigravity, 22 Dec 2026)
 
