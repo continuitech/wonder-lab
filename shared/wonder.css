@@ -326,6 +326,9 @@ main [id] { scroll-margin-top: 96px; }
 /* once the child has guessed, the panel shrinks and the test takes the stage */
 .guess-first.done .choice { min-height: 84px; flex-direction: row; gap: 12px; padding: 8px 14px; }
 .guess-first.done .choice .emo { font-size: 40px; }
+/* picture beside words needs room: fewer columns in a narrow panel, never words outside the box */
+.guess-first.done .choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
+.guess-first.done .choice .lbl { min-width: 0; overflow-wrap: break-word; }
 .guess-first.done .choice:not(.picked):not(.right) { opacity: .45; }
 
 /* A lab button the child has tried gets a tick */
