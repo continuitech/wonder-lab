@@ -63,6 +63,8 @@
     .xylem-go { stroke-dasharray: 10 8; animation: riseFlow 1.1s linear infinite; }
     @keyframes floatUp { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
     .o2-bob { transform-box: fill-box; transform-origin: center; animation: floatUp 1.8s ease-in-out infinite; }
+    /* A label inside an object that can be tapped keeps a dark edge, so the yellow edge does not blur it */
+    .scene-tap text[font-family] { paint-order: stroke; stroke: #0f172a; stroke-width: 4px; stroke-linejoin: round; }
     @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
     @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
   </style>
@@ -187,7 +189,7 @@
                 <div class="dash-title" data-say>${p.emoji} ${esc(p.name)}</div>
                 <div class="dash-card" style="--dc:#4ade80;--dl:#bbf7d0" data-say="${esc(has ? 'What it does: ' + p.job : 'Guess and test in the lab to unlock!')}"><small>🌱 Plant Superpower</small><strong>${esc(has ? p.job : '🔒 Guess & test in the lab!')}</strong></div>
                 <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="${esc(has ? 'Where to see it: ' + p.where : 'Finish the lab to unlock!')}"><small>🌍 Where to See It</small><strong>${esc(has ? p.where : '🔒 Finish the lab to unlock!')}</strong></div>
-                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(has ? 'Secret trick: ' + p.secret : 'Try every button in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? p.secret : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(has ? 'Secret trick: ' + p.secret : 'Try every test in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? p.secret : '🔒 Try every test!')}</strong></div>
                 <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(has ? p.cool : 'Earn the sticker to reveal!')}"><small>🌟 Fun Fact</small><strong>${esc(has ? p.cool : '⭐ Earn sticker to reveal!')}</strong></div>
               </div>
             </div>
@@ -218,7 +220,8 @@
             <rect x="6" y="114" width="588" height="94" rx="14" fill="#78350f"/>
             <rect x="6" y="108" width="588" height="12" fill="#22c55e"/>
             <!-- Sun & Raindrops -->
-            <circle id="sd-sun" cx="520" cy="48" r="24" fill="#facc15" opacity="0.25" style="transition:opacity .45s ease"/>
+            <g id="sd-cloud" fill="#e2e8f0"><circle cx="266" cy="28" r="13"/><circle cx="288" cy="22" r="14"/><circle cx="312" cy="22" r="14"/><circle cx="334" cy="28" r="13"/><rect x="262" y="24" width="76" height="17" rx="8"/></g>
+            <circle id="sd-sun" cx="520" cy="48" r="28" fill="#facc15" opacity="0.5" style="transition:opacity .45s ease"/>
             <g id="sd-rain" opacity="0" style="transition:opacity .45s ease" fill="#38bdf8">
               <circle cx="250" cy="46" r="6"/><circle cx="290" cy="64" r="6"/><circle cx="330" cy="44" r="6"/><circle cx="310" cy="84" r="6"/>
             </g>
@@ -265,8 +268,9 @@
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e293b" stroke="#84cc16" stroke-width="2"/>
             <!-- Sun Rays -->
+            <circle id="lf-disc" cx="88" cy="52" r="28" fill="#facc15" opacity="0.55" style="transition:opacity .5s ease"/>
+            <g id="lf-cloud" fill="#cbd5e1" style="transition:opacity .5s ease"><circle cx="64" cy="164" r="17"/><circle cx="90" cy="154" r="22"/><circle cx="116" cy="164" r="17"/><rect x="56" y="162" width="68" height="20" rx="10"/></g>
             <g id="lf-sun" opacity="0.18" style="transition:opacity .5s ease">
-              <circle cx="88" cy="52" r="28" fill="#facc15"/>
               <line x1="124" y1="68" x2="216" y2="96" stroke="#fde047" stroke-width="5" stroke-dasharray="10 6"/>
               <line x1="116" y1="84" x2="206" y2="114" stroke="#fde047" stroke-width="5" stroke-dasharray="10 6"/>
               <text x="88" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">☀️ Sunlight</text>
@@ -292,13 +296,14 @@
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#064e3b" stroke="#f59e0b" stroke-width="2"/>
             <!-- Flower 1 (Left) -->
             <line x1="142" y1="120" x2="142" y2="196" stroke="#22c55e" stroke-width="8"/>
-            <circle cx="142" cy="86" r="24" fill="#f472b6"/><circle cx="116" cy="108" r="22" fill="#f472b6"/><circle cx="168" cy="108" r="22" fill="#f472b6"/><circle cx="142" cy="130" r="22" fill="#f472b6"/>
-            <circle cx="142" cy="108" r="18" fill="#facc15" stroke="#fef08a" stroke-width="3"/>
+            <g id="po-f1"><circle cx="142" cy="86" r="24" fill="#f472b6"/><circle cx="116" cy="108" r="22" fill="#f472b6"/><circle cx="168" cy="108" r="22" fill="#f472b6"/><circle cx="142" cy="130" r="22" fill="#f472b6"/>
+            <circle cx="142" cy="108" r="18" fill="#facc15" stroke="#fef08a" stroke-width="3"/></g>
             <text x="142" y="182" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Flower 1</text>
             <!-- Flower 2 (Right) -->
             <line x1="454" y1="120" x2="454" y2="196" stroke="#22c55e" stroke-width="8"/>
-            <circle cx="454" cy="86" r="24" fill="#fb923c"/><circle cx="428" cy="108" r="22" fill="#fb923c"/><circle cx="480" cy="108" r="22" fill="#fb923c"/><circle cx="454" cy="130" r="22" fill="#fb923c"/>
-            <circle cx="454" cy="108" r="18" fill="#fde047" stroke="#fff" stroke-width="3"/>
+            <g id="po-f2"><circle cx="454" cy="86" r="24" fill="#fb923c"/><circle cx="428" cy="108" r="22" fill="#fb923c"/><circle cx="480" cy="108" r="22" fill="#fb923c"/><circle cx="454" cy="130" r="22" fill="#fb923c"/>
+            <circle cx="454" cy="108" r="18" fill="#fde047" stroke="#fff" stroke-width="3"/></g>
+            <text x="440" y="182" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Flower 2</text>
             <g id="po-fruit" opacity="0" style="transition:opacity .5s ease">
               <circle cx="516" cy="148" r="24" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
               <text x="516" y="156" text-anchor="middle" font-size="24">🍎</text>
@@ -319,6 +324,8 @@
           <g id="co-leaves" style="transition:opacity .6s ease">
             <text x="150" y="90" font-size="28">🍂</text><text x="240" y="92" font-size="28">🍁</text><text x="340" y="90" font-size="28">🍂</text><text x="430" y="92" font-size="28">🍁</text>
           </g>
+          <!-- A worm waiting to dig -->
+          <text id="co-worm" class="pre-hide" x="70" y="164" text-anchor="middle" font-size="42">🪱</text>
           <!-- Worm Tunnels -->
           <g id="co-tunnels" opacity="0" style="transition:opacity .55s ease">
             <path d="M160,104 C170,136 140,160 180,188 M310,104 C330,136 286,158 320,192 M448,104 C432,142 466,164 438,190" fill="none" stroke="#451a03" stroke-width="14" stroke-linecap="round"/>
@@ -340,6 +347,8 @@
       return `<button class="btn sun" id="pa-1"><span class="emo">🪱</span> Dig Worm Tunnels</button><button class="btn lab" id="pa-2"><span class="emo">🌱</span> Grow From Compost!</button>`;
     }
 
+    function lfSky(sun) { const d = $('#lf-disc'), c = $('#lf-cloud'); if (d) d.setAttribute('opacity', sun ? '1' : '0.55'); if (c) c.setAttribute('opacity', sun ? '0.45' : '1'); }
+
     function runPlStory(id) {
       story.cancel();
       const p = plById(id);
@@ -348,7 +357,7 @@
         setStep(1, p);
         if (id === 'seeds') { const r = $('#sd-rain'), rt = $('#sd-root'); if (r) r.setAttribute('opacity', '1'); if (rt) rt.setAttribute('opacity', '1'); }
         if (id === 'roots') { const f1 = $('#rt-f1'); if (f1) { f1.setAttribute('opacity', '1'); f1.setAttribute('class', 'xylem-go'); } }
-        if (id === 'leaves') { const s = $('#lf-sun'); if (s) s.setAttribute('opacity', '1'); }
+        if (id === 'leaves') { const s = $('#lf-sun'); if (s) s.setAttribute('opacity', '1'); lfSky(true); }
         if (id === 'pollinators') { const b = $('#po-bee'), d = $('#po-dust'); if (b) b.style.transform = 'translate(142px, 86px)'; if (d) d.setAttribute('opacity', '1'); }
         if (id === 'compost') { const t = $('#co-tunnels'); if (t) t.setAttribute('opacity', '1'); }
       });
@@ -380,28 +389,58 @@
       slot.innerHTML = WL.realCard(text, { emoji: p.tryEmoji, id: 'try-real', link: p.home ? ['../home-lab/index.html#' + p.home.id, '🧪 ' + p.home.label] : null });
     }
     function sayReal() { const card = $('#try-real'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
-    function refreshEarnSlot(p) {
-      const slot = $('#earn-slot'); if (!slot) return;
-      if (WL.has('plant:' + p.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(p.sticker.name)} sticker: earned!</span>`; showReal(p); return; }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => { const run = labRun; WL.award('plant:' + p.id, Object.assign({}, p.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(p); sayReal(); } } })); };
+    // The check question, then the sticker, then the real card: nothing before the right answer.
+    function renderCheck(p, run) {
+      const ck = WL.age() === 6 ? p.check6 : p.check4;
+      return WL.check($('#check-host'), {
+        q: ck.q, choices: ck.choices, answer: ck.answer, hint: ck.hint,
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('plant:' + p.id, Object.assign({}, p.sticker, { onClose: () => {
+            if (run !== labRun) return;
+            $('#earn-slot').innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(p.sticker.name)} sticker: earned!</span>`;
+            showReal(p); sayReal();
+          } }));
+        }
+      });
     }
     function explainLab(p, run) {
       if (run !== labRun || !labGuess) return;
       const line = labGuess.line(); labGuess.reveal();
       const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
       setCue(''); $('#lab-panel').classList.add('explained'); $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
-      const box = $('#explain'); box.hidden = false; refreshEarnSlot(p); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')]; if (WL.has('plant:' + p.id)) seq.push($('#try-real b'), $('#try-real p')); say(seq);
+      const box = $('#explain'); box.hidden = false; const ck = renderCheck(p, run); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+    }
+    /* Tap the thing itself (WL.sceneTap): which object in each scene presses which button.
+       1 or 2: that button. 0: the next sensible one (for a switch: the other way), marked data-next. */
+    const TAP = {
+      seeds: { '#sd-cloud': 1, '#sd-sun': 2 },
+      roots: { '#rt-baobab': 1, '#rt-maple': 2 },
+      leaves: { '#lf-cloud': 1, '#lf-disc': 2 },
+      pollinators: { '#po-f1': 1, '#po-f2': 2, '#po-bee': 0 },
+      compost: { '#co-worm': 1, '#co-leaves': 2, '#co-sprouts': 2 }
+    };
+    const markNext = (btn) => $$('#lab-btns .btn').forEach((x) => x.toggleAttribute('data-next', x === btn));
+    function wireSceneTaps(p) {
+      const to = ['#lab-btns [data-next]', '#pa-1', '#pa-2'], map = {};
+      Object.entries(TAP[p.id]).forEach(([sel, n]) => { map[sel] = to[n]; });
+      WL.sceneTap($('#lab-test .stage-box svg'), map);
     }
     function guardLabButtons(p) {
       const run = labRun, btns = $$('#lab-btns .btn');
-      btns.forEach((b) => {
-        const act = b.onclick; b.classList.add('locked');
-        b.onclick = (e) => {
+      let last = 0;
+      markNext(btns[0]);
+      btns.forEach((btn) => {
+        const act = btn.onclick; btn.classList.add('locked');
+        btn.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
-          if (act) act.call(b, e);
-          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (Date.now() - last < 900) return; // a double tap counts once, and each test gets its moment
+          last = Date.now();
+          if (act) act.call(btn, e);
+          if (!labTried.has(btn.id)) { labTried.add(btn.id); btn.classList.add('tried'); }
+          markNext(btns.find((x) => !labTried.has(x.id)) || btns.find((x) => x !== btn));
           if (!labExplained && labTried.size === btns.length) { labExplained = true; setCue('👀 What did you notice?'); WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(p, run)); }
         };
       });
@@ -429,17 +468,18 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
           </div>
         </section>`;
-      bindBack(); wireLabButtons(p); guardLabButtons(p);
+      bindBack(); wireLabButtons(p); guardLabButtons(p); wireSceneTaps(p);
       labGuess = WL.guess($('#guess-host'), {
         id: 'plant:' + p.id, q: p.predict.q, choices: p.predict.choices, answer: p.predict.answer,
-        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Try every button.'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
+        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
       });
-      $('#btn-story').onclick = () => { sfx('tap'); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runPlStory(p.id); };
+      $('#btn-story').onclick = () => { sfx('tap'); markNext($('#lab-btns .btn')); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runPlStory(p.id); };
     }
 
     function wireLabButtons(p) {
@@ -451,8 +491,8 @@
         b1.onclick = () => { story.cancel(); sfx('splash'); const f1 = $('#rt-f1'); f1.setAttribute('opacity', '1'); f1.setAttribute('class', 'xylem-go'); $('#rt-badge').textContent = '🌍 Whoosh! Water is pulled up the baobab\'s xylem tubes into its giant trunk!'; say('Whoosh! The Zambian baobab drinks through its roots and stores thousands of litres of water inside its wide trunk!'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); const f2 = $('#rt-f2'); f2.setAttribute('opacity', '1'); f2.setAttribute('class', 'xylem-go'); $('#rt-badge').textContent = '🍁 Up it goes! Canadian maples pull water and sweet sap up tiny xylem straws!'; say('Up it goes! Canadian maple trees pull water and sweet spring sap up tiny xylem straws all the way to the top leaves!'); };
       } else if (p.id === 'leaves') {
-        b1.onclick = () => { story.cancel(); sfx('tap'); $('#lf-sun').setAttribute('opacity', '0.18'); $('#lf-out').setAttribute('opacity', '0'); $('#lf-badge').textContent = '☁️ In the dark shade, the leaf solar kitchen waits for sunshine.'; say('In the shade, the leaf kitchen rests because it needs sunlight to cook food.'); };
-        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#lf-sun').setAttribute('opacity', '1'); $('#lf-out').setAttribute('opacity', '1'); $('#lf-badge').textContent = '☀️ Sunlight, water and air make plant food and fresh oxygen!'; say('Photosynthesis! Bright sunshine powers the green leaf to cook sweet plant food and puff out fresh oxygen for us to breathe!'); };
+        b1.onclick = () => { story.cancel(); sfx('tap'); lfSky(false); $('#lf-sun').setAttribute('opacity', '0.18'); $('#lf-out').setAttribute('opacity', '0'); $('#lf-badge').textContent = '☁️ In the dark shade, the leaf solar kitchen waits for sunshine.'; say('In the shade, the leaf kitchen rests because it needs sunlight to cook food.'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); lfSky(true); $('#lf-sun').setAttribute('opacity', '1'); $('#lf-out').setAttribute('opacity', '1'); $('#lf-badge').textContent = '☀️ Sunlight, water and air make plant food and fresh oxygen!'; say('Photosynthesis! Bright sunshine powers the green leaf to cook sweet plant food and puff out fresh oxygen for us to breathe!'); };
       } else if (p.id === 'pollinators') {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#po-bee').style.transform = 'translate(142px, 86px)'; $('#po-dust').setAttribute('opacity', '1'); $('#po-badge').textContent = '🐝 Buzz! Yellow pollen sticks to the fuzzy bee while it sips Flower 1!'; say('Buzz! As the bee sips sweet nectar from Flower 1, golden pollen dust sticks to its fuzzy legs!'); };
         b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#po-bee').style.transform = 'translate(454px, 86px)'; $('#po-dust').setAttribute('opacity', '1'); $('#po-fruit').setAttribute('opacity', '1'); $('#po-badge').textContent = '🍎 Pollen reaches Flower 2, and a juicy apple begins to grow!'; say('Delivery complete! Pollen rubs onto Flower 2, helping the plant grow juicy fruit and brand new seeds!'); };

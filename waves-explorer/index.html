@@ -65,6 +65,10 @@
     .str-fast { transform-box: fill-box; transform-origin: center; animation: vibFast 0.12s ease-in-out infinite; }
     @keyframes rayFlow { 0%{stroke-dashoffset:48} 100%{stroke-dashoffset:0} }
     .ray-go { stroke-dasharray: 12 8; animation: rayFlow 0.85s linear infinite; }
+    /* The light circles can be tapped too, but a yellow edge would look like mixed light */
+    #cl-r.scene-tap, #cl-g.scene-tap, #cl-b.scene-tap { filter: none; }
+    /* A label inside an object that can be tapped keeps a dark edge, so the yellow edge does not blur it */
+    .scene-tap text[font-family] { paint-order: stroke; stroke: #0f172a; stroke-width: 4px; stroke-linejoin: round; }
     @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
     @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
   </style>
@@ -208,7 +212,7 @@
                 <div class="dash-title" data-say>${w.emoji} ${esc(w.name)}</div>
                 <div class="dash-card" style="--dc:#a78bfa;--dl:#ddd6fe" data-say="${esc(has ? 'How it works: ' + w.job : 'Guess and test in the lab to unlock!')}"><small>🎵 Wave Rule</small><strong>${esc(has ? w.job : '🔒 Guess & test in the lab!')}</strong></div>
                 <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="${esc(has ? 'Where to notice it: ' + w.where : 'Finish the lab to unlock!')}"><small>👀 Where to Spot It</small><strong>${esc(has ? w.where : '🔒 Finish the lab to unlock!')}</strong></div>
-                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(has ? 'Secret trick: ' + w.secret : 'Try every button in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? w.secret : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#facc15;--dl:#fef08a" data-say="${esc(has ? 'Secret trick: ' + w.secret : 'Try every test in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? w.secret : '🔒 Try every test!')}</strong></div>
                 <div class="dash-card" style="--dc:#f472b6;--dl:#fbcfe8" data-say="${esc(has ? w.cool : 'Earn the sticker to reveal!')}"><small>🌟 Fun Fact</small><strong>${esc(has ? w.cool : '⭐ Earn sticker to reveal!')}</strong></div>
               </div>
             </div>
@@ -240,13 +244,13 @@
             <circle cx="300" cy="107" r="46" fill="#1e1b4b" stroke="#f59e0b" stroke-width="3"/>
             <!-- Long String (Top) -->
             <rect x="76" y="60" width="12" height="28" rx="4" fill="#fef08a"/><rect x="512" y="60" width="12" height="28" rx="4" fill="#fef08a"/>
-            <g transform="translate(300, 74)">
+            <g id="pt-long-t" transform="translate(300, 74)">
               <path id="pt-long" d="M-212,0 Q-106,-10 0,0 T212,0" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
             </g>
             <text x="160" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Long String</text>
             <!-- Short String (Bottom) -->
             <rect x="200" y="128" width="12" height="28" rx="4" fill="#fef08a"/><rect x="388" y="128" width="12" height="28" rx="4" fill="#fef08a"/>
-            <g transform="translate(300, 142)">
+            <g id="pt-short-t" transform="translate(300, 142)">
               <path id="pt-short" d="M-88,0 Q-44,-8 0,0 T88,0" fill="none" stroke="#f472b6" stroke-width="5" stroke-linecap="round"/>
             </g>
             <text x="300" y="172" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fbcfe8">Short String</text>
@@ -257,9 +261,12 @@
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#0f172a" stroke="#f472b6" stroke-width="2"/>
             <!-- Drum on Left -->
-            <rect x="46" y="56" width="110" height="102" rx="14" fill="#be185d" stroke="#fbcfe8" stroke-width="3"/>
+            <g id="vl-drum"><rect x="46" y="56" width="110" height="102" rx="14" fill="#be185d" stroke="#fbcfe8" stroke-width="3"/>
             <ellipse id="vl-skin" cx="156" cy="107" rx="16" ry="51" fill="#fef3c7" stroke="#f59e0b" stroke-width="3"/>
-            <text x="100" y="114" text-anchor="middle" font-size="34">🥁</text>
+            <text x="100" y="114" text-anchor="middle" font-size="34">🥁</text></g>
+            <!-- Two drumsticks: a small one for a gentle tap, a big one for a big hit -->
+            <g id="vl-soft"><line x1="232" y1="34" x2="282" y2="34" stroke="#d6a15e" stroke-width="4" stroke-linecap="round"/><circle cx="228" cy="34" r="6" fill="#bae6fd" stroke="#38bdf8" stroke-width="2"/><text x="318" y="39" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">Gentle</text></g>
+            <g id="vl-hard"><line x1="426" y1="34" x2="490" y2="34" stroke="#d6a15e" stroke-width="8" stroke-linecap="round"/><circle cx="420" cy="34" r="15" fill="#fde68a" stroke="#f59e0b" stroke-width="3"/><text x="520" y="39" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fde68a">Big</text></g>
             <!-- Quiet Short Wave -->
             <path id="vl-quiet" d="M190,107 Q220,93 250,107 T310,107 T370,107 T430,107 T490,107 T550,107" fill="none" stroke="#38bdf8" stroke-width="5" opacity="0.25" style="transition:opacity .4s ease"/>
             <!-- Loud Tall Wave -->
@@ -272,6 +279,9 @@
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e293b" stroke="#facc15" stroke-width="2"/>
             <rect x="6" y="164" width="588" height="44" rx="14" fill="#334155"/>
+            <!-- Two places for the light: low and high -->
+            <circle id="sh-low" cx="90" cy="134" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-dasharray="7 6"/>
+            <circle id="sh-high" cx="264" cy="34" r="26" fill="none" stroke="#fde68a" stroke-width="3" stroke-dasharray="7 6"/>
             <!-- Lamp Position -->
             <g id="sh-lamp" style="transform:translate(180px, 44px);transition:transform .65s ease">
               <circle r="24" fill="#facc15" stroke="#fef9c3" stroke-width="3"/>
@@ -292,8 +302,8 @@
             <!-- Tall Brick Wall -->
             <rect x="254" y="76" width="44" height="130" rx="6" fill="#9a3412" stroke="#fed7aa" stroke-width="2"/>
             <!-- Sailboat Above Wall -->
-            <text x="116" y="66" text-anchor="middle" font-size="44">⛵</text>
-            <text x="116" y="92" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Ship Above</text>
+            <g id="mr-ship"><text x="116" y="66" text-anchor="middle" font-size="44">⛵</text>
+            <text x="116" y="92" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#bae6fd">Ship Above</text></g>
             <!-- Periscope Tube -->
             <path d="M220,30 L418,30 L418,136 L478,136 L478,174 L380,174 L380,68 L220,68 Z" fill="#1e293b" stroke="#94a3b8" stroke-width="3"/>
             <!-- Two 45-degree Mirrors -->
@@ -302,7 +312,7 @@
             <!-- Light Ray Path -->
             <polyline id="mr-ray1" points="148,49 399,49" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
             <polyline id="mr-ray2" points="399,49 399,155 494,155" fill="none" stroke="#facc15" stroke-width="5" opacity="0"/>
-            <text x="526" y="164" text-anchor="middle" font-size="34">👀</text>
+            <text id="mr-eyes" x="526" y="164" text-anchor="middle" font-size="34">👀</text>
           </svg>`;
       }
       return `<div class="stage-bar" id="cl-badge" style="border-color:#fb7185" data-say>🌈 Mix glowing Red, Green, and Blue spotlights on the dark stage!</div>
@@ -313,9 +323,9 @@
             <circle id="cl-g" cx="336" cy="96" r="56" fill="#00ff00" opacity="0.2" style="mix-blend-mode:screen;transition:opacity .5s ease"/>
             <circle id="cl-b" cx="300" cy="144" r="56" fill="#0000ff" opacity="0.1" style="mix-blend-mode:screen;transition:opacity .5s ease"/>
           </g>
-          <text x="152" y="102" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fca5a5">Red Beam</text>
-          <text x="448" y="102" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">Green Beam</text>
-          <text x="446" y="162" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#93c5fd">Blue Beam</text>
+          <g id="cl-t-r"><g transform="translate(160, 58)"><rect x="-30" y="-8" width="34" height="16" rx="5" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/><polygon points="4,-8 22,-15 22,15 4,8" fill="#ff0000" stroke="#e2e8f0" stroke-width="2"/></g><text x="160" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fca5a5">Red Beam</text></g>
+          <g id="cl-t-g"><g transform="translate(440, 58)"><rect x="-4" y="-8" width="34" height="16" rx="5" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/><polygon points="-4,-8 -22,-15 -22,15 -4,8" fill="#00ff00" stroke="#e2e8f0" stroke-width="2"/></g><text x="440" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#86efac">Green Beam</text></g>
+          <g id="cl-t-b"><g transform="translate(440, 160)"><rect x="-4" y="-8" width="34" height="16" rx="5" fill="#64748b" stroke="#e2e8f0" stroke-width="2"/><polygon points="-4,-8 -22,-15 -22,15 -4,8" fill="#3b82f6" stroke="#e2e8f0" stroke-width="2"/></g><text x="440" y="192" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#93c5fd">Blue Beam</text></g>
           <text id="cl-mid" class="pre-hide" x="300" y="114" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#0f172a">WHITE!</text>
         </svg>`;
     }
@@ -368,28 +378,58 @@
       slot.innerHTML = WL.realCard(text, { emoji: w.tryEmoji, id: 'try-real', link: w.home ? ['../home-lab/index.html#' + w.home.id, '🧪 ' + w.home.label] : null });
     }
     function sayReal() { const card = $('#try-real'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
-    function refreshEarnSlot(w) {
-      const slot = $('#earn-slot'); if (!slot) return;
-      if (WL.has('waves:' + w.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(w.sticker.name)} sticker: earned!</span>`; showReal(w); return; }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => { const run = labRun; WL.award('waves:' + w.id, Object.assign({}, w.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(w); sayReal(); } } })); };
+    // The check question, then the sticker, then the real card: nothing before the right answer.
+    function renderCheck(w, run) {
+      const ck = WL.age() === 6 ? w.check6 : w.check4;
+      return WL.check($('#check-host'), {
+        q: ck.q, choices: ck.choices, answer: ck.answer, hint: ck.hint,
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('waves:' + w.id, Object.assign({}, w.sticker, { onClose: () => {
+            if (run !== labRun) return;
+            $('#earn-slot').innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(w.sticker.name)} sticker: earned!</span>`;
+            showReal(w); sayReal();
+          } }));
+        }
+      });
     }
     function explainLab(w, run) {
       if (run !== labRun || !labGuess) return;
       const line = labGuess.line(); labGuess.reveal();
       const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
       setCue(''); $('#lab-panel').classList.add('explained'); $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
-      const box = $('#explain'); box.hidden = false; refreshEarnSlot(w); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')]; if (WL.has('waves:' + w.id)) seq.push($('#try-real b'), $('#try-real p')); say(seq);
+      const box = $('#explain'); box.hidden = false; const ck = renderCheck(w, run); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+    }
+    /* Tap the thing itself (WL.sceneTap): which object in each scene presses which button.
+       1 or 2: that button. 0: the next sensible one (for a switch: the other way), marked data-next. */
+    const TAP = {
+      pitch: { '#pt-long-t': 1, '#pt-short-t': 2 },
+      volume: { '#vl-soft': 1, '#vl-hard': 2, '#vl-drum': 0 },
+      shadows: { '#sh-lamp': 0, '#sh-low': 1, '#sh-high': 2 },
+      mirrors: { '#mr-ship': 1, '#mr-eyes': 2 },
+      colourlight: { '#cl-t-r': 1, '#cl-t-g': 1, '#cl-t-b': 2, '#cl-r': 1, '#cl-g': 1, '#cl-b': 2 }
+    };
+    const markNext = (btn) => $$('#lab-btns .btn').forEach((x) => x.toggleAttribute('data-next', x === btn));
+    function wireSceneTaps(w) {
+      const to = ['#lab-btns [data-next]', '#wa-1', '#wa-2'], map = {};
+      Object.entries(TAP[w.id]).forEach(([sel, n]) => { map[sel] = to[n]; });
+      WL.sceneTap($('#lab-test .stage-box svg'), map);
     }
     function guardLabButtons(w) {
       const run = labRun, btns = $$('#lab-btns .btn');
-      btns.forEach((b) => {
-        const act = b.onclick; b.classList.add('locked');
-        b.onclick = (e) => {
+      let last = 0;
+      markNext(btns[0]);
+      btns.forEach((btn) => {
+        const act = btn.onclick; btn.classList.add('locked');
+        btn.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
-          if (act) act.call(b, e);
-          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (Date.now() - last < 900) return; // a double tap counts once, and each test gets its moment
+          last = Date.now();
+          if (act) act.call(btn, e);
+          if (!labTried.has(btn.id)) { labTried.add(btn.id); btn.classList.add('tried'); }
+          markNext(btns.find((x) => !labTried.has(x.id)) || btns.find((x) => x !== btn));
           if (!labExplained && labTried.size === btns.length) { labExplained = true; setCue('👀 What did you notice?'); WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(w, run)); }
         };
       });
@@ -417,17 +457,18 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
           </div>
         </section>`;
-      bindBack(); wireLabButtons(w); guardLabButtons(w);
+      bindBack(); wireLabButtons(w); guardLabButtons(w); wireSceneTaps(w);
       labGuess = WL.guess($('#guess-host'), {
         id: 'waves:' + w.id, q: w.predict.q, choices: w.predict.choices, answer: w.predict.answer,
-        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Try every button.'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
+        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
       });
-      $('#btn-story').onclick = () => { sfx('tap'); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runWvStory(w.id); };
+      $('#btn-story').onclick = () => { sfx('tap'); markNext($('#lab-btns .btn')); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runWvStory(w.id); };
     }
 
     function wireLabButtons(w) {

@@ -17,6 +17,8 @@
       try4: 'Stand in a hallway or beside a big outside wall with a grown-up and give one loud clap! Listen closely. Can you hear a tiny echo bounce back?',
       try6: 'With a grown-up, find a safe open space about 50 big steps from a big flat wall, like a school wall. Clap once and listen for the echo. Then walk up close and clap again. Close up, the echo comes back so fast it blends into your clap!',
       tryEmoji: '👏',
+      check4: { q: 'What did the radio waves do when they hit the airplane?', choices: [['↩️', 'They bounced back'], ['🛑', 'They stopped there'], ['💨', 'They pushed the plane']], answer: 0, hint: 'A dot lit up on the round screen. How did the tower find out?' },
+      check6: { q: 'The airplane flew farther away. What happened to its echo?', choices: [['🐢', 'It took longer to come back'], ['🐇', 'It came back sooner'], ['❌', 'It never came back']], answer: 0, hint: 'The wave goes out to the plane and back again. Was that trip longer or shorter?' },
       age4: {
         title: 'Finding Planes Inside the Clouds',
         text: 'Even when thick clouds hide an airplane from our eyes, a spinning airport radar dish sends out invisible radio waves! The waves bounce off the plane and zoom back so the plane pops up as a glowing dot on the tower screen.',
@@ -51,6 +53,8 @@
       try4: 'Look up at the clouds outside with a grown-up. Do they look thin and fluffy, or dark and heavy with rain?',
       try6: 'Ask a grown-up to show you a weather radar map next time rain is near. Look at the colours: green usually means light rain, and yellow or red means heavy downpours!',
       tryEmoji: '🌦️',
+      check4: { q: 'What colour was in the middle of the big storm on the map?', choices: [['🔴', 'Red'], ['🔵', 'Blue'], ['🟣', 'Purple']], answer: 0, hint: 'Scan the storm cloud again and look at the map.' },
+      check6: { q: 'The map shows only green. What kind of weather is it?', choices: [['🌦️', 'Light drizzle'], ['⛈️', 'Heavy rain and hail'], ['☀️', 'No rain at all']], answer: 0, hint: 'Scan both clouds again and watch the colours on the map.' },
       age4: {
         title: 'Spotting Rain Before It Arrives',
         text: 'Giant white balls on hills hide spinning weather radar dishes! They bounce invisible radio waves right off falling raindrops inside clouds. Little rain makes a gentle green spot on the map, and big heavy rain makes bright red!',
@@ -85,6 +89,8 @@
       try4: 'With a grown-up, fill a zip bag with water and close it tight. Lay it on a table, put your ear on it, and gently tap the table. Sound travels well through water!',
       try6: 'Time a slow walk across the room and back, then half-way across and back. Just like sonar, a shorter round trip takes less time and tells you the wall is closer!',
       tryEmoji: '🚢',
+      check4: { q: 'Why did the echo from the deep valley take longer?', choices: [['📏', 'It had farther to go'], ['🚢', 'The ship was too small'], ['🧊', 'The water was too cold']], answer: 0, hint: 'Look at the line from the ship to the bottom. Is it short or long?' },
+      check6: { q: 'Why does the ship use sound and not radio waves?', choices: [['📻', 'Radio waves fade away in seawater'], ['🏎️', 'Sound is faster than radio waves'], ['🐟', 'Radio waves scare the fish']], answer: 0, hint: 'Think about what the sea does to radio waves.' },
       age4: {
         title: 'Drawing Maps of the Hidden Seafloor',
         text: 'Radio waves do not travel far underwater, so ocean ships use sound instead! A ship sends a ping down through the sea. If the seafloor is close, the echo bounces back fast. If the sea is super deep, the echo takes longer!',
@@ -119,6 +125,8 @@
       try4: 'Make gentle dolphin clicks with your tongue! Click, click, click! Remember: dolphins use echoes to picture fish in the dark sea.',
       try6: 'Close your eyes in a safe room while a grown-up gently claps in front, left, or right of you. Point where the sound came from! Dolphins do this with echoes underwater.',
       tryEmoji: '🐬',
+      check4: { q: 'Which part of the dolphin sent out the clicks?', choices: [['🧠', 'Its forehead'], ['🐋', 'Its tail'], ['👇', 'Its tummy']], answer: 0, hint: 'Send the clicks again and watch which part glows.' },
+      check6: { q: 'Which part of the dolphin catches the echo?', choices: [['🦷', 'Its lower jaw'], ['🔺', 'Its top fin'], ['🐋', 'Its tail']], answer: 0, hint: 'Catch the echo again and look for the part that glows yellow.' },
       age4: {
         title: 'Seeing With Sound Underwater',
         text: 'Dolphins, orcas, and sperm whales have built-in living sonar called echolocation! They make quick clicks in their head and listen closely as the echoes bounce off swimming fish, painting a picture of the ocean in sound!',
@@ -153,6 +161,8 @@
       try4: 'Cup your hands behind your ears like big bat ears! Listen to the room. Does cupping your hands make quiet sounds easier to hear?',
       try6: 'Try cupping your hands behind your ears facing forward, then backwards, while a grown-up whispers or snaps. Big curved ears help bats catch tiny echoes! Remember: never touch a wild bat.',
       tryEmoji: '🦇',
+      check4: { q: 'What did the bat do when the bug was close?', choices: [['⚡', 'It clicked faster'], ['🤫', 'It stopped clicking'], ['🐢', 'It clicked slower']], answer: 0, hint: 'Tap the night bug again and watch the rings around the bat.' },
+      check6: { q: 'How does the bat know where the bug is?', choices: [['👂', 'An echo bounces back to its ears'], ['👃', 'It smells the bug'], ['💡', 'The bug lights up']], answer: 0, hint: 'The bat sends out a sound. What happens when the sound hits the bug?' },
       age4: {
         title: 'Listening for Flying Bugs in the Dark',
         text: 'Many bats fly at night hunting tiny moths and mosquitoes! They send out super-high squeaks that most human ears cannot hear, and their big curved ears catch the tiny echoes bouncing off flying bugs!',
