@@ -862,7 +862,7 @@
       // A tower of friends still fits under the script
       const above = (n) => Math.max(0, ...Object.keys(cast).filter((r) => cast[r].on === n).map((r) => 1 + above(r)));
       function move(n, x, y, z) {
-        y = Math.max(y, 15 + 17 * above(n));
+        y = Math.max(y, 13 + 17 * above(n));
         const a = cast[n], dx = x - a.x, dy = y - a.y;
         a.x = x; a.y = y; if (z) a.z = z; place(n);
         Object.keys(cast).forEach((r) => { if (cast[r].on === n) move(r, cast[r].x + dx, cast[r].y + dy, a.z + 1); });
@@ -888,7 +888,7 @@
             else if (how === '>') {
               const mates = Object.keys(cast).filter((k) => k !== a && cast[k].on === b).length;
               if (to.on === a) to.on = null;
-              cast[a].on = b; move(a, to.x + mates * (to.x > 50 ? -11 : 11), to.y - 17, to.z + 1); sfx('whoosh');
+              cast[a].on = b; move(a, to.x + mates * (to.x > 50 ? -14 : 14), to.y - 17, to.z + 1); sfx('whoosh');
             } else { cast[a].on = null; move(a, to.x + (to.x > 50 ? -12 : 12), to.y + 2, to.z + 1); sfx('whoosh'); }
           }
           await wait(/[>@]/.test(e) ? 620 : 240);
