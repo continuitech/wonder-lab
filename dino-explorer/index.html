@@ -451,9 +451,36 @@
     .round-end .round-score { font-size: 30px; margin: 0; }
     .round-end .big-copy { margin: 0; max-width: 680px; }
     .track-pad:disabled { opacity: .45; cursor: default; }
-    #detective-real:empty, #evolve-real:empty, #stage-guess:empty { display: none; }
+    #detective-real:empty, #stage-guess:empty { display: none; }
     #stage-guess { scroll-margin-top: 90px; }
     #stage-guess .guess-line { margin: 10px 0 0; }
+    /* ---------- Tap the thing itself (Dec 2026) ---------- */
+    /* The stage's small cast: each one does what its button does. They step aside while a story plays. */
+    .cast { position: absolute; cursor: pointer; transition: opacity .5s; }
+    .cast svg { display: block; width: 100%; height: 100%; }
+    #cast-volcano { left: 42%; bottom: 28%; width: 156px; height: 112px; z-index: 4; }
+    #cast-nest { left: 1.5%; bottom: 27%; width: 78px; height: 64px; z-index: 15; }
+    #cast-eoraptor { left: 33%; bottom: 27%; width: 92px; height: 66px; z-index: 13; }
+    #cast-foot { left: 58%; bottom: 27.5%; width: 84px; height: 44px; z-index: 12; }
+    #cast-feathers { right: 3.5%; bottom: 57%; width: 88px; height: 68px; z-index: 14; }
+    #playground.playing .cast { opacity: 0; pointer-events: none; }
+    /* after the asteroid, the old dinosaurs are gone */
+    #playground.after-asteroid #cast-nest, #playground.after-asteroid #cast-eoraptor, #playground.after-asteroid #cast-feathers { display: none; }
+    #evolve-dino-svg.scene-tap, #dig-museum-shelf .scene-tap { filter: none; }
+    .museum-tag { min-height: 48px; display: inline-flex; align-items: center; cursor: pointer; }
+    .lab-count { text-align: center; }
+    .lab-finish { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 90px; }
+    .lab-finish:empty { display: none; }
+    .lab-finish .kit-check { margin-top: 6px; }
+    @media (max-width: 560px) {
+      #playground.idle #actor-trex { width: 118px; height: 100px; }
+      #playground.idle #actor-triceratops { width: 114px; height: 86px; }
+      #cast-volcano { left: 30%; bottom: 31%; width: 130px; height: 96px; }
+      #cast-nest { left: 0; bottom: 30%; width: 54px; height: 44px; }
+      #cast-eoraptor { left: 39%; bottom: 30%; width: 70px; height: 50px; }
+      #cast-foot { left: auto; right: 1%; bottom: 30.5%; width: 56px; height: 30px; }
+      #cast-feathers { right: 4%; bottom: 58%; width: 66px; height: 52px; }
+    }
     @media (max-width: 560px) {
       .predict-row { grid-template-columns: 1fr; }
       .predict-row .btn { font-size: 22px; }
@@ -543,7 +570,7 @@
         </div>
 
         <!-- Prehistoric Diorama Stage -->
-        <div id="playground" class="sky-cretaceous">
+        <div id="playground" class="sky-cretaceous idle">
           <div id="stage-sun"></div>
           <svg id="cloud-1" class="stage-cloud" viewBox="0 0 100 50" fill="currentColor" aria-hidden="true">
             <circle cx="30" cy="30" r="16"/><circle cx="52" cy="22" r="20"/><circle cx="72" cy="32" r="14"/><rect x="28" y="30" width="44" height="16" rx="8"/>
@@ -561,7 +588,7 @@
           </div>
 
           <!-- Draggable Space Asteroid -->
-          <div id="space-asteroid" title="Drag me down to Earth!">
+          <div id="space-asteroid" role="button" aria-label="Tap or drag the asteroid">
             <div class="comet-glow">
               <svg viewBox="0 0 80 80" style="width:100%;height:100%;overflow:visible">
                 <path d="M44,36 L78,4 L64,46 Z" fill="#f97316" opacity="0.75"/>
@@ -570,15 +597,13 @@
                 <circle cx="34" cy="40" r="4" fill="#57534e"/><circle cx="44" cy="48" r="3" fill="#44403c"/>
               </svg>
             </div>
-            <span id="asteroid-drag-tag">☄️ Drag Me!</span>
+            <span id="asteroid-drag-tag">☄️ Tap me!</span>
           </div>
 
           <div id="center-process-pill" class="hidden">🥚 Crack! First Dinosaurs Hatch!</div>
 
           <svg class="stage-hills" viewBox="0 0 800 120" preserveAspectRatio="none" aria-hidden="true">
             <path d="M0,120 Q120,40 260,92 T540,78 T800,96 L800,120 Z" fill="#15803d" opacity="0.45"/>
-            <polygon points="590,120 650,24 676,24 736,120" fill="#57534e" opacity="0.55"/>
-            <ellipse cx="663" cy="24" rx="14" ry="4" fill="#f97316" opacity="0.5"/>
           </svg>
 
           <!-- Flora -->
@@ -594,6 +619,23 @@
             </svg>
           </div>
           <div id="stage-flora-flowers" class="actor" aria-hidden="true"><span>🌺</span><span>🌼</span><span>🌸</span><span>🌻</span><span>🌺</span></div>
+
+          <!-- The small cast: tap one, and its button is pressed -->
+          <div id="cast-volcano" class="cast" role="button" aria-label="Tap the volcano">
+            <svg viewBox="0 0 156 112"><polygon points="4,112 60,20 96,20 152,112" fill="#78716c" stroke="#44403c" stroke-width="3" stroke-linejoin="round"/><path d="M60,20 L96,20 L102,32 L92,44 L84,33 L74,48 L68,34 L54,32 Z" fill="#f97316"/><ellipse cx="78" cy="20" rx="18" ry="5" fill="#fde047" stroke="#dc2626" stroke-width="2"/><circle cx="78" cy="8" r="6" fill="#d6d3d1" opacity=".8"/><circle cx="90" cy="4" r="4" fill="#d6d3d1" opacity=".6"/></svg>
+          </div>
+          <div id="cast-foot" class="cast" role="button" aria-label="Tap the giant footprint">
+            <svg viewBox="0 0 84 44"><ellipse cx="42" cy="26" rx="40" ry="17" fill="#92400e"/><ellipse cx="42" cy="28" rx="25" ry="10" fill="#451a03"/><ellipse cx="22" cy="17" rx="6" ry="4" fill="#451a03"/><ellipse cx="35" cy="14" rx="6" ry="4" fill="#451a03"/><ellipse cx="49" cy="14" rx="6" ry="4" fill="#451a03"/><ellipse cx="62" cy="17" rx="6" ry="4" fill="#451a03"/></svg>
+          </div>
+          <div id="cast-eoraptor" class="cast" role="button" aria-label="Tap little Eoraptor">
+            <svg viewBox="0 20 160 84"><path d="M12,62 Q42,60 66,54 Q88,48 104,34 L126,28 Q138,28 136,38 L120,44 L106,56 Q96,74 74,74 Q50,74 12,62 Z" fill="#f59e0b" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/><path d="M74,72 L66,94 L76,96 M88,72 L96,94 L106,94" fill="none" stroke="#b45309" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M62,56 L66,68 M76,52 L80,66 M90,48 L92,60" stroke="#92400e" stroke-width="3" stroke-linecap="round"/><circle cx="122" cy="34" r="3" fill="#1e293b"/></svg>
+          </div>
+          <div id="cast-nest" class="cast" role="button" aria-label="Tap the egg nest">
+            <svg viewBox="0 0 78 64"><ellipse cx="28" cy="30" rx="13" ry="18" fill="#fef3c7" stroke="#d97706" stroke-width="3"/><ellipse cx="51" cy="28" rx="13" ry="18" fill="#fde68a" stroke="#d97706" stroke-width="3"/><circle cx="25" cy="24" r="3" fill="#f59e0b"/><circle cx="54" cy="22" r="3" fill="#d97706"/><path d="M4,38 Q39,54 74,38 Q70,62 39,62 Q8,62 4,38 Z" fill="#92400e" stroke="#451a03" stroke-width="3" stroke-linejoin="round"/><path d="M12,47 L32,56 M30,49 L52,57 M48,50 L66,48" stroke="#d6a46a" stroke-width="3" stroke-linecap="round"/></svg>
+          </div>
+          <div id="cast-feathers" class="cast" role="button" aria-label="Tap the feathered dinosaur">
+            <svg viewBox="6 20 164 100"><path d="M12,72 Q40,56 70,74 Q42,90 12,72 Z" fill="#ec4899" stroke="#9d174d" stroke-width="2"/><path d="M62,74 Q84,56 112,62 L134,42 Q144,36 156,42 L166,46 L152,54 L132,68 Q120,88 94,88 Q74,88 62,74 Z" fill="#f97316" stroke="#9a3412" stroke-width="3"/><path d="M76,68 Q92,60 114,70 Q104,88 84,82 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/><path d="M90,88 L84,114 L94,116 M106,88 L112,114 L122,114" stroke="#b45309" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="144" cy="45" r="3.4" fill="#0f172a"/></svg>
+          </div>
 
           <!-- Actor Group 1: Egg -> Eoraptor -> Sauropod -->
           <div id="actor-egg" class="actor">
@@ -931,7 +973,7 @@
       <div class="panel card">
         <div class="pill-row" style="justify-content:space-between">
           <div class="pill-row" id="feed-dino-picker"></div>
-          <span class="badge-chip" id="feed-fed-count">🍽️ Fed: 0 / 3</span>
+          <span class="badge-chip" id="feed-fed-count">🍽️ Fed: 0 / 6</span>
         </div>
 
         <div class="split-2">
@@ -979,6 +1021,7 @@
             <p class="big-copy" id="size-fun-fact" data-say style="background:#fef9c3;border:3px solid var(--line);border-radius:18px;padding:12px 14px"></p>
           </div>
         </div>
+        <div class="lab-finish" id="feed-finish"></div>
       </div>
     </section>
 
@@ -1008,6 +1051,7 @@
           <p class="big-copy" id="dig-complete-text" data-say style="color:#fff"></p>
           <button type="button" class="btn sun" id="btn-dig-next">➡️ Next Dig Site!</button>
         </div>
+        <div class="lab-finish" id="dig-finish"></div>
 
         <div class="pill-row" style="justify-content:center">
           <button type="button" class="btn white" id="btn-dig-refill"><span class="emo">🔄</span> Refill Sand</button>
@@ -1046,13 +1090,13 @@
             </div>
             <svg id="evolve-dino-svg" viewBox="0 0 260 175" aria-label="Your evolved dinosaur"></svg>
             <div class="result-box" id="evolve-test-result" data-say style="width:100%">
-              Pick the parts. Then tap your guess to send the asteroid!
+              Tap the dino or the buttons to change its parts. Then tap your guess to send the asteroid!
             </div>
             <div class="predict-row" role="group" aria-label="Your guess">
               <button type="button" class="btn big lab" data-evolve-guess="live"><span class="emo">🐣</span> It will live!</button>
               <button type="button" class="btn big dino" data-evolve-guess="fossil"><span class="emo">🦴</span> It will be a fossil!</button>
             </div>
-            <div id="evolve-real" style="width:100%"></div>
+            <p class="hint-copy lab-count" id="evolve-count" data-say></p>
           </div>
 
           <div class="sub-card">
@@ -1090,6 +1134,7 @@
             </div>
           </div>
         </div>
+        <div class="lab-finish" id="evolve-finish"></div>
       </div>
     </section>
 
@@ -1287,6 +1332,46 @@
       }
     }
 
+    /* The end of an activity, in one fixed order: the reason, one check question
+       (WL.check), then the sticker, then the "Your turn, for real!" card. It can
+       only be opened once everything in the activity is done.
+         o.line: the guess line, if there was a guess; o.lead: what to read first;
+         o.onPass: tidy up for the next round. */
+    const finishes = {};
+    function finishLab(key, o) {
+      o = o || {};
+      const info = D.STICKERS.find((s) => s.id === key), six = WL.age() === 6;
+      const host = $('#' + key + '-finish');
+      host.innerHTML = `${o.line ? `<p class="guess-line" id="${key}-line" data-say>${esc(o.line)}</p>` : ''}
+        <p class="big-copy" id="${key}-why" data-say>${esc(six ? info.why6 : info.why4)}</p>
+        <div id="${key}-check"></div><div id="${key}-real"></div>`;
+      const ck = WL.check($('#' + key + '-check'), Object.assign({}, six ? info.check6 : info.check4, {
+        onPass: () => {
+          delete finishes[key];
+          if (o.onPass) o.onPass();
+          WL.award('dino:' + key, { emoji: info.emoji, name: info.name, onClose: () => showReal(key) });
+          updateMenuStickers();
+        }
+      }));
+      finishes[key] = o;
+      if (currentView !== key || o.quiet) return;
+      host.scrollIntoView({ block: 'nearest', behavior: WL.reducedMotion() ? 'auto' : 'smooth' });
+      say([].concat(o.lead || [], [$('#' + key + '-line'), $('#' + key + '-why')], ck.seq()));
+    }
+    function showReal(key) {
+      const info = D.STICKERS.find((s) => s.id === key), six = WL.age() === 6, slot = $('#' + key + '-real');
+      if (!slot) return;
+      const r = six ? info.real6 : info.real4, home = (six && info.home6) || info.home;
+      slot.innerHTML = WL.realCard(r[1], { emoji: r[0], id: key + '-try', link: home || null });
+      if (currentView !== key) return;
+      slot.scrollIntoView({ block: 'nearest', behavior: WL.reducedMotion() ? 'auto' : 'smooth' });
+      say([$('b', slot), $('p', slot)]);
+    }
+    // A new age gets its own question: the check starts again, it is never skipped.
+    function redrawFinishes() {
+      Object.keys(finishes).forEach((k) => finishLab(k, Object.assign({}, finishes[k], { quiet: true })));
+    }
+
     // The score a quiz sticker needs: about 5 of 8 at age 4 and 6 of 8 at
     // age 6, and always more than tapping one answer every time could reach.
     function passMark(answers) {
@@ -1410,11 +1495,15 @@
           if (!opts.silent && !detectiveActive) WL.autoSay([$('#map-info-title'), $('#map-info-text')]);
         } else if (currentView === 'feed') {
           newFeedVisit();
+          // All fed and the sticker earned on an earlier visit: a fresh round
+          if (allFed() && WL.has('dino:feed') && !finishes.feed) { fedIds.clear(); saveFed(); $('#feed-finish').innerHTML = ''; }
           renderFeedLab();
+          if (allFed() && !finishes.feed) finishLab('feed', { quiet: true });
           if (!opts.silent) WL.autoSay([$('#feed-dino-name'), $('#feed-teeth-clue'), $('#feed-feedback')]);
         } else if (currentView === 'dig') {
           renderDigUI();
           requestAnimationFrame(() => initDigCanvas(true));
+          if (allDug() && !WL.has('dino:dig') && !finishes.dig) finishLab('dig', { quiet: true });
           if (!opts.silent) WL.autoSay([$('#dig-site-title'), $('#dig-site-hint')]);
         } else if (currentView === 'evolve') {
           renderEvolveLab();
@@ -1642,7 +1731,7 @@
     function clearAnimations() {
       stageTimeouts.forEach(clearTimeout); stageTimeouts = []; story.cancel();
       if (particleInterval) { clearInterval(particleInterval); particleInterval = null; }
-      playground.classList.remove('shaking', 'stomping');
+      playground.classList.remove('shaking', 'stomping', 'playing');
       centerProcessPill.className = 'hidden';
       $('#stage-step-banner').classList.add('hidden');
     }
@@ -1672,6 +1761,7 @@
       else term.classList.add('hidden');
     }
 
+    const CAST_BACK = { evolve: 5900, cretaceous: 5600, asteroid: 7400, birds: 5800 };
     const DEFAULT_SPOT = { evolve: 'sauropods', cretaceous: 'hell_creek', asteroid: 'chicxulub', birds: 'liaoning' };
 
     function triggerEvent(type, checkGame) {
@@ -1680,6 +1770,9 @@
       WL.stop();
       clearAnimations();
       hideAllActors();
+      playground.classList.remove('idle', 'after-asteroid');
+      playground.classList.add('playing');
+      [actorTrex, actorTriceratops].forEach((el) => el.classList.remove('scene-tap'));
       const age = WL.age();
 
       if (type === 'evolve') {
@@ -1777,13 +1870,18 @@
           showCenterPill(age === 4 ? '🦅 Birds Are Real Living Dinosaurs!' : '🦅 10,000 Living Bird Species Today!', 'pill-sky');
         });
       }
+      // The story is over: the small cast comes back, ready to be tapped.
+      scheduleStage(CAST_BACK[type], () => {
+        if (type === 'asteroid') playground.classList.add('after-asteroid');
+        playground.classList.remove('playing');
+      });
       updateStageCard();
       if (checkGame) checkDetectiveAttempt(type);
     }
 
     // Before a story's first showing, the child predicts what will happen
     // (WL.guess). The story is the test; when it ends, the guess is revealed.
-    // Replays, the dragged asteroid and detective cases skip the guess.
+    // Replays and detective cases skip the guess.
     const STORY_GUESS = {
       evolve: { end: 6500, q: 'The first dinosaurs were small. What happened to some of them, over millions of years?', choices: [['🦕', 'They grew into giants'], ['🦎', 'They all stayed small'], ['🌊', 'All moved into water']] },
       cretaceous: { end: 6200, q: 'T. rex comes roaring at Triceratops. What does Triceratops have to keep safe?', choices: [['🛡️', 'Horns and bony frill'], ['🏃', 'Long legs to outrun'], ['🕳️', 'Deep burrows to hide']] },
@@ -1829,12 +1927,12 @@
     // Stage toys
     $('#toy-volcano').onclick = () => {
       dinoSound('asteroid'); playground.classList.remove('stomping'); void playground.offsetWidth; playground.classList.add('stomping');
-      spawnStageBurst(playground.clientWidth * 0.82, playground.clientHeight * 0.42, ['🌋', '🔥', '💨', '✨'], 8);
+      spawnStageBurst(playground.clientWidth * 0.5, playground.clientHeight * 0.45, ['🔥', '🪨', '💨', '✨'], 8);
       showCenterPill(WL.age() === 4 ? '🌋 Boom! Prehistoric Volcano Puff!' : '🌋 Mesozoic Volcanic Ash Plume!', 'pill-orange');
     };
     $('#toy-egg').onclick = () => {
       dinoSound('hatch');
-      spawnStageBurst(playground.clientWidth * (0.25 + Math.random() * 0.5), playground.clientHeight * 0.55, ['🥚', '🐣', '🦕', '✨'], 7);
+      spawnStageBurst(playground.clientWidth * 0.09, playground.clientHeight * 0.55, ['🥚', '🐣', '🦕', '✨'], 7);
       showCenterPill(WL.age() === 4 ? '🐣 Peep! A Baby Dino Hatched!' : '🐣 Hatchling Dinosaur Emerges!', 'pill-amber');
     };
     $('#toy-stomp').onclick = () => {
@@ -1891,15 +1989,25 @@
         dinoSound('chirp'); spawnStageBurst(playground.clientWidth * 0.42, playground.clientHeight * 0.4, ['🪶', '✨'], 5);
       } else { dinoSound('hatch'); }
     }
-    actorTrex.onclick = () => pokeDino('trex');
-    actorTriceratops.onclick = () => pokeDino('triceratops');
-    actorSauropod.onclick = () => pokeDino('sauropod');
-    actorEarlyDino.onclick = () => pokeDino('early');
-    actorFeatheredDino.onclick = () => pokeDino('feathered');
+    // In a story, a tapped dinosaur roars or stomps. Before any story, T. rex and
+    // Triceratops start theirs (WL.sceneTap below).
+    const onPoke = (el, which) => { el.onclick = (e) => { if (currentEvent === 'intro') return; e.stopPropagation(); pokeDino(which); }; };
+    onPoke(actorTrex, 'trex'); onPoke(actorTriceratops, 'triceratops'); onPoke(actorSauropod, 'sauropod');
+    onPoke(actorEarlyDino, 'early'); onPoke(actorFeatheredDino, 'feathered');
+    WL.sceneTap(playground, {
+      '#playground.idle #actor-trex': '[data-story="cretaceous"]',
+      '#playground.idle #actor-triceratops': '[data-story="cretaceous"]',
+      '#cast-eoraptor': '[data-story="evolve"]',
+      '#space-asteroid': '[data-story="asteroid"]',
+      '#cast-feathers': '[data-story="birds"]',
+      '#cast-volcano': '#toy-volcano',
+      '#cast-nest': '#toy-egg',
+      '#cast-foot': '#toy-stomp'
+    });
 
     // Draggable space asteroid
     (function initDraggableAsteroid() {
-      let pid = null, sx = 0, sy = 0, cx = 0, cy = 0;
+      let pid = null, sx = 0, sy = 0, cx = 0, cy = 0, dragged = false;
       spaceAsteroid.addEventListener('pointerdown', (e) => {
         if (pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
         e.preventDefault(); pid = e.pointerId;
@@ -1917,9 +2025,13 @@
         if (pid !== e.pointerId) return;
         try { if (spaceAsteroid.hasPointerCapture(pid)) spaceAsteroid.releasePointerCapture(pid); } catch (err) {}
         pid = null; spaceAsteroid.classList.remove('dragging');
-        if (cy > 55 || cx < -65) { activeHotspotKey = 'chicxulub'; triggerEvent('asteroid', true); }
-        else spaceAsteroid.style.transform = 'translate(0px, 0px) scale(1)';
+        dragged = Math.hypot(cx, cy) > 10;
+        spaceAsteroid.style.transform = 'translate(0px, 0px) scale(1)';
+        // Dragged down to Earth: the same as its story button, guess first and all
+        if (cy > 55 || cx < -65) $('[data-story="asteroid"]').click();
       };
+      // The click that follows a drag is not a tap
+      spaceAsteroid.addEventListener('click', (e) => { if (dragged) { dragged = false; e.stopPropagation(); } });
       spaceAsteroid.addEventListener('pointerup', end);
       spaceAsteroid.addEventListener('pointercancel', end);
     })();
@@ -2103,7 +2215,8 @@
         $('#toggle-' + layer).setAttribute('aria-pressed', String(mapLayers[layer]));
       };
     });
-    $$('[data-spot]').forEach((pin) => { pin.onclick = () => selectMapSpot(pin.dataset.spot); });
+    // The pins on the map press their place buttons (each with a 64 px touch area)
+    WL.sceneTap($('#world-map-svg'), Object.fromEntries($$('[data-spot]').map((pin) => [`[data-spot="${pin.dataset.spot}"]`, `[data-chip-spot="${pin.dataset.spot}"]`])));
     $('#btn-paleo-hear').onclick = () => say($('#paleo-live-caption'));
     $('#btn-map-read').onclick = () => say([$('#map-info-title'), $('#map-info-text'), $('#map-info-geo')]);
     $('#btn-map-watch-stage').onclick = () => {
@@ -2130,6 +2243,9 @@
     }
     try { const sf = JSON.parse(localStorage.getItem('dinoRoarFed') || '[]'); if (Array.isArray(sf)) sf.forEach((x) => fedIds.add(x)); } catch (e) {}
 
+    const allFed = () => D.FEED_DINOS.every((d) => fedIds.has(d.id));
+    function saveFed() { try { localStorage.setItem('dinoRoarFed', JSON.stringify(Array.from(fedIds))); } catch (e) {} }
+
     function renderFeedLab() {
       const age = WL.age();
       const picker = $('#feed-dino-picker');
@@ -2150,7 +2266,7 @@
       $('#feed-dino-era').textContent = d.era;
       $('#feed-dino-avatar').textContent = d.emoji;
       setCopy($('#feed-teeth-clue'), age === 4 ? d.clue4 : d.clue6);
-      $('#feed-fed-count').textContent = `🍽️ Fed: ${fedIds.size} / 3`;
+      $('#feed-fed-count').textContent = `🍽️ Fed: ${fedIds.size} / ${D.FEED_DINOS.length}`;
       const maxH = Math.max(2.2, d.heightM);
       $('#size-kid-bar').style.height = Math.max(24, Math.round((1.1 / maxH) * 134)) + 'px';
       $('#size-dino-bar').style.height = Math.max(24, Math.round((d.heightM / maxH) * 134)) + 'px';
@@ -2171,13 +2287,12 @@
           dinoSound(food === 'fish' ? 'splash' : 'chomp');
           avatar.style.transform = 'scale(1.22) rotate(-6deg)';
           setTimeout(() => { avatar.style.transform = ''; }, 340);
-          setCopy($('#feed-feedback'), age === 4 ? d.yum4 : d.yum6);
-          if (feedFirst) {
-            fedIds.add(d.id);
-            try { localStorage.setItem('dinoRoarFed', JSON.stringify(Array.from(fedIds))); } catch (e) {}
-          }
+          const wasAll = allFed();
+          if (feedFirst) { fedIds.add(d.id); saveFed(); }
+          setCopy($('#feed-feedback'), (age === 4 ? d.yum4 : d.yum6)
+            + (fedIds.has(d.id) ? '' : ` Come back to ${d.name} later, and pick the right food first!`));
           renderFeedLab();
-          if (fedIds.size >= 3 && !WL.has('dino:feed')) earnSticker('feed');
+          if (allFed() && !wasAll) finishLab('feed', { lead: [$('#feed-feedback')] });
           else say($('#feed-feedback'));
         } else {
           dinoSound('boing');
@@ -2188,6 +2303,9 @@
         }
       };
     });
+    // The dinosaur tells its clue again, and the size bars tell the size
+    WL.sceneTap($('.feed-stage'), { '#feed-dino-avatar': '#btn-feed-hear' });
+    WL.sceneTap($('.size-viz'), { '#size-dino-bar': () => say($('#size-fun-fact')), '#size-kid-bar': () => say($('#size-fun-fact')) });
     $('#btn-feed-hear').onclick = () => sayChoices([$('#feed-dino-name'), $('#feed-teeth-clue')], $$('#feed-food-grid .food-btn'));
 
     // =========================================================================
@@ -2197,7 +2315,7 @@
     // quick way. Once about a fifth of the rock is gone, the digging waits for
     // a guess: what is hiding in the rock? Three fossil pictures, shuffled.
     // Then the child digs on to check, and the guess is revealed with the
-    // fossil. The sticker needs the guess and the dig, both done on the rock.
+    // fossil. The sticker needs all five fossils, then the check question.
     let activeDigIdx = 0, digCtx = null, digDrawing = false, digCells = new Set(), digTotalCells = 1, digLastMs = 0;
     let digGuess = null, digGuessRun = 0;
     // The guess comes once 40 percent of the fossil drawing shows (or, if the
@@ -2208,6 +2326,7 @@
     const digFound = new Set();
     try { const df = JSON.parse(localStorage.getItem('dinoRoarDigFound') || '[]'); if (Array.isArray(df)) df.forEach((id) => digFound.add(id)); } catch (e) {}
 
+    const allDug = () => D.DIG_SITES.every((s) => digFound.has(s.id));
     function renderDigUI() {
       const site = D.DIG_SITES[activeDigIdx], age = WL.age();
       setCopy($('#dig-site-title'), `⛏️ Dig Site ${activeDigIdx + 1}: ${site.location}`);
@@ -2220,7 +2339,7 @@
         b.onclick = () => { activeDigIdx = Number(b.dataset.digIdx); sfx('tap'); renderDigUI(); initDigCanvas(true); };
       });
       $('#dig-museum-shelf').innerHTML = D.DIG_SITES.map((s) => `
-        <span class="museum-tag ${digFound.has(s.id) ? 'found' : ''}">${digFound.has(s.id) ? s.emoji + ' ' + esc(s.name) : '❓ Hidden Fossil'}</span>
+        <span class="museum-tag ${digFound.has(s.id) ? 'found' : ''}" data-shelf="${s.id}">${digFound.has(s.id) ? s.emoji + ' ' + esc(s.name) : '❓ Hidden Fossil'}</span>
       `).join('');
     }
 
@@ -2334,6 +2453,7 @@
       if (digShouldAsk()) { askDigGuess(); return; }
       if (pct >= 58 && digGuessed() && $('#dig-complete-banner').classList.contains('hidden')) {
         digDrawing = false;
+        const fresh = !digFound.has(site.id);
         digFound.add(site.id);
         try { localStorage.setItem('dinoRoarDigFound', JSON.stringify(Array.from(digFound))); } catch (e) {}
         digCtx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2344,7 +2464,8 @@
         $('#dig-complete-banner').classList.remove('hidden');
         renderDigUI();
         dinoSound('sparkle');
-        if (!WL.has('dino:dig')) earnSticker('dig', () => say($('#dig-complete-text')));
+        $('#btn-dig-next').classList.toggle('hidden', allDug());
+        if (allDug() && fresh) finishLab('dig', { lead: [$('#dig-complete-text')] });
         else say($('#dig-complete-text'));
       }
     }
@@ -2364,12 +2485,20 @@
     })();
 
     $('#btn-dig-refill').onclick = () => { sfx('tap'); initDigCanvas(true); };
-    $('#btn-dig-next').onclick = () => { activeDigIdx = (activeDigIdx + 1) % D.DIG_SITES.length; sfx('pop'); renderDigUI(); initDigCanvas(true); };
+    WL.sceneTap($('#dig-museum-shelf'), Object.fromEntries(D.DIG_SITES.map((s, i) => [`[data-shelf="${s.id}"]`, `[data-dig-idx="${i}"]`])));
+    $('#btn-dig-next').onclick = () => {
+      // the next rock that still hides a fossil
+      const n = D.DIG_SITES.length;
+      let i = (activeDigIdx + 1) % n;
+      for (let k = 0; k < n && digFound.has(D.DIG_SITES[i].id); k++) i = (i + 1) % n;
+      activeDigIdx = i; sfx('pop'); renderDigUI(); initDigCanvas(true);
+    };
 
     // =========================================================================
     // 8. LAB 3: EVOLVE-A-DINO
     // =========================================================================
     const evolveState = { size: 'large', cover: 'scales', head: 'teeth', tail: 'balance' };
+    const evolveSeen = new Set();   // what the tests have shown this round: 'live', 'fossil'
     const TRAIT_SAY = {
       small: 'Tiny and fast', large: 'Big hunter', giant: 'Giant long neck',
       scales: 'Scaly skin', fuzzy: 'Cozy feathers', wings: 'Flying wings',
@@ -2379,6 +2508,12 @@
 
     function renderEvolveLab() {
       $$('.trait-btn').forEach((b) => b.classList.toggle('active', evolveState[b.dataset.trait] === b.dataset.val));
+      // the choice after the one in use: a tap on that part of the dinosaur moves on to it
+      $$('.trait-grid').forEach((g) => {
+        const all = $$('.trait-btn', g), at = all.findIndex((b) => b.classList.contains('active'));
+        all.forEach((b, i) => { b.toggleAttribute('data-next', i === (at + 1) % all.length); });
+      });
+      setCopy($('#evolve-count'), `Find both! ${evolveSeen.has('fossil') ? '✅' : '🦴'} One becomes a fossil. ${evolveSeen.has('live') ? '✅' : '🐣'} One lives.`);
       const { size, cover, head, tail } = evolveState;
       const scale = size === 'small' ? 0.68 : (size === 'giant' ? 1.06 : 0.9);
       const col = cover === 'wings' ? '#0ea5e9' : (cover === 'fuzzy' ? '#f97316' : '#16a34a');
@@ -2410,10 +2545,17 @@
         ? '<g class="wing-flap"><path d="M110,88 Q94,28 144,34 Q152,66 132,94 Z" fill="#fde047" stroke="#b45309" stroke-width="2.5"/></g>' : '';
 
       $('#evolve-dino-svg').innerHTML = `<g transform="translate(${130 - 130 * scale}, ${160 - 160 * scale}) scale(${scale})">
-        ${tailSvg}<rect x="94" y="114" width="14" height="42" rx="6" fill="${str}"/><rect x="134" y="114" width="14" height="42" rx="6" fill="${str}"/>
-        <ellipse cx="122" cy="100" rx="44" ry="26" fill="${col}" stroke="${str}" stroke-width="3.2"/>${neck}${covSvg}${headSvg}
-        <circle cx="${hx + 8}" cy="${hy - 2}" r="3.2" fill="#0f172a"/><circle cx="${hx + 9}" cy="${hy - 3}" r="1.1" fill="#fff"/></g>`;
+        <g id="evo-tail">${tailSvg}</g><g id="evo-legs"><rect x="94" y="114" width="14" height="42" rx="6" fill="${str}"/><rect x="134" y="114" width="14" height="42" rx="6" fill="${str}"/></g>
+        <g id="evo-body"><ellipse cx="122" cy="100" rx="44" ry="26" fill="${col}" stroke="${str}" stroke-width="3.2"/></g>${neck}<g id="evo-cover" pointer-events="none">${covSvg}</g>
+        <g id="evo-head">${headSvg}<circle cx="${hx + 8}" cy="${hy - 2}" r="3.2" fill="#0f172a"/><circle cx="${hx + 9}" cy="${hy - 3}" r="1.1" fill="#fff"/></g></g>`;
     }
+    // Tap the dinosaur: head, skin, tail, and legs for its size
+    WL.sceneTap($('#evolve-dino-svg'), {
+      '#evo-head': '[data-trait="head"][data-next]',
+      '#evo-body': '[data-trait="cover"][data-next]',
+      '#evo-tail': '[data-trait="tail"][data-next]',
+      '#evo-legs': '[data-trait="size"][data-next]'
+    });
 
     $$('.trait-btn').forEach((b) => {
       b.onclick = () => {
@@ -2451,23 +2593,25 @@
         const lives = size === 'small' && (cover === 'wings' || cover === 'fuzzy') && head === 'beak';
         const predicted = (btn.dataset.evolveGuess === 'live') === lives;
         const predLine = predicted ? 'You predicted it!' : 'Surprise! Scientists love surprises.';
-        $('#evolve-real').innerHTML = '';
+        if (!finishes.evolve) $('#evolve-finish').innerHTML = '';
+        const wasDone = evolveSeen.size === 2;
+        evolveSeen.add(lives ? 'live' : 'fossil');
+        renderEvolveLab();
+        const done = evolveSeen.size === 2 && !wasDone;
         if (lives) {
           dinoSound('chirp'); box.className = 'result-box win';
           setCopy(box, `🎉 ${predLine} ` + (age === 4
             ? 'Your dino lived through the asteroid! Tiny dinos with feathers and seed beaks made it. The birds you see today come from dinos like yours!'
-            : 'Survivor! Scientists think being small, feathered and having a toothless beak for seeds helped bird dinosaurs live through the 66M asteroid. Every bird alive today comes from them!'));
-          $('#evolve-real').innerHTML = WL.realCard(age === 4
-            ? 'Curl up small, like a tiny dino in a cozy burrow. Now stretch up tall, like a giant Long-Neck!'
-            : 'Find a bird outside or in a picture book. Does it have teeth or a beak? Count its toes!', { emoji: '🐦', id: 'evolve-try' });
-          if (!WL.has('dino:evolve')) earnSticker('evolve');
-          else say([box, $('#evolve-try b'), $('#evolve-try p')]);
+            : 'Survivor! Scientists think being small, feathered and having a toothless beak for seeds helped bird dinosaurs live through the 66M asteroid. Every bird alive today comes from them!')
+            + (evolveSeen.has('fossil') ? '' : ' Now change a part. Can you find a dino that does not make it?'));
         } else {
           dinoSound('asteroid'); box.className = 'result-box try';
           const part = size !== 'small' ? 'size' : (cover === 'scales' ? 'cover' : 'head');
           setCopy(box, `☄️ ${predLine} Your dino became a fossil. ${EVOLVE_CLUES[part][age]}`);
-          say(box);
         }
+        // Both results seen: the reason, the check question, then the sticker
+        if (done) finishLab('evolve', { lead: [box], onPass: () => { evolveSeen.clear(); renderEvolveLab(); } });
+        else say(box);
       };
     });
 
@@ -2673,6 +2817,7 @@
       else pickMysteryTrack();
     };
     $('#btn-track-clue').onclick = () => { sfx('tap'); trackHint = true; refreshTrackFeedback(); say($('#track-quiz-feedback')); };
+    WL.sceneTap($('#track-quiz-banner'), { '#track-mystery-svg-box': '#btn-track-replay' });
     $('#btn-track-replay').onclick = () => {
       if (mysteryTarget) { dinoSound(mysteryTarget.sound); setTimeout(() => say([$('#track-quiz-prompt'), $('#track-quiz-feedback')]), 550); }
     };
@@ -2688,6 +2833,7 @@
       else if (currentView === 'dig') renderDigUI();
       else if (currentView === 'sort') renderSurvivalSorter();
       else if (currentView === 'track') refreshTrackFeedback();
+      redrawFinishes();
     });
 
     window.addEventListener('hashchange', () => {

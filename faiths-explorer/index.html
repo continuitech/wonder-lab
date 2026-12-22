@@ -68,6 +68,13 @@
     .win-pane.lit path { opacity: 1; stroke: #fde047; stroke-width: 4; }
     .win-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
     .win-btn { color: #fff; }
+    #t-star, #t-dove, #t-roses-bed, #ch-sun { cursor: pointer; }
+    /* the soft edge goes on the light only, so the names stay sharp */
+    .faith-pin.scene-tap { filter: none; }
+    .faith-pin.scene-tap circle[r="18"] { filter: drop-shadow(0 0 4px #facc15) drop-shadow(0 0 2px #facc15); }
+    .win-pane.scene-tap path { stroke: #fde047; }
+    #check-host .kit-check { margin-top: 0; }
+    #check-host, #ch-title { scroll-margin-top: 90px; }
     .pill-h { margin: 6px 0 -4px; text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; }
   </style>
 </head>
@@ -97,6 +104,7 @@
     function navigate(nextView, nextFaith, fromHistory) {
       WL.stop();
       view = nextView;
+      chRun++;   // a chapter left part way starts again
       if (nextFaith) faithId = nextFaith;
       const hash = view === 'menu' ? '' : (view === 'chapter' ? '#chapter-' + faithId : '#' + view);
       if (!fromHistory && location.hash !== hash) {
@@ -275,9 +283,10 @@
       bindBack();
       const pick = (id) => { sfx('sparkle'); faithId = id; renderTree(); };
       $$('[data-pin]').forEach((g) => {
-        g.onclick = () => pick(g.dataset.pin);
         g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.pin); } };
       });
+      // The lights press their faith's button (each with a 64 px touch area where there is room)
+      WL.sceneTap($('.stage-box svg'), Object.fromEntries(FAITHS.map((x) => [`[data-pin="${x.id}"]`, `[data-fbtn="${x.id}"]`])));
       $$('[data-fbtn]').forEach((b) => { b.onclick = () => pick(b.dataset.fbtn); });
       $('#open-ch').onclick = () => { sfx('whoosh'); navigate('chapter', faithId); };
       $('#hear-tree').onclick = () => say($('#tree-copy'));
@@ -313,17 +322,18 @@
                     <line x1="50" y1="29" x2="74" y2="43"/><line x1="20" y1="54" x2="30" y2="80"/><line x1="-20" y1="54" x2="-30" y2="80"/>
                     <line x1="-50" y1="29" x2="-74" y2="43"/><line x1="-57" y1="-10" x2="-84" y2="-15"/><line x1="-37" y1="-44" x2="-56" y2="-66"/>
                   </g>
-                  <g class="star-spin">
+                  <g id="t-star" role="button" aria-label="Tap the temple to open its doors"><g class="star-spin">
                     <polygon points="0,-62 9.2,-25.4 39.9,-47.5 23.4,-13.5 61.1,-10.8 26.6,4.7 53.7,31 17.4,20.7 21.2,58.3 0,27 -21.2,58.3 -17.4,20.7 -53.7,31 -26.6,4.7 -61.1,-10.8 -23.4,-13.5 -39.9,-47.5 -9.2,-25.4" fill="#fef9c3" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>
                   </g>
                   <circle r="27" fill="#fde047" stroke="#fff" stroke-width="3"/>
-                  <text y="6" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#78350f">9 Doors</text>
+                  <text y="6" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#78350f">9 Doors</text></g>
                 </g>
+                <g id="t-roses-bed" role="button" aria-label="Tap the roses" transform="translate(280, 212)"><path d="M-22 8 Q-14 24 -8 30 M0 2 V30 M22 8 Q14 24 8 30" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/><path d="M-34 24 Q0 14 34 24 L28 36 H-28 Z" fill="#92400e" stroke="#fef9c3" stroke-width="1.5"/>${[[-22, 2, '#f43f5e'], [0, -8, '#ec4899'], [22, 2, '#fb7185']].map(([x, y, col]) => `<g transform="translate(${x} ${y})"><circle r="12" fill="${col}" stroke="#fff1f2" stroke-width="1.5"/><path d="M-5 1 Q0 -7 5 1 Q1 7 -3 3 Q-1 -1 2 1" fill="none" stroke="#fff1f2" stroke-width="2" stroke-linecap="round"/></g>`).join('')}</g>
               </svg>
               <div class="dash-cards">
                 <svg viewBox="0 0 320 156" style="width:100%;height:auto;display:block;border-radius:16px;background:#172554;border:2px solid #fbbf24" role="img" aria-label="Bird with two wings: Science and Religion">
                   <text x="160" y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15.5" font-weight="700" fill="#fef08a">🕊️ TWO WINGS OF ONE BIRD</text>
-                  <g transform="translate(160, 96)"><g class="dove-glide">
+                  <g id="t-dove" role="button" aria-label="Tap the bird with two wings" transform="translate(160, 96)"><g class="dove-glide">
                     <path d="M-14,0 C-58,-46 -134,-34 -138,4 C-122,26 -58,24 -14,12 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/>
                     <text x="-76" y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#082f49">🔬 Science</text>
                     <path d="M14,0 C58,-46 134,-34 138,4 C122,26 58,24 14,12 Z" fill="#fbbf24" stroke="#fef9c3" stroke-width="2.5"/>
@@ -350,48 +360,52 @@
       $('#t-doors').onclick = () => { unlock('t-doors'); sfx('fanfare'); $('#t-paths').setAttribute('opacity', '1'); $('#t-cap').textContent = '🚪 All 9 doors open wide to welcome every friend!'; WL.confetti(['🌟','🕊️','✨','💛']); say('All nine doors open wide! People of every religion are welcome inside.'); };
       $('#t-wings').onclick = () => { unlock('t-wings'); sfx('ding'); $('#t-cap').textContent = '🕊️ Science and religion fly together in harmony!'; say('Science and religion are like two wings of one bird. A bird needs both wings to fly high!'); };
       $('#t-roses').onclick = () => { unlock('t-roses'); sfx('sparkle'); $('#t-cap').textContent = '🌹 Happy Riḍván, the Garden Festival!'; WL.confetti(['🌹','🌷','🌸','✨']); say('Happy Riḍván! Baháʼís celebrate this joyful festival for twelve days in April and May, remembering a garden full of roses.'); };
+      WL.sceneTap($('.stage-box'), { '#t-star': '#t-doors', '#t-dove': '#t-wings', '#t-roses-bed': '#t-roses' });
       WL.autoSay($('#t-copy'));
     }
 
     // ------------------------------------------------------------ Faith Chapter: one light, many windows
     // The one route to this faith's sticker: shine the light into this faith's window,
     // then tap two more windows to hear their Golden Rules, and notice that they all
-    // teach kindness. No sticker for reading or for one tap. Then "Your turn, for real".
+    // teach kindness. Then the chapter's story and its extra fact are read, and one
+    // gentle question about them brings the sticker, then "Your turn, for real".
     let chRun = 0;
     function renderChapter() {
       const f = faithById(faithId);
       const c = ageCopy(f);
       const run = ++chRun;
-      let shone = false, noticed = false;
+      let shone = false, noticed = false, storyOn = false;
       const heard = new Set();
       app.innerHTML = `
         ${backHeader(`${f.emoji} ${f.name}`)}
         <section class="card panel">
           <div class="stage-box">
             <svg viewBox="0 0 600 182" style="width:100%;height:auto;display:block">
-              <g transform="translate(300, 34)"><g class="sun-rad"><circle r="26" fill="#fde047" opacity="0.35"/><circle r="18" fill="#fef08a" stroke="#fff" stroke-width="2"/></g><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#78350f">1 SUN</text></g>
+              <g id="ch-sun" role="button" aria-label="Tap the Sun to shine its light" transform="translate(300, 34)"><g class="sun-rad"><circle r="26" fill="#fde047" opacity="0.35"/><circle r="18" fill="#fef08a" stroke="#fff" stroke-width="2"/></g><text y="5" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="11" font-weight="700" fill="#78350f">1 SUN</text></g>
               <g stroke="#fef08a" stroke-width="2.5" opacity="0.45">
                 ${WINDOWS.map((w, i) => `<line x1="300" y1="54" x2="${48 + i * 72}" y2="96"/>`).join('')}
               </g>
               ${WINDOWS.map(([id, lbl], i) => [id, 48 + i * 72, faithById(id).colour, faithById(id).emoji, lbl]).map(([id, x, col, emo, lbl]) => `
                 <g class="faith-pin win-pane" role="button" tabindex="0" data-win="${id}" transform="translate(${x}, 130)" aria-label="${esc(faithById(id).name)}">
+                  <rect x="-36" y="-50" width="72" height="102" fill="transparent"/>
                   <path d="M-31,42 L-31,-12 A31,31 0 0,1 31,-12 L31,42 Z" fill="${col}" stroke="${id === faithId ? '#fde047' : '#ffffff'}" stroke-width="${id === faithId ? 4 : 2}"/>
                   <text y="0" text-anchor="middle" font-size="24">${emo}</text>
                   <text y="29" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="12" font-weight="700" fill="#fff">${lbl}</text>
                 </g>`).join('')}
             </svg>
-            <div class="stage-bar" id="win-bar" data-say>☀️ Baháʼís believe one Sun shines through every window. Tap Shine One Light!</div>
+            <div class="stage-bar" id="win-bar" data-say>☀️ Baháʼís believe one Sun shines through every window. Tap the Sun!</div>
           </div>
           <div class="stage-actions"><button class="btn big sun" id="w-shine"><span class="emo">☀️</span> Shine One Light!</button></div>
           <p class="lab-cue" id="ch-cue" data-say hidden></p>
           <div class="win-row" id="win-row" hidden>
             ${WINDOWS.filter(([id]) => id !== f.id).map(([id]) => `<button class="btn win-btn" style="--c:${faithById(id).colour}" data-wbtn="${id}"><span class="emo">${faithById(id).emoji}</span> ${esc(faithById(id).short)}</button>`).join('')}
           </div>
-          <div class="stage-actions" id="ch-earn-slot"></div>
-          <div id="ch-real"></div>
           <h3 class="display" style="font-size:26px" id="ch-title" data-say>${esc(c.title)}</h3>
           <p class="big-copy" id="ch-copy" data-say>${esc(c.text)}</p>
           <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="ch-fact" data-say>${esc(c.fact)}</p></div>
+          <div id="check-host"></div>
+          <div class="stage-actions" id="ch-earn-slot"></div>
+          <div id="ch-real"></div>
           <div class="stage-actions"><button class="btn space" id="w-temple"><span class="emo">🏛️</span> Visit 9-Door Temple</button></div>
           <p class="pill-h" data-say>📖 Visit another faith:</p>
           <div class="pill-row">
@@ -408,24 +422,37 @@
         $('#ch-real').innerHTML = WL.realCard(f.deed[1], { emoji: f.deed[0], id: 'ch-real-card', link: ['../home-lab/index.html#' + f.home.id, '🧪 ' + f.home.label] });
       };
       const sayReal = () => { const card = $('#ch-real-card'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: WL.reducedMotion() ? 'auto' : 'smooth' }); say([$('#ch-real-card b'), $('#ch-real-card p')]); };
-      const refreshEarn = () => {
-        const slot = $('#ch-earn-slot');
-        if (WL.has('faith:' + f.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(f.sticker.name)} sticker: earned!</span>`; showReal(); return; }
-        slot.innerHTML = `<button class="btn big sun" id="ch-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-        $('#ch-earn').onclick = () => { WL.award('faith:' + f.id, Object.assign({}, f.sticker, { onClose: () => { if (run === chRun) { refreshEarn(); sayReal(); } } })); };
+      const smooth = () => (WL.reducedMotion() ? 'auto' : 'smooth');
+      const showEarned = () => { $('#ch-earn-slot').innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(f.sticker.name)} sticker: earned!</span>`; };
+      // Every part of the chapter is done: one question about what it said, then the sticker.
+      const askCheck = () => {
+        if (run !== chRun || view !== 'chapter') return;
+        storyOn = false;
+        const ck = WL.check($('#check-host'), Object.assign({}, WL.age() === 6 ? f.check6 : f.check4, {
+          onPass: () => WL.award('faith:' + f.id, Object.assign({}, f.sticker, { onClose: () => {
+            if (run !== chRun || !$('#ch-real')) return;
+            showEarned(); showReal(); sayReal();
+          } }))
+        }));
+        $('#check-host').scrollIntoView({ block: 'nearest', behavior: smooth() });
+        ck.hear();
       };
       const notice = () => {
-        if (run !== chRun) return;
-        const cue = setCue('💛 Did you hear? They all teach us to treat other people with kindness!');
-        refreshEarn();
+        if (run !== chRun || view !== 'chapter') return;
+        const cue = setCue('💛 Did you hear? They all teach us to treat other people with kindness! Now listen to the story.');
         sfx('ding');
-        cue.scrollIntoView({ block: 'start', behavior: WL.reducedMotion() ? 'auto' : 'smooth' });
-        const seq = [cue];
-        if (WL.has('faith:' + f.id)) seq.push($('#ch-real-card b'), $('#ch-real-card p'));
-        say(seq);
+        storyOn = true;
+        cue.scrollIntoView({ block: 'start', behavior: smooth() });
+        // the kindness line, then the story and the extra fact, then the question
+        say(cue).then(() => {
+          if (run !== chRun || view !== 'chapter') return null;
+          $('#ch-title').scrollIntoView({ block: 'start', behavior: smooth() });
+          return say([$('#ch-title'), $('#ch-copy'), $('#ch-fact')]);
+        }).then(askCheck);
       };
       const hearWindow = (id) => {
-        if (!shone) { sfx('tap'); say(`${faithById(id).name}. Tap Shine One Light first!`); return; }
+        if (storyOn) return;   // the story is being read: it is not cut short
+        if (!shone) { sfx('tap'); say(`${faithById(id).name}. Tap the Sun first!`); return; }
         sfx('sparkle');
         lightWin(id);
         const btn = $(`[data-wbtn="${id}"]`);
@@ -442,15 +469,16 @@
         shone = true;
         sfx('sparkle');
         $('#w-shine').parentElement.hidden = true;
-        $$('.win-pane').forEach((g) => g.classList.add('dim'));
+        $$('.win-pane').forEach((g) => g.classList.add('dim', 'scene-tap'));
         lightWin(f.id);
         setBar(golden(f.id));
         const cue = setCue('Every window has a Golden Rule. Tap two more windows and listen!');
         $('#win-row').hidden = false;
         say([$('#win-bar'), cue]);
       };
+      WL.sceneTap($('.stage-box svg'), { '#ch-sun': '#w-shine' });
       $$('[data-win]').forEach((g) => {
-        g.onclick = () => hearWindow(g.dataset.win);
+        g.onclick = (e) => { e.stopPropagation(); hearWindow(g.dataset.win); };
         g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hearWindow(g.dataset.win); } };
       });
       $$('[data-wbtn]').forEach((b) => { b.onclick = () => hearWindow(b.dataset.wbtn); });

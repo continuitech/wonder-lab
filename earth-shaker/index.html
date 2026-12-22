@@ -562,13 +562,37 @@
     .round-end { display: flex; flex-direction: column; gap: 12px; }
     .round-end .round-score { font-size: 30px; margin: 0; }
     .round-end .big-copy { margin: 0; max-width: 680px; }
-    #house-real:empty, #stage-guess:empty { display: none; }
+    #stage-guess:empty { display: none; }
     #stage-guess { scroll-margin-top: 90px; }
     #stage-guess .guess-line { margin: 10px 0 0; }
-    #house-real .real-card { margin: 4px 0 0; }
     .choice:disabled:not(.right):not(.picked) { opacity: .45; }
     /* the house parts are the main choices here: 64 px targets */
     [data-hpart].pill-btn { min-height: 64px; }
+    /* ---------- Tap the thing itself (Dec 2026) ---------- */
+    /* Four little pictures of plate moves hang in the sky while the plates rest */
+    .stage-picks { position: absolute; left: 0; right: 0; top: 62px; z-index: 26; display: flex; justify-content: center; gap: 18px; pointer-events: none; transition: opacity .4s; }
+    .pick { width: 104px; height: 68px; cursor: pointer; pointer-events: auto; }
+    .pick svg { display: block; width: 100%; height: 100%; }
+    #playground:not(.idle) .stage-picks { opacity: 0; }
+    #playground:not(.idle) .pick { pointer-events: none; }
+    /* the soft edge goes on the pin only, so the place names stay sharp */
+    .hotspot-pin.scene-tap { filter: none; }
+    .hotspot-pin.scene-tap circle[r="11"] { filter: drop-shadow(0 0 4px #facc15) drop-shadow(0 0 2px #facc15); }
+    #volc-stage { position: relative; }
+    .volc-jar { position: absolute; top: 8px; z-index: 22; width: 68px; height: 68px; border-radius: 18px; background: rgba(255,255,255,.88); border: 3px solid #0f172a; display: flex; align-items: center; justify-content: center; font-size: 42px; line-height: 1; cursor: pointer; }
+    #volc-magma-jar { left: 8px; }
+    #volc-gas-jar { right: 8px; }
+    [data-vmagma].pill-btn, [data-vgas].pill-btn { min-height: 64px; }
+    .pill-btn.locked { filter: grayscale(.7); opacity: .5; }
+    .lab-count { text-align: center; }
+    .lab-finish { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 90px; }
+    .lab-finish:empty { display: none; }
+    .lab-finish .kit-check { margin-top: 6px; }
+    @media (max-width: 640px) {
+      .stage-picks { top: 34px; gap: 6px; }
+      .pick { width: 74px; height: 64px; }
+      .hud-hint.again { display: block; position: absolute; top: 218px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+    }
     @media (max-width: 560px) {
       .predict-row { grid-template-columns: 1fr; }
       .predict-row .btn { font-size: 22px; }
@@ -680,7 +704,7 @@
     // Lab states
     const houseState = { base: 'mud', walls: 'bricks', roof: 'heavy' };
     let houseShakeTimer = null;
-    const volcState = { magma: 'runny', gas: 'gentle', tested: new Set(), guess: -1, explained: false };
+    const volcState = { magma: 'runny', gas: 'gentle', tested: new Set(), guess: -1, explained: false, finishing: false };
     // The four mixes, in the order of the guess choices (the biggest blast is the last)
     const VOLC_MIXES = [
       ['runny', 'gentle', '💧', 'Runny lava, gentle gas'],
@@ -710,6 +734,42 @@
       const info = D.STICKERS.find((s) => s.id === id);
       if (!info) return;
       WL.award('earth:' + id, { emoji: info.emoji, name: info.name, onClose });
+    }
+
+    /* The end of a lab, in one fixed order: the reason, one check question
+       (WL.check), then the sticker, then the "Your turn, for real!" card. A lab
+       opens its finish only when every test is done; each redraw of the lab
+       draws the finish again, so leaving or changing age never skips the check. */
+    const labFinish = {};   // key: 'check' (question open) or 'passed' (sticker given)
+    function drawFinish(key, lead, line) {
+      const host = $('#' + key + '-finish'), stage = labFinish[key];
+      if (!host || !stage) return;
+      const info = D.STICKERS.find((s) => s.id === key), six = WL.age() === 6;
+      host.innerHTML = `${line ? `<p class="guess-line" id="${key}-line" data-say>${esc(line)}</p>` : ''}
+        <p class="big-copy" id="${key}-why" data-say>${esc(six ? info.why6 : info.why4)}</p>
+        <div id="${key}-check"></div><div id="${key}-real"></div>`;
+      if (stage === 'passed') { drawReal(key); return; }
+      const ck = WL.check($('#' + key + '-check'), Object.assign({}, six ? info.check6 : info.check4, {
+        onPass: () => {
+          labFinish[key] = 'passed';
+          awardEarth(key, () => {
+            const slot = drawReal(key);
+            if (!slot) return;
+            slot.scrollIntoView({ block: 'nearest', behavior: WL.reducedMotion() ? 'auto' : 'smooth' });
+            say([$('b', slot), $('p', slot)]);
+          });
+        }
+      }));
+      if (!lead) return;
+      host.scrollIntoView({ block: 'nearest', behavior: WL.reducedMotion() ? 'auto' : 'smooth' });
+      say([].concat(lead, [$('#' + key + '-line'), $('#' + key + '-why')], ck.seq()));
+    }
+    function drawReal(key) {
+      const info = D.STICKERS.find((s) => s.id === key), slot = $('#' + key + '-real');
+      if (!slot) return null;
+      const r = WL.age() === 6 ? info.real6 : info.real4;
+      slot.innerHTML = WL.realCard(r[1], { emoji: r[0], id: key + '-try', link: info.home || null });
+      return slot;
     }
 
     // ---------- Cleanup on view switch ----------
@@ -1013,7 +1073,7 @@
           </div>
 
           <!-- Interactive Cutaway Plate Diorama -->
-          <div id="playground" aria-label="Interactive Tectonic Plate Stage">
+          <div id="playground" class="idle" aria-label="Interactive Tectonic Plate Stage">
             <div class="stage-sun" aria-hidden="true"></div>
             <svg class="stage-cloud c1" viewBox="0 0 100 50" fill="currentColor" aria-hidden="true">
               <circle cx="30" cy="30" r="16"/><circle cx="52" cy="22" r="20"/><circle cx="72" cy="32" r="14"/>
@@ -1026,13 +1086,21 @@
 
             <div class="stage-hud">
               <div id="stage-location-badge" class="hud-loc">📍 Himalayas (India + Asia)</div>
-              <div id="drag-hint" class="hud-hint">👆 Drag the plates or tap a button!</div>
+              <div id="drag-hint" class="hud-hint">👆 Tap a picture or drag the plates!</div>
             </div>
 
             <div class="force-overlay">
               <div id="arrow-left-pill" class="force-pill left" hidden></div>
               <div id="arrow-right-pill" class="force-pill right" hidden></div>
               <div id="center-process-pill" class="center-pill" hidden></div>
+            </div>
+
+            <!-- Four plate moves to tap (each presses its button) -->
+            <div class="stage-picks">
+              <div class="pick" id="pick-mountains" role="button" aria-label="Push the plates together"><svg viewBox="0 0 104 68" aria-hidden="true"><rect x="2" y="2" width="100" height="64" rx="16" fill="#fff" fill-opacity=".92" stroke="#0f172a" stroke-width="3"/><rect x="14" y="38" width="36" height="18" rx="4" fill="#b45309" stroke="#0f172a" stroke-width="2.5"/><rect x="54" y="38" width="36" height="18" rx="4" fill="#57534e" stroke="#0f172a" stroke-width="2.5"/><path d="M22 22 h16 m-7 -7 l8 7 l-8 7" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M82 22 h-16 m7 -7 l-8 7 l8 7" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="pick" id="pick-earthquake" role="button" aria-label="Slide the plates past each other"><svg viewBox="0 0 104 68" aria-hidden="true"><rect x="2" y="2" width="100" height="64" rx="16" fill="#fff" fill-opacity=".92" stroke="#0f172a" stroke-width="3"/><rect x="28" y="32" width="24" height="18" rx="4" fill="#b45309" stroke="#0f172a" stroke-width="2.5"/><rect x="52" y="20" width="24" height="18" rx="4" fill="#57534e" stroke="#0f172a" stroke-width="2.5"/><path d="M16 29 v15 m-7 -7 l7 8 l7 -8" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 39 v-15 m-7 7 l7 -8 l7 8" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="pick" id="pick-volcano" role="button" aria-label="Dive one plate under the other"><svg viewBox="0 0 104 68" aria-hidden="true"><rect x="2" y="2" width="100" height="64" rx="16" fill="#fff" fill-opacity=".92" stroke="#0f172a" stroke-width="3"/><rect x="12" y="34" width="44" height="15" rx="4" fill="#0284c7" stroke="#0f172a" stroke-width="2.5" transform="rotate(20 34 42)"/><rect x="54" y="24" width="38" height="18" rx="4" fill="#57534e" stroke="#0f172a" stroke-width="2.5"/><path d="M14 20 h16 m-7 -7 l8 7 l-8 7" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+              <div class="pick" id="pick-rift" role="button" aria-label="Pull the plates apart"><svg viewBox="0 0 104 68" aria-hidden="true"><rect x="2" y="2" width="100" height="64" rx="16" fill="#fff" fill-opacity=".92" stroke="#0f172a" stroke-width="3"/><rect x="10" y="38" width="34" height="18" rx="4" fill="#b45309" stroke="#0f172a" stroke-width="2.5"/><rect x="60" y="38" width="34" height="18" rx="4" fill="#57534e" stroke="#0f172a" stroke-width="2.5"/><path d="M36 22 h-16 m7 -7 l-8 7 l8 7" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M68 22 h16 m-7 -7 l8 7 l-8 7" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             </div>
 
             <!-- Folded rock strata (Mountain Stage 2) -->
@@ -1281,7 +1349,7 @@
       };
       // Before a plate move's first showing, the child predicts what the land
       // will do (WL.guess). The story is the test; at its end the guess is
-      // revealed. Dragging the plates, replays and detective cases skip it.
+      // revealed. Dragging a plate asks first too; replays and detective cases do not.
       $$('[data-action]', app).forEach((b) => b.onclick = () => {
         const type = b.dataset.action, host = $('#stage-guess'), G = STAGE_GUESS[type];
         const run = ++stageGuessRun;
@@ -1329,6 +1397,13 @@
           triggerStageEvent(currentEvent, lastDivingSide);
         }
       };
+
+      WL.sceneTap($('#playground'), {
+        '#pick-mountains': '[data-action="mountains"]',
+        '#pick-earthquake': '[data-action="earthquake"]',
+        '#pick-volcano': '[data-action="volcano"]',
+        '#pick-rift': '[data-action="rift"]'
+      });
 
       const pg = $('#playground');
       pg.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
@@ -1457,8 +1532,12 @@
       $$('.prop-item', pg).forEach((el) => el.classList.remove('wobbling'));
     }
 
+    // The plates rest: the four pictures come back
+    function stageIdle(on) { const pg = $('#playground'); if (pg) pg.classList.toggle('idle', on); }
+    const STAGE_AGAIN = { mountains: 5500, earthquake: 7400, volcano: 7200, rift: 5600 };
     function resetStagePlates(instant) {
       clearStageAnimations();
+      stageIdle(true);
       const pl = $('#plate-left'), pr = $('#plate-right');
       const lrb = $('#left-rock-body'), rrb = $('#right-rock-body');
       if (!pl) return;
@@ -1519,7 +1598,8 @@
       lastDivingSide = divingSide || 'left';
       WL.stop();
       clearStageAnimations();
-      const hint = $('#drag-hint'); if (hint) hint.classList.add('hidden');
+      stageIdle(false);
+      const hint = $('#drag-hint'); if (hint) { hint.classList.add('hidden'); hint.classList.remove('again'); }
 
       const pl = $('#plate-left'), pr = $('#plate-right');
       const lcb = $('#left-crust-box'), rcb = $('#right-crust-box');
@@ -1714,6 +1794,11 @@
         });
       }
 
+      story.at(STAGE_AGAIN[type], () => {
+        const h = $('#drag-hint'); if (!h) return;
+        h.textContent = '👆 Tap a plate to start again!';
+        h.classList.remove('hidden'); h.classList.add('again');
+      });
       updateStageInfoCard();
       checkDetectiveAttempt(type);
     }
@@ -1728,11 +1813,12 @@
     function makeDraggable(plateEl, side) {
       const sib = side === 'left' ? $('#plate-right') : $('#plate-left');
       const pg = $('#playground');
-      let pid = null, sx = 0, sy = 0, bx = 0, by = 0, cx = 0, cy = 0;
+      let pid = null, sx = 0, sy = 0, bx = 0, by = 0, cx = 0, cy = 0, rested = false;
 
       plateEl.addEventListener('pointerdown', (e) => {
         if (pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
         e.preventDefault();
+        rested = pg.classList.contains('idle');
         const pos = getTranslation(plateEl);
         bx = pos.x; by = pos.y; cx = bx; cy = by;
         pid = e.pointerId;
@@ -1761,25 +1847,40 @@
         pid = null;
         plateEl.classList.remove('dragging');
         plateEl.style.zIndex = '10';
+        // A plate move not seen yet asks for a guess first, as its button does
+        const move = (type) => {
+          applyStageHotspotUI();
+          if (detectiveActive || stageGuessed.has(type)) { triggerStageEvent(type, side); return; }
+          resetStagePlates();
+          $(`[data-action="${type}"]`).click();
+        };
         const pushedIn = (side === 'left' && cx > 22) || (side === 'right' && cx < -22);
         const pulledOut = (side === 'left' && cx < -22) || (side === 'right' && cx > 22);
         const down = cy > 18, up = cy < -18;
-        if (down && pushedIn) {
+        const tapped = Math.hypot(cx - bx, cy - by) < 10;
+        if (!tapped && down && pushedIn) {
           if (D.HOTSPOTS[activeHotspotKey].event !== 'volcano') activeHotspotKey = side === 'left' ? 'andes' : 'japan';
-          applyStageHotspotUI(); triggerStageEvent('volcano', side);
-        } else if (up || down) {
+          move('volcano');
+        } else if (!tapped && (up || down)) {
           if (D.HOTSPOTS[activeHotspotKey].event !== 'earthquake') activeHotspotKey = 'san_andreas';
-          applyStageHotspotUI(); triggerStageEvent('earthquake');
-        } else if (pushedIn) {
+          move('earthquake');
+        } else if (!tapped && pushedIn) {
           if (D.HOTSPOTS[activeHotspotKey].event !== 'mountains') activeHotspotKey = 'himalayas';
-          applyStageHotspotUI(); triggerStageEvent('mountains');
-        } else if (pulledOut) {
+          move('mountains');
+        } else if (!tapped && pulledOut) {
           if (D.HOTSPOTS[activeHotspotKey].event !== 'rift') activeHotspotKey = 'iceland';
-          applyStageHotspotUI(); triggerStageEvent('rift');
+          move('rift');
         } else {
+          // A tap: a resting plate gets pushed, a moved one goes back to rest
           plateEl.style.transform = 'translate(0px, 0px)';
+          if (rested && e.type === 'pointercancel') return;
+          if (rested) { $('[data-action="mountains"]').click(); return; }
+          stageIdle(true);
+          const h = $('#drag-hint');
+          if (h) { h.textContent = '👆 Tap a picture or drag the plates!'; h.classList.remove('hidden', 'again'); }
         }
       }
+      plateEl.addEventListener('click', (e) => e.stopPropagation());   // pointerup did the work
       plateEl.addEventListener('pointerup', finish);
       plateEl.addEventListener('pointercancel', finish);
     }
@@ -2094,9 +2195,10 @@
       }
 
       $$('[data-mappin]', app).forEach((g) => {
-        g.onclick = () => pickMapHotspot(g.dataset.mappin);
         g.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickMapHotspot(g.dataset.mappin); } };
       });
+      // The pins press their place buttons (each with a 64 px touch area)
+      WL.sceneTap($('#world-tectonic-map'), Object.fromEntries(pinDefs.map((p) => [`[data-mappin="${p.key}"]`, `[data-mapspot="${p.key}"]`])));
       $$('[data-mapspot]', app).forEach((b) => b.onclick = () => pickMapHotspot(b.dataset.mapspot));
 
       $('#btn-time-play').onclick = toggleTimePlay;
@@ -2283,6 +2385,9 @@
       }
     };
     let houseNote = '';
+    const houseSeen = new Set();   // what the tests have shown this round: 'stand', 'fall'
+    const nextPart = (k) => { const all = D.HOUSE_PARTS[k]; return all[(all.findIndex((p) => p.id === houseState[k]) + 1) % all.length].id; };
+    const houseCount = () => `Find both! ${houseSeen.has('fall') ? '✅' : '💥'} One house falls. ${houseSeen.has('stand') ? '✅' : '🏠'} One house stands.`;
     function renderHouse(quiet) {
       const age = WL.age();
       const got = WL.has('earth:house');
@@ -2310,27 +2415,27 @@
               <div class="lab-stage" id="house-stage">
                 <svg id="house-svg" viewBox="0 0 240 190" style="width:220px;height:185px;transition:transform .4s ease">
                   <!-- Base -->
-                  <rect x="40" y="148" width="160" height="24" rx="6" fill="${baseColor}" stroke="#0f172a" stroke-width="3"/>
-                  ${houseState.base === 'springs' ? '<path d="M58,150 L68,170 L78,150 M110,150 L120,170 L130,150 M162,150 L172,170 L182,150" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>' : ''}
+                  <g id="house-base"><rect x="40" y="148" width="160" height="24" rx="6" fill="${baseColor}" stroke="#0f172a" stroke-width="3"/>
+                  ${houseState.base === 'springs' ? '<path d="M58,150 L68,170 L78,150 M110,150 L120,170 L130,150 M162,150 L172,170 L182,150" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>' : ''}</g>
                   <!-- Walls -->
                   <g id="house-body" style="transform-origin:120px 148px;transition:transform .4s ease">
-                    <rect x="56" y="72" width="128" height="76" rx="4" fill="${wallColor}" stroke="#0f172a" stroke-width="3"/>
+                    <rect id="house-walls" x="56" y="72" width="128" height="76" rx="4" fill="${wallColor}" stroke="#0f172a" stroke-width="3"/>
                     ${houseState.walls === 'steel' ? '<line x1="60" y1="76" x2="180" y2="144" stroke="#334155" stroke-width="5"/><line x1="180" y1="76" x2="60" y2="144" stroke="#334155" stroke-width="5"/>' : ''}
                     ${houseState.walls === 'wood' ? '<line x1="88" y1="72" x2="88" y2="148" stroke="#b45309" stroke-width="4"/><line x1="152" y1="72" x2="152" y2="148" stroke="#b45309" stroke-width="4"/>' : ''}
                     <rect x="104" y="108" width="32" height="40" rx="4" fill="#78350f" stroke="#0f172a" stroke-width="2.5"/>
                     <rect x="68" y="88" width="24" height="24" rx="3" fill="#bae6fd" stroke="#0f172a" stroke-width="2.5"/>
                     <rect x="148" y="88" width="24" height="24" rx="3" fill="#bae6fd" stroke="#0f172a" stroke-width="2.5"/>
                     <!-- Roof -->
-                    <polygon points="40,74 120,20 200,74" fill="${roofColor}" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
+                    <polygon id="house-roof" points="40,74 120,20 200,74" fill="${roofColor}" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/>
                   </g>
                 </svg>
               </div>
-              <div class="result-box" id="house-result" data-say>${esc(houseNote || 'Pick the parts. Then tap your guess to shake the ground!')}</div>
+              <div class="result-box" id="house-result" data-say>${esc(houseNote || 'Tap the house or the buttons to change its parts. Then tap your guess to shake the ground!')}</div>
               <div class="predict-row" role="group" aria-label="Your guess">
                 <button class="btn big lab" data-house-guess="stand"><span class="emo">🏠</span> It will stand!</button>
                 <button class="btn big hero" data-house-guess="fall"><span class="emo">💥</span> It will fall!</button>
               </div>
-              <div id="house-real"></div>
+              <p class="hint-copy lab-count" id="house-count" data-say>${houseCount()}</p>
             </div>
 
             <!-- Part Pickers -->
@@ -2338,28 +2443,30 @@
               <div>
                 <h3 style="font-size:21px;margin-bottom:8px" data-say>1. Pick the Base</h3>
                 <div class="pill-row">
-                  ${D.HOUSE_PARTS.base.map((p) => `<button type="button" class="pill-btn ${houseState.base === p.id ? 'active' : ''}" data-hpart="base:${p.id}">${p.emoji} ${esc(p.label)}</button>`).join('')}
+                  ${D.HOUSE_PARTS.base.map((p) => `<button type="button" class="pill-btn ${houseState.base === p.id ? 'active' : ''}" data-hpart="base:${p.id}" ${p.id === nextPart('base') ? 'data-next' : ''}>${p.emoji} ${esc(p.label)}</button>`).join('')}
                 </div>
               </div>
               <div>
                 <h3 style="font-size:21px;margin-bottom:8px" data-say>2. Pick the Walls</h3>
                 <div class="pill-row">
-                  ${D.HOUSE_PARTS.walls.map((p) => `<button type="button" class="pill-btn ${houseState.walls === p.id ? 'active' : ''}" data-hpart="walls:${p.id}">${p.emoji} ${esc(p.label)}</button>`).join('')}
+                  ${D.HOUSE_PARTS.walls.map((p) => `<button type="button" class="pill-btn ${houseState.walls === p.id ? 'active' : ''}" data-hpart="walls:${p.id}" ${p.id === nextPart('walls') ? 'data-next' : ''}>${p.emoji} ${esc(p.label)}</button>`).join('')}
                 </div>
               </div>
               <div>
                 <h3 style="font-size:21px;margin-bottom:8px" data-say>3. Pick the Roof</h3>
                 <div class="pill-row">
-                  ${D.HOUSE_PARTS.roof.map((p) => `<button type="button" class="pill-btn ${houseState.roof === p.id ? 'active' : ''}" data-hpart="roof:${p.id}">${p.emoji} ${esc(p.label)}</button>`).join('')}
+                  ${D.HOUSE_PARTS.roof.map((p) => `<button type="button" class="pill-btn ${houseState.roof === p.id ? 'active' : ''}" data-hpart="roof:${p.id}" ${p.id === nextPart('roof') ? 'data-next' : ''}>${p.emoji} ${esc(p.label)}</button>`).join('')}
                 </div>
               </div>
               <a class="btn sun" href="../home-lab/index.html#spaghetti-tower" style="align-self:flex-start"><span class="emo">🏗️</span> Build a Real Tower at Home!</a>
             </div>
           </div>
+          <div class="lab-finish" id="house-finish"></div>
         </section>`;
 
       $('#btn-back-menu').onclick = goBackToMenu;
       $$('[data-hpart]', app).forEach((b) => b.onclick = () => {
+        if (houseShakeTimer) return;   // wait for the shaking to stop
         const [k, v] = b.dataset.hpart.split(':');
         houseState[k] = v;
         sfx('pop');
@@ -2367,40 +2474,49 @@
         if (WL.state.settings.autoRead) say(b.textContent.replace(/^\S+\s/, ''));
       });
 
+      // Tap a part of the house to swap it for the next one
+      WL.sceneTap($('#house-stage'), {
+        '#house-roof': '[data-hpart^="roof:"][data-next]',
+        '#house-walls': '[data-hpart^="walls:"][data-next]',
+        '#house-base': '[data-hpart^="base:"][data-next]'
+      });
+      drawFinish('house');
+
       // The child shakes the ground by predicting. A house that falls gives one
       // clue about one part (why, as a question), from the ground up: base,
       // then walls, then roof. Never the whole recipe.
       $$('[data-house-guess]', app).forEach((btn) => btn.onclick = () => {
+        if (houseShakeTimer) return;
         const stage = $('#house-stage'), body = $('#house-body'), res = $('#house-result');
         playGeoSfx('earthquake');
         stage.classList.add('shaking');
         const safe = strongBase && strongWalls && strongRoof;
         const predLine = ((btn.dataset.houseGuess === 'stand') === safe) ? 'You predicted it!' : 'Surprise! Scientists love surprises.';
-        $('#house-real').innerHTML = '';
+        if (labFinish.house === 'passed') { labFinish.house = null; $('#house-finish').innerHTML = ''; houseSeen.clear(); }
         body.style.transform = safe ? 'rotate(-3deg)' : 'rotate(14deg) translate(10px, 12px)';
-        if (houseShakeTimer) clearTimeout(houseShakeTimer);
         houseShakeTimer = setTimeout(() => {
+          houseShakeTimer = null;
           stage.classList.remove('shaking');
+          const wasDone = houseSeen.size === 2;
+          houseSeen.add(safe ? 'stand' : 'fall');
+          setCopy($('#house-count'), houseCount());
           if (safe) {
             body.style.transform = 'rotate(0deg)';
             res.className = 'result-box win';
             houseNote = '';
             setCopy(res, `🎉 ${predLine} ` + (age === 4
               ? 'Hooray! Your strong house stayed up! Even in a strong house, we still DROP, COVER and HOLD ON when the ground shakes!'
-              : 'Brilliant engineering! A steady base and braced walls helped it ride out the shaking, and the light roof kept the weight low. People inside still DROP, COVER and HOLD ON!'));
-            $('#house-real').innerHTML = WL.realCard(age === 4
-              ? 'Practise with a grown-up: DROP to your knees, COVER under a strong table, and HOLD ON to a table leg!'
-              : 'Practise DROP, COVER and HOLD ON with a grown-up. Which table in your home is the strongest one to hide under?', { emoji: '🛡️', id: 'house-try' });
-            const words = [res, $('#house-try b'), $('#house-try p')];
-            if (!WL.has('earth:house')) awardEarth('house', () => say(words));
-            else say(words);
+              : 'Brilliant engineering! A steady base and braced walls helped it ride out the shaking, and the light roof kept the weight low. People inside still DROP, COVER and HOLD ON!')
+              + (houseSeen.has('fall') ? '' : ' Now change a part. Can you find a house that falls?'));
           } else {
             res.className = 'result-box try';
             const part = !strongBase ? 'base' : (!strongWalls ? 'walls' : 'roof');
             houseNote = `✨ ${predLine} ${HOUSE_CLUES[part][age]}`;
             setCopy(res, houseNote);
-            say(res);
           }
+          // Both results seen: the reason, the check question, then the sticker
+          if (houseSeen.size === 2 && !wasDone) { labFinish.house = 'check'; drawFinish('house', [res]); }
+          else say(res);
         }, 1250);
       });
 
@@ -2416,6 +2532,8 @@
       const isThick = volcState.magma === 'thick';
       const isFizzy = volcState.gas === 'fizzy';
       const guessed = volcState.guess >= 0;
+      // Left while the last mix was being read: the finish is waiting here
+      if (volcState.tested.size >= 4 && !volcState.finishing && !volcState.explained) { volcState.explained = true; labFinish.volcano = 'check'; }
       const conePts = isThick ? '44,175 106,36 134,36 196,175' : '12,175 96,92 144,92 228,175';
       const craterY = isThick ? 36 : 92;
 
@@ -2423,42 +2541,41 @@
         ${subNavHtml('🌋 Build-a-Volcano Lab', got ? '<span class="badge-chip">⭐ Volcano Scientist!</span>' : '')}
         <section class="card panel">
           <p class="big-copy" id="volc-prompt" data-say>${esc(age === 4
-            ? 'Mix runny or sticky magma and gentle or fizzy gas, then tap Erupt! Try all 4 mixes!'
+            ? 'Mix runny or sticky magma and gentle or fizzy gas, then tap the volcano! Try all 4 mixes!'
             : 'Test how magma thickness and trapped gas change eruptions from gentle shield flows to tall explosive stratovolcanoes! Try all 4 combinations!')}</p>
           <div id="volc-guess">${guessed ? `
-            <p class="hint-copy" id="volc-guess-pick" data-say>Your guess: ${esc(VOLC_MIXES[volcState.guess][3])}</p>` : ''}${volcState.explained ? `
-            <p class="guess-line" id="volc-line" data-say>${esc(guessLineFor(volcState.guess, VOLC_ANSWER))}</p>
-            <p class="big-copy" id="volc-why" data-say>${esc(age === 4
-              ? 'Sticky magma traps the fizzy gas. The gas pushes and pushes until BOOM! Runny lava lets the gas bubble out gently.'
-              : 'Thick, sticky magma traps gas inside. Pressure builds until it blasts out. Runny lava lets gas escape easily, so it flows out more gently.')}</p>` : ''}
+            <p class="hint-copy" id="volc-guess-pick" data-say>Your guess: ${esc(VOLC_MIXES[volcState.guess][3])}</p>` : ''}
           </div>
+          <div class="lab-finish" id="volcano-finish"></div>
 
           <div class="split-2">
             <div class="sub-card" style="justify-content:space-between">
               <div class="lab-stage volc-bg" id="volc-stage">
-                <svg viewBox="0 0 240 175" style="width:240px;height:175px;overflow:visible">
+                <div class="volc-jar" id="volc-magma-jar" role="button" aria-label="Change the magma">${isThick ? '🍯' : '💧'}</div>
+                <div class="volc-jar" id="volc-gas-jar" role="button" aria-label="Change the gas">${isFizzy ? '💥' : '🌬️'}</div>
+                <svg id="volc-cone" viewBox="0 0 240 175" style="width:240px;height:175px;overflow:visible">
                   <polygon points="${conePts}" fill="${isThick ? '#57534e' : '#78350f'}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
                   <ellipse cx="120" cy="${craterY}" rx="${isThick ? 16 : 24}" ry="6" fill="#facc15" stroke="#dc2626" stroke-width="2"/>
                 </svg>
                 <div id="lab-volc-emitter" style="position:absolute;left:50%;top:${isThick ? '34%' : '54%'};width:0;height:0;z-index:20"></div>
               </div>
               <button class="btn big sun ${guessed ? '' : 'locked'}" id="btn-volc-erupt"><span class="emo">🌋</span> Erupt Volcano!</button>
-              <div class="result-box" id="volc-result" data-say>${volcState.tested.size >= 4 ? 'You tested all 4 mixes!' : `Pick your magma and gas, then tap Erupt Volcano! (${volcState.tested.size} / 4 mixes tested)`}</div>
+              <div class="result-box" id="volc-result" data-say>${volcState.tested.size >= 4 ? 'You tested all 4 mixes!' : `Tap the jars to change the mix, then tap the volcano! (${volcState.tested.size} / 4 mixes tested)`}</div>
             </div>
 
             <div class="sub-card">
               <div>
                 <h3 style="font-size:21px;margin-bottom:8px" data-say>1. Magma Type</h3>
                 <div class="pill-row">
-                  <button type="button" class="pill-btn ${!isThick ? 'active' : ''}" data-vmagma="runny">💧 Runny Lava (Hawaii)</button>
-                  <button type="button" class="pill-btn ${isThick ? 'active' : ''}" data-vmagma="thick">🍯 Thick Sticky Magma (Mt. St. Helens)</button>
+                  <button type="button" class="pill-btn ${!isThick ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vmagma="runny">💧 Runny Lava (Hawaii)</button>
+                  <button type="button" class="pill-btn ${isThick ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vmagma="thick">🍯 Thick Sticky Magma (Mt. St. Helens)</button>
                 </div>
               </div>
               <div>
                 <h3 style="font-size:21px;margin-bottom:8px" data-say>2. Trapped Gas</h3>
                 <div class="pill-row">
-                  <button type="button" class="pill-btn ${!isFizzy ? 'active' : ''}" data-vgas="gentle">🌬️ Gentle Bubbles</button>
-                  <button type="button" class="pill-btn ${isFizzy ? 'active' : ''}" data-vgas="fizzy">💥 Super Fizzy Gas!</button>
+                  <button type="button" class="pill-btn ${!isFizzy ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vgas="gentle">🌬️ Gentle Bubbles</button>
+                  <button type="button" class="pill-btn ${isFizzy ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vgas="fizzy">💥 Super Fizzy Gas!</button>
                 </div>
               </div>
               <div class="geo-box">
@@ -2476,6 +2593,13 @@
       const VOLC_Q = 'Which mix makes the biggest blast?';
       $$('[data-vmagma]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } volcState.magma = b.dataset.vmagma; sfx('pop'); renderVolcano(); });
       $$('[data-vgas]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } volcState.gas = b.dataset.vgas; sfx('pop'); renderVolcano(); });
+
+      WL.sceneTap($('#volc-stage'), {
+        '#volc-cone': '#btn-volc-erupt',
+        '#volc-magma-jar': '[data-vmagma]:not(.active)',
+        '#volc-gas-jar': '[data-vgas]:not(.active)'
+      });
+      drawFinish('volcano', null, guessLineFor(volcState.guess, VOLC_ANSWER));
 
       $('#btn-volc-erupt').onclick = () => {
         if (!guessed) { guessFirst(VOLC_Q); return; }
@@ -2514,15 +2638,15 @@
         delete res.dataset.wrapped;
         res.textContent = `${msg} (${volcState.tested.size} / 4 mixes tested)`;
         if (volcState.tested.size >= 4 && !volcState.explained) {
-          // this mix's words first, then the reason, then the sticker
+          // this mix's words first, then the reason and the check question
+          volcState.finishing = true;
           say(res).then(() => {
+            volcState.finishing = false;
             if (currentView !== 'volcano' || volcState.explained) return;
             volcState.explained = true;
+            labFinish.volcano = 'check';
             renderVolcano(true);
-            const words = [$('#volc-line'), $('#volc-why')];
-            $('#volc-guess').scrollIntoView({ block: 'start', behavior: 'smooth' });
-            if (!WL.has('earth:volcano')) awardEarth('volcano', () => say(words));
-            else say(words);
+            drawFinish('volcano', [], guessLineFor(volcState.guess, VOLC_ANSWER));
           });
         } else {
           say(res);
@@ -2558,6 +2682,7 @@
       const cur = D.EARTH_LAYERS[activeLayerKey] || D.EARTH_LAYERS.crust;
       const keys = ['crust', 'mantle', 'outer', 'inner'];
       const guessed = layersState.guess >= 0;
+      if (visitedLayers.size >= 4 && !layersState.finishing && !layersState.explained) { layersState.explained = true; labFinish.layers = 'check'; }
 
       app.innerHTML = `
         ${subNavHtml('🌍 Inside Earth', got ? '<span class="badge-chip">⭐ Earth Explorer!</span>' : `<span class="badge-chip">${visitedLayers.size} / 4 layers</span>`)}
@@ -2566,15 +2691,13 @@
             ? 'Tap every ring of planet Earth to peek all the way to the centre!'
             : 'Tap all 4 layers of Earth, from the thin rocky crust to the solid iron inner core!')}</p>
           <div id="layers-guess">${guessed ? `
-            <p class="hint-copy" id="layers-guess-pick" data-say>Your guess: ${esc(LAYER_GUESS.choices[layersState.guess][1])}</p>` : ''}${layersState.explained ? `
-            <p class="guess-line" id="layers-line" data-say>${esc(guessLineFor(layersState.guess, LAYER_GUESS.answer))}</p>
-            <p class="big-copy" id="layers-why" data-say>${esc(age === 4
-              ? 'The deeper you go, the hotter it gets. The very centre is the hottest place of all, about as hot as the outside of the Sun!'
-              : 'Earth gets hotter the deeper you go. The inner core, right at the centre, is the hottest layer: roughly as hot as the surface of the Sun.')}</p>` : ''}
+            <p class="hint-copy" id="layers-guess-pick" data-say>Your guess: ${esc(LAYER_GUESS.choices[layersState.guess][1])}</p>` : ''}
           </div>
+          <div class="lab-finish" id="layers-finish"></div>
 
           <div class="layers-wrap">
-            <svg viewBox="0 0 240 240" style="width:100%;max-width:270px;margin:0 auto;display:block" role="img" aria-label="Cross-section of Earth's 4 layers">
+            <svg viewBox="-10 -34 260 288" style="width:100%;max-width:290px;margin:0 auto;display:block" role="img" aria-label="Cross-section of Earth's 4 layers">
+              <circle data-elayer="crust" cx="120" cy="120" r="126" fill="transparent" style="cursor:pointer"/>
               <circle class="layer-slice" data-elayer="crust"  cx="120" cy="120" r="110" fill="#16a34a" stroke="#0f172a" stroke-width="${activeLayerKey === 'crust' ? 6 : 3}"/>
               <circle class="layer-slice" data-elayer="mantle" cx="120" cy="120" r="95"  fill="#ea580c" stroke="#0f172a" stroke-width="${activeLayerKey === 'mantle' ? 6 : 2.5}"/>
               <circle class="layer-slice" data-elayer="outer"  cx="120" cy="120" r="56"  fill="#f59e0b" stroke="#0f172a" stroke-width="${activeLayerKey === 'outer' ? 6 : 2.5}"/>
@@ -2583,6 +2706,8 @@
               <text x="120" y="50"  text-anchor="middle" fill="#fff" font-size="12" font-weight="900" pointer-events="none">MANTLE</text>
               <text x="120" y="84"  text-anchor="middle" fill="#451a03" font-size="10.5" font-weight="900" pointer-events="none">OUTER CORE</text>
               <text x="120" y="124" text-anchor="middle" fill="#451a03" font-size="9.5" font-weight="900" pointer-events="none">INNER</text>
+              <!-- a little house on the ground: the crust is too thin to tap easily -->
+              <g data-elayer="crust" id="crust-house" class="${guessed ? 'scene-tap' : ''}" style="cursor:pointer"><rect x="86" y="-32" width="68" height="46" fill="transparent"/><rect x="108" y="-8" width="24" height="18" fill="#fef3c7" stroke="#0f172a" stroke-width="2"/><path d="M103 -7 L120 -23 L137 -7 Z" fill="#ef4444" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/><rect x="116" y="-1" width="8" height="11" fill="#92400e"/><rect x="146" y="-1" width="4" height="13" fill="#78350f"/><circle cx="148" cy="-7" r="9" fill="#22c55e" stroke="#0f172a" stroke-width="2"/></g>
             </svg>
 
             <div class="sub-card" ${guessed ? '' : 'hidden'}>
@@ -2603,6 +2728,7 @@
         </section>`;
 
       $('#btn-back-menu').onclick = goBackToMenu;
+      drawFinish('layers', null, guessLineFor(layersState.guess, LAYER_GUESS.answer));
       $('#btn-layer-read').onclick = () => { sfx('tap'); say([$('#layer-title'), $('#layer-text')]); };
 
       $$('[data-elayer]', app).forEach((el) => el.onclick = () => {
@@ -2614,17 +2740,15 @@
         sfx('pop');
         renderLayers(true);
         if (freshAll && !layersState.explained && !layersState.finishing) {
-          // the last layer's words first, then the reason, then the sticker
+          // the last layer's words first, then the reason and the check question
           layersState.finishing = true;
           say([$('#layer-title'), $('#layer-text')]).then(() => {
             layersState.finishing = false;
             if (currentView !== 'layers' || layersState.explained) return;
             layersState.explained = true;
+            labFinish.layers = 'check';
             renderLayers(true);
-            const words = [$('#layers-line'), $('#layers-why')];
-            $('#layers-guess').scrollIntoView({ block: 'start', behavior: 'smooth' });
-            if (!WL.has('earth:layers')) awardEarth('layers', () => say(words));
-            else say(words);
+            drawFinish('layers', [], guessLineFor(layersState.guess, LAYER_GUESS.answer));
           });
         } else {
           say([$('#layer-title'), $('#layer-text')]);
