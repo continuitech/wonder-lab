@@ -840,7 +840,7 @@ window.READ_DATA = (function () {
         title: '[th]e hen and ten eggs',
         bg: 'farm',
         lines4: ['a hen sat on a nest.', '[th]e nest had ten eggs.', 'a girl said, "let mē sē(e)!"'],
-        lines6: ['a red hen sat on a nest.', '[th]e nest had ten eggs in it.', 'a girl cām(e) to [th]e nest.', '"can I hav(e) an egg?" said [th]e girl.', '[th]e hen said, "nō! I must sit on [th]em!"'],
+        lines6: ['a hen sat on a nest.', '[th]e nest had ten eggs in it.', 'a girl cām(e) to [th]e nest.', '"can I hav(e) an egg?" said [th]e girl.', '[th]e hen said, "nō! I must sit on [th]em!"'],
         ask4: { q: '[th]e nest had ten ...', choices: [['🥚', 'eggs'], ['🐥', '[ch]ic(k)s'], ['🎩', 'hats']], answer: 0 },
         ask6: { q: 'a ... cām(e) to [th]e nest.', choices: [['👧', 'girl'], ['🐶', 'dog'], ['🐱', 'cat']], answer: 0 }
       },
@@ -922,7 +922,7 @@ window.READ_DATA = (function () {
         title: '[th]e k[ing] and [th]e r[ing]',
         bg: 'lake',
         lines4: ['a k[ing] had a r[ing].', '[th]e k[ing] sat on a sw[ing].', '[th]e k[ing] is s[ing][ing]!'],
-        lines6: ['a k[ing] had a big red r[ing].', '[th]e k[ing] was s[ing][ing] on a sw[ing].', 'his r[ing] fell in [th]e pond!', '"I can get it," said a frog.', '[th]e frog got [th]e r[ing]!'],
+        lines6: ['a k[ing] had a big r[ing].', '[th]e k[ing] was s[ing][ing] on a sw[ing].', 'his r[ing] fell in [th]e pond!', '"I can get it," said a frog.', '[th]e frog got [th]e r[ing]!'],
         ask4: { q: '[th]e k[ing] had a ...', choices: [['💍', 'r[ing]'], ['🎩', 'hat'], ['🔔', 'bell']], answer: 0 },
         ask6: { q: '[th]e ... got [th]e r[ing].', choices: [['🐸', 'frog'], ['🦆', 'duc(k)'], ['🐟', 'fi[sh]']], answer: 0 }
       },
@@ -963,7 +963,7 @@ window.READ_DATA = (function () {
         title: '[th]e kīt(e)',
         bg: 'hill',
         lines4: ['I rīd(e) a bīk(e) to [th]e p[ar]k.', 'I hav(e) a kīt(e) and a līn(e).', '[th]e wind lifts [th]e kīt(e) hī(gh)!'],
-        lines6: ['I rīd(e) a bīk(e) to [th]e p[ar]k.', 'I hav(e) a red kīt(e) on a līn(e).', '[th]e wind lifts [th]e kīt(e) up, up, up!', 'it gō(e)s sō hī(gh)!', 'I smīl(e) a big smīl(e).'],
+        lines6: ['I rīd(e) a bīk(e) to [th]e p[ar]k.', 'I hav(e) a kīt(e) on a līn(e).', '[th]e wind lifts [th]e kīt(e) up, up, up!', 'it gō(e)s sō hī(gh)!', 'I smīl(e) a big smīl(e).'],
         ask4: { q: '[th]e wind lifts [th]e ...', choices: [['🪁', 'kīt(e)'], ['🚲', 'bīk(e)'], ['🎩', 'hat']], answer: 0 },
         ask6: { q: 'I rīd(e) a bīk(e) to [th]e ...', choices: [['🛝', 'p[ar]k'], ['🚜', 'f[ar]m'], ['🏞️', 'lāk(e)']], answer: 0 }
       },
@@ -974,7 +974,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🪁',
       try4: 'Hold up five fingers with a grown-up and count them. Then smile a big smile!',
-      try6: 'Write kit and kite. Draw a line on top of the i in kite. Read both to a grown-up.'
+      try6: 'Write kit and kite. In kite, draw a line on top of the letter that says eye. Read both to a grown-up.'
     },
     {
       id: 'p13', num: 13, track: 'path', lessons: [60, 61],
@@ -1240,12 +1240,12 @@ window.READ_DATA = (function () {
 
   // A picture for every word a game can make or ask for ("svg:name" is drawn in index.html).
   const PIC = {
-    rat: '🐀', ram: '🐏', mat: 'svg:mat', meat: '🥩', tea: '🍵', seat: '🪑', dad: '👨', seed: '🌱', sit: '🪑', deer: '🦌',
-    sad: '😢', mad: '😠', cat: '🐱', cats: '🐱🐱', sock: '🧦', rock: '🪨', dot: '🔵', can: '🥫', man: '👨', fan: '🪭',
+    rat: '🐀', ram: '🐏', mat: 'svg:mat', meat: '🥩', tea: '🍵', seat: '🪑', dad: 'svg:dad', seed: '🌱', sit: '🪑', deer: '🦌',
+    sad: '😢', mad: '😠', cat: '🐱', cats: '🐱🐱', sock: '🧦', rock: '🪨', dot: '🔵', can: '🥫', man: 'svg:man', fan: '🪭',
     sun: '☀️', nut: '🥜', duck: '🦆', mud: 'svg:mud', run: '🏃', swim: '🏊', lick: '👅', win: '🏆', lock: '🔒', sick: '🤒',
     wind: '🌬️', fish: '🐟', dish: '🥣', dig: '⛏️', dog: '🐶', mug: '☕', flag: '🚩', leg: '🦵', ship: '🚢', bed: '🛏️',
     rain: '🌧️', sail: '⛵', nail: '💅', snail: '🐌', game: '🎲', name: '📛', hat: '🎩', hut: '🛖', cut: '✂️', hug: '🤗',
-    hill: '⛰️', hot: '🔥', hid: '🙈', bell: '🔔', cake: '🎂', lake: '🏞️', cane: '🦯', kid: '🧒', milk: '🥛', skate: '⛸️',
+    hill: '⛰️', hot: '🔥', hid: '🙈', bell: '🔔', cake: '🎂', lake: '🏞️', cane: '🦯', kid: 'svg:kid', milk: '🥛', skate: '⛸️',
     goat: '🐐', coat: '🧥', toad: '🐸', road: '🛣️', home: '🏠', stone: '🪨', bone: '🦴', snake: '🐍', van: '🚐', wave: '👋',
     cave: 'svg:cave', stove: '🍳', shave: '🪒', vest: '🦺', map: '🗺️', mop: 'svg:mop', cap: '🧢', pig: '🐷', rope: '🪢',
     pail: '🪣', nap: '😴', pin: '📌', cup: '🥤', cart: '🛒', card: '🃏', dart: '🎯', car: '🚗', star: '⭐', shark: '🦈',
@@ -1256,7 +1256,7 @@ window.READ_DATA = (function () {
     yum: '😋', yarn: '🧶', yak: '🐃', no: '❌', otter: '🦦', hammer: '🔨', letter: '✉️', litter: '🗑️', butter: '🧈', river: '🏞️',
     ladder: '🪜', moon: '🌕', boot: '🥾', hoot: '🦉', spoon: '🥄', broom: '🧹', roof: 'svg:roof', tooth: '🦷', jam: '🍓',
     jet: '✈️', pot: '🍲', jump: '🦘', jug: '🫗', whale: '🐋', white: '⚪', wheel: '🛞', whisper: '🤫', web: '🕸️', black: '⚫',
-    fly: '🪰', sky: '🌤️', cry: '😢', eye: '👁️', cloud: '☁️', frog: '🐸', girl: '👧', tree: '🌳'
+    fly: '🪰', sky: '🌤️', cry: '😢', eye: '👁️', cloud: '☁️', frog: '🐸', girl: 'svg:girl', tree: '🌳'
   };
   // Stepping stones: the two other pictures beside the right one. They share letters with the word on
   // purpose, so looking at the first letter is not enough.
@@ -1304,112 +1304,112 @@ window.READ_DATA = (function () {
     f3: { bg: 'hill', slow: ['rrraaannn', 'fffēēēt'], mix: { reels: ['m,r', 'a', 'm,t'], make: ['rat', 'mat', 'ram'] } },
     f4: {
       slow: ['lllēēēfff', 'mmmaaannn'], mix: { reels: ['s,d,m', 'a', 't,d'], make: ['dad', 'mad', 'sad'] },
-      cast: 'tree 🌳 b1, dad 👨 b2, me 🧒 b3, deer 🦌 b4, rat 🐀 f1, seat 🪑 f2, ram 🐏 f4',
+      cast: 'tree 🌳 b1, dad svg:dad b2, me svg:kid b3, deer 🦌 b4, rat 🐀 f1, seat 🪑 f2, ram 🐏 f4',
       do4: ['dad | dad>seat', 'me dad | me@dad me:😄'],
       do6: ['dad | dad>seat', 'me dad | me@dad me:😄', 'deer | deer*jump deer:❗'],
       orders: ['sit!', 'sē(e) mē!', 'rē(a)d!']
     },
     f5: {
       mix: { reels: ['r,m,c', 'a', 'd,t'], make: ['cat', 'rat', 'mad'] },
-      cast: 'cat 🐱 b1, rat 🐀 b3, deer 🦌 b4, dad 👨 f1, mat svg:mat f2, seat 🪑 f3, ram 🐏 f4',
+      cast: 'cat 🐈 b1, rat 🐀 b3, deer 🦌 b4, dad svg:dad f1, mat svg:mat f2, seat 🪑 f3, ram 🐏 f4',
       do4: ['cat | cat>mat', 'rat | rat>seat', 'cat rat | cat@rat cat:💛 rat:💛'],
       do6: ['cat | cat>mat', 'rat | rat>seat', 'cat rat | cat@rat cat:💛', 'rat dad | rat@dad dad:😮'],
       orders: ['sit!', 'act mad!', 'act sad!']
     },
     f6: {
       mix: { reels: ['d,r,s', 'o', 't,c(k)'], make: ['sock', 'rock', 'dot'] },
-      cast: 'cat 🐱 b1, rat 🐀 b3, man 👨 b4, can 🥫 f1, rock 🪨 f2, sock 🧦 f4',
+      cast: 'cat 🐈 b1, rat 🐀 b3, man svg:man b4, can 🥫 f1, rock 🪨 f2, sock 🧦 f4',
       do4: ['cat rock | cat>rock', 'sock cat | sock>cat', 'cat | sock>f4 cat>f3 cat>b2 cat:💨'],
       do6: ['cat rock | cat>rock', 'man rock | man@rock', 'sock cat | sock>cat', 'cat | cat:❓', 'cat | sock>f4 cat>f3 cat>b1 cat:💨'],
       orders: ['sit on a mat.', 'act mad at a soc(k)!', 'nod and nod!']
     },
     f7: {
       mix: { reels: ['f,s,n,r', 'u', 't,n'], make: ['sun', 'nut', 'run'] },
-      cast: 'sun ☀️ s4, duck 🦆 b1, cat 🐱 b4, nut 🥜 f1, mud svg:mud f3, rock 🪨 f4',
+      cast: 'sun ☀️ s4, duck 🦆 b1, cat 🐈 b4, nut 🥜 f1, mud svg:mud f3, rock 🪨 f4',
       do4: ['duck sun | duck>b2 sun*spin', 'duck mud | duck>mud mud*shake', 'duck | duck*spin duck:😄'],
       do6: ['duck sun | duck>b2 sun*spin', 'mud | duck>mud mud*shake', 'mud | duck:🦶 duck*shake', 'duck | duck*spin duck:😄'],
       orders: ['run, run, run!', 'sit and fan mē!', 'act as a mad duc(k)!']
     },
     f8: {
       mix: { reels: ['s,l', 'i,o', 'c(k)'], make: ['lock', 'sick', 'lick'] },
-      cast: 'sam 👦 b1 #, lil 👧 b2 #, cat 🐱 b3, man 👨 b4, sea svg:sea f2, duck 🦆 f4',
+      cast: 'sam svg:sam b1 #, lil svg:lil b2 #, cat 🐈 b3, man svg:man b4, sea svg:sea f2, duck 🦆 f4',
       do4: ['sam | sam*jump sam:🏊', 'sam sea | sam>sea sea*shake', 'sam | sam>f4 sam>f1 sam:💨'],
       do6: ['sam lil | sam*jump lil*jump', 'sam lil sea | sam>f1 lil>f3 sea*shake', 'sam | sam>f2 sam:💨', 'lil | lil>f4 lil:💨', 'sam lil | sam:🏆 lil:🏆'],
       orders: ['run fast!', 'swim on [th]e mat!', 'act as a fast wind!']
     },
     f9: {
       mix: { reels: ['w,d,f', 'i', 'g,[sh]'], make: ['fish', 'dig', 'dish'] },
-      cast: 'me 🧒 b1, dog 🐶 b4, mug ☕ f1, dish 🥣 f3, fish 🐟 f2, flag 🚩 f4',
+      cast: 'me svg:kid b1, dog 🐕 b4, mug ☕ f1, dish 🥣 f3, fish 🐟 f2, flag 🚩 f4',
       do4: ['fish | fish@me me:😄', 'fish dish | fish>dish fish*spin', 'fish | fish*flip fish:🫧'],
       do6: ['fish | fish@me me:😄', 'fish dish | fish>dish fish*spin', 'fish | fish*flip fish:🫧', 'dog dish | dog@dish', 'dog fish | dog:🙅 fish*flip'],
       orders: ['act as a fi[sh]!', 'dig in [th]e sand!', 'wi[sh] and nod!']
     },
     p1: {
       mix: { reels: ['n,r,s', 'ā(i)', 'n,l'], make: ['rain', 'sail', 'nail'] },
-      cast: 'rain ☁️ s3, snail 🐌 b1, dog 🐶 b4, gate svg:gate b2, leaf 🍃 f3, man 👨 f1',
-      do4: ['snail gate | snail>gate', 'rain | %rain rain*shake', 'snail | snail>leaf leaf>f4 leaf>f2 snail:⛵'],
-      do6: ['snail gate | snail>gate', 'rain | %rain rain*shake', 'snail | snail:😤 snail*shake', 'leaf | snail>leaf', 'snail | leaf>f4 leaf>f2 snail:⛵'],
+      cast: 'rain ☁️ s3, snail 🐌 b1, dog 🐕 b4, gate svg:gate b2, leaf 🍃 f3, man svg:man f1',
+      do4: ['snail gate | snail>gate', 'rain | %rain rain*shake', 'snail | snail>leaf leaf>f2 leaf>f4 snail:⛵'],
+      do6: ['snail gate | snail>gate', 'rain | %rain rain*shake', 'snail | snail:😤 snail*shake', 'leaf | snail>leaf', 'snail | leaf>f2 leaf>f4 snail:⛵'],
       orders: ['wā(i)t. wā(i)t. run!', 'sā(i)l on [th]e mat!', 'act as a snā(i)l!']
     },
     p2: {
       mix: { reels: ['r,c,h', 'a,u', 't'], make: ['hat', 'cut', 'hut'] },
-      cast: 'wind 🌬️ s1, hill svg:hill b3, dog 🐶 b1, hat 🎩 f1, cat 🐱 f2, rock 🪨 f4',
+      cast: 'wind 🌬️ s1, hill svg:hill b3, duck 🦆 b1, hat 🎩 f1, cat 🐈 f2, rock 🪨 f4',
       do4: ['hat hill | hat>hill', 'cat hat | cat>hat cat*shake', 'cat | cat*jump cat:🎩'],
       do6: ['hat hill | hat>hill', 'cat hat | cat>hat cat*shake', 'wind hat | wind*shake hat>s2', 'hat cat | hat>s4 hat>s3', 'cat | cat*jump cat:🎩'],
       orders: ['hug mē!', 'hit [th]e mat!', 'act as if it is hot!']
     },
     p3: {
       mix: { reels: ['r,l,c', 'ā', 'n,k', '(e)'], make: ['cake', 'lake', 'cane'] },
-      cast: 'kid 🧒 b1, lake svg:pond b3, dog 🐶 b4, cake 🎂 f1, milk 🥛 f3, duck 🦆 f4',
+      cast: 'kid svg:kid b1, lake svg:pond b3, dog 🐕 b4, cake 🎂 f1, milk 🥛 f3, duck 🦆 f4',
       do4: ['kid cake | cake@kid kid:😋', 'kid lake | kid@lake cake>f2', 'duck cake | duck@cake -cake duck:😋'],
       do6: ['kid cake milk | cake>f2 kid:😋', 'kid lake | kid@lake', 'duck lake | duck>lake', 'duck | duck:🎂 duck*jump', 'duck cake | duck@cake -cake duck:😋 duck>f4'],
       orders: ['māk(e) a hat!', 'skāt(e) on [th]e mat!', 'act as a duc(k) on a lāk(e)!']
     },
     p4: {
       mix: { reels: ['t,c,g', 'ō(a)', 'd,t'], make: ['goat', 'toad', 'coat'] },
-      cast: 'goat 🐐 b1, dog 🐶 b3, home 🏠 b4, coat 🧥 f1, road svg:road f2, stone 🪨 f3, duck 🦆 f4',
+      cast: 'goat 🐐 b1, cake 🎂 b3, home 🏠 b4, coat 🧥 f1, road svg:road f2, stone 🪨 f3, duck 🦆 f4',
       do4: ['goat coat | coat@goat goat:😄', 'goat | goat*shake goat:🥶', 'goat home | goat@home coat@goat'],
       do6: ['goat coat | coat@goat goat:😄', 'road | goat>road goat*shake', 'goat stone | goat>stone', 'goat | goat*shake goat:🥶', 'goat home | goat@home goat:☕ coat>f1'],
       orders: ['gō hōm(e)!', 'gō and sit on [th]e mat!', 'act as a cōld gō(a)t!']
     },
     p5: {
       mix: { reels: ['g,w,c', 'ā', 'm,v', '(e)'], make: ['wave', 'cave', 'game'] },
-      cast: 'man 👨 b1, van 🚐 b3, cat 🐱 b4, me 🧒 f1, hats 🎩🎩 f2, sock 🧦 f3, cake 🎂 f4, hat 🎩 s3?',
+      cast: 'man svg:man b1, van 🚐 b3, cat 🐈 b4, me svg:kid f1, hats 🎩🎩 f2, sock 🧦 f3, cake 🎂 f4, hat 🎩 s3?',
       do4: ['man van | man@van', 'van hats | hats>van', 'man me | +hat hat>me me:😄'],
       do6: ['man van | man@van', 'van hats | hats>van', 'man | man:🎩 man*jump', 'man me | +hat hat>me me:😄', 'me man | man>van me:👋 man:👋'],
       orders: ['wāv(e) at mē!', 'act as a van!', 'gō in a cāv(e)!']
     },
     p6: {
       mix: { reels: ['l,m,c', 'o,a', 'p'], make: ['map', 'cap', 'mop'] },
-      cast: 'pig 🐷 b1, pond svg:pond b3, cat 🐱 b4, pail 🪣 f1, mud svg:mud f3, map 🗺️ f4',
+      cast: 'pig 🐖 b1, pond svg:pond b3, cat 🐈 b4, pail 🪣 f1, mud svg:mud f3, map 🗺️ f4',
       do4: ['pig pail | pail@pig', 'pig pond | pig@pond', 'pig mud | pig>mud mud*shake'],
       do6: ['pig pail | pail@pig', 'pig pond pail | pig@pond pail>pond', 'pig | pig*flip', 'pig mud | pig>mud mud*shake', 'pig | pig*jump pig:🟤'],
       orders: ['hop, hop, hop!', 'tap [th]e mat!', 'act as a pig in mud!']
     },
     p7: {
       mix: { reels: ['d,c', '[ar]', 'd,t'], make: ['card', 'dart', 'cart'] }, bg: 'hill',
-      cast: 'star ⭐ s2?, farm svg:barn b3, cat 🐱 b4, dad 👨 f1, me 🧒 f2, car 🚗 f3, pig 🐷 f4',
-      do4: ['farm car | dad>car car@farm me@farm', 'farm | %dark +star farm*shake', 'star | star*grow me:😮'],
-      do6: ['farm car | dad>car car@farm me@farm', 'farm | %dark +star farm*shake', 'star | star*grow me:😮', 'dad star | star*spin dad:⭐', 'star | %stars star*spin'],
+      cast: 'star ⭐ s2?, farm svg:barn b3, cat 🐈 b4, dad svg:dad f1, me svg:kid f2, car 🚗 f3, pig 🐖 f4',
+      do4: ['farm car | dad>car car@farm me>b2', 'farm | %dark +star farm*shake', 'star | star*grow me:😮'],
+      do6: ['farm car | dad>car car@farm me>b2', 'farm | %dark +star farm*shake', 'star | star*grow me:😮', 'dad star | star*spin dad:⭐', 'star | %stars star*spin'],
       orders: ['clap h[ar]d!', 'act as a [sh][ar]k!', 'p[ar]k a c[ar]!']
     },
     p8: {
       mix: { reels: ['l,[ch],[sh]', 'i', 'n,p'], make: ['ship', 'chin', 'chip'] },
-      cast: 'chick 🐥 b1, hat 🎩 b3, dog 🐶 b4, peach 🍑 f2, rock 🪨 f3, fish 🐟 f4',
+      cast: 'chick 🐥 b1, hat 🎩 b3, dog 🐕 b4, peach 🍑 f2, rock 🪨 f3, fish 🐟 f4',
       do4: ['chick peach | chick>peach', 'chick | chick*jump chick:🥪', 'peach | peach*shrink chick:😋'],
       do6: ['chick peach | chick>peach', 'chick | chick*jump chick:🥪', 'chick | chick*shake chick:😋', 'peach | peach*shrink', 'chick | chick:🍑 chick*spin'],
       orders: ['m[ar][ch] and [ch]omp!', 'tap a [ch]in!', 'act as a [ch]ic(k)!']
     },
     p9: {
       mix: { reels: ['m,p,t,h', 'e', 't,n'], make: ['ten', 'pen', 'hen'] },
-      cast: 'hen 🐔 b1, cat 🐱 b3, girl 👧 b4, nest 🪺 f2, dog 🐶 f3, hat 🎩 f1',
+      cast: 'hen 🐔 b1, cat 🐈 b3, girl svg:girl b4, nest 🪺 f2, dog 🐕 f3, hat 🎩 f1',
       do4: ['hen nest | hen>nest', 'nest | nest*shake nest:🔟', 'girl | girl@nest girl:🥚'],
       do6: ['hen nest | hen>nest', 'nest | nest*shake nest:🔟', 'girl nest | girl@nest', 'girl | girl:🥚 girl*jump', 'hen | hen:🙅 hen*shake'],
       orders: ['get a hat!', 'step, step, step, sit!', 'act as a hen on a nest!']
     },
     p10: {
       mix: { reels: ['r,b', 'u,e,a', 'g,t'], make: ['bug', 'bat', 'bag'] },
-      cast: 'man 👨 b1, hen 🐔 b4, crab 🦀 f1, bell 🔔 f2, boat ⛵ f3, fish 🐟 f4',
+      cast: 'man svg:man b1, hen 🐔 b4, crab 🦀 f1, bell 🔔 f2, boat ⛵ f3, fish 🐟 f4',
       do4: ['crab boat | crab>boat', 'boat bell | bell>boat', 'crab bell | crab*jump bell*shake %ding'],
       do6: ['crab boat | crab>boat', 'boat bell | bell>boat', 'man | man:🙅 man*shake', 'crab bell | crab*jump bell*shake %ding', 'man crab | man:😁 crab:😁'],
       orders: ['bend and bob!', 'get in bed!', 'act as a crab!']
@@ -1423,14 +1423,14 @@ window.READ_DATA = (function () {
     },
     p12: {
       mix: { reels: ['f,h,d', 'ī', 'd,v', '(e)'], make: ['five', 'hive', 'dive'] },
-      cast: 'wind 🌬️ s1, me 🧒 b1, park 🛝 b3, bus 🚌 b4, bike 🚲 f1, kite 🪁 f3, dog 🐶 f4',
+      cast: 'wind 🌬️ s1, me svg:kid b1, park 🛝 b3, bus 🚌 b4, bike 🚲 f1, kite 🪁 f3, dog 🐕 f4',
       do4: ['bike park | me>bike bike@park', 'kite | kite>f2 me:😄', 'wind kite | wind*shake kite>s3'],
       do6: ['bike park | me>bike bike@park', 'kite | kite>f2 me:😄', 'wind kite | wind*shake kite>s3', 'kite | kite>s4 kite*spin', 'me | me:😄 me*jump'],
-      orders: ['smīl(e) a big smīl(e)!', 'rīd(e) a bīk(e)!', 'hīd(e)! I will sē(e) you!']
+      orders: ['smīl(e) a big smīl(e)!', 'rīd(e) a bīk(e)!', 'hīd(e)! I will sē(e)k!']
     },
     p13: {
       mix: { reels: ['w,b,y', 'e', 't,ll'], make: ['yell', 'wet', 'bell'] },
-      cast: 'cat 🐱 b1, yak 🐃 b3, man 👨 b4, yarn 🧶 f2, hen 🐔 f4',
+      cast: 'cat 🐈 b1, yak 🐃 b3, man svg:man b4, yarn 🧶 f2, hen 🐔 f4',
       do4: ['cat yak | cat>f1 yak>f3', 'cat | cat:🧶 cat*jump', 'yak | yak:😋 yak*jump'],
       do6: ['cat yak | cat>f1 yak>f3', 'cat yak | cat:💬 yak:💬', 'cat | cat:🧶 cat*jump', 'yak | yak:😋 yak*jump', 'yak yarn | yak@yarn -yarn yak:😋'],
       orders: ['yell yes!', 'walk and talk!', 'act as a big yak!']
@@ -1444,28 +1444,28 @@ window.READ_DATA = (function () {
     },
     p15: {
       mix: { reels: ['b,h,m', '[oo]', 't,n'], make: ['moon', 'boot', 'hoot'] },
-      cast: 'moon 🌕 s4, roof svg:roof b2, bus 🚌 b4, cat 🐱 f1, broom 🧹 f3, spoon 🥄 f4',
+      cast: 'moon 🌕 s4, roof svg:roof b2, bus 🚌 b4, cat 🐈 f1, broom 🧹 f3, spoon 🥄 f4',
       do4: ['cat roof | cat>roof', 'broom | cat>broom', 'moon | broom>s3 moon*grow'],
       do6: ['cat roof | cat>roof', 'moon | moon*grow', 'cat broom spoon | cat>broom spoon>f2', 'moon | broom>s3 moon*shake', 'cat | cat:🥣 cat*jump'],
       orders: ['h[oo]t at [th]e m[oo]n!', 'act as a r[oo]st[er]!', 'h[oo]p a big h[oo]p!']
     },
     p16: {
       mix: { reels: ['p,j', 'o,a,e', 'm,t'], make: ['jet', 'jam', 'pot'] },
-      cast: 'dad 👨 b1, me 🧒 b4, jam 🫙 f2, bun 🍞 f3, dog 🐶 f4, jet ✈️ s2',
+      cast: 'dad svg:dad b1, me svg:kid b4, jam 🫙 f2, bun 🍞 f3, dog 🐕 f4, jet ✈️ s2',
       do4: ['dad jam | jam@dad', 'dad | dad:👋 dad*jump', 'me | me*jump me@dad'],
       do6: ['dad jam | jam@dad', 'dad | dad:👋 dad*jump', 'me dad | me*jump me@dad', 'jam bun | bun>f2 jam>bun', 'me | me:🍓 me*spin'],
       orders: ['jump ten tīm(e)s!', 'act as a jet!', 'come and jump on [th]e mat!']
     },
     p17: {
       mix: { reels: ['b,k,[wh]', 'ī,ā', 't,l', '(e)'], make: ['whale', 'kite', 'white'] },
-      cast: 'ship 🚢 b1, girl 👧 b2, wheel 🛞 b3, man 👨 b4, crab 🦀 f1, whale 🐳 f3, fish 🐟 f4',
+      cast: 'ship 🚢 b1, girl svg:girl b2, wheel 🛞 b3, man svg:man b4, crab 🦀 f1, whale 🐳 f3, fish 🐟 f4',
       do4: ['whale | whale>f2 whale*shake', 'ship | whale@ship', 'whale | whale>f3 whale*flip'],
       do6: ['whale | whale>f2 whale*shake', 'ship | whale@ship', 'girl wheel | girl@ship wheel*spin', 'whale | whale>f3 whale*flip', 'girl | girl:🤫 whale:💙'],
       orders: ['[wh]isp[er] to mē!', 'spin līk(e) a [wh]ē(e)l!', 'act as a big [wh]āl(e)!']
     },
     p18: {
       mix: { reels: ['c,s,f', 'k,r,l', 'ȳ'], make: ['fly', 'sky', 'cry'] },
-      cast: 'sky ☁️ s2, me 🧒 b2, pig 🐷 b4, bug 🐞 f1, kite 🪁 f3, bike 🚲 f4',
+      cast: 'sky ☁️ s2, me svg:kid b2, pig 🐖 b4, bug 🐞 f1, kite 🪁 f3, bike 🚲 f4',
       do4: ['sky | sky*shake me:👀', 'kite | kite>s3', 'me | me*jump me:🐦'],
       do6: ['sky | sky*shake me:👀', 'bug kite | bug>s1 kite>s3', 'me | me*jump me:💭', 'me | me*shake me:💪', 'bike | me>bike bike>f2 me:💨'],
       orders: ['flȳ līk(e) a bug!', 'look up at [th]e skȳ!', 'trȳ to hop ten tīm(e)s!']
