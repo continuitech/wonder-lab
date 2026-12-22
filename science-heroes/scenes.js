@@ -4,6 +4,8 @@
      api:   { sfx, say, wait, age }
      run(): plays the experiment. Resolves when the child has seen the result.
      tap:   true if the child plays it by tapping inside the scene (no big button).
+     objects: for the other scenes, a selector for what starts it: a tap there does
+            the same as the big button (WL.sceneTap in index.html).
    "Play again" rebuilds the scene by calling the function again. */
 (function () {
   'use strict';
@@ -70,7 +72,7 @@
       <rect id="spL" x="82" y="138" width="9" height="90" rx="4" fill="#38bdf8" style="transform-box:fill-box;transform-origin:top;transform:scaleY(0)"/>
       <rect id="spR" x="309" y="138" width="9" height="90" rx="4" fill="#38bdf8" style="transform-box:fill-box;transform-origin:top;transform:scaleY(0)"/>`);
     return {
-      tap: false,
+      tap: false, objects: '#arch',
       run: async () => {
         api.sfx('whoosh');
         const climb = A($(svg, '#arch'), [{ transform: 'translateY(-30px)' }, { transform: 'translateY(46px)' }], { duration: 1300 });
@@ -113,7 +115,7 @@
       <text x="100" y="250" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#14532d">Outside</text>
       <text x="300" y="250" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#e2e8f0">Dark room</text>`);
     return {
-      tap: false,
+      tap: false, objects: '#shut',
       run: async () => {
         api.sfx('whoosh');
         await A($(svg, '#shut'), [{ transform: 'translateY(0)' }, { transform: 'translateY(-60px)', opacity: 0 }], { duration: 600 });
@@ -156,7 +158,7 @@
       <ellipse id="d1" cx="215" cy="228" rx="10" ry="4" fill="#a16207" opacity="0" style="${FB}"/>
       <ellipse id="d2" cx="252" cy="228" rx="8" ry="3" fill="#a16207" opacity="0" style="${FB}"/>`);
     return {
-      tap: false,
+      tap: false, objects: '#b1, #b2',
       run: async () => {
         const cd = $(svg, '#cd');
         for (const n of [3, 2, 1]) {
@@ -186,13 +188,13 @@
     const svg = draw(stage, `
       <rect width="400" height="260" fill="#fef3c7"/>
       <rect y="214" width="400" height="46" fill="#b45309"/>
-      <g stroke="#0f172a" stroke-width="3">
+      <g id="scope" stroke="#0f172a" stroke-width="3">
         <ellipse cx="70" cy="214" rx="40" ry="8" fill="#334155"/>
         <rect x="64" y="120" width="12" height="92" fill="#475569"/>
         <rect x="50" y="70" width="22" height="80" rx="6" fill="#a16207" transform="rotate(-20 61 110)"/>
         <rect x="40" y="176" width="70" height="8" fill="#64748b"/>
       </g>
-      <ellipse cx="205" cy="212" rx="46" ry="12" fill="#4ade80" stroke="#0f172a" stroke-width="3"/>
+      <ellipse id="dish" cx="205" cy="212" rx="46" ry="12" fill="#4ade80" stroke="#0f172a" stroke-width="3"/>
       <circle cx="208" cy="207" r="2.6" fill="#0f172a"/>
       <circle cx="208" cy="207" r="16" fill="none" stroke="#facc15" stroke-width="4" class="ring"/>
       <clipPath id="lensclip"><circle r="104"/></clipPath>
@@ -215,7 +217,7 @@
         </g>
       </g>`);
     return {
-      tap: false,
+      tap: false, objects: '#scope, #dish',
       run: async () => {
         api.sfx('whoosh');
         await A($(svg, '#lens'), [{ transform: 'translate(208px,207px) scale(.02)' }, { transform: 'translate(260px,118px) scale(1)' }], { duration: 1500, easing: 'cubic-bezier(.2,.8,.2,1)' });
@@ -235,7 +237,7 @@
     const svg = draw(stage, `
       <rect width="400" height="260" fill="#1e1b4b"/>
       <rect x="0" y="60" width="24" height="36" fill="#78350f"/><rect x="0" y="106" width="24" height="60" fill="#78350f"/>
-      <rect id="cover" x="0" y="92" width="24" height="18" fill="#451a03"/>
+      <g id="cover-tap"><rect y="66" width="70" height="70" fill="transparent"/><rect id="cover" x="0" y="92" width="24" height="18" fill="#451a03"/></g>
       <circle cx="-4" cy="100" r="14" fill="#facc15"/>
       <rect x="380" y="0" width="20" height="260" fill="#334155"/>${spots}
       <path id="beam" d="M24 101 L186 128" stroke="#fff" stroke-width="7" fill="none" opacity="0"/>
@@ -244,7 +246,7 @@
       <rect y="200" width="380" height="60" fill="#312e81"/>
       <text x="200" y="185" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#c7d2fe">prism</text>`);
     return {
-      tap: false,
+      tap: false, objects: '#cover-tap',
       run: async () => {
         api.sfx('whoosh');
         await A($(svg, '#cover'), [{ transform: 'translateX(0)' }, { transform: 'translateX(-30px)' }], { duration: 500 });
@@ -284,6 +286,7 @@
         <text x="260" y="192" font-size="14" text-anchor="middle">🐑🦆🐓</text>
         <rect x="240" y="186" width="40" height="18" rx="3" fill="#a16207" stroke="#0f172a" stroke-width="3"/>
       </g>
+      <rect id="fire-tap" x="222" y="186" width="76" height="72" fill="transparent"/>
       <g id="btn" style="cursor:pointer;transform-box:fill-box;transform-origin:center">
         <circle cx="70" cy="120" r="38" fill="#fb923c" stroke="#0f172a" stroke-width="5"/>
         <text x="70" y="136" font-size="42" text-anchor="middle">🔥</text>
@@ -297,7 +300,7 @@
         let n = 0, busy = false;
         const removeHand = hand(svg, 70, 120);
         const btn = $(svg, '#btn');
-        onTap(btn, async () => {
+        const puff = async () => {
           if (busy || n >= 3) return;
           busy = true; n++; removeHand();
           api.sfx('whoosh');
@@ -316,7 +319,8 @@
             await api.wait(400);
             resolve();
           }
-        });
+        };
+        onTap(btn, puff); onTap($(svg, '#fire-tap'), puff);
       })
     };
   };
@@ -408,7 +412,7 @@
       </g>
       <text id="ct" x="200" y="70" text-anchor="middle" font-size="60" font-family="Fredoka, sans-serif" font-weight="700" fill="#0f172a" stroke="#fff" stroke-width="4" paint-order="stroke"></text>`);
     return {
-      tap: false,
+      tap: false, objects: '#pl',
       run: async () => {
         const props = Array.from(svg.querySelectorAll('.prop'));
         const spins = props.map((p) => p.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.15)' }], { duration: 90, iterations: Infinity, direction: 'alternate' }));
@@ -462,7 +466,7 @@
         <circle cx="${MX}" cy="${MY}" r="15" fill="#14b8a6"/><circle cx="${MX - 9}" cy="${MY - 6}" r="9" fill="#5eead4"/>
         <circle cx="${MX + 9}" cy="${MY + 5}" r="10" fill="#2dd4bf"/><circle cx="${MX + 4}" cy="${MY - 10}" r="7" fill="#ccfbf1"/>
         <circle cx="${MX - 6}" cy="${MY + 9}" r="6" fill="#f0fdfa"/>
-        <circle cx="${MX}" cy="${MY}" r="30" fill="transparent"/>
+        <circle cx="${MX}" cy="${MY}" r="37" fill="transparent"/>
       </g>`);
     return {
       tap: true,
@@ -514,7 +518,7 @@
         <g id="ter" opacity="0" fill="#7c2d12">
           <ellipse cx="270" cy="166" rx="4" ry="2.5"/><ellipse cx="262" cy="174" rx="4" ry="2.5"/><ellipse cx="276" cy="174" rx="4" ry="2.5"/><ellipse cx="254" cy="167" rx="4" ry="2.5"/>
         </g>
-        <rect x="200" y="155" width="90" height="30" fill="transparent"/>
+        <rect x="196" y="134" width="94" height="72" fill="transparent"/>
       </g>`);
     return {
       tap: true,
@@ -615,7 +619,7 @@
     for (let i = 0; i < 26; i++) { const x = (i * 37) % 400, y = (i * 53) % 200; rain += `<line class="rain" x1="${x}" y1="${y}" x2="${x - 6}" y2="${y + 14}" stroke="#93c5fd" stroke-width="2" opacity=".6"/>`; }
     const svg = draw(stage, `
       <rect id="sky" width="400" height="260" fill="#334155"/>
-      <g fill="#1e293b"><ellipse cx="120" cy="34" rx="90" ry="30"/><ellipse cx="230" cy="26" rx="100" ry="30"/><ellipse cx="330" cy="38" rx="80" ry="26"/></g>
+      <g id="clouds" fill="#1e293b"><ellipse cx="120" cy="34" rx="90" ry="30"/><ellipse cx="230" cy="26" rx="100" ry="30"/><ellipse cx="330" cy="38" rx="80" ry="26"/></g>
       ${rain}
       <rect y="214" width="400" height="46" fill="#3f6212"/>
       <rect x="150" y="140" width="110" height="74" fill="#fde68a" stroke="#0f172a" stroke-width="3"/>
@@ -629,7 +633,7 @@
       <path id="bolt" d="M230 50 L212 22 L226 22 L204 0" stroke="#fef08a" stroke-width="6" fill="none" opacity="0"/>
       <path id="bolt2" d="M205 60 L222 40 L206 38 L226 6" stroke="#fef08a" stroke-width="6" fill="none" opacity="0"/>`);
     return {
-      tap: false,
+      tap: false, objects: '#clouds',
       run: async () => {
         Array.from(svg.querySelectorAll('.rain')).forEach((r, i) => r.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-12px,40px)' }], { duration: 700, iterations: Infinity, delay: i * 30 }));
         await api.wait(400);
@@ -669,14 +673,17 @@
       ${dust}
       <text x="119" y="252" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#fff">straight neck</text>
       <text x="300" y="252" text-anchor="middle" font-size="15" font-family="Nunito, sans-serif" font-weight="800" fill="#fff">swan neck</text>
+      <g id="cal"><rect x="174" y="56" width="66" height="68" rx="8" fill="#fff" stroke="#0f172a" stroke-width="3"/><path d="M175.5 74 V64 Q175.5 57.5 182 57.5 H232 Q238.5 57.5 238.5 64 V74 Z" fill="#ef4444"/>
+        <g stroke="#0f172a" stroke-width="4" stroke-linecap="round"><line x1="192" y1="50" x2="192" y2="62"/><line x1="222" y1="50" x2="222" y2="62"/></g>
+        <text id="calN" x="207" y="112" text-anchor="middle" font-size="32" font-family="Fredoka, sans-serif" font-weight="700" fill="#0f172a">☀️</text></g>
       <text id="day" x="210" y="30" text-anchor="middle" font-size="26" font-family="Fredoka, sans-serif" font-weight="700" fill="#0f172a"></text>`);
     return {
-      tap: false,
+      tap: false, objects: '#cal',
       run: async () => {
         const day = $(svg, '#day');
         const dA = Array.from(svg.querySelectorAll('.dA')), dB = Array.from(svg.querySelectorAll('.dB'));
         for (let d = 1; d <= 3; d++) {
-          day.textContent = 'Day ' + d; api.sfx('tick'); api.say('Day ' + d);
+          day.textContent = 'Day ' + d; $(svg, '#calN').textContent = d; api.sfx('tick'); api.say('Day ' + d);
           dA.slice((d - 1) * 2, d * 2).forEach((c, i) => { c.setAttribute('opacity', '1'); A(c, [{ transform: 'translateY(0)' }, { transform: `translateY(${170 - i * 6}px)` }], { duration: 1100, easing: 'ease-in' }); });
           dB.slice((d - 1) * 2, d * 2).forEach((c, i) => {
             // Down the open end, then round into the bottom of the U-bend, and stop there.
@@ -718,7 +725,7 @@
       </g>
       <text id="cnt" x="250" y="146" text-anchor="middle" font-size="26" font-family="Fredoka, sans-serif" font-weight="700" fill="#fff"></text>`);
     return {
-      tap: false,
+      tap: false, objects: '#ship',
       run: async () => {
         for (const ln of svg.querySelectorAll('.ln')) { api.sfx('tick'); await A(ln, [{ opacity: 0 }, { opacity: 1 }], { duration: 450 }); }
         api.sfx('whoosh');

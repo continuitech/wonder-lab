@@ -129,7 +129,7 @@
 
     // ------------------------------------------------------------ list
     function renderList() {
-      cur = null; view++;
+      cur = null; view++; payOut();
       WL.playPause(false);
       document.title = 'Home Lab | Wonder Lab';
       const done = X.filter((x) => WL.has('lab:' + x.id)).length;
@@ -201,7 +201,7 @@
 
     function renderX() {
       const x = cur, big = WL.age() === 6;
-      view++;
+      view++; payOut();
       let body = '';
       if (stage === 'intro') {
         body = `
@@ -380,16 +380,14 @@
       ov.remove();
     }
 
-    // The child did it for real and has said what they saw: gold sticker, mission, then why.
+    // The child did it for real and has said what they saw. The gold sticker comes after "Find out why".
     function observed(i) {
-      const x = cur, ans = x.predict.answer, v = view;
+      const x = cur, ans = x.predict.answer;
       const g = guess != null ? x.predict.choices[guess] : null, saw = x.predict.choices[i];
       let line;
       if (ans == null) line = 'Great observing! Every test teaches us something.';
       else if (i === ans) line = g && guess === i ? 'You guessed it, and you saw it! Super scientist!' : 'Yes! That is what usually happens. Your test worked!';
       else line = `Interesting! Usually: ${x.predict.choices[ans][1]}. Scientists try again to check!`;
-      const mission = WL.completeMission(x.id);
-      if (mission) line = '🚀 Mission complete! ' + line;
       $('#r-out').innerHTML = `
         ${g ? `<div class="compare"><div><span class="emo">${g[0]}</span>Your guess</div><div><span class="emo">${saw[0]}</span>What you saw</div></div>` : ''}
         <p class="feedback display" style="font-size:26px;text-align:center" data-say id="r-line">${esc(line)}</p>
@@ -400,17 +398,29 @@
         <div id="r-end"></div>`;
       $('#why').onclick = () => { sfx('pop'); explain(); };
       $('#r-out').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      const talk = () => { if (v === view) WL.autoSay([$('#r-line'), $('#r-think')]); };
-      // The sticker is given here, at once and on this screen: never after a wait, when the child may have moved on.
+      WL.autoSay([$('#r-line'), $('#r-think')]);
+    }
+
+    /* The gold sticker (and Today's Mission) is won by opening "Find out why". The pop-up waits
+       until the reason has been read aloud, but if the child leaves sooner they still get it. */
+    let owed = null;
+    function payOut() { const f = owed; owed = null; if (f) f(); }
+    window.addEventListener('pagehide', payOut);
+    function winGold(x) {
+      const v = view, here = () => v === view && !!$('#r-real');
+      const mission = WL.completeMission(x.id);
+      if (mission && here()) $('#r-mission').innerHTML = `<p class="feedback display" style="font-size:26px;text-align:center" data-say id="r-mline">🚀 Mission complete! You did today's experiment!</p>`;
+      const talk = () => { if (here()) WL.autoSay([$('#r-mline'), $('#r-real b'), $('#r-real p')]); };
       if (hasGold(x)) { if (mission) WL.confetti(['🚀', '⭐', '✨', x.emoji]); talk(); }
       else WL.award('lab:' + x.id, { emoji: x.emoji, name: x.title, gold: true, onClose: talk });
     }
 
     function explain() {
-      const x = cur, big = WL.age() === 6, h = heroOf(x.hero);
+      const x = cur, big = WL.age() === 6, h = heroOf(x.hero), v = view;
       $('#r-think-box').remove();
       $('#r-end').innerHTML = `
         <div class="why" data-say id="r-why">💡 ${esc(big ? x.why6 : x.why4)}</div>
+        <div id="r-mission"></div>
         ${WL.realCard(x.more, { emoji: '🌟', id: 'r-real', title: 'Try next, with a grown-up!' })}
         ${h ? `<a class="hero-link" href="../science-heroes/index.html#${h.id}"><span class="e">${h.emoji}</span><span><small style="font-weight:800">🦸 Meet the scientist!</small><b>${esc(h.name)}: ${esc(h.title)}</b></span></a>` : ''}
         <div class="actions">
@@ -420,7 +430,9 @@
       $('#again').onclick = () => { sfx('tap'); go('guess'); };
       $('#all').onclick = () => { sfx('tap'); location.hash = ''; };
       $('#r-why').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      WL.autoSay([$('#r-why'), $('#r-real b'), $('#r-real p')]);
+      owed = () => winGold(x);
+      const readsAloud = WL.state.sound && WL.state.settings.autoRead;
+      Promise.all([WL.autoSay($('#r-why')), WL.wait(readsAloud ? 2000 : 9000)]).then(() => { if (v === view) payOut(); });
     }
 
     // ------------------------------------------------------------ grown-up guide

@@ -1,7 +1,8 @@
 /* Science Heroes data: famous experiments and discoveries, oldest first.
    Each hero has a short story for age 4, a longer one for age 6, a picture
-   guess, an interactive scene (see scenes.js, same id), and a link to a
-   Home Lab experiment the children can do for real.
+   guess, an interactive scene (see scenes.js, same id), a link to a Home Lab
+   experiment the children can do for real, and one check question for each age
+   (check4, check6: asked after the reveal, before the sticker).
    Facts were checked when written (December 2026). Where history is a legend,
    the story says "The story says". Keep it that way when editing. */
 window.HEROES = [
@@ -15,7 +16,9 @@ window.HEROES = [
   doIt: 'Tap to climb in!',
   reveal4: 'The water went up! Archimedes pushed the water out of the way.',
   reveal6: 'Anything you put in water pushes some water out of the way. The story says Archimedes realized he could test the crown by seeing how much water it pushed away, compared with a lump of pure gold.',
-  home: 'rising-water'
+  home: 'rising-water',
+  check4: { q: 'What made the water spill out of the bath?', choices: [['🧔', 'Archimedes climbed in'], ['🌧️', 'Rain fell in the bath'], ['🚰', 'The tap was left on']], answer: 0, hint: 'Think about what happened just before the water went up.' },
+  check6: { q: 'Why did the water go up when Archimedes climbed in?', choices: [['👐', 'His body pushed water away'], ['♨️', 'The water got hotter'], ['🪣', 'Someone poured in more']], answer: 0, hint: 'Where he sits, the water cannot stay.' }
 },
 {
   id: 'alhaytham', name: 'Ibn al-Haytham', emoji: '👁️', color: '#f59e0b',
@@ -27,7 +30,9 @@ window.HEROES = [
   doIt: 'Tap to open the tiny hole!',
   reveal4: 'Upside down! Light goes in straight lines and crosses over in the tiny hole.',
   reveal6: 'Light from the top of the tree travels in a straight line through the hole and lands at the bottom of the wall. Light from the bottom lands at the top. So the picture flips! Your eye works the same way, and your brain turns the picture the right way up.',
-  home: 'pinhole-viewer'
+  home: 'pinhole-viewer',
+  check4: { q: 'How did the light get into the dark room?', choices: [['🕳️', 'Through a tiny hole'], ['🚪', 'Through an open door'], ['🕯️', 'From a candle']], answer: 0, hint: 'Think about what you opened.' },
+  check6: { q: 'Light came from the top of the tree. Where did it land on the wall?', choices: [['👇', 'Near the bottom'], ['👆', 'Near the top'], ['👉', 'Off to the side']], answer: 0, hint: 'The light goes in a straight line. Follow the yellow lines through the hole.' }
 },
 {
   id: 'galileo', name: 'Galileo', emoji: '🔭', color: '#ef4444',
@@ -39,7 +44,9 @@ window.HEROES = [
   doIt: 'Tap to drop the balls!',
   reveal4: 'Both together! Heavy and light things fall at the same speed.',
   reveal6: 'Gravity pulls heavy and light things down at the same speed. Only air slows down light, floaty things like feathers. In 1971 an astronaut dropped a hammer and a feather on the Moon, where there is no air. They landed together!',
-  home: 'ball-drop'
+  home: 'ball-drop',
+  check4: { q: 'How were the two balls different?', choices: [['⚖️', 'One heavy, one light'], ['⏰', 'One was dropped first'], ['🪜', 'One started higher up']], answer: 0, hint: 'Galileo let go of both at the same time, from the same place.' },
+  check6: { q: 'In the story, why did Galileo let go of both balls at the same time?', choices: [['⚖️', 'So the test was fair'], ['🔔', 'So the bang was louder'], ['🏠', 'So he could go home soon']], answer: 0, hint: 'He wanted to know which ball was faster. What must be the same for both?' }
 },
 {
   id: 'hooke', name: 'Robert Hooke', emoji: '🔬', color: '#64748b',
@@ -51,7 +58,9 @@ window.HEROES = [
   doIt: 'Tap to zoom in!',
   reveal4: 'A giant hairy bug! Microscopes help us see tiny things.',
   reveal6: 'Through the microscope the flea had armour, spiky hairs and claws. People were amazed by the drawing. Hooke also gave cells their name. Cells are the tiny building blocks of every living thing, including you!',
-  home: 'bug-hunt'
+  home: 'bug-hunt',
+  check4: { q: 'What did Robert Hooke use to see the flea up close?', choices: [['🔬', 'A microscope'], ['🔭', 'A telescope'], ['🕶️', 'Sunglasses']], answer: 0, hint: 'It is for looking at tiny things, not things far away.' },
+  check6: { q: 'Why could we see the hairs on the flea?', choices: [['👀', 'The lenses made it look bigger'], ['🌱', 'The flea grew bigger'], ['💡', 'The flea started to glow']], answer: 0, hint: 'The flea stayed the same size. What did the special glass do?' }
 },
 {
   id: 'newton', name: 'Isaac Newton', emoji: '🔺', color: '#8b5cf6',
@@ -63,7 +72,9 @@ window.HEROES = [
   doIt: 'Tap to let the sunlight in!',
   reveal4: 'A rainbow! Sunlight has all the colours hiding inside it.',
   reveal6: 'White sunlight is really all the colours mixed together. The prism bends each colour by a different amount, so they spread out. Newton even used a second prism to mix the colours back into white light!',
-  home: 'rainbow-glass'
+  home: 'rainbow-glass',
+  check4: { q: 'What did the sunlight go through to make the rainbow?', choices: [['🔺', 'A glass prism'], ['🪞', 'A mirror'], ['🧊', 'A block of ice']], answer: 0, hint: 'Think about its shape. It had three sides.' },
+  check6: { q: 'Where did the rainbow colours come from?', choices: [['☀️', 'They were in the sunlight'], ['🔺', 'The glass was coloured'], ['🎨', 'They were painted on']], answer: 0, hint: 'The glass was clear. What went into it?' }
 },
 {
   id: 'franklin', name: 'Benjamin Franklin', emoji: '⚡', color: '#475569',
@@ -75,7 +86,9 @@ window.HEROES = [
   doIt: 'Tap to make lightning!',
   reveal4: 'Down into the ground! The rod gives lightning a safe path, so the house stays safe.',
   reveal6: 'Electricity flows easily through metal. The lightning rod gives it a safe path down the wire into the ground, instead of through the house. Lightning rods still protect tall buildings today. If you hear thunder, go indoors!',
-  home: 'static-balloon'
+  home: 'static-balloon',
+  check4: { q: 'What did the lightning hit?', choices: [['🔩', 'The metal rod'], ['🚪', 'The door'], ['🪟', 'A window']], answer: 0, hint: 'Look at the very top of the house.' },
+  check6: { q: 'Why did the electricity go down the wire and not through the house?', choices: [['🔩', 'Metal is an easy path'], ['🌧️', 'The rain pushed it down'], ['🧱', 'The walls were too thick']], answer: 0, hint: 'Think about what the rod and the wire are made of.' }
 },
 {
   id: 'montgolfier', name: 'The Montgolfier Brothers', emoji: '🎈', color: '#2563eb',
@@ -87,7 +100,9 @@ window.HEROES = [
   doIt: 'Tap the fire three times!',
   reveal4: 'Up, up and away! Hot air is lighter, so the balloon floated.',
   reveal6: 'Hot air spreads out and becomes lighter than the cool air around it, so it rises and lifts the balloon. The animals flew for about eight minutes and landed safely. Two months later, the first people flew in a Montgolfier balloon!',
-  home: 'balloon-bottle'
+  home: 'balloon-bottle',
+  check4: { q: 'What did you do to make the balloon go up?', choices: [['🔥', 'Made the fire bigger'], ['🪢', 'Pulled on a rope'], ['💨', 'Blew on the balloon']], answer: 0, hint: 'What did you tap three times?' },
+  check6: { q: 'Why did the balloon rise?', choices: [['♨️', 'Hot air is lighter'], ['🌬️', 'The wind lifted it'], ['📄', 'The paper was very thin']], answer: 0, hint: 'What happened to the air inside when the fire got bigger?' }
 },
 {
   id: 'anning', name: 'Mary Anning', emoji: '🦴', color: '#a16207',
@@ -99,7 +114,9 @@ window.HEROES = [
   doIt: 'Tap the rocks to dig!',
   reveal4: 'In the sea! It was an ichthyosaur, a sea reptile with flippers.',
   reveal6: 'It was an ichthyosaur, which means fish lizard. It swam in the sea at the same time as the dinosaurs lived on land. Mary found many more fossils and became one of the most famous fossil hunters ever.',
-  home: 'fossil-prints'
+  home: 'fossil-prints',
+  check4: { q: 'What did you find under the rocks?', choices: [['🦴', 'A skeleton'], ['💰', 'A box of gold'], ['🐚', 'A big shell']], answer: 0, hint: 'It had a long snout and a big round eye.' },
+  check6: { q: 'Which clue tells us this animal was a swimmer?', choices: [['🦴', 'It had flippers'], ['🪨', 'It was under rocks'], ['📏', 'It was very long']], answer: 0, hint: 'Which one would help it push through water?' }
 },
 {
   id: 'pasteur', name: 'Louis Pasteur', emoji: '⚗️', color: '#0d9488',
@@ -111,7 +128,9 @@ window.HEROES = [
   doIt: 'Tap to wait three days!',
   reveal4: 'The curly neck! Germs from the air got stuck in the bend, so the soup stayed clean.',
   reveal6: 'Germs float in the air on specks of dust. In the straight flask they fell into the soup, and it went cloudy. In the swan neck, the dust got trapped in the curve. So germs come from somewhere: they do not just appear. Pasteur also found that gentle heating kills germs in drinks. We still do it to milk, and call it pasteurizing.',
-  home: 'glitter-germs'
+  home: 'glitter-germs',
+  check4: { q: 'What fell into the soup that went bad?', choices: [['🌫️', 'Dust with germs'], ['🧂', 'A pinch of salt'], ['🌧️', 'Drops of rain']], answer: 0, hint: 'It floats in the air, and it is very tiny.' },
+  check6: { q: 'Why did the soup in the swan neck stay fresh?', choices: [['🌫️', 'Dust got stuck in the bend'], ['❄️', 'It was kept in the cold'], ['🧂', 'It had salt in it']], answer: 0, hint: 'Look at the curly neck. Where did the little specks stop?' }
 },
 {
   id: 'wright', name: 'The Wright Brothers', emoji: '✈️', color: '#0891b2',
@@ -123,7 +142,9 @@ window.HEROES = [
   doIt: 'Tap to start the engine!',
   reveal4: 'Just 12 seconds! But nobody had ever done it before, and it changed the world.',
   reveal6: 'The first flight lasted 12 seconds and went about 37 metres, shorter than a soccer field. They flew four times that day, and the longest flight was 59 seconds. Now giant planes fly all around the world.',
-  home: 'paper-planes'
+  home: 'paper-planes',
+  check4: { q: 'What did you start to make the plane go?', choices: [['⚙️', 'The engine'], ['🚲', 'A bicycle'], ['🪁', 'A kite']], answer: 0, hint: 'It went brrrm!' },
+  check6: { q: 'What pushed the plane forward through the air?', choices: [['🌀', 'Two spinning propellers'], ['🏃', 'Wilbur pushing it'], ['🪢', 'A long rope']], answer: 0, hint: 'Look at what was spinning at the back of the plane.' }
 },
 {
   id: 'fleming', name: 'Alexander Fleming', emoji: '🧫', color: '#16a34a',
@@ -135,7 +156,9 @@ window.HEROES = [
   doIt: 'Tap the mould!',
   reveal4: 'The germs went away! The mould made a germ-fighting juice.',
   reveal6: 'The mould made a juice that stopped the germs growing. Fleming called it penicillin. Other scientists later turned it into a medicine, and it has saved millions of lives. Sometimes a messy mistake leads to a great discovery!',
-  home: 'scaredy-pepper'
+  home: 'scaredy-pepper',
+  check4: { q: 'What did you tap to make the germs go away?', choices: [['🟢', 'The fluffy mould'], ['🧼', 'A bar of soap'], ['💧', 'A drop of water']], answer: 0, hint: 'It grew in the dish while Fleming was on vacation.' },
+  check6: { q: 'What stopped the germs from growing?', choices: [['💧', 'A juice made by the mould'], ['☀️', 'Sunshine from the window'], ['🧽', 'Fleming washed the dish']], answer: 0, hint: 'What was in the middle of the clear space?' }
 },
 {
   id: 'goodall', name: 'Jane Goodall', emoji: '🌳', color: '#15803d',
@@ -147,7 +170,9 @@ window.HEROES = [
   doIt: 'Tap the grass to go fishing!',
   reveal4: 'A termite snack! Yum! The chimp used the grass as a tool.',
   reveal6: 'He poked the grass into the termite mound, the termites grabbed on, and he pulled it out and ate them! People used to think only humans made tools. Jane\'s patient watching changed what scientists knew about animals.',
-  home: 'bug-hunt'
+  home: 'bug-hunt',
+  check4: { q: 'Where were the termites hiding?', choices: [['⛰️', 'Inside the mound'], ['🌳', 'Up in a tree'], ['💧', 'In the water']], answer: 0, hint: 'Where did the chimp poke the grass?' },
+  check6: { q: 'Why do we call the long grass a tool?', choices: [['🖐️', 'The chimp did a job with it'], ['😋', 'The chimp ate it for lunch'], ['🎁', 'Jane gave it to the chimp']], answer: 0, hint: 'A spoon and a hammer are tools too. What are they for?' }
 },
 {
   id: 'johnson', name: 'Katherine Johnson', emoji: '🧮', color: '#db2777',
@@ -159,7 +184,9 @@ window.HEROES = [
   doIt: 'Tap to launch!',
   reveal4: 'Sideways, super fast! The spaceship keeps falling, but it is so fast that it falls all the way around the Earth.',
   reveal6: 'A spaceship that only goes straight up falls straight back down. Going sideways very fast, it keeps falling towards the Earth but keeps missing it, so it circles around. That is called an orbit. John Glenn went around the Earth three times and splashed down safely. Katherine also worked out paths for Apollo 11.',
-  home: 'straw-rocket'
+  home: 'straw-rocket',
+  check4: { q: 'How many times did the spaceship go around the Earth?', choices: [['3️⃣', '3 times'], ['1️⃣', '1 time'], ['5️⃣', '5 times']], answer: 0, hint: 'We counted each time it went around.' },
+  check6: { q: 'What did Katherine do before the launch?', choices: [['🔢', 'Checked every number'], ['🛠️', 'Built the engine'], ['🧑‍🚀', 'Climbed into the spaceship']], answer: 0, hint: 'Look at the green board.' }
 },
 {
   id: 'apollo', name: 'Apollo 11 Astronauts', emoji: '🚀', color: '#1e293b',
@@ -171,7 +198,9 @@ window.HEROES = [
   doIt: 'Tap the astronaut to walk!',
   reveal4: 'They are still there! There is no wind or rain on the Moon to wipe them away.',
   reveal6: 'The Moon has no air, so there is no wind and no rain. The footprints from 1969 are still there today, and they could last for millions of years. Twelve astronauts have walked on the Moon so far.',
-  home: 'moon-craters'
+  home: 'moon-craters',
+  check4: { q: 'What did you help the astronaut make in the Moon dust?', choices: [['👣', 'Footprints'], ['🏰', 'A sandcastle'], ['🕳️', 'A deep hole']], answer: 0, hint: 'You made new ones with every hop.' },
+  check6: { q: 'Why are the footprints still on the Moon?', choices: [['🌑', 'There is no wind or rain'], ['🧊', 'They are frozen in ice'], ['🪨', 'They are in hard rock']], answer: 0, hint: 'At the beach, footprints get blown or washed away. What is missing on the Moon?' }
 },
 {
   id: 'maathai', name: 'Wangari Maathai', emoji: '🌱', color: '#65a30d',
@@ -183,6 +212,8 @@ window.HEROES = [
   doIt: 'Tap the hill three times to plant trees!',
   reveal4: 'The bare hill! Tree roots hold the soil like fingers, so the tree hill stays safe.',
   reveal6: 'Roots grip the soil, and leaves soften the falling rain. Without trees, rain washes soil into the rivers and makes them muddy. Wangari\'s Green Belt Movement has planted more than 51 million trees, and in 2004 she became the first African woman to win the Nobel Peace Prize.',
-  home: 'soil-wash'
+  home: 'soil-wash',
+  check4: { q: 'What held the soil on the tree hill?', choices: [['🌱', 'The tree roots'], ['🪨', 'Some big rocks'], ['🧱', 'A brick wall']], answer: 0, hint: 'Which part of a tree is under the ground?' },
+  check6: { q: 'What happened to the water below the bare hill?', choices: [['🟤', 'Soil made it muddy'], ['🧊', 'It froze'], ['🏜️', 'It dried up']], answer: 0, hint: 'Look at the brown path that runs down from the bare hill.' }
 }
 ];

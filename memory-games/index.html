@@ -226,6 +226,7 @@
     let echoStep = 0;
     let echoShowing = false;
     let echoDone = false;
+    let echoHeard = false;   // the pads wait until the pattern has been played
 
     // Missing Tray state
     let trayRound = 0;
@@ -234,6 +235,7 @@
     let trayHidden = null;
     let trayChoices = [];
     let trayMsg = '';
+    let deal = 0;            // goes up with every new set of cards or treasures, so a late timer cannot touch the new ones
 
     function navigate(nextView, nextDeck, fromHistory) {
       echoRun++;
@@ -335,6 +337,7 @@
 
     // ------------------------------------------------------------ Game 1: Picture Pair Flip
     function startPairs(id) {
+      deal++;
       deckId = id;
       const deck = DECKS.find((d) => d.id === deckId) || DECKS[0];
       const picked = shuffle(deck.cards).slice(0, lv().pairs);
@@ -430,8 +433,9 @@
             pairNote = `Good peek! That was ${cardA.name} and ${cardB.name}. Remember where they hide!`;
             renderPairs();
             say(`${cardB.name}. Good peek!`);
+            const my = deal;
             await wait(1400);
-            if (view !== 'pairs') return;
+            if (view !== 'pairs' || my !== deal) return;
             pairTiles[a].open = false;
             pairTiles[b].open = false;
             openIdxs = [];
@@ -466,6 +470,7 @@
       echoSeq = echoSeq.slice(0, len);
       echoStep = 0;
       echoShowing = false;
+      echoHeard = false;
     }
 
     async function playEchoSequence() {
@@ -487,6 +492,7 @@
       }
       if (myRun !== echoRun || view !== 'echo') return;
       echoShowing = false;
+      echoHeard = true;
       updateEchoUI(`Your turn! Tap ${echoSeq.length} pads in the same order!`);
       say('Your turn!');
     }
@@ -536,6 +542,7 @@
       $$('.echo-pad').forEach((btn) => {
         btn.onclick = async () => {
           if (echoShowing || echoDone) return;
+          if (!echoHeard) { sfx('tap'); say('Listen to the pattern first! Tap Play Pattern.'); return; }
           const idx = +btn.dataset.pad;
           btn.classList.add('lit');
           playNote(ECHO_PADS[idx].freq);
@@ -572,6 +579,7 @@
 
     // ------------------------------------------------------------ Game 3: What's Missing? Tray
     function startTray(resetScore) {
+      deal++;
       if (resetScore) trayRound = 0;
       const count = lv().tray;
       const pool = shuffle(TRAY_ITEMS);
@@ -663,8 +671,9 @@
           sfx('whoosh');
           trayPhase = 'cloth';
           renderTray();
+          const my = deal;
           await wait(950);
-          if (view !== 'tray') return;
+          if (view !== 'tray' || my !== deal) return;
           trayPhase = 'guess';
           if (lv().mix) trayShown = shuffle(trayShown);
           trayMsg = lv().mix ? 'Peek! The treasures swapped places, and one is missing. Which one disappeared?' : 'Peek! One treasure is missing. Which one disappeared?';

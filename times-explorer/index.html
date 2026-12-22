@@ -70,6 +70,8 @@
     .egg.lit { background: #fde047; border-color: #0f172a; }
     .egg i { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 16px; background: #fff; border: 2px solid #0f172a; border-radius: 999px; padding: 0 5px; }
     .nest-total { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); background: #facc15; border: 3px solid #0f172a; border-radius: 999px; font-family: var(--font-display); font-size: 22px; font-weight: 700; padding: 0 10px; animation: pop .3s; }
+    .nest-spot { align-self: flex-start; width: 84px; height: 118px; display: flex; align-items: flex-end; justify-content: center; }
+    .nest-spot b { width: 78px; height: 50px; border: 3px dashed #451a03; border-radius: 10px 10px 40px 40px; background: rgba(255,255,255,.7); display: flex; align-items: center; justify-content: center; font-size: 22px; }
     .minus { min-height: 64px; min-width: 64px; padding: 4px 10px; font-size: 18px; }
 
     /* hop path */
@@ -83,6 +85,8 @@
     .stone.land, .stone.pick.land { background: #fde047; border-color: #0f172a; color: #0f172a; font-size: 26px; }
     .stone.nah { animation: wiggle .4s ease 2; }
     .frog { position: absolute; left: 0; top: 0; font-size: 46px; line-height: 1; pointer-events: none; z-index: 3; filter: drop-shadow(0 4px 0 rgba(0,0,0,.2)); }
+    .frog.scene-tap { pointer-events: auto; filter: drop-shadow(0 0 5px #facc15) drop-shadow(0 0 2px #facc15); }
+    .frog.scene-tap::after { content: ''; position: absolute; inset: -12px; }
     .bag { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; min-height: 48px; font-size: 34px; }
     .bag span { display: inline-flex; flex-direction: column; align-items: center; animation: pop .3s; }
     .bag small { font-family: var(--font-display); font-size: 16px; font-weight: 700; }
@@ -91,6 +95,8 @@
     /* arrays */
     .tray-box { display: flex; justify-content: center; align-items: center; min-height: 250px; padding: 14px; }
     .tray { display: grid; gap: 8px; padding: 14px; border-radius: 22px; background: #a5f3fc; border: 4px solid #155e75; transition: transform .9s cubic-bezier(.34,1.2,.64,1); }
+    .tray-grow { display: grid; grid-template-columns: auto auto; gap: 8px; justify-content: center; }
+    .more { display: flex; align-items: center; justify-content: center; border: 3px dashed #155e75; border-radius: 16px; background: rgba(255,255,255,.6); font-size: 20px; min-width: 46px; min-height: 46px; }
     .tray.windows { background: #fca5a5; border-color: #7f1d1d; border-radius: 10px; }
     .cell { width: 40px; height: 48px; display: flex; align-items: center; justify-content: center; position: relative; }
     .cell .egg { width: 34px; height: 42px; }
@@ -106,6 +112,7 @@
     .pics { display: flex; flex-wrap: wrap; gap: 6px 10px; justify-content: center; font-size: 42px; line-height: 1.1; padding: 8px; }
     .pics span { display: inline-flex; flex-direction: column; align-items: center; transition: transform .2s; }
     .pics span.lit { transform: translateY(-6px); }
+    .pics span.next-pic { border: 3px dashed #14532d; border-radius: 18px; background: rgba(255,255,255,.6); padding: 4px 10px; min-width: 66px; }
     .pics small { font-family: var(--font-display); font-size: 18px; font-weight: 700; min-height: 22px; }
     .eq-list { display: flex; flex-direction: column; gap: 4px; font-family: var(--font-display); font-size: 26px; font-weight: 600; align-items: center; }
     .eq-list .hl { background: #fde047; border-radius: 8px; padding: 0 4px; }
@@ -262,6 +269,18 @@
       });
     }
 
+    // Tap the thing itself: each object in the scene and the button it stands for.
+    const TAP = {
+      '#nest-spot': '#n-add',                                          // an empty spot on the branch: a new nest
+      '#frog': '#hop',
+      '#add-row': '[data-a="r+"]', '#add-col': '[data-a="c+"]',        // the dotted boxes beside the tray
+      '#tray': '#turn, #again',
+      '#fold-g': '#fold',
+      '#next-pic': '#addg', '#qpics': '#help',
+      // a row of leaves on the tree: that table
+      '.leaf-row[data-row="2"]': '#t-acts [data-t="2"]', '.leaf-row[data-row="3"]': '#t-acts [data-t="3"]', '.leaf-row[data-row="4"]': '#t-acts [data-t="4"]', '.leaf-row[data-row="5"]': '#t-acts [data-t="5"]', '.leaf-row[data-row="6"]': '#t-acts [data-t="6"]', '.leaf-row[data-row="7"]': '#t-acts [data-t="7"]', '.leaf-row[data-row="8"]': '#t-acts [data-t="8"]', '.leaf-row[data-row="9"]': '#t-acts [data-t="9"]', '.leaf-row[data-row="10"]': '#t-acts [data-t="10"]'
+    };
+
     function startTest(L, run) {
       const host = $('#test-host'), A = WL.age();
       const steps = ACT[L.id](A);
@@ -299,6 +318,7 @@
         steps[idx](ctx);
         $('#t-stage').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
       }
+      WL.sceneTap($('#t-stage'), TAP);
       $('#t-hear').onclick = () => { sfx('tap'); say($('#t-cue').getAttribute('data-say') || ''); };
       host.scrollIntoView({ block: 'start', behavior: scrollWay() });
       runStep();
@@ -379,7 +399,8 @@
         const draw = () => {
           $('#nests').innerHTML = nests.map((n, i) => `<div class="nest-wrap">
               <button class="nest" data-i="${i}" aria-label="Nest ${i + 1}: add an egg"><span class="eggs">${'<span class="egg"></span>'.repeat(n)}</span><span class="bowl"></span></button>
-              <button class="btn white minus" data-m="${i}" aria-label="Take an egg out of nest ${i + 1}" ${n ? '' : 'disabled'}>➖ 🥚</button></div>`).join('');
+              <button class="btn white minus" data-m="${i}" aria-label="Take an egg out of nest ${i + 1}" ${n ? '' : 'disabled'}>➖ 🥚</button></div>`).join('')
+            + (nests.length < 6 && !counting ? '<div class="nest-spot" id="nest-spot" aria-hidden="true"><b>➕</b></div>' : '');
         };
         draw();
         $('#nests').onclick = (ev) => {
@@ -416,7 +437,7 @@
             return;
           }
           counting = true; ctx.acts(''); ctx.note('');
-          $$('#nests .minus').forEach((x) => x.remove());
+          $$('#nests .minus, #nest-spot').forEach((x) => x.remove());
           await ctx.cue(A === 6 ? `Count by ${e}s, one nest at a time!` : 'Let us count them all!');
           let total = 0;
           const nestEls = $$('.nest');
@@ -436,7 +457,7 @@
           ctx.note(A === 6 ? `${g} groups of ${e} is ${g * e}. We write it ${g} × ${e} = ${g * e}.` : `${g} groups of ${e} is ${g * e} eggs!`, 'good');
           ctx.done(true);
         }
-        ctx.cue(A === 6 ? `Make ${g} nests with ${e} eggs in each nest. Tap a nest to add an egg. Then tap Done.` : `Make ${g} nests. Put ${e} eggs in each nest. Tap a nest to add an egg.`);
+        ctx.cue(A === 6 ? `Make ${g} nests with ${e} eggs in each nest. Tap a nest, or the dotted spot for a new one. Then tap Done.` : `Make ${g} nests. Put ${e} eggs in each nest. Tap a nest to add an egg. Tap the dotted spot for a new nest.`);
       };
     }
 
@@ -497,7 +518,7 @@
             busy = true; await hop(); await sayStep(String(pos)); busy = false;
             if (pos >= target) { finish(); }
           });
-          ctx.cue(A === 6 ? `Count by ${step}s to ${target}. Each hop is ${step}, like ${picName}. Tap Hop!` : `Each hop is ${step}, like ${step === 2 ? 'a pair of socks' : step === 5 ? 'one hand' : 'two hands'}. Tap Hop and count to ${target}!`);
+          ctx.cue(A === 6 ? `Count by ${step}s to ${target}. Each hop is ${step}, like ${picName}. Tap Froggy to hop!` : `Each hop is ${step}, like ${step === 2 ? 'a pair of socks' : step === 5 ? 'one hand' : 'two hands'}. Tap Froggy to hop, and count to ${target}!`);
         }
       };
     }
@@ -507,7 +528,8 @@
       return function (ctx) {
         const A = ctx.age, thing = kind === 'win' ? 'windows' : 'eggs';
         let R = 1, C = 1, phase = 'build';
-        ctx.stage(`<div class="tray-box"><div class="tray ${kind === 'win' ? 'windows' : ''}" id="tray"></div></div>`);
+        ctx.stage(`<div class="tray-box"><div class="tray-grow"><div class="tray ${kind === 'win' ? 'windows' : ''}" id="tray"></div>
+          <div class="more col" id="add-col" aria-hidden="true">➕</div><div class="more row" id="add-row" aria-hidden="true">➕</div></div></div>`);
         const tray = $('#tray');
         const draw = (rows, cols) => {
           tray.style.gridTemplateColumns = `repeat(${cols}, auto)`;
@@ -538,12 +560,12 @@
         async function check() {
           if (R !== r) { ctx.note(`Count the rows with me: ${range(1, R).join(', ')}. We need ${r} rows.`, 'hmm'); return; }
           if (C !== c) { ctx.note(`Count the ${thing} in one row: ${range(1, C).join(', ')}. We need ${c} in each row.`, 'hmm'); return; }
-          phase = 'count'; ctx.acts(''); ctx.note('');
+          phase = 'count'; ctx.acts(''); ctx.note(''); $('#add-row').remove(); $('#add-col').remove();
           await ctx.cue(A === 6 ? `Count by ${c}s, one row at a time.` : 'Let us count them!');
           const t = await count(r, c); if (!ctx.alive()) return;
           await ctx.note(A === 6 ? `${r} rows of ${c} is ${t}. ${r} × ${c} = ${t}.` : `${r} rows of ${c} is ${t} ${thing}!`, 'good');
           if (!ctx.alive()) return;
-          ctx.cue(kind === 'win' ? 'Now turn the building on its side!' : 'Now turn the box around!');
+          ctx.cue(kind === 'win' ? 'Now tap the building to turn it on its side!' : 'Now tap the box to turn it around!');
           ctx.acts(`<button class="btn big sun" id="turn"><span class="emo">🔄</span> Turn it!</button>`, async () => {
             ctx.acts(''); ctx.note('');
             tray.style.transform = 'rotate(90deg)'; sfx('whoosh');
@@ -561,17 +583,17 @@
             });
           });
         }
-        ctx.cue(A === 6 ? `Build ${r} rows with ${c} ${thing} in each row. Use the plus and minus buttons, then tap Done.` : `Make ${r} rows of ${c} ${thing}. Tap plus to add, then tap Done.`);
+        ctx.cue(A === 6 ? `Build ${r} rows with ${c} ${thing} in each row. Tap a dotted box to add more, then tap Done.` : `Make ${r} rows of ${c} ${thing}. Tap a dotted box to add more, then tap Done.`);
       };
     }
     // Age 6: fold the 10 by 10 grid along the diagonal
     function foldTask(ctx) {
       const cells = [];
       for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) cells.push(`<rect class="${b > a ? 'up' : b === a ? 'dia' : 'lo'}" x="${b * 36 - 30}" y="${a * 36 - 30}" width="32" height="32" rx="6" fill="${b === a ? '#facc15' : '#4ade80'}" stroke="#14532d" stroke-width="2"/>`);
-      ctx.stage(`<div class="fold-grid"><svg viewBox="0 0 372 372" role="img" aria-label="A 10 by 10 grid of times facts">${cells.join('')}<line x1="4" y1="4" x2="368" y2="368" stroke="#0f172a" stroke-width="3" stroke-dasharray="8 6"/></svg></div>`);
+      ctx.stage(`<div class="fold-grid"><svg viewBox="0 0 372 372" role="img" aria-label="A 10 by 10 grid of times facts"><g id="fold-g">${cells.join('')}<line x1="4" y1="4" x2="368" y2="368" stroke="#0f172a" stroke-width="3" stroke-dasharray="8 6"/></g></svg></div>`);
       ctx.note('This grid has 100 squares: one for every fact from 1 × 1 to 10 × 10.');
-      ctx.cue('Fold the grid along the dotted line!', true);
-      ctx.acts('<button class="btn big sun"><span class="emo">📐</span> Fold it!</button>', async () => {
+      ctx.cue('Tap the grid to fold it along the dotted line!', true);
+      ctx.acts('<button class="btn big sun" id="fold"><span class="emo">📐</span> Fold it!</button>', async () => {
         ctx.acts('');
         $$('.fold-grid rect.up').forEach((x) => { x.style.fill = '#e2e8f0'; x.style.opacity = '.35'; });
         sfx('whoosh');
@@ -588,11 +610,12 @@
       return function (ctx) {
         const A = ctx.age, E = EASY[t];
         let n = 0;
-        ctx.stage(`<div class="pics" id="pics"></div>${A === 6 ? '<div class="eq-list" id="eqs"></div>' : '<div class="big-total" id="tot" data-say="0">0</div>'}`);
+        ctx.stage(`<div class="pics" id="pics"><span class="next-pic" id="next-pic" aria-hidden="true">${E.pic}<small>➕</small></span></div>${A === 6 ? '<div class="eq-list" id="eqs"></div>' : '<div class="big-total" id="tot" data-say="0">0</div>'}`);
         const add = () => {
           if (n >= max || !ctx.alive()) return;
           n++;
-          $('#pics').insertAdjacentHTML('beforeend', `<span class="lit">${E.pic}<small>${n * t}</small></span>`);
+          $('#next-pic').insertAdjacentHTML('beforebegin', `<span class="lit">${E.pic}<small>${n * t}</small></span>`);
+          if (n === max) $('#next-pic').remove();
           if (A === 6) {
             const v = String(n * t);
             const shown = t === 5 ? `${n} × 5 = ${v.slice(0, -1)}<span class="hl">${v.slice(-1)}</span>`
@@ -613,7 +636,7 @@
           }
         };
         ctx.acts(`<button class="btn big lab" id="addg"><span class="emo">${E.pic}</span> Add ${E.one === 'two hands' ? 'two hands' : 'one ' + E.one}</button>`, add);
-        ctx.cue(`The ${t}s! Tap the button to add ${E.name}, one at a time. Count by ${t}s.`);
+        ctx.cue(`The ${t}s! Tap the dotted picture to add ${E.name}, one at a time. Count by ${t}s.`);
       };
     }
     function easyQuestion(t, n, A) {
@@ -763,10 +786,10 @@
     function leafGridSVG(fresh) {
       const lit = gridLoad().lit; let h = '';
       for (let i = 1; i <= 10; i++) h += `<text x="${i * 46 + 23}" y="30" text-anchor="middle" font-size="20" font-family="Fredoka,sans-serif" font-weight="700" fill="#14532d">${i}</text><text x="23" y="${i * 46 + 30}" text-anchor="middle" font-size="20" font-family="Fredoka,sans-serif" font-weight="700" fill="#14532d">${i}</text>`;
-      for (let a = 1; a <= 10; a++) for (let b = 1; b <= 10; b++) {
+      for (let a = 1; a <= 10; a++) { h += `<g class="leaf-row" data-row="${a}">`; for (let b = 1; b <= 10; b++) {
         const on = lit[a + 'x' + b], nw = fresh && fresh.has(a + 'x' + b);
         h += `<path class="leaf ${nw ? 'new' : ''}" d="M${b * 46 + 6} ${a * 46 + 38} C${b * 46 + 6} ${a * 46 + 14} ${b * 46 + 18} ${a * 46 + 6} ${b * 46 + 40} ${a * 46 + 6} C${b * 46 + 40} ${a * 46 + 30} ${b * 46 + 28} ${a * 46 + 38} ${b * 46 + 6} ${a * 46 + 38} Z" fill="${on ? (nw ? '#facc15' : '#22c55e') : '#f1f5f9'}" stroke="${on ? '#14532d' : '#cbd5e1'}" stroke-width="2"/>`;
-      }
+      } h += '</g>'; }
       return `<div class="leafgrid"><svg viewBox="0 0 506 506" role="img" aria-label="The times table tree: ${Object.keys(lit).length} of 100 leaves lit"><rect x="2" y="2" width="502" height="502" rx="24" fill="#ecfccb" stroke="#14532d" stroke-width="3"/><text x="23" y="30" text-anchor="middle" font-size="22" font-family="Fredoka,sans-serif" font-weight="700" fill="#14532d">×</text>${h}</svg></div>`;
     }
     function gridRound(ctx) {
@@ -777,7 +800,7 @@
         ctx.note(`${Object.keys(lit).length} of 100 leaves are lit. Pick a table to practise.`);
         const tables = [3, 4, 6, 7, 8, 9, 2, 5, 10];
         ctx.acts(`<div class="tables">${tables.map((t) => `<button class="btn ${[3, 4, 6, 7, 8, 9].includes(t) ? 'white' : 'sun'}" data-t="${t}" aria-label="The ${t}s"><span>${t}s</span><small>🍃 ${range(1, 10).filter((n) => lit[t + 'x' + n]).length}/10</small></button>`).join('')}</div>`, (b) => { if (b.dataset.t) start(+b.dataset.t); });
-        ctx.cue('Pick a table. Every fact you know lights a leaf on your tree!');
+        ctx.cue('Pick a table: tap a row of leaves or a number. Every fact you know lights a leaf on your tree!');
       };
       function start(T) {
         const lit = gridLoad().lit;
