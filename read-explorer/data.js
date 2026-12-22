@@ -202,7 +202,7 @@ window.READ_DATA = (function () {
       emoji: '🐏', colour: '#a855f7',
       sticker: { emoji: '🐏', name: 'Ram Reader', say: 'You finished Step 3: the first sounds in top and red!' },
       newSound: { sym: 't, r', plain: 't, r' },
-      coach: 'The first sound in top is quick: say it short, with no "uh" after it. Now your child reads first words: say the sounds as the ball moves, then say it fast. Small grey letters make no sound.',
+      coach: 'The first sound in top is quick: say it short, with no "uh" after it. Now your child reads first words: one sound for each stone, then say it fast. Small grey letters make no sound.',
       fast: [
         { parts: ['lady', 'bug'], word: 'ladybug', emoji: '🐞', others: ['👵', '🐜'] },
         { parts: ['tooth', 'brush'], word: 'toothbrush', emoji: '🪥', others: ['🦷', '🖌️'] }
@@ -366,7 +366,7 @@ window.READ_DATA = (function () {
       emoji: '🦆', colour: '#eab308',
       sticker: { emoji: '🦆', name: 'Duck Reader', say: 'You finished Step 7: the first sounds in fan and up!' },
       newSound: { sym: 'f, u', plain: 'f, u' },
-      coach: 'Both new sounds can be held: fff with top teeth on your lip, and uuu as in up. Your child says each sound as the ball reaches it.',
+      coach: 'Both new sounds can be held: fff with top teeth on your lip, and uuu as in up. Your child says each sound as Sparky lands on its stone.',
       sounds: [
         S('f', 'hold', true, 'New sound! Top teeth on your lip, and blow, as in fan.'),
         S('u', 'hold', true, 'New sound! As in up and umbrella. Hold it.'),
@@ -1069,7 +1069,7 @@ window.READ_DATA = (function () {
       emoji: '🌕', colour: '#4f46e5',
       sticker: { emoji: '🌕', name: 'Moon Reader', say: 'You finished Level 15: the ooh sound, as in moon!' },
       newSound: { sym: 'oo', plain: 'oo' },
-      coach: 'Two joined o letters say ooh, as in moon. Keep the lips round and hold it while the ball slides along the arrow.',
+      coach: 'Two joined o letters say ooh, as in moon. Keep the lips round and hold it while Sparky stands on the stone.',
       sounds: [
         S('oo', 'hold', true, 'New sound! Two joined letters say ooh, as in moon and spoon.'),
         S('ō', 'hold', false, 'Compare: one o with a line on top says oh, as in goat.'),
@@ -1355,7 +1355,7 @@ window.READ_DATA = (function () {
       mix: { reels: ['r,c,h', 'a,u', 't'], make: ['hat', 'cut', 'hut'] },
       cast: 'wind 🌬️ s1, hill svg:hill b3, duck 🦆 b1, hat 🎩 f1, cat 🐈 f2, rock 🪨 f4',
       do4: ['hat hill | hat>hill', 'cat hat | cat>hat cat*shake', 'cat | cat*jump cat:🎩'],
-      do6: ['hat hill | hat>hill', 'cat hat | cat>hat cat*shake', 'wind hat | wind*shake hat>s2', 'hat cat | hat>s4 hat>s3', 'cat | cat*jump cat:🎩'],
+      do6: ['hat hill | hat>hill', 'cat hat | cat>hat cat*shake', 'wind hat | wind*shake hat>s2', 'hat cat | hat>s4 hat>s2', 'cat | cat*jump cat:🎩'],
       orders: ['hug mē!', 'hit [th]e mat!', 'act as if it is hot!']
     },
     p3: {

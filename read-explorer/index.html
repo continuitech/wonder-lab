@@ -153,6 +153,7 @@
     .reel { min-width: 116px; height: 128px; border: 4px solid var(--line); border-radius: 18px; background: #fff; font-size: 74px; line-height: 1; padding: 0 8px 14px; cursor: pointer; position: relative; }
     .reel::after { content: '▼'; position: absolute; left: 0; right: 0; bottom: 5px; font-size: 17px; color: #7c3aed; }
     .reel.fixed { border-color: transparent; background: none; min-width: 64px; cursor: default; display: grid; place-items: center; } .reel.fixed::after { content: none; }
+    .reel.fixedby { background: #bbf7d0; }
     .reel.turn span { display: inline-block; animation: popin .25s; }
 
     /* Story theatre */
@@ -400,8 +401,8 @@
         <div class="box safe">A device voice cannot say a pure consonant sound. Given the letter t on its own it says "tee", and that is the habit we want to avoid. So the app never says a consonant sound alone. It says a sound alone only when that sound is a real word: <em>eye, oh, ooh, shh, are</em>. Every other sound it puts inside a key word: "the first sound in top". <strong>You say the pure sounds.</strong> Voices differ between devices: listen once, and if your voice says one of those words oddly, model it yourself. The app does not listen to your child: no microphone and nothing recorded. You are the one who hears them read.</div>
         <h3>How to model sounds</h3>
         <ul>
-          <li><strong>Hold sounds</strong> (green ball and arrow <code>●━━▶</code>): hold for about 2 seconds: mmm, sss, eye.</li>
-          <li><strong>Quick sounds</strong> (orange dot): short and crisp with no "uh": the start of <em>top</em>, not "tuh".</li>
+          <li><strong>Hold sounds</strong> (a green bar on the stone): hold for about 2 seconds: mmm, sss, eye.</li>
+          <li><strong>Quick sounds</strong> (an orange dot): short and crisp with no "uh": the start of <em>top</em>, not "tuh".</li>
           <li><strong>My turn, your turn:</strong> you say it once, your child says it. When your child makes a mistake, say "My turn", point and say the sound or word, then "Your turn", and go back to the start of the word. No "no", no fuss.</li>
           <li>Keep each sitting short: one level a day, or half a level, is plenty. Stop while it is still fun.</li>
         </ul>
@@ -792,13 +793,14 @@
     }
 
     // ------------------------------------------------------------ The word machine: change a letter, change the thing
+    const combos = (wheels) => wheels.reduce((all, w) => all.flatMap((c) => w.map((x, i) => c.concat(i))), [[]]);
     function playMix(l) {
       const { reels, make } = PLAY[l.id].mix, goals = big() ? make : make.slice(0, 2);
       const wheels = reels.map((r) => r.split(','));
       let n = 0; const at = wheels.map(() => 0);
       const made = () => wheels.map((w, i) => plain(w[at[i]])).join('');
       const next = () => {
-        const want = goals[n]; let busy = false, solved = false;
+        const want = goals[n]; let busy = false, solved = false, misses = 0;
         if (made() === want) { const i = wheels.findIndex((w) => w.length > 1); at[i] = (at[i] + 1) % wheels[i].length; }
         frame(l, `<div class="layer"><div class="machine" id="machine"><div class="top"><button class="order" id="order" aria-label="Hear the order">${picOf(want)}<small>🔊</small></button><div class="tray" id="tray" aria-live="polite">❔</div></div>
           <div class="reels">${wheels.map((w, i) => (w.length > 1 ? `<button class="reel" data-reel="${i}" aria-label="Change this letter"><span></span></button>` : `<div class="reel fixed"><span></span></div>`)).join('')}</div></div></div>`);
@@ -825,7 +827,14 @@
           if (PIC[w]) { tray.innerHTML = picOf(w); sfx('boing'); tell(`Ha! You made: ${w}. Change a letter!`, `Ha! You made ${w}. ${ask} Change a letter!`); }
           else if (REAL.includes(w)) { tray.textContent = '💬'; sfx('boing'); tell(`${w} is a real word, but not our order. Change a letter!`); }
           else { tray.textContent = '💨'; sfx('oops'); tell('Poof! That is a silly word. Change a letter!'); }
-          await wait(500); if (on()) busy = false;
+          await wait(500); if (!on()) return;
+          busy = false;
+          // Every third miss Sparky puts one letter right, and always leaves the last one to the child
+          if (++misses % 3) return;
+          const goal = combos(wheels).find((c) => c.map((k, i) => plain(wheels[i][k])).join('') === want), off = goal.map((k, i) => i).filter((i) => goal[i] !== at[i]);
+          if (off.length < 2) { say(`${ask} Say it slowly. Which letter is wrong?`); return; }
+          at[off[0]] = goal[off[0]]; show(); const b = $(`[data-reel="${off[0]}"]`); b.classList.add('fixedby'); kick(b, 'do-jump'); sfx('sparkle');
+          tell('Sparky fixed one letter for you. Can you do the rest?', `Sparky fixed one letter for you. ${ask}`);
         };
         setGo('🕹️', 'Make it!', pull, 'sun');
         WL.sceneTap($('#machine'), { '#tray': '#go-btn' });
