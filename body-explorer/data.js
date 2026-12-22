@@ -12,6 +12,8 @@
       try4: 'Jump up and down 10 times. Then put your hand on your chest. Can you feel your heart thumping?',
       try6: 'Put your hand on your chest and count the thumps while a grown-up counts slowly to 10. Now jump 20 times and count again. Which number is bigger?',
       tryEmoji: '🤸',
+      check4: { q: 'What does your heart push around your body?', choices: [['🩸', 'Blood'], ['🌬️', 'Air'], ['🍎', 'Food']], answer: 0, hint: 'Look at the red lines moving in and out of the heart.' },
+      check6: { q: 'Why did the heart pump faster when you tapped Run fast?', choices: [['💪', 'Muscles needed more oxygen'], ['🧊', 'The body was too cold'], ['😴', 'The heart was tired']], answer: 0, hint: 'Think about what hard-working legs need.' },
       age4: {
         title: 'Your Heart Is a Pump',
         text: 'Put your hand on your chest. Feel that thump? Your heart is a strong muscle that pumps red blood all around your body, day and night!',
@@ -42,6 +44,8 @@
       try4: 'Put your hands on your tummy. Take a big, slow breath in. Feel your tummy puff out!',
       try6: 'Take a big breath and hum. Count how long you can hum before your air runs out. Can you beat it on your next try?',
       tryEmoji: '🌬️',
+      check4: { q: 'What went into the lungs when you breathed in?', choices: [['🌬️', 'Air'], ['💧', 'Water'], ['🍎', 'Food']], answer: 0, hint: 'Take a breath. What can you feel on your nose?' },
+      check6: { q: 'Which way did the diaphragm move when you breathed in?', choices: [['⬇️', 'Down'], ['⬆️', 'Up'], ['✋', 'It did not move']], answer: 0, hint: 'It has to make more room for your lungs.' },
       age4: {
         title: 'Breathe In, Breathe Out!',
         text: 'Your two pink lungs sit inside your chest like spongy balloons. When you take a big breath in, fresh air rushes down your windpipe to fill them up!',
@@ -72,6 +76,8 @@
       try4: 'Stand on one leg like a flamingo. Can you count to 5?',
       try6: 'Stand on one leg next to a grown-up and count how long you can stay up. Now try with your eyes closed. Which is harder?',
       tryEmoji: '🦩',
+      check4: { q: 'Who told the hand to catch the ball?', choices: [['🧠', 'The brain'], ['❤️', 'The heart'], ['🫁', 'The lungs']], answer: 0, hint: 'Where did the yellow dot go before it came back to the hand?' },
+      check6: { q: 'The signal went up to the brain. What came back down?', choices: [['✋', 'A message to move'], ['🧊', 'A cold feeling'], ['🩸', 'Fresh blood']], answer: 0, hint: 'Think about what the hand did next.' },
       age4: {
         title: 'Your Brain Is the Boss',
         text: 'Inside your hard skull sits your wrinkly brain! It sends super-fast tiny lightning messages along wires called nerves to help you think, laugh, and catch a ball!',
@@ -102,6 +108,8 @@
       try4: 'With a grown-up, look at your eyes in a mirror. Cover them with your hands and count to 10. Now peek: watch the black dots shrink!',
       try6: 'Look at your eyes in a mirror in a dim room, then in a bright room. Where are the black dots biggest? Draw what you see.',
       tryEmoji: '👀',
+      check4: { q: 'What did the black dot in the eye do in the bright sun?', choices: [['▪️', 'It got small'], ['⚫', 'It got big'], ['➖', 'It stayed the same']], answer: 0, hint: 'The sun was very bright. The eye had to keep some light out.' },
+      check6: { q: 'What did your ear catch when the bell rang?', choices: [['〰️', 'Sound waves'], ['💡', 'Rays of light'], ['👃', 'Smells']], answer: 0, hint: 'It wiggled your tiny eardrum.' },
       age4: {
         title: 'The Black Dot in Your Eye',
         text: 'The black dot in your eye is a little window called a pupil! In bright light it shrinks tiny. In a dark room it opens wide to let more light in!',
@@ -132,6 +140,8 @@
       try4: 'Go and wash your hands with soap. Sing Happy Birthday two times while you scrub!',
       try6: 'Wash your hands with soap. Scrub your thumbs, your nails and between your fingers, and count slowly to 20.',
       tryEmoji: '🧼',
+      check4: { q: 'How can you get germs off your hands?', choices: [['🧼', 'Wash with soap and water'], ['👕', 'Wipe them on a shirt'], ['💨', 'Shake them in the air']], answer: 0, hint: 'What went splash and rinsed the germs away?' },
+      check6: { q: 'What did the Y-shaped antibodies do to the germs?', choices: [['🏷️', 'They tagged them'], ['🍽️', 'They fed them'], ['🚪', 'They let them out']], answer: 0, hint: 'They stuck onto the germs. How did that help the white blood cells?' },
       age4: {
         title: 'Germ Fighters in Your Blood',
         text: 'Tiny germs sometimes get inside your body. Superhero white blood cells chase them and gobble them up! Washing your hands with soap helps stop germs getting in.',
@@ -162,6 +172,8 @@
       try4: 'Look in a mirror with a grown-up. Can you count your front biting teeth and your flat back chewing teeth?',
       try6: 'Count your teeth in a mirror. How many are baby teeth and how many are bigger grown-up teeth? Then practise brushing every surface for 2 minutes with a grown-up!',
       tryEmoji: '🪞',
+      check4: { q: 'What swept the sticky sugar off the teeth?', choices: [['🪥', 'The toothbrush'], ['🕒', 'Waiting a while'], ['🍬', 'More candy']], answer: 0, hint: 'What moved from side to side over the teeth?' },
+      check6: { q: 'What did the sour acid do to the tooth?', choices: [['🕳️', 'It made a tiny hole'], ['🪨', 'It made it harder'], ['✨', 'It made it shine']], answer: 0, hint: 'Think about what showed up after you waited a while.' },
       age4: {
         title: 'Why Teeth Get Holes',
         text: 'Shiny white enamel is super-hard armour on your teeth! When sticky sugar stays on teeth, tiny mouth bacteria eat it and make sour acid. Over time, that acid can wear a tiny hole called a cavity! Brushing morning and bedtime sweeps plaque away before a hole can start. Brushing cannot fill a hole, so a dentist fixes it.',
@@ -192,6 +204,8 @@
       try4: 'Ask a grown-up if you can put your ear on their tummy. Can you hear it gurgle? That is digestion at work!',
       try6: 'At your next snack, count your chews before swallowing and notice how wet saliva softens the bite right in your mouth!',
       tryEmoji: '👂',
+      check4: { q: 'What does your stomach do to your food?', choices: [['🥣', 'Mixes it into soup'], ['🧊', 'Keeps it cold'], ['🧱', 'Makes it hard']], answer: 0, hint: 'Slosh and churn! What does food look like after that?' },
+      check6: { q: 'Where did the food go right after the stomach?', choices: [['🌀', 'The small intestine'], ['💧', 'The large intestine'], ['👄', 'The mouth']], answer: 0, hint: 'Follow the numbers in the picture. The stomach is number 3.' },
       age4: {
         title: 'The Five-Stop Food Journey',
         text: 'Digestion starts right in your mouth! Teeth chop food and wet spit (saliva) softens it. A food tube squeezes it down to your stretchy tummy, where warm juices mash it into soup. Your small intestine soaks up energy to grow and play, and your large intestine takes water back and packs the leftovers as poo!',
@@ -222,6 +236,8 @@
       try4: 'Bend your arm up and squeeze the top of it. Can you feel your muscle get fat and hard?',
       try6: 'Hold the top of your arm while you bend it and straighten it. Which way makes the muscle hard? Now feel the back of your arm.',
       tryEmoji: '💪',
+      check4: { q: 'How do muscles move your bones?', choices: [['🪢', 'They pull them'], ['👐', 'They push them'], ['📏', 'They make them longer']], answer: 0, hint: 'Muscles work like strings on your bones.' },
+      check6: { q: 'Which muscle made the arm straight again?', choices: [['🫱', 'The triceps'], ['💪', 'The biceps'], ['🤝', 'Both pulled together']], answer: 0, hint: 'One muscle bent the arm up. Its buddy did this job.' },
       age4: {
         title: 'Muscles Pull Your Bones',
         text: 'Hard bones make a strong frame inside you called a skeleton. Muscles hook onto your bones and pull them like strings, so you can bend, run and hug!',

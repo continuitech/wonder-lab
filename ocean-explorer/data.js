@@ -13,6 +13,8 @@
       try4: 'At bath time, with a grown-up, find out which toys float and which sink.',
       try6: 'At bath time, with a grown-up, guess first: will each toy sink or float? Then test them. How many guesses were right?',
       tryEmoji: '🛁',
+      check4: { q: 'Where does the whale go to breathe?', choices: [['⬆️', 'Up to the top'], ['⬇️', 'Down to the bottom'], ['🪸', 'Into the coral']], answer: 0, hint: 'Whales breathe air, like you. Where is the air?' },
+      check6: { q: 'What did the tiny sea plants puff out?', choices: [['🫧', 'Oxygen'], ['🧂', 'Salt'], ['💡', 'Light']], answer: 0, hint: 'You breathe it in every day.' },
       age4: {
         title: 'The Sunny Top of the Sea',
         text: 'Warm sunshine pours into the top of the ocean. Colourful coral reefs, sea turtles, playful fish, and giant blue whales all swim in this bright blue water!',
@@ -44,6 +46,8 @@
       try4: 'Close your eyes. Ask someone to clap, then point to where the sound came from!',
       try6: 'Close your eyes. Ask someone to clap from different places in the room. Can you point to the sound 5 times out of 5?',
       tryEmoji: '👂',
+      check4: { q: 'When do the squid and the fish swim up to eat?', choices: [['🌙', 'At night'], ['☀️', 'In the daytime'], ['🌧️', 'Only when it rains']], answer: 0, hint: 'They like to swim up when it is hard to see them.' },
+      check6: { q: 'Why do so many animals swim up at night?', choices: [['🍽️', 'To find food'], ['🌡️', 'To get warm'], ['💤', 'To go to sleep']], answer: 0, hint: 'Think about what you want when your tummy rumbles.' },
       age4: {
         title: 'The Dim Blue Twilight',
         text: 'Down here, sunshine fades into a dim blue twilight. Giant squids have huge eyes, as big as dinner plates! Our yellow submarine pings sound waves to find them.',
@@ -75,6 +79,8 @@
       try4: 'Go into a dark room with a grown-up and wait. Can you see more after a little while?',
       try6: 'Go into a dark room with a grown-up. Count slowly to 60. What can you see now that you could not see at the start?',
       tryEmoji: '🌑',
+      check4: { q: 'What happened when you turned the headlights on?', choices: [['👀', 'The glow was hard to see'], ['✨', 'The glow got brighter'], ['🐟', 'The animals swam away']], answer: 0, hint: 'Think of a tiny night light when the big light is on.' },
+      check6: { q: 'Where does the anglerfish get its light?', choices: [['🎣', 'From its own glowing lure'], ['☀️', 'From the Sun far above'], ['🔦', 'From the submarine']], answer: 0, hint: 'The light was still there when the headlights were off.' },
       age4: {
         title: 'Animals That Glow in the Dark',
         text: 'Zero sunlight ever reaches down here. It is pitch black all day and all night! Amazing deep-sea animals like the anglerfish make their own magical glowing light.',
@@ -106,6 +112,8 @@
       try4: 'With a grown-up, squeeze a sponge under water in the bath or a bowl. Watch the bubbles come out!',
       try6: 'With a grown-up, hold a dry sponge under water and squeeze it. Where do the bubbles come from? Squeeze it again: are there more bubbles or fewer?',
       tryEmoji: '🧽',
+      check4: { q: 'What made the foam cup so tiny?', choices: [['🌊', 'Deep water pressing on it'], ['🔥', 'Heat from the chimney'], ['❄️', 'The cold water']], answer: 0, hint: 'The deep sea gives everything a giant squeeze.' },
+      check6: { q: 'What makes food for the tube worms, far from the Sun?', choices: [['🦠', 'Bacteria at the vents'], ['🌿', 'Green plants'], ['🐟', 'Fish from the top']], answer: 0, hint: 'It is something very tiny, and it uses what comes out of the hot vents.' },
       age4: {
         title: 'Hot Chimneys on the Seafloor',
         text: 'The deep seafloor is dark and cold, and the water presses hard enough to squish a foam cup tiny! Hot chimneys there bubble up mineral soup that feeds giant red tube worms.',
@@ -137,6 +145,8 @@
       try4: 'Stack blocks as tall as you can. Count them! How tall is your mountain?',
       try6: 'Build a block tower as tall as you can and count the blocks. Lie down next to it: are you taller than your tower?',
       tryEmoji: '🧱',
+      check4: { q: 'Who swims very deep down in the trench?', choices: [['🐟', 'A soft snailfish'], ['🐋', 'A blue whale'], ['🐢', 'A sea turtle']], answer: 0, hint: 'Its body is soft and pink in the picture.' },
+      check6: { q: 'How much water was still above Mount Everest?', choices: [['📏', 'More than 2 kilometres'], ['🤏', 'Just a few metres'], ['🏊', 'As deep as a pool']], answer: 0, hint: 'The trench is almost 11 kilometres deep. Everest is almost 9 kilometres tall.' },
       age4: {
         title: 'The Deepest Place on Earth',
         text: 'If you put Mount Everest, the tallest mountain on Earth, into the Mariana Trench, its snowy top would still be more than two kilometres under water! Only super-strong submarines visit the bottom.',

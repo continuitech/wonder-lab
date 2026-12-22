@@ -328,7 +328,8 @@
             <path id="hb-4" class="blood-stream" d="M562,106 C562,140 522,166 462,166 C408,166 376,126 344,120" fill="none" stroke="#60a5fa" stroke-width="6" stroke-linecap="round"/>
             <g transform="translate(82, 108)"><rect x="-64" y="-40" width="128" height="80" rx="18" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/><text x="0" y="-8" text-anchor="middle" font-size="26">🫁</text><text x="0" y="15" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">LUNGS</text><text x="0" y="33" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13.5" font-weight="800" fill="#fde047">+ Fresh O2</text></g>
             <g transform="translate(518, 108)"><rect x="-66" y="-40" width="132" height="80" rx="18" fill="#312e81" stroke="#a78bfa" stroke-width="2.5"/><text x="0" y="-8" text-anchor="middle" font-size="24">🧠💪</text><text x="0" y="15" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#e9d5ff">BODY</text><text x="0" y="33" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13.5" font-weight="800" fill="#6ee7b7">Uses O2!</text></g>
-            <g transform="translate(300, 114)"><g id="cutaway-heart" class="heart-slow">
+            <text id="tap-rest" x="186" y="62" text-anchor="middle" font-size="44">😴</text><text id="tap-run" x="414" y="62" text-anchor="middle" font-size="44">🏃</text>
+            <g id="tap-heart" transform="translate(300, 114)"><g id="cutaway-heart" class="heart-slow">
               <path d="M0,76 C0,76 -78,24 -78,-28 C-78,-64 -50,-84 -22,-80 C-9,-78 0,-68 0,-58 Z" fill="#2563eb" stroke="#93c5fd" stroke-width="3"/>
               <path d="M0,76 C0,76 78,24 78,-28 C78,-64 50,-84 22,-80 C9,-78 0,-68 0,-58 Z" fill="#dc2626" stroke="#fca5a5" stroke-width="3"/>
               <line x1="0" y1="-58" x2="0" y2="72" stroke="#fef08a" stroke-width="3.5"/>
@@ -381,11 +382,12 @@
             <path d="M222,130 C282,130 318,162 376,162 C424,162 446,134 474,134" fill="none" stroke="#38bdf8" stroke-width="6" stroke-dasharray="8 6" opacity="0.6"/>
             <text x="348" y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fde047">1. Sense UP!</text>
             <text x="348" y="190" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#7dd3fc">2. Move DOWN!</text>
+            <text id="tap-ice" x="322" y="136" text-anchor="middle" font-size="40">🧊</text><text id="tap-ball" x="408" y="136" text-anchor="middle" font-size="40">⚽</text>
             <circle id="nerve-dot" cx="474" cy="104" r="12" fill="#fde047" stroke="#fff" stroke-width="3" opacity="0"/>
             <g transform="translate(524, 118)">
               <rect x="-60" y="-62" width="120" height="124" rx="22" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5"/>
               <text id="hand-emo" x="0" y="6" text-anchor="middle" font-size="44">✋</text>
-              <text id="stim-emo" x="0" y="-28" text-anchor="middle" font-size="26">🧊</text>
+              <text id="stim-emo" x="0" y="-28" text-anchor="middle" font-size="26"></text>
               <text id="hand-lbl" x="0" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fde68a">Ready!</text>
             </g>
           </svg>`;
@@ -394,6 +396,7 @@
         return `<div class="stage-bar" id="senses-banner" style="border-color:#22d3ee" data-say>👁️ Sight: Brain flips 🌻 upright!</div>
           <svg viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
             <g transform="translate(56, 112)"><circle id="eye-halo" cx="0" cy="0" r="34" fill="#fde047" opacity="0.28"/><text id="eye-emo" x="0" y="12" text-anchor="middle" font-size="38">☀️</text><text id="eye-lbl" x="0" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">Bright Sun</text></g>
+            <text id="eye-other" x="56" y="50" text-anchor="middle" font-size="36">🌙</text><text id="tap-bell" x="56" y="210" text-anchor="middle" font-size="36">🔔</text>
             <g id="eye-rays" stroke="#fde047" stroke-width="3" opacity="0.9">
               <line x1="94" y1="92" x2="162" y2="92"/><line x1="94" y1="136" x2="162" y2="136"/>
               <line x1="162" y1="92" x2="298" y2="132" stroke-dasharray="6 4"/><line x1="162" y1="136" x2="298" y2="96" stroke-dasharray="6 4"/>
@@ -439,6 +442,8 @@
               <path d="M394,94 L404,104 M394,114 L404,104 L386,104"/><path d="M460,74 L450,84 M466,92 L450,84 L458,66"/>
               <text x="432" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fef08a">Antibodies!</text>
             </g>
+            <g id="germ-in" transform="translate(556, 52)"><circle r="18" fill="#4ade80" stroke="#166534" stroke-width="2.5"/><circle cx="-6" cy="-3" r="2.6" fill="#0f172a"/><circle cx="6" cy="-3" r="2.6" fill="#0f172a"/><path d="M-6,7 Q0,3 6,7" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/></g>
+            <text id="tap-soap" x="58" y="128" text-anchor="middle" font-size="44">🧼</text>
             <g id="wbc-hero" style="transform:translate(152px, 102px)">
               <circle r="44" fill="#f8fafc" stroke="#38bdf8" stroke-width="4"/><circle cx="-12" cy="-8" r="14" fill="#c084fc" opacity="0.65"/><circle cx="12" cy="6" r="11" fill="#818cf8" opacity="0.65"/>
               <text x="0" y="10" text-anchor="middle" font-size="30">🛡️</text><text x="0" y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">White Blood Cell</text>
@@ -472,6 +477,7 @@
             </g>
             <g transform="translate(432, 116)">
               <rect x="-152" y="-86" width="304" height="172" rx="24" fill="#4c0519" stroke="#fda4af" stroke-width="3"/>
+              <text id="tap-candy" x="-96" y="-52" text-anchor="middle" font-size="34">🍬</text><text id="tap-clock" x="0" y="-52" text-anchor="middle" font-size="34">🕒</text><text id="tap-brush" x="96" y="-52" text-anchor="middle" font-size="34">🪥</text>
               <rect x="-134" y="-44" width="268" height="22" rx="11" fill="#fb7185"/>
               <rect x="-124" y="-30" width="38" height="58" rx="13" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
               <rect x="-82" y="-30" width="36" height="56" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2.5"/>
@@ -491,23 +497,23 @@
           <div class="stage-note" data-say>Tip: Brush 2 minutes morning and bedtime with a pea-sized dab of fluoride toothpaste (spit it out!) and a grown-up helping.</div>`;
       }
       if (id === 'stomach') {
-        return `<div class="stage-bar" id="stomach-badge" style="border-color:#fb923c" data-say>🍎 Follow food through all 5 digestion stops! Tap every button!</div>
+        return `<div class="stage-bar" id="stomach-badge" style="border-color:#fb923c" data-say>🍎 Follow food through all 5 digestion stops! Tap the pictures or the buttons!</div>
           <svg viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
             <!-- 1. Mouth & Saliva -->
-            <g transform="translate(56, 52)"><circle r="30" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/><text id="food-emo" x="0" y="11" text-anchor="middle" font-size="30">🍎</text><text x="0" y="50" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fed7aa">1. Mouth</text><text x="0" y="66" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12" font-weight="800" fill="#7dd3fc">+ Saliva</text></g>
+            <g id="tap-mouth" transform="translate(56, 52)"><circle r="30" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/><text id="food-emo" x="0" y="11" text-anchor="middle" font-size="30">🍎</text><text x="0" y="50" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fed7aa">1. Mouth</text><text x="0" y="66" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12" font-weight="800" fill="#7dd3fc">+ Saliva</text></g>
             <!-- 2. Esophagus -->
             <path d="M88,52 L134,52 Q160,52 164,98" fill="none" stroke="#fdba74" stroke-width="16" stroke-linecap="round"/>
             <text x="128" y="34" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fde68a">2. Food Tube</text>
             <!-- 3. Stomach -->
-            <path d="M150,96 C192,76 248,104 234,154 C224,188 172,190 148,162 C136,148 136,108 150,96 Z" fill="#f97316" stroke="#fed7aa" stroke-width="3"/>
+            <path id="tap-tummy" d="M150,96 C192,76 248,104 234,154 C224,188 172,190 148,162 C136,148 136,108 150,96 Z" fill="#f97316" stroke="#fed7aa" stroke-width="3"/>
             <text x="190" y="140" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fff">3. Stomach</text>
             <text x="190" y="198" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12.5" font-weight="800" fill="#fed7aa">Acid + Churn!</text>
             <!-- 4. Small Intestine -->
-            <path d="M236,144 C266,144 266,102 296,102 C326,102 326,158 356,158 C382,158 382,110 398,110" fill="none" stroke="#4ade80" stroke-width="16" stroke-linecap="round"/>
+            <path id="tap-small" d="M236,144 C266,144 266,102 296,102 C326,102 326,158 356,158 C382,158 382,110 398,110" fill="none" stroke="#4ade80" stroke-width="16" stroke-linecap="round"/>
             <text x="318" y="84" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#86efac">4. Small Intestine</text>
             <text x="318" y="188" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12.5" font-weight="800" fill="#bbf7d0">Soaks Up Fuel!</text>
             <!-- 5. Large Intestine -->
-            <path d="M402,110 L438,110 Q464,110 464,142 L464,178" fill="none" stroke="#a78bfa" stroke-width="20" stroke-linecap="round"/>
+            <path id="tap-large" d="M402,110 L438,110 Q464,110 464,142 L464,178" fill="none" stroke="#a78bfa" stroke-width="20" stroke-linecap="round"/>
             <text x="454" y="84" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#ddd6fe">5. Large Intestine</text>
             <text id="water-reabs" x="454" y="206" text-anchor="middle" font-family="Nunito,sans-serif" font-size="12.5" font-weight="800" fill="#7dd3fc">Water Back + Waste</text>
             <!-- Moving food bolus dot -->
@@ -567,9 +573,10 @@
 
     // ------------------------------------------------------------ The lab loop
     // 1. Wonder and guess: Sparky asks (WL.guess); the lab buttons wait for the guess.
-    // 2. Test: "Try every button"; each tried button gets a tick.
-    // 3. Notice and explain: once every button is tried, the guess line, then the
-    //    paragraph is read aloud. 4. Then the sticker. 5. Then "Your turn, for real".
+    // 2. Test: tap the pictures or the buttons; each tried button gets a tick.
+    // 3. Notice and explain: once every test is done, the guess line, then the
+    //    paragraph is read aloud. 4. Then one question (WL.check), and the right answer
+    //    gives the sticker. 5. Then "Your turn, for real".
     // The three-step story is optional, behind "Watch the story", after that.
     let labRun = 0;              // a new number on every lab screen, so late timers from an old one do nothing
     let labGuess = null;
@@ -611,20 +618,22 @@
       say([$('#try-real b'), $('#try-real p')]);
     }
 
-    // The sticker: a Collect button only after guess, test and explain. Owned: shown as earned.
-    function refreshEarnSlot(o) {
+    // The sticker: one question about this lab, asked after the explanation. The right answer
+    // gives the sticker, and then comes the "Your turn, for real" card. Asked on a replay too.
+    function startCheck(o, run) {
+      const c = WL.age() === 6 ? o.check6 : o.check4;
+      return WL.check($('#check-host'), Object.assign({}, c, {
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('body:' + o.id, Object.assign({}, o.sticker, { onClose: () => { if (run === labRun) { showEarned(o); sayReal(); } } }));
+        }
+      }));
+    }
+    function showEarned(o) {
       const slot = $('#earn-slot');
-      if (!slot) return;
-      if (WL.has('body:' + o.id)) {
-        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(o.sticker.name)} sticker: earned!</span>`;
-        showReal(o);
-        return;
-      }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => {
-        const run = labRun;
-        WL.award('body:' + o.id, Object.assign({}, o.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(o); sayReal(); } } }));
-      };
+      if (slot) slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(o.sticker.name)} sticker: earned!</span>`;
+      showReal(o);
     }
 
     function explainLab(o, run) {
@@ -638,30 +647,67 @@
       $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
       const box = $('#explain');
       box.hidden = false;
-      refreshEarnSlot(o);
+      const ck = startCheck(o, run);
       sfx('ding');
       box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
-      if (WL.has('body:' + o.id)) seq.push($('#try-real b'), $('#try-real p'));
-      say(seq);
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+    }
+
+    // Tap the picture itself: each object in the scene, and the button it presses.
+    // LAB_NEXT: one object with two states goes through these buttons in turn (data-next).
+    // LAB_MS: how long a test needs to show its result (1200 ms if not listed). Taps wait for
+    // that, so fast tapping cannot skip a test. A long test calls labDone() when it is over.
+    const LAB_TAP = {
+      heart: { '#tap-rest': '#act-1', '#tap-run': '#act-2', '#tap-heart': '[data-next]' },
+      lungs: { '.lung-lobe': '[data-next]' },
+      brain: { '#tap-ice': '#act-1', '#tap-ball': '#act-2' },
+      senses: { '#eye-emo': '[data-light="on"]', '#eye-other': '[data-light="off"]', '#tap-bell': '#act-3' },
+      immune: { '#germ-in': '#act-1', '#germs-g': '#act-1', '#wbc-hero': '#act-2', '#tap-soap': '#act-3' },
+      teeth: { '#tap-candy': '#act-1', '#tap-clock': '#act-2', '#tap-brush': '#act-3' },
+      stomach: { '#tap-mouth': '#act-1', '#tap-tummy': '#act-2', '#tap-small': '#act-2', '#tap-large': '#act-3' },
+      bones: { '#biceps-m': '#act-1', '#triceps-m': '#act-2', '#arm-forearm': '[data-next]' }
+    };
+    const LAB_NEXT = { heart: ['act-2', 'act-1'], lungs: ['act-1', 'act-2'], bones: ['act-1', 'act-2'] };
+    const LAB_MS = { 'brain:act-1': 9000, 'brain:act-2': 9000, 'immune:act-2': 9000, 'teeth:act-3': 9000, 'stomach:act-1': 1500, 'stomach:act-2': 1500, 'stomach:act-3': 1500 };
+    let labBusy = false;
+    let labDone = () => {};
+    function setNext(list, id) {
+      const at = list.indexOf(id);
+      if (at < 0 && id) return;
+      const on = list.filter((x) => $('#' + x));
+      const next = id ? on[(on.indexOf(id) + 1) % on.length] : on[0];
+      on.forEach((x) => { if (x === next) $('#' + x).dataset.next = ''; else delete $('#' + x).dataset.next; });
     }
 
     // Lab buttons wait for the guess, then tick when tried. All tried: notice and explain.
     function guardLabButtons(o) {
       const run = labRun;
       const btns = $$('#lab-btns .btn');
+      const ring = LAB_NEXT[o.id];
+      labBusy = false; labDone = () => {};
+      if (ring) setNext(ring);
       btns.forEach((b) => {
         const act = b.onclick;
         b.classList.add('locked');
         b.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (labBusy) return;
+          labBusy = true;
+          WL.stop();   // the test answers the tap at once, without waiting for the cue to be read
           if (act) act.call(b, e);
-          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
-          if (!labExplained && labTried.size === btns.length) {
+          if (ring) setNext(ring, b.id);
+          let over = false;
+          const done = () => {
+            if (over || run !== labRun) return;
+            over = true; labBusy = false;
+            labTried.add(b.id); b.classList.add('tried');
+            if (labExplained || labTried.size < btns.length) return;
             labExplained = true;
             setCue('👀 What did you notice?');
-            WL.wait(2600).then(() => WL.afterSpeech(9000)).then(() => explainLab(o, run));
-          }
+            WL.wait(1400).then(() => WL.afterSpeech(12000)).then(() => explainLab(o, run));
+          };
+          labDone = done;
+          WL.wait(LAB_MS[o.id + ':' + b.id] || 1200).then(done);
         };
       });
     }
@@ -690,6 +736,7 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
@@ -698,19 +745,20 @@
       bindBack();
       wireLabButtons(o);
       guardLabButtons(o);
+      WL.sceneTap($('#lab-test .stage-box svg'), LAB_TAP[o.id]);
       labGuess = WL.guess($('#guess-host'), {
         id: 'body:' + o.id, q: o.predict.q, choices: o.predict.choices, answer: o.predict.answer,
         onPick: () => {
           if (run !== labRun) return;
           $('#lab-panel').classList.remove('pre-guess');
           $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
-          const cue = setCue('🔬 Now test it! Try every button.');
+          const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!');
           $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
           say(cue);
         }
       });
       $('#btn-story').onclick = () => {
-        sfx('tap');
+        sfx('tap'); labDone();
         $('#step-banner').hidden = false;
         $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
         runOrganStory(o.id);
@@ -736,20 +784,23 @@
           d.setAttribute('cx', '376'); d.setAttribute('cy', '76');
           story.at(700, () => { d.setAttribute('cx', '222'); d.setAttribute('cy', '110'); });
           story.at(1400, () => { d.setAttribute('cx', '376'); d.setAttribute('cy', '162'); $('#hand-lbl').textContent = 'Move Down!'; });
-          story.at(2100, () => { d.setAttribute('opacity', '0'); $('#hand-emo').textContent = kind === 'ice' ? '👋' : '✊'; $('#hand-lbl').textContent = kind === 'ice' ? 'Pulled Safe!' : 'Caught It!'; $('#brain-badge').textContent = kind === 'ice' ? '👋 Pulled hand back from cold ice!' : '✊ Great catch! Brain + hand teamwork!'; sfx('ding'); say(kind === 'ice' ? 'Zip! Your brain pulled your hand back from the cold ice!' : 'Nice catch! Your brain told your hand right when to close!'); });
+          story.at(2100, () => { d.setAttribute('opacity', '0'); $('#hand-emo').textContent = kind === 'ice' ? '👋' : '✊'; $('#hand-lbl').textContent = kind === 'ice' ? 'Pulled Safe!' : 'Caught It!'; $('#brain-badge').textContent = kind === 'ice' ? '👋 Pulled hand back from cold ice!' : '✊ Great catch! Brain + hand teamwork!'; sfx('ding'); say(kind === 'ice' ? 'Zip! Your brain pulled your hand back from the cold ice!' : 'Nice catch! Your brain told your hand right when to close!'); labDone(); });
         };
         b1.onclick = () => fire('ice');
         b2.onclick = () => fire('ball');
       } else if (id === 'senses') {
-        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#eye-pupil').style.transform = 'scale(0.6, 0.48)'; $('#eye-emo').textContent = '☀️'; $('#eye-lbl').textContent = 'Bright Sun'; $('#senses-banner').textContent = '☀️ Bright Light: Tiny Protective Pupil!'; say('Bright sunshine! Your pupil shrinks small to protect your eye.'); };
-        b2.onclick = () => { story.cancel(); sfx('pop'); $('#eye-pupil').style.transform = 'scale(1.15, 1.48)'; $('#eye-emo').textContent = '🌙'; $('#eye-lbl').textContent = 'Dark Room'; $('#senses-banner').textContent = '🌙 Dark Room: Pupil Opens WIDE!'; say('Dark room! Your pupil opens wide to catch every bit of light.'); };
+        // The big light is the one that is on; the small one above it is the other one.
+        const light = (on, off, other) => { on.dataset.light = 'on'; off.dataset.light = 'off'; $('#eye-other').textContent = other; };
+        light(b1, b2, '🌙');
+        b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#eye-pupil').style.transform = 'scale(0.6, 0.48)'; light(b1, b2, '🌙'); $('#eye-emo').textContent = '☀️'; $('#eye-lbl').textContent = 'Bright Sun'; $('#senses-banner').textContent = '☀️ Bright Light: Tiny Protective Pupil!'; say('Bright sunshine! Your pupil shrinks small to protect your eye.'); };
+        b2.onclick = () => { story.cancel(); sfx('pop'); $('#eye-pupil').style.transform = 'scale(1.15, 1.48)'; light(b2, b1, '☀️'); $('#eye-emo').textContent = '🌙'; $('#eye-lbl').textContent = 'Dark Room'; $('#senses-banner').textContent = '🌙 Dark Room: Pupil Opens WIDE!'; say('Dark room! Your pupil opens wide to catch every bit of light.'); };
         b3.onclick = () => { story.cancel(); sfx('ding'); $('#senses-banner').textContent = '👂 Sound Waves Shake Your Tiny Eardrum!'; say('Ding! Sound waves travel into your ear and wiggle your tiny eardrum.'); };
       } else if (id === 'immune') {
         b1.onclick = () => { story.cancel(); sfx('boing'); $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(152px, 102px)'; $('#immune-badge').textContent = '🦠 Uh-oh! Some Green Germs Came In!'; say('Uh-oh! Some germs came in. Tap Send White Blood Cells!'); };
         b2.onclick = () => {
           story.cancel(); sfx('sparkle');
           $('#germs-g').style.opacity = '1'; $('#antibodies-g').setAttribute('opacity', '1'); $('#wbc-hero').style.transform = 'translate(390px, 102px)'; $('#immune-badge').textContent = '🛡️ Y-Antibodies Tag Germs and White Blood Cell Gobbles Them!';
-          story.at(1500, () => { $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(300px, 102px)'; $('#immune-badge').textContent = '⭐ Germs Cleared! Memory Shield Ready!'; sfx('fanfare'); say('Hooray! Your white blood cells cleared the germs and remembered them!'); });
+          story.at(1500, () => { $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(300px, 102px)'; $('#immune-badge').textContent = '⭐ Germs Cleared! Memory Shield Ready!'; sfx('fanfare'); say('Hooray! Your white blood cells cleared the germs and remembered them!'); labDone(); });
         };
         b3.onclick = () => { story.cancel(); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
       } else if (id === 'teeth') {
@@ -763,27 +814,30 @@
             $('#plaque-g').setAttribute('opacity', '0'); $('#cavity-acid').setAttribute('opacity', '0'); $('#dentist-note').setAttribute('opacity', hole ? '1' : '0'); $('#fluoride-shield').setAttribute('opacity', '1'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); sfx('fanfare');
             $('#teeth-badge').textContent = hole ? '✨ Plaque brushed away! A dentist can fix the little hole.' : '✨ Brushed clean! Fluoride helps keep enamel strong.';
             say(hole ? 'Clean! Brushing sweeps plaque away, and fluoride keeps enamel strong. Brushing cannot fill a hole, so a dentist fixes it. Brushing every day stops new holes!' : 'Sparkling clean! Brushing with a pea-sized dab of fluoride toothpaste sweeps plaque away and helps stop holes before they start!');
+            labDone();
           });
         };
       } else if (id === 'stomach') {
+        // The food moves while Sparky talks, so these steps do not wait for the voice.
+        const run = labRun, later = (ms, fn) => WL.wait(ms).then(() => { if (run === labRun) fn(); });
         b1.onclick = () => {
           story.cancel(); sfx('pop');
           const d = $('#bolus-dot'); $('#food-emo').textContent = '🍎'; d.setAttribute('fill', '#ef4444'); d.setAttribute('opacity', '1'); d.setAttribute('cx', '88'); d.setAttribute('cy', '52');
           $('#stomach-badge').textContent = '👄 Teeth chop + wet saliva softens food, then food tube squeezes it down!';
-          story.at(700, () => { d.setAttribute('cx', '164'); d.setAttribute('cy', '98'); sfx('whoosh'); });
+          later(700, () => { d.setAttribute('cx', '164'); d.setAttribute('cy', '98'); sfx('whoosh'); });
           say('Chomp, chomp! Teeth mash the apple, wet saliva softens it, and muscles squeeze it down your food tube to your stomach.');
         };
         b2.onclick = () => {
           story.cancel(); sfx('splash');
           const d = $('#bolus-dot'); d.setAttribute('fill', '#f97316'); d.setAttribute('opacity', '1'); d.setAttribute('cx', '190'); d.setAttribute('cy', '142');
           $('#stomach-badge').textContent = '🥣 Stomach churns food into soup, then Small Intestine soaks up fuel!';
-          story.at(850, () => { d.setAttribute('cx', '318'); d.setAttribute('cy', '132'); sfx('sparkle'); $('#fuel-fill').setAttribute('y', '-30'); $('#fuel-fill').setAttribute('height', '74'); $('#fuel-pct').textContent = '⚡'; });
+          later(850, () => { d.setAttribute('cx', '318'); d.setAttribute('cy', '132'); sfx('sparkle'); $('#fuel-fill').setAttribute('y', '-30'); $('#fuel-fill').setAttribute('height', '74'); $('#fuel-pct').textContent = '⚡'; });
           say('Slosh and churn! Warm stomach juices make soft soup, and your long small intestine absorbs nutrients into your blood for play energy!');
         };
         b3.onclick = () => {
           story.cancel(); sfx('ding');
           const d = $('#bolus-dot'); d.setAttribute('fill', '#a78bfa'); d.setAttribute('opacity', '1'); d.setAttribute('cx', '438'); d.setAttribute('cy', '110');
-          story.at(700, () => { d.setAttribute('cx', '464'); d.setAttribute('cy', '172'); sfx('pop'); });
+          later(700, () => { d.setAttribute('cx', '464'); d.setAttribute('cy', '172'); sfx('pop'); });
           $('#stomach-badge').textContent = '💧 Large Intestine takes water back and packs leftover fibre as waste!';
           say('Your large intestine takes precious water back into your body and packs the leftover fibre cleanly as waste!');
         };

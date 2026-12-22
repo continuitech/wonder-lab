@@ -17,6 +17,8 @@
       try4: 'Look outside with a grown-up. Do the power wires near your home hang high on poles, or hide underground? Remember: never touch poles, wires, or outlets!',
       try6: 'On a walk with a grown-up, spot power poles or green ground transformer boxes near your street. Count how many you see, and always stay well back from them!',
       tryEmoji: '⚡',
+      check4: { q: 'What makes the big wheel in the dam spin?', choices: [['💧', 'Rushing water'], ['🌬️', 'Strong wind'], ['⛽', 'A gas engine']], answer: 0, hint: 'The dam sits in a river.' },
+      check6: { q: 'Why do many cold towns put their wires underground?', choices: [['🛡️', 'To keep ice off them'], ['📏', 'To make them longer'], ['🐦', 'To stop birds sitting on them']], answer: 0, hint: 'Think about what a winter storm leaves on everything outside.' },
       age4: {
         title: 'From Spinning Water to Your Lights!',
         text: 'Rushing water at a giant dam spins big wheels called turbines to make electricity. The electricity zips along high wires, then a transformer box turns it down so it can run your lights!',
@@ -51,6 +53,8 @@
       try4: 'Find a sunny window or yard spot. Hold your hand in the sunshine, then in the shade. Can you feel how much energy the Sun sends down?',
       try6: 'Check which way roofs near you face in the afternoon sun. Solar panels tilt towards the Sun: in Zambia they tilt slightly north, and in Canada they tilt south!',
       tryEmoji: '☀️',
+      check4: { q: 'What fills up the battery in the daytime?', choices: [['☀️', 'Sunshine'], ['🌧️', 'Rain'], ['🌬️', 'Wind']], answer: 0, hint: 'The panels on the roof catch it.' },
+      check6: { q: 'Which part changes solar power into the kind your fridge uses?', choices: [['🔄', 'The inverter'], ['🔋', 'The battery'], ['💡', 'The light bulb']], answer: 0, hint: 'In the picture, it sits between the roof and the battery.' },
       age4: {
         title: 'Catching Sunshine on Your Roof!',
         text: 'Flat dark solar panels on a roof soak up bright sunlight and turn it straight into electricity, with no noisy engine! Extra daytime power hides inside batteries so your lights still work at night!',
@@ -85,6 +89,8 @@
       try4: 'Turn a tap on just a tiny trickle, then turn it off right away. Ask a grown-up: where does the clean water in our house come from?',
       try6: 'With a grown-up, trace the water in your home: can you spot a water tank, a water meter, or the main pipe entering the house? Check how high the tank sits!',
       tryEmoji: '🚰',
+      check4: { q: 'What cleaned the mud out of the water?', choices: [['🔍', 'The filter'], ['🗼', 'The high tank'], ['🚰', 'The tap']], answer: 0, hint: 'The water went through it before it went up high.' },
+      check6: { q: 'What does the sand in the filter do?', choices: [['🟤', 'It catches bits of dirt'], ['🧊', 'It cools the water'], ['🧂', 'It makes the water salty']], answer: 0, hint: 'The water goes in muddy. How does it come out?' },
       age4: {
         title: 'Clean, High, and Ready at the Tap!',
         text: 'Drinking water starts in rivers, lakes, or deep underground rock. Filters clean out mud and tiny germs. Then pumps lift clean water into a tall tank so gravity pushes it right out of your tap!',
@@ -119,6 +125,8 @@
       try4: 'Next time it rains, watch from a window or porch. Where does the water flow first? Does it make puddles or race down a drain?',
       try6: 'Walk outside with a grown-up and look at your roof gutters and street drains. Follow the path rainwater takes from your roof all the way to the nearest drain or garden!',
       tryEmoji: '🌧️',
+      check4: { q: 'Rain fell on the hard road. Where did it go?', choices: [['💨', 'It raced to the drain'], ['🕳️', 'It soaked into the road'], ['☁️', 'It went back to the cloud']], answer: 0, hint: 'Follow the blue water in the picture.' },
+      check6: { q: 'What did the rain garden do to the rushing water?', choices: [['🌿', 'Slowed it and soaked it up'], ['🏎️', 'Made it race faster'], ['🧊', 'Turned it into ice']], answer: 0, hint: 'Think about what a big sponge does.' },
       age4: {
         title: 'Giving Rainwater a Safe Path!',
         text: 'Grass and dirt drink up rainwater like a sponge. Hard roofs and roads cannot soak it up, so rain rushes fast! Engineers build gutters, drains, and green gardens to guide rainwater safely away.',
@@ -153,6 +161,8 @@
       try4: 'Next time you wash your hands, listen to the water swirl down the drain. Remember: only pee, poo, and toilet paper go in the toilet, never toys or wipes!',
       try6: 'Ask a grown-up whether your home uses a town sewer pipe or a buried septic tank! Talk about why drinking water pipes and wastewater pipes are ALWAYS kept completely separate.',
       tryEmoji: '🧼',
+      check4: { q: 'Where does the water go when you flush?', choices: [['🏛️', 'To a place that cleans it'], ['🚰', 'Back to the kitchen tap'], ['🛁', 'Into the bathtub']], answer: 0, hint: 'Good bacteria are waiting there to help.' },
+      check6: { q: 'After the septic tank, what filters the water?', choices: [['🪨', 'Gravel and soil'], ['🧼', 'Soap and bubbles'], ['🕸️', 'A metal net']], answer: 0, hint: 'It is under the ground, all around the pipe.' },
       age4: {
         title: 'Where Does Used Water Go?',
         text: 'Soapy bath water and toilet water travel away in their own pipes, never touching clean drinking water! They go either to a big cleaning plant or to a buried home septic tank, where helpful good bacteria help clean it!',
@@ -187,6 +197,8 @@
       try4: 'Stack two books with a gap between them and lay a flat sheet of paper across. Now fold the paper like a zigzag fan and try again! Which bridge holds a toy car?',
       try6: 'Next time you ride in a car or walk near a bridge, look for triangle shapes in the bridge beams, gravel along the road shoulder, or metal joints across the road deck!',
       tryEmoji: '🌉',
+      check4: { q: 'Which shape makes the bridge strong?', choices: [['🔺', 'A triangle'], ['🟦', 'A square'], ['⚪', 'A circle']], answer: 0, hint: 'Look at the yellow lines on the bridge.' },
+      check6: { q: 'Why do builders put gravel under the road?', choices: [['💧', 'So rain can drain away'], ['🌱', 'So plants can grow there'], ['🧲', 'So cars stick to the road']], answer: 0, hint: 'Think about a rainy day. The road has to stay firm.' },
       age4: {
         title: 'Layer-Cake Roads and Triangle Bridges!',
         text: 'A strong road is built like a layer cake: packed dirt on the bottom, bumpy gravel in the middle so rain drains away, and smooth black top! Bridges use strong triangles and arches to hold heavy trucks!',

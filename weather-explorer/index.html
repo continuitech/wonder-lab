@@ -237,7 +237,7 @@
           <svg viewBox="0 0 600 218" style="width:100%;height:auto;display:block">
             <defs><linearGradient id="wcS" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient></defs>
             <rect x="6" y="6" width="588" height="206" rx="20" fill="url(#wcS)"/>
-            <g transform="translate(60, 56)"><circle r="30" fill="#fde047" stroke="#f59e0b" stroke-width="4"/><text y="9" text-anchor="middle" font-size="26">☀️</text></g>
+            <g id="tap-sun" transform="translate(60, 56)"><circle r="30" fill="#fde047" stroke="#f59e0b" stroke-width="4"/><text y="9" text-anchor="middle" font-size="26">☀️</text></g>
             <path d="M6,166 Q150,152 300,168 L300,212 L6,212 Z" fill="#0369a1"/>
             <path d="M276,212 Q330,132 414,142 Q498,152 594,112 L594,212 Z" fill="#15803d"/>
             <path d="M500,152 Q426,170 374,184 Q324,196 280,186" fill="none" stroke="#38bdf8" stroke-width="11" stroke-linecap="round"/>
@@ -246,7 +246,7 @@
             </g>
             <g class="pre-hide"><rect x="44" y="174" width="182" height="28" rx="14" fill="rgba(15,23,42,0.86)"/><text x="135" y="193" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">1. Evaporation</text></g>
             <g transform="translate(294, 62)"><circle cx="-44" cy="8" r="26" fill="#fff"/><circle cx="-8" cy="-8" r="34" fill="#fff"/><circle cx="36" cy="4" r="28" fill="#f1f5f9"/><rect x="-48" y="4" width="88" height="32" rx="14" fill="#fff"/><text class="pre-hide" x="-4" y="24" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#0369a1">2. Condenses</text></g>
-            <g transform="translate(474, 62)"><circle cx="-40" cy="8" r="24" fill="#94a3b8"/><circle cy="-6" r="32" fill="#64748b"/><circle cx="40" cy="6" r="25" fill="#94a3b8"/><rect x="-42" y="4" width="84" height="30" rx="12" fill="#64748b"/><text class="pre-hide" y="23" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fff">3. Rain!</text></g>
+            <g id="tap-cloud" transform="translate(474, 62)"><circle cx="-40" cy="8" r="24" fill="#94a3b8"/><circle cy="-6" r="32" fill="#64748b"/><circle cx="40" cy="6" r="25" fill="#94a3b8"/><rect x="-42" y="4" width="84" height="30" rx="12" fill="#64748b"/><text class="pre-hide" y="23" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fff">3. Rain!</text></g>
             <g id="wc-rain" stroke="#bae6fd" stroke-width="4" stroke-linecap="round" opacity="0.25" style="transition:opacity .4s ease">
               <line class="rain-fall" x1="444" y1="98" x2="438" y2="116"/><line class="rain-fall" x1="474" y1="98" x2="468" y2="116" style="animation-delay:.35s"/><line class="rain-fall" x1="504" y1="98" x2="498" y2="116" style="animation-delay:.7s"/>
             </g>
@@ -258,12 +258,13 @@
             <svg viewBox="0 0 340 220" style="width:100%;height:auto;display:block">
               <rect x="6" y="6" width="328" height="208" rx="20" fill="#0f172a" stroke="#6366f1" stroke-width="2"/>
               <rect x="6" y="178" width="328" height="36" rx="14" fill="#1e293b"/>
-              <g transform="translate(170, 84)">
+              <g id="tap-cloud" transform="translate(170, 84)">
                 <path d="M-126,18 C-146,-14 -116,-48 -74,-44 C-58,-76 34,-78 62,-44 C112,-48 144,-14 122,18 C110,36 -108,36 -126,18 Z" fill="#334155" stroke="#94a3b8" stroke-width="3"/>
                 <text x="-52" y="-22" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="#fb7185">+  +  +</text>
                 <text x="50" y="-22" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="20" font-weight="700" fill="#fb7185">+  +  +</text>
                 <text x="-52" y="20" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#38bdf8">-  -  -</text>
                 <text x="50" y="20" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#38bdf8">-  -  -</text>
+                <text y="12" text-anchor="middle" font-size="30">🧊</text>
               </g>
               <g id="l-bolt" opacity="0.2"><polyline points="170,112 142,148 172,152 148,196" fill="none" stroke="#fef08a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><polyline points="170,112 142,148 172,152 148,196" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
             </svg>
@@ -279,9 +280,10 @@
         return `<div class="stage-bar" id="rb-badge" style="border-color:#facc15" data-say>🌈 One Raindrop Acts Like a Tiny Prism Splitting Sunlight!</div>
           <svg viewBox="0 0 600 212" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="200" rx="20" fill="#0c4a6e" stroke="#facc15" stroke-width="2"/>
-            <g transform="translate(56, 102)"><circle r="28" fill="#fde047" stroke="#f59e0b" stroke-width="3.5"/><text y="9" text-anchor="middle" font-size="24">☀️</text><text y="50" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Sunlight</text></g>
+            <g id="tap-sun" transform="translate(56, 102)"><circle r="28" fill="#fde047" stroke="#f59e0b" stroke-width="3.5"/><text y="9" text-anchor="middle" font-size="24">☀️</text><text y="50" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Sunlight</text></g>
             <line x1="88" y1="92" x2="178" y2="92" stroke="#fff" stroke-width="8" stroke-linecap="round"/>
-            <g transform="translate(226, 110)">
+            <circle id="tap-drop" cx="226" cy="110" r="58" fill="transparent"/>
+            <g transform="translate(226, 110)" pointer-events="none">
               <circle r="58" fill="rgba(186,230,253,0.32)" stroke="#7dd3fc" stroke-width="4"/>
               <text y="-68" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">🔍 1 RAINDROP</text>
               <g id="rb-rays" style="transition:opacity .5s ease">
@@ -290,9 +292,10 @@
               </g>
               <text y="80" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">What comes out?</text>
             </g>
-            <g transform="translate(468, 108)">
+            <g id="tap-drops" transform="translate(468, 108)">
               <rect x="-112" y="-82" width="224" height="164" rx="20" fill="#172554" stroke="#38bdf8" stroke-width="2.5"/>
               <text y="-54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">LOTS OF RAINDROPS</text>
+              <text y="44" text-anchor="middle" font-size="40">🌧️</text>
               <g id="rb-arcs" style="transition:opacity .6s ease">
                 <path d="M-86,44 A86,86 0 0,1 86,44" fill="none" stroke="#ef4444" stroke-width="8"/><path d="M-78,44 A78,78 0 0,1 78,44" fill="none" stroke="#f97316" stroke-width="8"/><path d="M-70,44 A70,70 0 0,1 70,44" fill="none" stroke="#facc15" stroke-width="8"/><path d="M-62,44 A62,62 0 0,1 62,44" fill="none" stroke="#22c55e" stroke-width="8"/><path d="M-54,44 A54,54 0 0,1 54,44" fill="none" stroke="#3b82f6" stroke-width="8"/><path d="M-46,44 A46,46 0 0,1 46,44" fill="none" stroke="#6366f1" stroke-width="8"/><path d="M-38,44 A38,38 0 0,1 38,44" fill="none" stroke="#a855f7" stroke-width="8"/>
               </g>
@@ -306,7 +309,8 @@
           <svg viewBox="0 0 600 206" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="194" rx="20" fill="#0f172a" stroke="#2dd4bf" stroke-width="2"/>
             <rect x="6" y="160" width="588" height="40" rx="14" fill="#14532d"/>
-            <g transform="translate(92, 96)"><circle r="44" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="3.5"/><text y="12" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="34" font-weight="700" fill="#7dd3fc">H</text><text y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">Cool Air</text></g>
+            <circle id="tap-cool" cx="92" cy="96" r="44" fill="transparent"/>
+            <g transform="translate(92, 96)" pointer-events="none"><circle r="44" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="3.5"/><text y="12" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="34" font-weight="700" fill="#7dd3fc">H</text><text y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#bae6fd">Cool Air</text></g>
             <path id="wl-1" class="wind-slow" d="M148,74 L276,74" fill="none" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/>
             <path id="wl-2" class="wind-slow" d="M148,98 L282,98" fill="none" stroke="#99f6e4" stroke-width="6" stroke-linecap="round"/>
             <path id="wl-3" class="wind-slow" d="M148,122 L276,122" fill="none" stroke="#5eead4" stroke-width="5" stroke-linecap="round"/>
@@ -314,14 +318,14 @@
             <text x="216" y="54" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">💨 H to L = WIND!</text>
             <g transform="translate(344, 96)"><circle r="44" fill="rgba(249,115,22,0.28)" stroke="#fb923c" stroke-width="3.5"/><text y="12" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="34" font-weight="700" fill="#fdba74">L</text><text y="64" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fed7aa">Warm Air</text></g>
             <rect x="498" y="88" width="10" height="82" rx="4" fill="#e2e8f0"/>
-            <g transform="translate(503, 88)"><g id="turb-blades" class="turb-slow"><polygon points="0,0 -8,-52 8,-52" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><polygon points="0,0 46,20 38,34" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><polygon points="0,0 -46,20 -38,34" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><circle r="8" fill="#0284c7" stroke="#fff" stroke-width="2"/></g></g>
+            <g id="tap-turbine" transform="translate(503, 88)"><g id="turb-blades" class="turb-slow"><polygon points="0,0 -8,-52 8,-52" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><polygon points="0,0 46,20 38,34" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><polygon points="0,0 -46,20 -38,34" fill="#f8fafc" stroke="#38bdf8" stroke-width="1.5"/><circle r="8" fill="#0284c7" stroke="#fff" stroke-width="2"/></g></g>
             <text x="503" y="188" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#99f6e4">⚡ Wind Turbine</text>
           </svg>`;
       }
       return `<div class="stage-bar" id="sn-cap" style="border-color:#7dd3fc" data-say>❄️ Water molecules lock in 6-sided hexagons!</div>
         <svg viewBox="0 0 600 212" style="width:100%;height:auto;display:block">
           <rect x="6" y="6" width="588" height="200" rx="20" fill="#0c4a6e" stroke="#bae6fd" stroke-width="2"/>
-          <g transform="translate(96, 108)">
+          <g id="tap-temp" transform="translate(96, 108)">
             <rect x="-74" y="-84" width="148" height="168" rx="18" fill="#0f172a" stroke="#7dd3fc" stroke-width="2.5"/>
             <text y="-58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">🌡️ CLOUD TEMP</text>
             <rect x="-12" y="-42" width="24" height="82" rx="12" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
@@ -371,9 +375,10 @@
 
     // ------------------------------------------------------------ The lab loop
     // 1. Wonder and guess: Sparky asks (WL.guess); the lab buttons wait for the guess.
-    // 2. Test: "Try every button"; each tried button gets a tick.
-    // 3. Notice and explain: once every button is tried, the guess line, then the
-    //    paragraph is read aloud. 4. Then the sticker. 5. Then "Your turn, for real".
+    // 2. Test: tap the pictures or the buttons; each tried button gets a tick.
+    // 3. Notice and explain: once every test is done, the guess line, then the
+    //    paragraph is read aloud. 4. Then one question (WL.check), and the right answer
+    //    gives the sticker. 5. Then "Your turn, for real".
     // The three-step story is optional, behind "Watch the story", after that.
     let labRun = 0;              // a new number on every lab screen, so late timers from an old one do nothing
     let labGuess = null;
@@ -415,20 +420,22 @@
       say([$('#try-real b'), $('#try-real p')]);
     }
 
-    // The sticker: a Collect button only after guess, test and explain. Owned: shown as earned.
-    function refreshEarnSlot(s) {
+    // The sticker: one question about this lab, asked after the explanation. The right answer
+    // gives the sticker, and then comes the "Your turn, for real" card. Asked on a replay too.
+    function startCheck(s, run) {
+      const c = WL.age() === 6 ? s.check6 : s.check4;
+      return WL.check($('#check-host'), Object.assign({}, c, {
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('weather:' + s.id, Object.assign({}, s.sticker, { onClose: () => { if (run === labRun) { showEarned(s); sayReal(); } } }));
+        }
+      }));
+    }
+    function showEarned(s) {
       const slot = $('#earn-slot');
-      if (!slot) return;
-      if (WL.has('weather:' + s.id)) {
-        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(s.sticker.name)} sticker: earned!</span>`;
-        showReal(s);
-        return;
-      }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => {
-        const run = labRun;
-        WL.award('weather:' + s.id, Object.assign({}, s.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(s); sayReal(); } } }));
-      };
+      if (slot) slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(s.sticker.name)} sticker: earned!</span>`;
+      showReal(s);
     }
 
     function explainLab(s, run) {
@@ -442,30 +449,64 @@
       $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
       const box = $('#explain');
       box.hidden = false;
-      refreshEarnSlot(s);
+      const ck = startCheck(s, run);
       sfx('ding');
       box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
-      if (WL.has('weather:' + s.id)) seq.push($('#try-real b'), $('#try-real p'));
-      say(seq);
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+    }
+
+    // Tap the picture itself: each object in the scene, and the button it presses.
+    // LAB_NEXT: one object with two states goes through these buttons in turn (data-next).
+    // LAB_MS: how long a test needs to show its result (1200 ms if not listed). Taps wait for
+    // that, so fast tapping cannot skip a test. A long test calls labDone() when it is over.
+    const LAB_TAP = {
+      watercycle: { '#tap-sun': '#wa-1', '#tap-cloud': '#wa-2' },
+      thunder: { '#tap-cloud': '#wa-1', '#l-bolt': '#wa-2' },
+      rainbow: { '#tap-sun': '#wa-1', '#tap-drop': '#wa-1', '#tap-drops': '#wa-2' },
+      wind: { '#tap-turbine': '[data-next]', '#tap-cool': '[data-next]' },
+      snow: { '#tap-temp': '[data-next]' }
+    };
+    const LAB_NEXT = { wind: ['wa-1', 'wa-2'], snow: ['wa-1', 'wa-2'] };
+    const LAB_MS = { 'thunder:wa-2': 9000 };
+    let labBusy = false;
+    let labDone = () => {};
+    function setNext(list, id) {
+      const at = list.indexOf(id);
+      if (at < 0 && id) return;
+      const on = list.filter((x) => $('#' + x));
+      const next = id ? on[(on.indexOf(id) + 1) % on.length] : on[0];
+      on.forEach((x) => { if (x === next) $('#' + x).dataset.next = ''; else delete $('#' + x).dataset.next; });
     }
 
     // Lab buttons wait for the guess, then tick when tried. All tried: notice and explain.
     function guardLabButtons(s) {
       const run = labRun;
       const btns = $$('#lab-btns .btn');
+      const ring = LAB_NEXT[s.id];
+      labBusy = false; labDone = () => {};
+      if (ring) setNext(ring);
       btns.forEach((b) => {
         const act = b.onclick;
         b.classList.add('locked');
         b.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (labBusy) return;
+          labBusy = true;
+          WL.stop();   // the test answers the tap at once, without waiting for the cue to be read
           if (act) act.call(b, e);
-          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
-          if (!labExplained && labTried.size === btns.length) {
+          if (ring) setNext(ring, b.id);
+          let over = false;
+          const done = () => {
+            if (over || run !== labRun) return;
+            over = true; labBusy = false;
+            labTried.add(b.id); b.classList.add('tried');
+            if (labExplained || labTried.size < btns.length) return;
             labExplained = true;
             setCue('👀 What did you notice?');
-            WL.wait(2600).then(() => WL.afterSpeech(9000)).then(() => explainLab(s, run));
-          }
+            WL.wait(1400).then(() => WL.afterSpeech(12000)).then(() => explainLab(s, run));
+          };
+          labDone = done;
+          WL.wait(LAB_MS[s.id + ':' + b.id] || 1200).then(done);
         };
       });
     }
@@ -494,6 +535,7 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
@@ -502,19 +544,20 @@
       bindBack();
       wireLabButtons(s);
       guardLabButtons(s);
+      WL.sceneTap($('#lab-test .stage-box svg'), LAB_TAP[s.id]);
       labGuess = WL.guess($('#guess-host'), {
         id: 'weather:' + s.id, q: s.predict.q, choices: s.predict.choices, answer: s.predict.answer,
         onPick: () => {
           if (run !== labRun) return;
           $('#lab-panel').classList.remove('pre-guess');
           $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
-          const cue = setCue('🔬 Now test it! Try every button.');
+          const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!');
           $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
           say(cue);
         }
       });
       $('#btn-story').onclick = () => {
-        sfx('tap');
+        sfx('tap'); labDone();
         $('#step-banner').hidden = false;
         $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
         runWxStory(s.id);
@@ -536,7 +579,7 @@
           const b = $('#l-bolt'); b.classList.remove('bolt-zap'); void b.offsetWidth; b.classList.add('bolt-zap');
           $('#th-flash').textContent = '⚡ FLASH SEEN NOW! (300,000 km/s)';
           $('#th-boom').textContent = 'Counting: 1 Mississippi...';
-          story.at(1050, () => { sfx('boom'); $('#th-boom').textContent = '🔊 BOOM! Thunder Arrived After Flash!'; say('Boom! Light reached your eyes right away, and the thunder boom arrived later. When thunder roars, go indoors!'); });
+          story.at(1050, () => { sfx('boom'); $('#th-boom').textContent = '🔊 BOOM! Thunder Arrived After Flash!'; say('Boom! Light reached your eyes right away, and the thunder boom arrived later. When thunder roars, go indoors!'); labDone(); });
         };
       } else if (s.id === 'rainbow') {
         b1.onclick = () => { story.cancel(); sfx('sparkle'); $('#rb-rays').setAttribute('opacity', '1'); $('#rb-badge').textContent = '☀️ One Raindrop Bends White Light Into Seven Colours!'; say('One round raindrop acts like a mini prism, bending sunlight into seven colours!'); };
