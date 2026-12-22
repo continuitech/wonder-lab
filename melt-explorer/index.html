@@ -37,6 +37,7 @@
     .stage-box { position: relative; border: 4px solid var(--line); border-radius: 24px; background: #f8fafc; overflow: hidden; }
     .stage-box svg.stage { overflow: hidden; display: block; width: 100%; height: auto; max-height: 54vh; margin: 0 auto; }
     .ctrls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+    .btn.tried.locked { opacity: 1; filter: none; }   /* done: no yellow edge on its object, same look as before */
     .ctrls .btn.wait { opacity: .45; filter: grayscale(.6); }
     .lab-loop.pre-guess .ctrls .btn, .lab-loop.pre-guess .lane-row .btn { opacity: .5; filter: grayscale(.7); }
     .lane-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -362,12 +363,22 @@
         sfx('tap'); say('Guess first! Tap a picture.');
       }, true);
       impl.init(makeApi(lab, run));
+      // Tap the thing itself. A button that waits (for the guess or for an earlier step) is
+      // "locked", so its object has no yellow edge yet; a tap still gives the kind reminder.
+      $$('#lab-test .btn').forEach((b) => b.classList.add('locked'));
+      if (impl.tap) WL.sceneTap($('#stage'), typeof impl.tap === 'function' ? impl.tap(six()) : impl.tap);
+      // An object whose button comes later has nothing to press yet: before the guess, still say so.
+      $('#stage').addEventListener('click', (e) => {
+        if (guessed || e.defaultPrevented) return;
+        e.preventDefault(); sfx('tap'); say('Guess first! Tap a picture.');
+      });
       labGuess = WL.guess($('#guess-host'), {
         id: sid(lab), q: p.q, choices: p.choices, answer: p.answer,
         onPick: () => {
           if (run !== labRun) return;
           guessed = true;
           $('#lab-panel').classList.remove('pre-guess');
+          $$('#lab-test .btn:not(.wait)').forEach((b) => b.classList.remove('locked'));
           setCue(impl.firstCue(six()));
           $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
           WL.wait(350).then(() => { if (run === labRun) say($('#lab-cue')); });
@@ -380,7 +391,10 @@
     const svgOpen = (vb, label) => `<svg class="stage" viewBox="${vb}" role="img" aria-label="${esc(label)}">`;
     function restart(el, cls) { if (!el) return; el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
     function setText(el, t) { if (el) el.textContent = t; }
-    function tri(el, on) { if (el) el.classList.toggle('wait', !on); }
+    // WL.sceneTap looks again when "hidden" changes, not when a class does: nudge it.
+    function nudge(el) { const h = el.hidden; el.hidden = !h; el.hidden = h; }
+    function tri(el, on) { if (!el) return; el.classList.toggle('wait', !on); el.classList.toggle('locked', !on); nudge(el); }
+    function spent(el) { el.classList.add('tried', 'locked'); nudge(el); }
     function hide(el) { if (!el) return; el.classList.remove('drop-in', 'pop-in'); el.setAttribute('opacity', 0); }
 
     /* ---------------- 1. Heat It Up: ice, water, steam ---------------- */
@@ -397,8 +411,9 @@
     const tColour = (t) => (t <= 0 ? '#38bdf8' : t < 60 ? '#fb923c' : '#ef4444');
 
     LAB.states = {
+      tap: { '#st-plate': '#st-warm', '#st-ice': '#st-warm', '#st-pack': '#st-cool', '#st-cloud': '#st-zoom', '#st-mag': '#st-zoom' },
       bg: '#fdecc0',
-      firstCue: (s) => (s ? '🔬 Tap Warm it up, again and again. Watch the thermometer!' : '🔬 Tap Warm it up, again and again!'),
+      firstCue: (s) => (s ? '🔬 Tap the ice to warm it up, again and again. Watch the thermometer!' : '🔬 Tap the ice to warm it up, again and again!'),
       stage(s) {
         const parts = ST_SOLID.map((p, i) => `<g class="ptg t-med" id="pt-${i}" style="transform:translate(${p[0]}px,${p[1]}px)"><circle class="pt" r="9" fill="#2563eb" stroke="#0f172a" stroke-width="2" style="--a:2px;animation-delay:-${(i * 0.07).toFixed(2)}s"/></g>`).join('');
         return `${svgOpen('0 0 660 330', 'A pot of ice on a hot plate, with a thermometer')}
@@ -418,10 +433,12 @@
               <text x="88" y="${276 - tFrac(100) * 214 + 5}">100°</text><text x="88" y="${276 - tFrac(50) * 214 + 5}">50°</text>
               <text x="88" y="${276 - tFrac(0) * 214 + 5}">0°</text><text x="88" y="${276 - tFrac(-10) * 214 + 12}">-10°</text></g>
               <rect x="20" y="8" width="96" height="36" rx="12" fill="#0f172a"/><text id="st-read" x="68" y="33" text-anchor="middle" font-size="22" fill="#fde047">-10°C</text>`
-              : `<text x="96" y="70" font-size="30">🔥</text><text x="96" y="262" font-size="30">❄️</text>`}
+              : `<text x="96" y="70" font-size="30">🔥</text><text x="92" y="212" font-size="30">❄️</text>`}
           </g>
           <!-- hot plate -->
-          <rect x="186" y="270" width="228" height="22" rx="8" fill="#334155" stroke="#0f172a" stroke-width="3"/>
+          <g id="st-plate"><rect x="186" y="270" width="228" height="22" rx="8" fill="#334155" stroke="#0f172a" stroke-width="3"/><circle cx="398" cy="281" r="6" fill="#ef4444" stroke="#0f172a" stroke-width="2"/></g>
+          <!-- a cold pack to cool it down -->
+          <g id="st-pack" transform="translate(157 256)"><rect x="-27" y="-34" width="54" height="68" rx="13" fill="#38bdf8" stroke="#0f172a" stroke-width="4"/><rect x="-27" y="-34" width="54" height="13" rx="6" fill="#0284c7" stroke="#0f172a" stroke-width="3"/><text y="22" text-anchor="middle" font-size="32">❄️</text></g>
           <ellipse id="st-glow" class="t-med" cx="300" cy="272" rx="96" ry="9" fill="#ef4444" opacity="0"/>
           <!-- steam: the clear gap is invisible vapour; the white cloud is tiny drops -->
           <g id="st-cloud" opacity="0">
@@ -454,7 +471,7 @@
           <path d="M228 166 V240" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
           ${s ? `<!-- zoom lens: the tiny particles -->
             <path d="M638 262 L664 292" stroke="#0f172a" stroke-width="16" stroke-linecap="round"/>
-            <g transform="translate(572 188) scale(.82) translate(-545 -160)">
+            <g id="st-mag" transform="translate(572 188) scale(.82) translate(-545 -160)">
             <circle cx="545" cy="160" r="108" fill="#0f172a" stroke="#0f172a" stroke-width="4"/>
             <g clip-path="url(#stLens)"><rect x="430" y="50" width="240" height="230" fill="#e0f2fe" id="st-lensbg" class="t-med"/><g class="lens" id="st-lens" style="--jd:.6s">${parts}</g></g>
             <circle cx="545" cy="160" r="104" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
@@ -565,7 +582,7 @@
         const z = $('#st-zoom');
         if (z) z.onclick = () => {
           zoomed = true;
-          z.classList.add('tried');
+          spent(z);
           api.sfx('sparkle');
           particles('drops');
           setText($('#st-clab'), 'Tiny water drops!');
@@ -584,6 +601,7 @@
       { x: 574, name: 'Shade', say: 'In the cool shade!', end: 0.8, pud: 0.28, medal: '4th' }
     ];
     LAB.race = {
+      tap: () => Object.assign({ '#rc-flag': '#rc-go' }, Object.fromEntries(RC.map((r, i) => ['#rc-spot-' + i, `[data-lane="${i}"]:not(.raced)${i === 1 ? ', #rc-t1' : (i === 2 ? ', #rc-t2' : '')}`]))),
       bg: '#e0f2fe',
       firstCue: () => '🧊 Put an ice cube in every spot. Then start the race!',
       stage(s) {
@@ -608,10 +626,11 @@
           <line x1="164" y1="20" x2="164" y2="290" stroke="#fff" stroke-width="3" stroke-dasharray="8 8" opacity=".7"/>
           <line x1="328" y1="20" x2="328" y2="290" stroke="#fff" stroke-width="3" stroke-dasharray="8 8" opacity=".7"/>
           <line x1="492" y1="20" x2="492" y2="290" stroke="#fff" stroke-width="3" stroke-dasharray="8 8" opacity=".7"/>
-          <text x="82" y="268" text-anchor="middle" font-size="100">🤲</text>
-          <rect x="186" y="214" width="120" height="20" rx="6" fill="url(#rcMetal)" stroke="#334155" stroke-width="3"/>
-          <ellipse cx="410" cy="224" rx="62" ry="15" fill="#f472b6" stroke="#9d174d" stroke-width="3"/><ellipse cx="410" cy="221" rx="44" ry="9" fill="#f9a8d4"/>
-          <ellipse cx="574" cy="224" rx="56" ry="13" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="3"/>
+          <text id="rc-spot-0" x="82" y="268" text-anchor="middle" font-size="100">🤲</text>
+          <rect id="rc-spot-1" x="186" y="214" width="120" height="20" rx="6" fill="url(#rcMetal)" stroke="#334155" stroke-width="3"/>
+          <g id="rc-spot-2"><ellipse cx="410" cy="224" rx="62" ry="15" fill="#f472b6" stroke="#9d174d" stroke-width="3"/><ellipse cx="410" cy="221" rx="44" ry="9" fill="#f9a8d4"/></g>
+          <ellipse id="rc-spot-3" cx="574" cy="224" rx="56" ry="13" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="3"/>
+          <g id="rc-flag"><path d="M306 206 V104" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><rect x="306" y="102" width="48" height="36" fill="#fff" stroke="#0f172a" stroke-width="4"/><path d="M306 102 h16 v12 h-16 z M338 102 h16 v12 h-16 z M322 114 h16 v12 h-16 z M306 126 h16 v12 h-16 z M338 126 h16 v12 h-16 z" fill="#0f172a"/></g>
           ${cube(0, 196)}${cube(1, 214)}${cube(2, 220)}${cube(3, 220)}
           <g font-size="18" fill="#fff" text-anchor="middle">
             <text x="82" y="290">Warm hand</text><text x="246" y="290">Metal tray</text><text x="410" y="290">Plastic plate</text><text x="574" y="290">Cool shade</text>
@@ -636,7 +655,7 @@
             if (raced) { api.sfx('tap'); api.say(RC[i].say); return; }
             if (placed.has(i)) { api.sfx('tap'); api.say('That ice cube is ready!'); return; }
             placed.add(i);
-            b.classList.add('tried');
+            spent(b);
             api.sfx('pop');
             const d = $('#rc-drop-' + i);
             d.setAttribute('opacity', 1);
@@ -650,6 +669,7 @@
           if (raced) { api.sfx('tap'); api.say('The race is over! Look at the medals.'); return; }
           if (placed.size < 4) { api.sfx('tap'); api.say('Put an ice cube in every spot first!'); return; }
           raced = true;
+          if (api.six) [1, 2].forEach((i) => $(`[data-lane="${i}"]`).classList.add('raced'));   // next, a tap touches them
           tri($('#rc-go'), false);
           api.sfx('whoosh');
           api.say('Ready, set, melt! We will speed up time.');
@@ -673,7 +693,7 @@
         };
         if (api.six) {
           const touch = (k, btn) => {
-            touched.add(k); btn.classList.add('tried'); api.sfx('tick');
+            touched.add(k); spent(btn); api.sfx('tick');
             $('#rc-th-' + k).setAttribute('opacity', 1); restart($('#rc-th-' + k), 'pop-in');
             api.say(k === 1 ? 'The metal tray: 21 degrees. Brr, it feels cold!' : 'The plastic plate: 21 degrees too! But it does not feel so cold.').then(() => {
               if (touched.size === 2) { api.say('The same temperature! But metal feels colder. Hmm, why?'); api.done(); }
@@ -687,6 +707,7 @@
 
     /* ---------------- 3. Ice in a Sock ---------------- */
     LAB.wrap = {
+      tap: { '#wr-sock': '#wr-on:not(.wait), #wr-peek', '#wr-clockg': '#wr-wait', '#wr-empty': '#wr-test-b' },
       bg: '#fef3c7',
       firstCue: () => '🧦 Put the sock on one ice cube!',
       stage(s) {
@@ -694,7 +715,7 @@
           <rect width="660" height="310" fill="#fef3c7"/>
           <rect y="230" width="660" height="80" fill="#a16207"/><rect y="230" width="660" height="8" fill="#854d0e"/>
           <!-- clock -->
-          <g transform="translate(330,62)"><circle r="40" fill="#fff" stroke="#0f172a" stroke-width="5"/>
+          <g id="wr-clockg" transform="translate(330,62)"><circle r="40" fill="#fff" stroke="#0f172a" stroke-width="5"/>
             <g id="wr-clock"><line x1="0" y1="0" x2="0" y2="-28" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/></g>
             <line x1="0" y1="0" x2="18" y2="0" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><circle r="5" fill="#ef4444"/></g>
           <text id="wr-time" x="330" y="132" text-anchor="middle" font-size="22" fill="#0f172a"></text>
@@ -720,8 +741,7 @@
             <path d="M440 150 H520 M440 176 H520 M440 202 H520" stroke="#d8b4fe" stroke-width="6" stroke-dasharray="10 8"/>
             <ellipse id="wr-damp" cx="480" cy="236" rx="30" ry="10" fill="#6b21a8" opacity="0" class="t-slow"/>
           </g>
-          ${s ? `<g transform="translate(590,70)"><g id="wr-test" opacity="0">
-            <path d="M-30 -36 H30 V30 Q30 48 12 48 H-12 Q-30 48 -30 30 Z" fill="#c084fc" stroke="#0f172a" stroke-width="3"/>
+          ${s ? `<g transform="translate(590,70)"><g id="wr-empty" opacity="0"><path d="M-30 -36 H30 V30 Q30 48 12 48 H-12 Q-30 48 -30 30 Z" fill="#c084fc" stroke="#0f172a" stroke-width="3"/><path d="M-30 -24 H30" stroke="#7e22ce" stroke-width="4"/></g><g id="wr-test" opacity="0">
             <rect x="-6" y="-60" width="12" height="70" rx="6" fill="#fff" stroke="#0f172a" stroke-width="2"/>
             <rect x="-48" y="52" width="96" height="30" rx="12" fill="#0f172a"/><text id="wr-tread" y="73" text-anchor="middle" font-size="17" fill="#fde047">?°C</text></g></g>` : ''}
         </svg>`;
@@ -740,7 +760,7 @@
         const times = ['', 'Later...', 'Even later...', 'Much later!'];
         $('#wr-on').onclick = () => {
           if (on) { api.sfx('tap'); api.say('The sock is on already. Now wait a while!'); return; }
-          on = true; $('#wr-on').classList.add('tried'); tri($('#wr-on'), false);
+          on = true; spent($('#wr-on')); tri($('#wr-on'), false);
           api.sfx('whoosh');
           $('#wr-sock').style.transform = 'translate(0,0) rotate(0deg)';
           tri($('#wr-wait'), true);
@@ -773,13 +793,14 @@
           api.say('Wow! The ice in the sock is still big. The bare one is nearly gone!').then(() => {
             if (!api.six) { api.done(); return; }
             $('#wr-test-b').hidden = false;
+            $('#wr-empty').setAttribute('opacity', 1);
             api.cue('🌡️ Is a sock warm? Test an empty sock!', true);
           });
         };
         const tb = $('#wr-test-b');
         if (tb) tb.onclick = () => {
           if (tested) { api.sfx('tap'); api.say('22 degrees, the same as the room.'); return; }
-          tested = true; tb.classList.add('tried');
+          tested = true; spent(tb);
           api.sfx('tick');
           const g = $('#wr-test'); g.setAttribute('opacity', 1); restart(g, 'pop-in');
           setText($('#wr-tread'), '…');
@@ -796,6 +817,7 @@
     /* ---------------- 4. Ice Pop Freezer ---------------- */
     const FZ = [{ x: 74, c: '#fb923c', f: '#fdba74' }, { x: 154, c: '#ef4444', f: '#fca5a5' }, { x: 234, c: '#a855f7', f: '#d8b4fe' }];
     LAB.freeze = {
+      tap: { '#fz-jug': '#fz-pour', '#fz-box': '#fz-close:not(.shut)', '#fz-door': '#fz-open', '#fz-win': '#fz-night-b', '#fz-spare': '#fz-drop', '#fz-glass': '#fz-drop' },
       bg: '#ecfeff',
       firstCue: () => '🧃 Fill all three moulds right to the top!',
       stage(s) {
@@ -808,7 +830,7 @@
         return `${svgOpen('0 0 660 310', 'Ice pop moulds in a freezer and a glass of water')}
           <rect width="660" height="310" fill="#ecfeff"/>
           <!-- freezer box around the moulds -->
-          <rect x="18" y="30" width="292" height="252" rx="18" fill="#cffafe" stroke="#0f172a" stroke-width="5"/>
+          <rect id="fz-box" x="18" y="30" width="292" height="252" rx="18" fill="#cffafe" stroke="#0f172a" stroke-width="5"/>
           <path d="M30 270 H298" stroke="#a5f3fc" stroke-width="6"/>
           <text x="164" y="24" text-anchor="middle" font-size="20" fill="#0e7490">❄️ Freezer</text>
           <line x1="40" y1="108" x2="288" y2="108" stroke="#0f172a" stroke-width="2" stroke-dasharray="6 6" opacity=".6"/>
@@ -830,9 +852,13 @@
             <path d="M54 14 Q80 20 70 50 Q66 62 58 62" fill="none" stroke="#0f172a" stroke-width="5"/>
             <text x="28" y="72" text-anchor="middle" font-size="30">🧃</text>
           </g>
+          <!-- a window: night, then morning -->
+          <g id="fz-win" transform="translate(556 66)"><rect id="fz-sky" class="t-slow" x="-62" y="-48" width="124" height="96" rx="8" fill="#1e3a8a" stroke="#0f172a" stroke-width="5"/><text id="fz-moon" y="18" text-anchor="middle" font-size="50">🌙</text></g>
+          <!-- a spare ice cube on a saucer -->
+          <g id="fz-spare" transform="translate(408 262)"><ellipse cy="26" rx="46" ry="10" fill="#e2e8f0" stroke="#0f172a" stroke-width="3"/><g id="fz-sc"><rect x="-26" y="-28" width="52" height="52" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><path d="M-16 -17 L6 -17" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>
           <!-- glass of water -->
-          <g transform="translate(470,0)">
-            <path d="M20 150 H150 L140 290 H30 Z" fill="rgba(186,230,253,.3)"/>
+          <g id="fz-glass" transform="translate(470,0)">
+            <path d="M20 150 H150 L140 290 H30 Z" fill="#ecfeff"/><path d="M20 150 H150 L140 290 H30 Z" fill="rgba(186,230,253,.3)"/>
             <path d="M23 190 H147 L140 290 H30 Z" fill="#38bdf8" opacity=".55"/>
             <g id="fz-cube" opacity="0"><g id="fz-cubeb"><rect x="58" y="184" width="54" height="54" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="3" opacity=".95"/><path d="M68 196 L92 196" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g></g>
             <path d="M23 190 H147" stroke="#0369a1" stroke-width="3"/>
@@ -864,7 +890,7 @@
         $('#fz-close').onclick = () => {
           if (filled < 3) { api.sfx('tap'); api.say('Fill all three moulds first!'); return; }
           if (step >= 1) { api.sfx('tap'); api.say(step === 3 ? 'The freezer is open.' : 'It is closed. Brr!'); return; }
-          step = 1; tri($('#fz-close'), false); tri($('#fz-night-b'), true);
+          step = 1; $('#fz-close').classList.add('shut'); tri($('#fz-close'), false); tri($('#fz-night-b'), true);
           api.sfx('whoosh');
           $('#fz-door').style.transform = 'translateX(0)';
           api.say('Door shut! It is very cold in there.');
@@ -875,6 +901,7 @@
           step = 2; tri($('#fz-night-b'), false); tri($('#fz-open'), true);
           api.sfx('sparkle');
           setText($('#fz-night'), '🌙 Night... ☀️ Morning!');
+          api.later(900, () => { setText($('#fz-moon'), '☀️'); $('#fz-sky').setAttribute('fill', '#7dd3fc'); });
           $('#fz-frost').setAttribute('opacity', 1);
           api.say('Night, night. Good morning! Are they frozen? Open the freezer!');
           api.cue('🚪 Open the freezer!');
@@ -898,6 +925,7 @@
           if (step !== 3) { api.sfx('tap'); api.say('First, make the ice pops!'); return; }
           if (dropped) { api.sfx('tap'); api.say('It floats!'); return; }
           dropped = true; tri($('#fz-drop'), false);
+          $('#fz-sc').setAttribute('opacity', 0);
           const c = $('#fz-cube'); c.setAttribute('opacity', 1);
           $('#fz-cubeb').style.transform = 'translateY(0)';
           restart($('#fz-cubeb'), 'bob-in');
@@ -924,15 +952,17 @@
     const HEAT4 = [['🥶', 'Freezer'], ['🏠', 'Room'], ['✋', 'Warm hand'], ['♨️', 'Warm oven']];
     const HEAT6 = [['🥶', '-18°C'], ['🏠', '22°C'], ['✋', '34°C'], ['♨️', '100°C']];
     LAB['melt-it'] = {
+      // The next warm place on the row warms everything one step (the button knows which one is next).
+      tap: { '#mi-h-1': '#mi-warm[data-next="1"]', '#mi-h-2': '#mi-warm[data-next="2"]', '#mi-h-3': '#mi-warm[data-next="3"]' },
       bg: '#e2e8f0',
-      firstCue: () => '🌡️ Tap Warm it up, one step at a time!',
+      firstCue: () => '🌡️ Tap the next warm place, one step at a time!',
       stage(s) {
         const H = s ? HEAT6 : HEAT4;
         return `<div class="heat-row">${H.map((h, i) => `<div class="heat-stop ${i === 0 ? 'on' : ''}" id="mi-h-${i}" data-say="${esc(HEAT4[i][1] + (s ? ', ' + h[1].replace('°C', ' degrees') : ''))}"><span class="e">${h[0]}</span>${esc(s ? HEAT4[i][1] + ' ' + h[1] : h[1])}</div>`).join('')}</div>
           <div class="tray">${MI.map((m, i) => `<button class="item" data-item="${i}" style="--pc:${m.pc || 'transparent'}"><span class="pud"></span><span class="it">${m.e}</span><span class="nm">${m.n}</span></button>`).join('')}</div>`;
       },
       controls() {
-        return `<div class="ctrls"><button class="btn big dino" id="mi-warm"><span class="emo">🌡️</span> Warm it up</button></div>`;
+        return `<div class="ctrls"><button class="btn big dino" id="mi-warm" data-next="1"><span class="emo">🌡️</span> Warm it up</button></div>`;
       },
       init(api) {
         let lv = 0, finding = false;
@@ -941,6 +971,7 @@
         $('#mi-warm').onclick = () => {
           if (lv >= 3) { api.sfx('tap'); api.say(finding ? 'That is as hot as we go. Find the things that did not melt!' : 'That is as hot as we go.'); return; }
           lv++;
+          $('#mi-warm').dataset.next = lv + 1;
           api.sfx(lv === 3 ? 'fizz' : 'whoosh');
           $$('.heat-stop').forEach((h, i) => { h.classList.toggle('on', i === lv); h.classList.toggle('past', i < lv); });
           MI.forEach((m, i) => {

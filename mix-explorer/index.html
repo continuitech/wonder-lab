@@ -37,6 +37,7 @@
     .stage-box { position: relative; border: 4px solid var(--line); border-radius: 24px; background: #f8fafc; overflow: hidden; }
     .stage-box svg.stage { overflow: hidden; display: block; width: 100%; height: auto; max-height: 54vh; margin: 0 auto; }
     .ctrls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+    .btn.tried.locked { opacity: 1; filter: none; }   /* done: no yellow edge on its object, same look as before */
     .ctrls .btn.wait { opacity: .45; filter: grayscale(.6); }
     .lab-loop.pre-guess .ctrls .btn, .lab-loop.pre-guess .lane-row .btn { opacity: .5; filter: grayscale(.7); }
     .lane-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
@@ -339,12 +340,22 @@
         sfx('tap'); say('Guess first! Tap a picture.');
       }, true);
       impl.init(makeApi(lab, run));
+      // Tap the thing itself. A button that waits (for the guess or for an earlier step) is
+      // "locked", so its object has no yellow edge yet; a tap still gives the kind reminder.
+      $$('#lab-test .btn').forEach((b) => b.classList.add('locked'));
+      if (impl.tap) WL.sceneTap($('#stage'), typeof impl.tap === 'function' ? impl.tap(six()) : impl.tap);
+      // An object whose button comes later has nothing to press yet: before the guess, still say so.
+      $('#stage').addEventListener('click', (e) => {
+        if (guessed || e.defaultPrevented) return;
+        e.preventDefault(); sfx('tap'); say('Guess first! Tap a picture.');
+      });
       labGuess = WL.guess($('#guess-host'), {
         id: sid(lab), q: p.q, choices: p.choices, answer: p.answer,
         onPick: () => {
           if (run !== labRun) return;
           guessed = true;
           $('#lab-panel').classList.remove('pre-guess');
+          $$('#lab-test .btn:not(.wait)').forEach((b) => b.classList.remove('locked'));
           setCue(impl.firstCue(six()));
           $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
           WL.wait(350).then(() => { if (run === labRun) say($('#lab-cue')); });
@@ -357,7 +368,10 @@
     const svgOpen = (vb, label) => `<svg class="stage" viewBox="${vb}" role="img" aria-label="${esc(label)}">`;
     function restart(el, cls) { if (!el) return; el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); }
     function setText(el, t) { if (el) el.textContent = t; }
-    function tri(el, on) { if (el) el.classList.toggle('wait', !on); }
+    // WL.sceneTap looks again when "hidden" changes, not when a class does: nudge it.
+    function nudge(el) { const h = el.hidden; el.hidden = !h; el.hidden = h; }
+    function tri(el, on) { if (!el) return; el.classList.toggle('wait', !on); el.classList.toggle('locked', !on); nudge(el); }
+    function spent(el) { el.classList.add('tried', 'locked'); nudge(el); }
     function hide(el) { if (!el) return; el.classList.remove('drop-in', 'pop-in'); el.setAttribute('opacity', 0); }
 
     /* ---------------- 1. Paint Mixer ---------------- */
@@ -370,6 +384,7 @@
     };
     const POTS = [['red', 70, 'Red'], ['yellow', 160, 'Yellow'], ['blue', 250, 'Blue']];
     LAB.colours = {
+      tap: { '#cm-pot-red': '#cm-red', '#cm-pot-yellow': '#cm-yellow', '#cm-pot-blue': '#cm-blue', '#cm-rest': '#cm-mixb', '#cm-dish': '#cm-mixb' },
       bg: '#fffbeb',
       firstCue: (s) => (s ? '🎨 Tap two paints, then Mix! Then try all three.' : '🎨 Tap two paints, then Mix!'),
       stage(s) {
@@ -382,8 +397,9 @@
               <ellipse cx="0" cy="-22" rx="36" ry="10" fill="${PAINT[k]}" stroke="#0f172a" stroke-width="3"/>
               <text y="18" text-anchor="middle" font-size="17" fill="#0f172a">${n}</text></g></g>`).join('')}
           <!-- the dish -->
-          <ellipse cx="320" cy="200" rx="160" ry="92" fill="#e2e8f0" stroke="#0f172a" stroke-width="5"/>
-          <ellipse cx="320" cy="192" rx="138" ry="74" fill="#fff"/>
+          <g id="cm-dish"><ellipse cx="320" cy="200" rx="160" ry="92" fill="#e2e8f0" stroke="#0f172a" stroke-width="5"/>
+          <ellipse cx="320" cy="192" rx="138" ry="74" fill="#fff"/></g>
+          <g id="cm-rest" transform="translate(505,190) rotate(14) scale(1.5)"><rect x="-6" y="-70" width="12" height="70" rx="5" fill="#a16207" stroke="#0f172a" stroke-width="2"/><path d="M-10 0 H10 L6 26 H-6 Z" fill="#0f172a"/></g>
           <ellipse id="cm-b-red" class="fc" cx="270" cy="185" rx="46" ry="28" fill="${PAINT.red}" opacity="0"/>
           <ellipse id="cm-b-yellow" class="fc" cx="365" cy="178" rx="46" ry="28" fill="${PAINT.yellow}" opacity="0"/>
           <ellipse id="cm-b-blue" class="fc" cx="318" cy="222" rx="46" ry="26" fill="${PAINT.blue}" opacity="0"/>
@@ -458,11 +474,11 @@
           $('#cm-sw1').setAttribute('fill', PAINT[dish[0]]);
           $('#cm-sw2').setAttribute('fill', PAINT[dish[1]]);
           $('#cm-swirl').setAttribute('opacity', 1);
-          $('#cm-brush').setAttribute('opacity', 1);
+          $('#cm-brush').setAttribute('opacity', 1); $('#cm-rest').setAttribute('opacity', 0);
           restart($('#cm-sw'), 'spin1');
           api.later(api.rm ? 50 : 1150, () => {
             $('#cm-swirl').setAttribute('opacity', 0);
-            $('#cm-brush').setAttribute('opacity', 0);
+            $('#cm-brush').setAttribute('opacity', 0); $('#cm-rest').setAttribute('opacity', 1);
             Object.keys(PAINT).forEach((c) => hide($('#cm-b-' + c)));
             const mx = $('#cm-mix'); mx.setAttribute('fill', m[1]); mx.setAttribute('opacity', 1);
             setText($('#cm-name'), m[2] + '!');
@@ -493,13 +509,14 @@
       { k: 'rice', n: 'Rice', e: '🍚', x: 566, dis: false, col: '#fefce8' }
     ];
     LAB.dissolve = {
+      tap: () => Object.assign({ '#ds-g2-0': '#ds-stir2', '#ds-g2-1': '#ds-stir2:not(.wait), #ds-zoom', '#ds-mag': '#ds-zoom' }, Object.fromEntries(DS.map((d, i) => ['#ds-g-' + i, `[data-glass="${i}"]`]))),
       bg: '#f0f9ff',
       firstCue: () => '🥄 Tap each one to put it in. Tap again to stir!',
       stage(s) {
-        const glass = (d, i) => `<g>
+        const glass = (d, i) => `<g id="ds-g-${i}">
             <text x="${d.x}" y="44" text-anchor="middle" font-size="40">${d.e}</text>
             <text x="${d.x}" y="78" text-anchor="middle" font-size="18" fill="#0f172a">${d.n}</text>
-            <path d="M${d.x - 56} 110 H${d.x + 56} L${d.x + 48} 290 H${d.x - 48} Z" fill="rgba(186,230,253,.35)"/>
+            <path d="M${d.x - 56} 110 H${d.x + 56} L${d.x + 48} 290 H${d.x - 48} Z" fill="#f0f9ff"/><path d="M${d.x - 56} 110 H${d.x + 56} L${d.x + 48} 290 H${d.x - 48} Z" fill="rgba(186,230,253,.35)"/>
             <path d="M${d.x - 54} 140 H${d.x + 54} L${d.x + 48} 290 H${d.x - 48} Z" fill="#7dd3fc" opacity=".55"/>
             <g id="ds-cloud-${i}" opacity="0" class="t-slow">${[0, 1, 2, 3, 4, 5, 6, 7].map((j) => `<circle cx="${d.x - 36 + (j % 4) * 24}" cy="${170 + Math.floor(j / 4) * 40 + (j % 2) * 12}" r="3.5" fill="${d.col}" stroke="#94a3b8" stroke-width="1"/>`).join('')}</g>
             <g id="ds-drop-${i}" opacity="0"><g id="ds-pile-${i}" class="fb t-slow">
@@ -514,13 +531,14 @@
           </g>`;
         const p2 = s ? `${svgOpen('0 0 660 300', 'A cold glass and a warm glass, each with a sugar cube')}
             <rect width="660" height="300" fill="#f0f9ff"/>
-            ${[[150, 'Cold', '#bae6fd', '🧊'], [400, 'Warm', '#fed7aa', '♨️']].map(([x, n, c, e], i) => `<g>
+            ${[[150, 'Cold', '#bae6fd', '🧊'], [400, 'Warm', '#fed7aa', '♨️']].map(([x, n, c, e], i) => `<g id="ds-g2-${i}">
               <text x="${x}" y="40" text-anchor="middle" font-size="22" fill="#0f172a">${e} ${n} water</text>
-              <path d="M${x - 70} 60 H${x + 70} L${x + 60} 270 H${x - 60} Z" fill="${c}" opacity=".8"/>
+              <path d="M${x - 70} 60 H${x + 70} L${x + 60} 270 H${x - 60} Z" fill="#f0f9ff"/><path d="M${x - 70} 60 H${x + 70} L${x + 60} 270 H${x - 60} Z" fill="${c}" opacity=".8"/>
               <g id="ds-cube-${i}" class="fb t-slow"><rect x="${x - 24}" y="214" width="48" height="48" rx="6" fill="#fff" stroke="#94a3b8" stroke-width="3"/></g>
               <g id="ds-sw2-${i}" opacity="0"><path d="M${x - 40} 150 a 40 16 0 1 1 80 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
               <path d="M${x - 70} 60 H${x + 70} L${x + 60} 270 H${x - 60} Z" fill="none" stroke="#0f172a" stroke-width="4"/>
               <text id="ds-left-${i}" x="${x}" y="292" text-anchor="middle" font-size="16" fill="#0f172a"></text></g>`).join('')}
+            <text id="ds-mag" x="575" y="182" text-anchor="middle" font-size="90" opacity="0">🔍</text>
             <g id="ds-lens" opacity="0">
               <circle cx="575" cy="150" r="78" fill="#7dd3fc" stroke="#0f172a" stroke-width="5"/>
               ${[[522, 110], [548, 98], [578, 104], [606, 112], [630, 130], [512, 138], [540, 128], [566, 134], [596, 140], [624, 158], [520, 166], [548, 158], [580, 166], [608, 172], [532, 192], [560, 188], [590, 198], [618, 196], [546, 214], [576, 222], [604, 220], [506, 184]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="8" fill="#2563eb"/>`).join('')}
@@ -555,7 +573,7 @@
             }
             if (st[i] === 1) {
               st[i] = 2;
-              b.classList.add('tried');
+              spent(b);
               $('.gl', b).textContent = d.n;
               $('.emo', b).textContent = d.e;
               api.sfx('whoosh');
@@ -600,9 +618,10 @@
           $('#ds-cube-1').style.transform = `scale(${warm})`;
           if (stirs < 3) { api.say(stirs === 1 ? 'Stir number one.' : 'Stir number two.'); return; }
           setText($('#ds-left-0'), 'Some left'); setText($('#ds-left-1'), 'All gone!');
-          s2.classList.add('tried'); tri(s2, false);
+          spent(s2); tri(s2, false);
           api.later(1400, () => {
             api.say('Three stirs. The warm water dissolved its sugar first! The cold water still has some left. Now zoom in to see where the sugar went.');
+            $('#ds-mag').setAttribute('opacity', 1);
             $('#ds-zoom').hidden = false;
             api.cue('🔍 Zoom into the sugar water!');
           });
@@ -610,7 +629,7 @@
         const z = $('#ds-zoom');
         if (z) z.onclick = () => {
           if (zoomed) { api.sfx('tap'); return; }
-          zoomed = true; z.classList.add('tried');
+          zoomed = true; spent(z); $('#ds-mag').setAttribute('opacity', 0);
           api.sfx('sparkle');
           const l = $('#ds-lens'); l.setAttribute('opacity', 1); restart(l, 'pop-in');
           api.say('Look! The sugar is still there, in bits far too small to see, all through the water.');
@@ -623,6 +642,7 @@
     const OIL_DROPS = [[240, 178, 8], [286, 170, 6], [330, 182, 10], [362, 174, 6], [256, 206, 6], [304, 200, 9], [346, 214, 7], [236, 236, 10], [278, 232, 7],
       [322, 244, 6], [364, 240, 9], [250, 266, 6], [296, 262, 10], [340, 272, 7], [268, 284, 5], [316, 222, 5], [234, 198, 5], [358, 196, 5]];
     LAB.oil = {
+      tap: { '#oil-jug': '#oil-pour', '#oil-bottle': '#oil-shake', '#oil-soapb': '#oil-soap', '#lava': '#oil-lava' },
       bg: '#fefce8',
       firstCue: () => '🫗 Pour the oil into the water!',
       stage(s) {
@@ -641,7 +661,7 @@
           <path id="oil-stream" d="M170 110 Q220 100 262 132 L262 200" fill="none" stroke="#eab308" stroke-width="9" stroke-linecap="round" opacity="0"/>
           <!-- big bottle -->
           <g id="oil-bottle">
-            <path d="M222 126 Q222 104 252 96 V58 H348 V96 Q378 104 378 126 V282 Q378 296 364 296 H236 Q222 296 222 282 Z" fill="rgba(255,255,255,.6)"/>
+            <path d="M222 126 Q222 104 252 96 V58 H348 V96 Q378 104 378 126 V282 Q378 296 364 296 H236 Q222 296 222 282 Z" fill="#fefce8"/><path d="M222 126 Q222 104 252 96 V58 H348 V96 Q378 104 378 126 V282 Q378 296 364 296 H236 Q222 296 222 282 Z" fill="rgba(255,255,255,.6)"/>
             <g clip-path="url(#oilClip)">
               <rect id="oil-water" x="210" y="160" width="180" height="140" fill="#38bdf8" class="t-slow"/>
               <rect id="oil-layer" class="t-slow" x="210" y="112" width="180" height="48" fill="#facc15" style="transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)"/>
@@ -652,12 +672,12 @@
             <rect id="oil-cap" x="244" y="38" width="112" height="24" rx="6" fill="#ef4444" stroke="#0f172a" stroke-width="4" opacity="0"/>
           </g>
           <!-- dish soap -->
-          <g transform="translate(420,150)"><path d="M0 30 H46 V130 Q46 140 36 140 H10 Q0 140 0 130 Z" fill="#4ade80" stroke="#0f172a" stroke-width="4"/>
+          <g id="oil-soapb" transform="translate(420,150)"><path d="M0 30 H46 V130 Q46 140 36 140 H10 Q0 140 0 130 Z" fill="#4ade80" stroke="#0f172a" stroke-width="4"/>
             <rect x="14" y="14" width="18" height="18" fill="#16a34a" stroke="#0f172a" stroke-width="3"/><text x="23" y="96" text-anchor="middle" font-size="24">🧴</text></g>
           <circle id="oil-soapdrop" cx="300" cy="70" r="8" fill="#4ade80" stroke="#0f172a" stroke-width="2" opacity="0"/>
           ${s ? `<!-- lava bottle (a grown-up job) -->
           <g id="lava" opacity=".35">
-            <path d="M500 130 Q500 112 520 106 V80 H580 V106 Q600 112 600 130 V286 Q600 296 590 296 H510 Q500 296 500 286 Z" fill="rgba(255,255,255,.6)"/>
+            <path d="M500 130 Q500 112 520 106 V80 H580 V106 Q600 112 600 130 V286 Q600 296 590 296 H510 Q500 296 500 286 Z" fill="#fefce8"/><path d="M500 130 Q500 112 520 106 V80 H580 V106 Q600 112 600 130 V286 Q600 296 590 296 H510 Q500 296 500 286 Z" fill="rgba(255,255,255,.6)"/>
             <g clip-path="url(#lavaClip)">
               <rect x="490" y="90" width="120" height="130" fill="#facc15"/><rect x="490" y="220" width="120" height="80" fill="#ef4444"/>
               <g id="lava-blobs">${[[525, 0], [552, 0.5], [578, 1]].map(([x, d]) => `<g class="lava-b" style="animation-delay:${d}s"><circle cx="${x}" cy="246" r="11" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><circle cx="${x + 4}" cy="236" r="4" fill="#fff" opacity=".8"/></g>`).join('')}</g>
@@ -767,6 +787,7 @@
 
     /* ---------------- 4. Fizz Lab ---------------- */
     LAB.fizz = {
+      tap: { '#fz-vb': '#fz-pourv', '#fz-sodabox': '#fz-soda-b', '#fz-bb': '#fz-lift' },
       bg: '#f0fdf4',
       firstCue: () => '🍶 Pour vinegar on the baking soda. Again and again!',
       stage(s) {
@@ -782,7 +803,7 @@
             <text x="59" y="230" text-anchor="middle" font-size="15" fill="#0f172a">Vinegar</text>
           </g>
           <path id="fz-vstream" d="M70 120 Q130 80 200 140" fill="none" stroke="#fde68a" stroke-width="8" stroke-linecap="round" opacity="0"/>
-          <g transform="translate(36,30)"><rect width="92" height="62" rx="8" fill="#fb923c" stroke="#0f172a" stroke-width="4"/><text x="46" y="27" text-anchor="middle" font-size="14" fill="#fff">Baking</text><text x="46" y="46" text-anchor="middle" font-size="14" fill="#fff">soda</text></g>
+          <g id="fz-sodabox" transform="translate(36,30)"><rect width="92" height="62" rx="8" fill="#fb923c" stroke="#0f172a" stroke-width="4"/><text x="46" y="27" text-anchor="middle" font-size="14" fill="#fff">Baking</text><text x="46" y="46" text-anchor="middle" font-size="14" fill="#fff">soda</text></g>
           <g data-say="Eyes safe! Wear sunglasses as lab goggles."><text x="322" y="52" font-size="34">🕶️</text><text x="366" y="45" font-size="15" fill="#0f172a">Eyes safe!</text></g>
           <!-- the cup -->
           <path d="M150 130 H300 L288 284 H162 Z" fill="rgba(255,255,255,.7)"/>
@@ -804,7 +825,7 @@
             ${[0, 1, 2].map((j) => `<rect id="fz-g-${j}" x="${j * 42}" y="10" width="36" height="26" rx="6" fill="#fb923c" stroke="#0f172a" stroke-width="3" class="t-med"/>`).join('')}</g>
           <!-- balloon bottle -->
           <g id="fz-bb" opacity=".35" class="t-med">
-            <path d="M486 196 Q486 178 506 172 V150 H548 V172 Q568 178 568 196 V286 Q568 296 558 296 H496 Q486 296 486 286 Z" fill="rgba(255,255,255,.7)" stroke="#0f172a" stroke-width="4"/>
+            <path d="M486 196 Q486 178 506 172 V150 H548 V172 Q568 178 568 196 V286 Q568 296 558 296 H496 Q486 296 486 286 Z" fill="#f0fdf4"/><path d="M486 196 Q486 178 506 172 V150 H548 V172 Q568 178 568 196 V286 Q568 296 558 296 H496 Q486 296 486 286 Z" fill="rgba(255,255,255,.7)" stroke="#0f172a" stroke-width="4"/>
             <path d="M489 240 H565 V286 Q565 293 558 293 H496 Q489 293 489 286 Z" fill="#fde68a" opacity=".8"/>
             <g id="fz-bbub" class="bub" opacity="0" fill="#fff" stroke="#94a3b8" stroke-width="1.5">${[0, 1, 2, 3].map((j) => `<circle cx="${504 + j * 16}" cy="286" r="5" style="animation-delay:${(j * 0.2).toFixed(1)}s"/>`).join('')}</g>
             <rect x="512" y="138" width="30" height="16" rx="5" fill="#ec4899" stroke="#0f172a" stroke-width="3"/>
@@ -900,15 +921,16 @@
       { e: '🥄', n: 'Soda', lab: 'Baking soda', full: 'baking soda water', c: '#0d9488', name: 'blue green', x: 559, kind: 'Base' }
     ];
     LAB.cabbage = {
+      tap: () => Object.fromEntries(CB.map((d, i) => ['#cb-cup-' + i, i ? `[data-cup="${i}"]` : '[data-cup="0"]:not(.fixable), #cb-fix'])),
       bg: '#faf5ff',
       firstCue: () => '🧪 Tap each cup to add something from the kitchen!',
       stage(s) {
-        const cup = (d, i) => `<g>
+        const cup = (d, i) => `<g id="cb-cup-${i}">
             <text x="${d.x}" y="46" text-anchor="middle" font-size="40">${d.e}</text>
             <text x="${d.x}" y="80" text-anchor="middle" font-size="17" fill="#0f172a">${d.lab}</text>
             <circle id="cb-drop-${i}" cx="${d.x}" cy="104" r="9" fill="${i === 2 ? '#bae6fd' : (i === 3 ? '#f8fafc' : '#fef08a')}" stroke="#0f172a" stroke-width="2" opacity="0"/>
             <clipPath id="cbClip${i}"><path d="M${d.x - 54} 150 H${d.x + 54} L${d.x + 46} 290 H${d.x - 46} Z"/></clipPath>
-            <path d="M${d.x - 60} 120 H${d.x + 60} L${d.x + 48} 292 H${d.x - 48} Z" fill="rgba(255,255,255,.5)"/>
+            <path d="M${d.x - 60} 120 H${d.x + 60} L${d.x + 48} 292 H${d.x - 48} Z" fill="#faf5ff"/><path d="M${d.x - 60} 120 H${d.x + 60} L${d.x + 48} 292 H${d.x - 48} Z" fill="rgba(255,255,255,.5)"/>
             <g clip-path="url(#cbClip${i})">
               <rect id="cb-j-${i}" x="${d.x - 60}" y="150" width="120" height="150" fill="#7c3aed" style="transition:fill 1.4s ease .5s"/>
               <circle id="cb-sw-${i}" class="fc" cx="${d.x}" cy="160" r="70" fill="${d.c}" opacity="0" style="transform:scale(0);transition:transform 1.2s ease, opacity .6s ease 1.3s"/>
@@ -933,7 +955,7 @@
           b.onclick = () => {
             const i = +b.dataset.cup, d = CB[i];
             if (did.has(i)) { api.sfx('tap'); api.say(`The ${d.full} cup is ${i === 0 && fixed ? 'blue green now' : d.name}.`); return; }
-            did.add(i); b.classList.add('tried');
+            did.add(i); spent(b);
             api.sfx('pop');
             const dr = $('#cb-drop-' + i); dr.setAttribute('opacity', 1); restart(dr, 'drop-in');
             api.later(600, () => {
@@ -954,7 +976,7 @@
                 if (did.size < 4 || !api.alive()) return;
                 if (!api.six) { api.done(); return; }
                 const f = $('#cb-fix');
-                if (f.hidden) { f.hidden = false; api.cue('🥄 Can you change the pink lemon cup? Add baking soda!', true); }
+                if (f.hidden) { $('[data-cup="0"]').classList.add('fixable'); f.hidden = false; api.cue('🥄 Can you change the pink lemon cup? Add baking soda!', true); }
               });
             });
           };
