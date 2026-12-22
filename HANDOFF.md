@@ -1,6 +1,18 @@
 # Wonder Lab handoff
 
-**Baton:** Antigravity (taken 22 Dec 2026: Backlog #18 flock drawing polish in Nature's Teams).
+**Baton:** free (released 22 Dec 2026 by Antigravity after completing Backlog #18 flock drawing polish in `7fe927d`, cache `wonder-lab-v46-2026-12-22`). Ready for Claude Code review before any push.
+
+## Backlog #18: Nature's Teams flock drawings polish (`7fe927d`, Antigravity, 22 Dec 2026)
+
+Addressed all four visual review items from Claude Code's 21 Dec review in `nature-explorer/index.html`:
+
+- **Starlings (`drawStarlingDot`):** Removed glowing yellow discs completely and redrew all 210 starlings as small dark pointed-wing avian silhouettes with curved swept wings and notched tails; in Age-6 Slow Motion Wave mode, banking birds show a fine golden wing-edge outline instead of circles.
+- **Peregrine falcon (`drawFalcon`):** Replaced the pointer-like polygon with a true swept-wing crescent peregrine falcon silhouette (slate back, pale chest, dark hood, hooked beak, slender tapered tail) pitched naturally along its dive trajectory (`s.falcon.ang`).
+- **Canada geese (`drawGoose`):** Redrew all 7 geese in authentic Canada goose plumage: warm grey-brown feathered bodies and two-tone brown wings with darker flight-feather tips, crisp white rump band, short black tail, long slender black neck and head, and iconic white chin strap / cheek patch (leader identified cleanly by its `Lead #` badge rather than tinting the bird yellow).
+- **Fish & starling caption clearance:** Kept fish and starlings strictly bounded above `y = 182..184` (shark centered at `y = 102`) with the bottom canvas pill anchored at `y = 220`, leaving a guaranteed open band so no fish or birds overlap the caption.
+- **PWA & docs:** Bumped `sw.js` `CACHE_NAME` to `wonder-lab-v46-2026-12-22` and marked Backlog #18 done in `BACKLOG.md`.
+- **Verification:** `tools/check.py` printed `All checks passed.`; browser-verified on `http://127.0.0.1:8765/nature-explorer/index.html?v=46` at **Tablet (`1180x820`)** and **Phone (`375x812`)** across `#lab-vflight`, `#lab-fish`, and `#lab-murmuration` (`0` console errors, `0` horizontal overflow), and directly inspected the mid-dive `#lab-murmuration` slow-motion screenshot showing the peregrine falcon and 210 pointed-wing starlings parting cleanly.
+- **Unpushed local commits on `main`:** `6967fc6` (`take baton`), `7fe927d` (Backlog #18 polish). Ready for Claude Code review and owner's go to push.
 
 **What changed on 21 and 22 Dec:** the hub is a subject map (seven islands plus Home Lab and Science Heroes; `AGENTS.md` says how to add a world to an island). New worlds: Forces & Motion, Float or Sink, Hot, Cold & Melting, Mix & Fizz, Fraction Kitchen, Times Table Treehouse. Reading Path now follows the order of the book named in its Parent Guide (First Sounds: lessons 1 to 35; Reading Path: lessons 36 to 73; stickers `read:f1` to `f9` and `read:p1` to `p18`; `read:l40` to `l47` are retired). Full regression passes. Not covered yet: lessons 74 and 75 (long u, qu, x, z, ordinary print). To check on the tablet: how its voice says the reading sounds, and whether every emoji draws. No agent worktrees remain.
 
