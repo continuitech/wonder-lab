@@ -1,8 +1,8 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (taken 21 Dec 2026 for the new subjects: a subject map on the hub, Fractions and Times Tables, Forces & Motion, Float or Sink, Hot, Cold & Melting, Mix & Fizz; also lining Reading Path up with the book used at home). Live site: `4bc0d82` (cache v41). Antigravity's flock drawings (backlog 18) wait until this lands.
+**Baton:** free. Claude Code released it on 22 Dec 2026 after pushing `e299da2` (cache `wonder-lab-v45-2026-12-21`). Pages built, and all 26 live pages and the seven islands pass at tablet and phone sizes. Next for Antigravity: backlog 18, the flock drawings (details in the review section below).
 
-**Waypoint (21 Dec, late):** everything is merged into main, not pushed (cache v45): the subject map hub, Forces & Motion, Float or Sink, Hot, Cold & Melting, Mix & Fizz, Fraction Kitchen, Times Table Treehouse, and Reading Path re-sequenced to follow the book named in its Parent Guide (First Sounds: lessons 1 to 35; Reading Path: lessons 36 to 73; stickers `read:f1` to `f9` and `read:p1` to `p18`, with `read:l40` to `l47` retired). Final regression to finish, then ask the owner's go to push. Not covered yet: lessons 74 and 75 (long u, qu, x, z, ordinary print).
+**What changed on 21 and 22 Dec:** the hub is a subject map (seven islands plus Home Lab and Science Heroes; `AGENTS.md` says how to add a world to an island). New worlds: Forces & Motion, Float or Sink, Hot, Cold & Melting, Mix & Fizz, Fraction Kitchen, Times Table Treehouse. Reading Path now follows the order of the book named in its Parent Guide (First Sounds: lessons 1 to 35; Reading Path: lessons 36 to 73; stickers `read:f1` to `f9` and `read:p1` to `p18`; `read:l40` to `l47` are retired). Full regression passes. Not covered yet: lessons 74 and 75 (long u, qu, x, z, ordinary print). To check on the tablet: how its voice says the reading sounds, and whether every emoji draws. No agent worktrees remain.
 
 ## Claude Code review of Antigravity's 21 Dec work (21 Dec 2026)
 
