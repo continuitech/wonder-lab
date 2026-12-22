@@ -181,6 +181,16 @@ img, svg { max-width: 100%; }
 .choice.right { background: #bbf7d0; animation: wiggle .5s ease 2; }
 .choice:disabled { cursor: default; }
 .choice:disabled:not(.picked):not(.right) { opacity: .45; }
+
+/* the check before a sticker (WL.check) */
+.kit-check { margin-top: 18px; padding: 16px; border: 4px solid var(--line); border-radius: 22px; background: #eff6ff; display: grid; gap: 14px; }
+.kit-check .q-row { margin: 0; }
+.kit-check .check-q { font-size: 25px; line-height: 1.25; }
+.kit-check .check-msg { margin: 0; text-align: center; font-size: 22px; font-weight: 800; line-height: 1.35; }
+@media (max-width: 600px) { .kit-check .check-q { font-size: 21px; } }
+
+/* an object in a scene that can be tapped (WL.sceneTap): a still, soft edge, never a pulse */
+.scene-tap { cursor: pointer; filter: drop-shadow(0 0 5px #facc15) drop-shadow(0 0 2px #facc15); }
 .q-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 12px; }
 .q-row h3 { margin: 0 !important; flex: 1; }
 

@@ -25,7 +25,7 @@ No build step, no framework, no npm. Plain HTML, CSS and JavaScript that runs st
 ## Design rules for ages 4 and 6 (do not break these)
 
 1. **Pre-readers first.** Every word a child sees can be heard: tap it (`data-say`) or it is read automatically. Pictures carry the meaning; text supports them.
-2. **Big targets.** 64 px minimum for anything a child taps; 84 px or more for the main action. No hover-only actions, no long-press, no precise dragging needed (dragging may be an extra, never the only way).
+2. **Big targets.** 64 px minimum for anything a child taps; 84 px or more for the main action. **Tap the thing itself:** if a scene shows an object the child acts on (a salt shaker, a switch, a paint pot), tapping it does the same as its button (`WL.sceneTap()`), and the button stays. No hover-only actions, no long-press, no precise dragging needed (dragging may be an extra, never the only way).
 3. **One idea per screen, one main button.** Short sentences. A 4-year-old should never need to read to move forward.
 4. **The Scientist Loop:** wonder, guess, test, notice, explain. Always guess before showing an answer. Use `WL.guess()` for the guess: it shuffles the choices, reads them aloud and never marks the guess right or wrong (the test does that). Never leave the right answer in a fixed place: shuffle with `WL.shuffle()`.
 5. **Praise effort and guessing, never punish.** No fail states, no lives, no timers that pressure. A wrong guess gets "Surprise! Scientists love surprises."
@@ -33,7 +33,7 @@ No build step, no framework, no npm. Plain HTML, CSS and JavaScript that runs st
 7. **Off the screen is the goal.** Every Science Hero links to a Home Lab experiment; Home Lab steps are done for real with a grown-up. End an activity with a "Your turn, for real!" card (`WL.realCard()`; `WL.realIdea()` gives an idea that needs no materials). When play time is up, Sparky's goodbye screen gives one thing to do for real.
 8. **Safe and calm.** No ads, no links out of the app for children, no purchases, no data leaves the device, no personal data collected. Gentle sounds, a mute button, `prefers-reduced-motion` respected.
 9. **Grown-up areas sit behind the gate** (`WL.gate()`, a times-table sum). Grown-up text may be smaller and denser; children's text may not.
-10. **Collecting is the reward, and it is earned by doing.** Stickers (`WL.award`) for finishing things; gold stickers for doing a Home Lab experiment for real. Never give a sticker for one tap or for watching. `WL.award` celebrates a sticker once and shows only a quiet note (`WL.toast`) on a repeat.
+10. **Collecting is the reward, and it is earned by doing.** Stickers (`WL.award`) for finishing things; gold stickers for doing a Home Lab experiment for real. A lab's sticker comes only after everything in it: the guess, every test, the explanation, then a right answer to one check question (`WL.check()`), with kind clues and as many tries as it takes. Never give a sticker for one tap or for watching. `WL.award` celebrates a sticker once and shows only a quiet note (`WL.toast`) on a repeat.
 11. **Calm, with an ending.** A grown-up sets the play time (session length, then a rest) in the grown-up corner; the shared kit runs it on every page through `WL.startBreakTimer()`. Rounds are finite: no endless "next" loops, no auto-advance, no pulsing "next" buttons. Home Lab calls `WL.playPause(true)` while an experiment is done for real.
 
 ## Content rules

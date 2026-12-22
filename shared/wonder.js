@@ -868,6 +868,120 @@
     };
   }
 
+  /* The check before a sticker: one question on what the test just showed.
+     Every lab asks one after the guess, all the tests and the explanation:
+       const ck = WL.check($('#check-host'), {
+         q: 'What made the egg float?',
+         choices: [['🧂', 'Salt in the water'], ['🥄', 'The spoon'], ['🥛', 'The glass']],
+         answer: 0,                                  // index in the list above
+         hint: 'Think about what you stirred in.',   // a kind clue, never the answer
+         onPass: () => { ... }                       // give the sticker here
+       });
+     The choices are shuffled. A wrong pick fades with the clue and the child tries again.
+     It does not speak by itself, because the explanation is being read: put ck.seq() at
+     the end of that say([...]) list, or call ck.hear(). */
+  let checkN = 0;
+  function check(host, o) {
+    const n = ++checkN, order = shuffle(o.choices.map((c, i) => i));
+    host.innerHTML = `<div class="kit-check">
+        <div class="q-row"><h3 class="check-q" id="kit-check-q-${n}" data-say>🧠 Quick check! ${esc(o.q)}</h3>
+          <button class="btn round white" data-check-hear aria-label="Hear the question"><span class="emo">🔊</span></button></div>
+        <div class="choices">${order.map((i) => `<button class="choice" data-i="${i}"><span class="emo" aria-hidden="true">${esc(o.choices[i][0])}</span><span class="lbl">${esc(o.choices[i][1])}</span></button>`).join('')}</div>
+        <p class="check-msg" data-say hidden></p>
+      </div>`;
+    const box = $('.kit-check', host), btns = $$('.choice', box), msg = $('.check-msg', box);
+    const seq = () => choiceSeq([$('.check-q', box)], btns.filter((b) => !b.disabled));
+    const tell = (t) => { msg.hidden = false; delete msg.dataset.wrapped; msg.textContent = t; say(msg); };
+    let passed = false;
+    $('[data-check-hear]', box).onclick = () => { sfx('tap'); say(seq()); };
+    btns.forEach((b) => {
+      b.onclick = () => {
+        if (passed || b.disabled) return;
+        if (+b.dataset.i === o.answer) {
+          passed = true; sfx('ding'); b.classList.add('right');
+          btns.forEach((x) => { x.disabled = true; });
+          tell('🎉 Yes! You worked it out!');
+          afterSpeech(5000).then(() => { if (box.isConnected && o.onPass) o.onPass(); });
+        } else {
+          b.disabled = true; sfx('pop');
+          tell('Not that one. ' + (o.hint || 'Think about what you saw.') + ' Try again!');
+        }
+      };
+    });
+    return { el: box, passed: () => passed, seq, hear: () => say(seq()) };
+  }
+
+  /* Tap the thing itself: a tap on an object in a drawn scene does what its button does.
+       WL.sceneTap($('#stage'), {
+         '#shaker': '[data-act="salt"]',     // the object in the scene: its button
+         '#egg': (el, e) => { ... }          // or a function, when there is no button
+       });
+     Call it once per lab, after the scene is drawn. It keeps working when the scene or the
+     buttons are drawn again. The button stays, for its label and for keyboards, and its own
+     rules (guess first, wait your turn) still hold, because the tap presses it.
+     A small object gets a touch area of at least 64 px, and the nearest object wins. Objects
+     whose button is on screen and ready get a still, soft yellow edge (class "scene-tap"). */
+  function sceneTap(stage, map) {
+    if (!stage) return;
+    const pairs = Object.entries(map), MIN_TAP = 64;
+    const usable = (b) => b.getClientRects().length > 0 && !b.disabled;
+    const button = (to) => $$(to).find(usable) || null;
+    const live = (to) => typeof to === 'function' || !!button(to);
+    function shown(el) {
+      const r = el.getBoundingClientRect();
+      if (!r.width && !r.height) return false;
+      for (let n = el; n && n !== stage; n = n.parentElement) {
+        const c = getComputedStyle(n);
+        if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return false;
+      }
+      return true;
+    }
+    function find(x, y) {
+      let best = null, bestD = Infinity;
+      pairs.forEach(([sel, to]) => {
+        if (!live(to)) return;
+        $$(sel, stage).forEach((el) => {
+          if (!shown(el)) return;
+          const r = el.getBoundingClientRect();
+          const px = Math.max(0, (MIN_TAP - r.width) / 2), py = Math.max(0, (MIN_TAP - r.height) / 2);
+          if (x < r.left - px || x > r.right + px || y < r.top - py || y > r.bottom + py) return;
+          // Nearest centre wins, and a small object beats the big one it sits on.
+          const d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2) + Math.max(r.width, r.height) / 4;
+          if (d < bestD) { bestD = d; best = { el, to }; }
+        });
+      });
+      return best;
+    }
+    stage.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.target.closest('button, a, input')) return;
+      const hit = find(e.clientX, e.clientY);
+      if (!hit) return;
+      e.preventDefault();
+      if (typeof hit.to === 'function') hit.to(hit.el, e);
+      else { const b = button(hit.to); if (b) b.click(); }
+      mark();
+    });
+    let queued = false;
+    const watch = new MutationObserver(mark);
+    function mark() {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        if (!stage.isConnected) { watch.disconnect(); return; }
+        pairs.forEach(([sel, to]) => {
+          const on = typeof to === 'function' || $$(to).some((b) => usable(b) && !b.classList.contains('locked'));
+          $$(sel, stage).forEach((el) => { if (el.classList.contains('scene-tap') !== on) el.classList.toggle('scene-tap', on); });
+        });
+      });
+    }
+    // The scene and its buttons are often drawn again: keep the yellow edges right.
+    const panel = stage.closest('.panel') || stage.parentElement;
+    watch.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+    panel.addEventListener('click', mark);
+    mark();
+  }
+
   /* The bridge off the screen, drawn the same way everywhere. Returns HTML:
        WL.realCard('Jump up and down 10 times. Can you feel your heart thumping?',
                    { emoji: '🤸', id: 'try-it', link: ['../home-lab/index.html#pulse', '🧪 Do it for real'] })
@@ -959,6 +1073,6 @@
     confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
     sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
     todayKey, mission, todaysMissionId, completeMission, afterSpeech, storyTimer,
-    guess, realCard, realIdea, playPause, playInfo, playReset
+    guess, check, sceneTap, realCard, realIdea, playPause, playInfo, playReset
   };
 })();

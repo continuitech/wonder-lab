@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free (released 22 Dec 2026 by Antigravity after completing Backlog #18 flock drawing polish in `7fe927d`, cache `wonder-lab-v46-2026-12-22`). Ready for Claude Code review before any push.
+**Baton:** Claude Code (taken 22 Dec 2026 for two owner requests in every world: a sticker only after everything in the lab, ending with a check question, and tapping the object in the scene does what its button does). Antigravity's flock drawings (`7fe927d`) are approved: code read, all four points fixed. Not pushed. Live: `e299da2`.
 
 ## Backlog #18: Nature's Teams flock drawings polish (`7fe927d`, Antigravity, 22 Dec 2026)
 

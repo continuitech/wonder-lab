@@ -364,6 +364,7 @@
       L.svg.innerHTML = impl.svg(A);
       L.controls(impl.controls(A));
       if (impl.start) impl.start(L);
+      if (impl.tap) WL.sceneTap(L.svg, typeof impl.tap === 'function' ? impl.tap(A, L) : impl.tap);
 
       guess = WL.guess($('#guess-host'), {
         id: PREFIX + ':' + lab.id, q: A === 6 ? lab.guess.q6 : lab.guess.q4,
@@ -665,10 +666,14 @@
     const SALT = { EGG: 1.08, PER: 0.025, MAX: 8 };   // the egg is a little denser than tap water; each spoon makes the water denser
     IMPL.salt = {
       need: (A) => [{ key: 'egg', emoji: '🥚' }, { key: 'salty', emoji: '🧂' }].concat(A === 6 ? [{ key: 'middle', emoji: '💧' }] : []),
-      svg: () => `${KITCHEN}
-        <text x="640" y="362" text-anchor="middle" font-size="86">🧂</text>
+      tap: { '#egg': '[data-act="egg"]', '#shaker': '[data-act="salt"]', '#stirrer': '[data-act="stir"]', '#tank-tap': '[data-act="stir"]', '#jug': '[data-act="fresh"]' },
+      svg: (A) => `${KITCHEN}
+        <text id="shaker" x="600" y="362" text-anchor="middle" font-size="86">🧂</text>
+        <text id="stirrer" x="${A === 6 ? 676 : 700}" y="360" text-anchor="middle" font-size="64">🥄</text>
+        ${A === 6 ? '<g id="jug" transform="translate(752 312)"><path d="M-24 -34 L-34 -42 L24 -42 L20 46 L-20 46 Z" fill="#e0f2fe" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><path d="M-21 -8 L21 -8 L18 43 L-18 43 Z" fill="#38bdf8"/><path d="M23 -26 q20 4 18 24 q-2 18 -20 20" fill="none" stroke="#0f172a" stroke-width="5"/></g>' : ''}
         <g id="meter"><rect x="70" y="150" width="56" height="210" rx="14" fill="#fff" stroke="#0f172a" stroke-width="4"/><rect id="mfill" x="76" y="354" width="44" height="0" rx="8" fill="#94a3b8" stroke="#475569" stroke-width="2"/><path d="M76 179 H120 M76 204 H120 M76 229 H120 M76 254 H120 M76 279 H120 M76 304 H120 M76 329 H120" stroke="#cbd5e1" stroke-width="2"/><text x="98" y="140" text-anchor="middle" font-size="34">🥄</text></g>
         ${waterBack(SALT_T)}<g id="layers"></g><g id="objs"><g id="pile"></g><g id="egg">${EGG}</g></g>${waterFront(SALT_T)}${glass(SALT_T)}
+        <rect id="tank-tap" x="290" y="232" width="220" height="136" fill="transparent"/>
         <g id="spoon" opacity="0"><path d="M0 0 L70 -70" stroke="#94a3b8" stroke-width="9" stroke-linecap="round"/><ellipse rx="20" ry="11" fill="#cbd5e1" stroke="#0f172a" stroke-width="3"/><path id="spoon-salt" d="M-12 -3 q12 -10 24 0 z" fill="#fff"/></g>
         <g id="fx"></g>`,
       controls: () => `<div class="row"><button class="btn big sun" data-act="egg" data-key="egg"><span class="emo">🥚</span> Put the egg in</button></div>`,
