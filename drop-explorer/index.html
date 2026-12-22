@@ -845,7 +845,7 @@
           note(L, ['', '', 'One year', 'A few years', 'Many years', 'Lots of years!'][n], 640, 60, '#fef08a', 2200);
           if (n < 5) return;
           L.tried('pile');
-          if (L.age === 6) { L.q('#rig').setAttribute('opacity', '1'); L.controls(rowOf(btn('drill', '🔩', 'Drill into the ice', { cls: 'big sun', key: 'drill' }))); nextCue(L, 6000, '🔩 Scientists drill deep into ice sheets to see how old they are. Tap the drill!'); } else { L.q('#signpost').setAttribute('opacity', '1'); L.controls(rowOf(btn('zoom', '🏔️', 'See the whole glacier', { cls: 'big sun' }))); }
+          if (L.age === 6) { L.q('#rig').setAttribute('opacity', '1'); L.controls(rowOf(btn('drill', '🔩', 'Drill into the ice', { cls: 'big sun', key: 'drill' }))); nextCue(L, 6000, '🔩 Scientists drill deep into ice sheets to see how old they are. Tap the drill!'); } else { L.q('#signpost').setAttribute('opacity', '1'); L.controls(rowOf(btn('zoom', '🏔️', 'See the whole glacier', { cls: 'big sun' }))); nextCue(L, 9000, '🏔️ Now tap the sign to see the whole glacier!'); }
           return;
         }
         if (act === 'drill') {
@@ -859,7 +859,7 @@
           clearFlash(L.svg);
           o.insertAdjacentHTML('beforeend', [['Last year', 130], ['Hundreds of years', 222], ['Thousands of years', 316]].map((r) => { const w = r[0].length * 11 + 22; return `<g><rect x="${660 - w}" y="${r[1] - 19}" width="${w}" height="36" rx="16" fill="#fef08a" stroke="${line}" stroke-width="3"/><text x="${660 - w / 2}" y="${r[1] + 6}" text-anchor="middle" font-size="21" font-weight="700" font-family="Fredoka, sans-serif" fill="${line}">${r[0]}</text></g>`; }).join(''));
           sfx('ding'); L.tried('drill'); L.q('#signpost').setAttribute('opacity', '1');
-          L.controls(rowOf(btn('zoom', '🏔️', 'See the whole glacier', { cls: 'big sun' })));
+          L.controls(rowOf(btn('zoom', '🏔️', 'See the whole glacier', { cls: 'big sun' }))); nextCue(L, 9000, '🏔️ Now tap the sign to see the whole glacier!');
           return;
         }
         if (act === 'zoom') {
