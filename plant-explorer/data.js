@@ -44,7 +44,7 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '🫘',
-      check4: { q: 'Which way did the green shoot grow?', choices: [['⬆️', 'Up'], ['⬇️', 'Down'], ['➡️', 'Sideways']], answer: 0, hint: 'The shoot is looking for the Sun. Where is the Sun in the picture?' },
+      check4: { q: 'Which way did the green shoot grow?', choices: [['⬆️', 'Up'], ['⬇️', 'Down'], ['➡️', 'Sideways']], answer: 0, hint: 'Find the green shoot in the picture. Is it above the seed or below it?' },
       check6: { q: 'What woke up the sleeping seed?', choices: [['💧', 'Water and warmth'], ['🌙', 'A dark night'], ['💨', 'A strong wind']], answer: 0, hint: 'What did you add just before the root came out?' },
       try4: 'Look at a dry bean or apple seed with a grown-up. Can you spot the smooth coat that keeps the baby plant safe? Seeds are for looking, not for your mouth.',
       try6: 'Soak a dried bean in water overnight with a grown-up, then gently peek inside the softened coat to spot the tiny baby plant! Do not eat the bean.',

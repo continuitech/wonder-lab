@@ -962,7 +962,7 @@
       mark();
     });
     let queued = false;
-    const watch = new MutationObserver(mark);
+    const watch = new MutationObserver((list) => { if (list.some((m) => m.type === 'childList' || m.target.matches('button, .panel, [hidden]') || m.attributeName === 'hidden')) mark(); });
     function mark() {
       if (queued) return;
       queued = true;
@@ -977,7 +977,7 @@
     }
     // The scene and its buttons are often drawn again: keep the yellow edges right.
     const panel = stage.closest('.panel') || stage.parentElement;
-    watch.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden'] });
+    watch.observe(panel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'hidden', 'class'] });
     panel.addEventListener('click', mark);
     mark();
   }
