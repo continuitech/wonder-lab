@@ -670,7 +670,12 @@
         b2.onclick = () => { story.cancel(); spotlightOn = true; $('#sub-beam').setAttribute('opacity', '0.32'); sfx('tap'); $('#mid-badge').textContent = '🔦 Sub Headlights ON in the Cold Midnight Deep!'; say('Headlights on! Now the glow is hard to see.'); };
       } else if (z.id === 'abyss') {
         b1.onclick = () => { story.cancel(); sfx('boom'); $('#foam-cup').style.transform = 'scale(0.42)'; $('#cup-lbl').textContent = 'SQUISHED TINY (about 480 atm)!'; $('#abyss-badge').textContent = '🥤 Squish! Deep Pressure Shrank the Foam Cup!'; say('Squish! Strong deep-sea pressure squeezed the foam cup tiny!'); };
-        b2.onclick = () => { story.cancel(); sfx('pop'); $('#foam-cup').style.transform = 'scale(1)'; $('#cup-lbl').textContent = 'Full Size (1 atm)'; $('#abyss-badge').textContent = '⬆️ Back to Full Size at the Ocean Surface!'; say('Back to full size at the ocean surface!'); };
+        b2.onclick = () => {
+            story.cancel(); sfx('pop');
+            // A squashed foam cup stays small: its tiny air bubbles are crushed for good.
+            if ($('#foam-cup').style.transform !== 'scale(0.42)') { $('#cup-lbl').textContent = 'Full Size (1 atm)'; $('#abyss-badge').textContent = '⬆️ At the top, the cup is still big. Now dive deep!'; say('At the top, the cup is still big. Now dive deep!'); return; }
+            $('#cup-lbl').textContent = 'STILL TINY (1 atm)!'; $('#abyss-badge').textContent = '⬆️ Back at the top, and the cup is still tiny!'; say('Back at the top, and the cup is still tiny! Its little air bubbles were squashed flat, and they stay that way.');
+          };
       } else {
         b1.onclick = () => { story.cancel(); everest(true); sfx('ding'); $('#trench-badge').textContent = '⛰️ Mount Everest (8,849 m) Still Has 2+ km of Ocean Above It!'; say('Mount Everest is 8,849 metres tall, yet Challenger Deep is more than 2 kilometres deeper still!'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#trench-badge').textContent = '🐟 Mariana Snailfish Swim Past 8,000 m with Soft Flexible Bodies!'; say('Mariana snailfish swim more than 8,000 metres deep with soft, flexible bodies!'); };
