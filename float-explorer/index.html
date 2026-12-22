@@ -128,7 +128,7 @@
         const t0 = performance.now();
         const step = (now) => {
           if (my !== run) { resolve(false); return; }
-          const t = Math.min(1, (now - t0) / ms);
+          const t = Math.max(0, Math.min(1, (now - t0) / ms));
           fn(ease ? ease(t) : t);
           if (t < 1) requestAnimationFrame(step); else resolve(true);
         };
@@ -365,6 +365,8 @@
       L.controls(impl.controls(A));
       if (impl.start) impl.start(L);
       if (impl.tap) WL.sceneTap(L.svg, typeof impl.tap === 'function' ? impl.tap(A, L) : impl.tap);
+      // An object whose button comes later has nothing to press yet: before the guess, still say so.
+      L.svg.addEventListener('click', (e) => { if (!guessed && !e.defaultPrevented) { sfx('tap'); say('Guess first! Tap a picture.'); } });
 
       guess = WL.guess($('#guess-host'), {
         id: PREFIX + ':' + lab.id, q: A === 6 ? lab.guess.q6 : lab.guess.q4,
@@ -479,7 +481,26 @@
     const sortItems = (A) => (A === 6 ? ['apple', 'grape', 'key', 'cork', 'duck', 'orange', 'peeled'] : ['apple', 'key', 'duck', 'orange', 'peeled']);
     IMPL.sort = {
       need: (A) => sortItems(A).map((k) => ({ key: k, emoji: icon(OBJ[k].art, 32) })),
-      svg: () => `${KITCHEN}${waterBack(SORT_T)}<g id="objs"></g>${waterFront(SORT_T)}${glass(SORT_T)}<g id="fx"></g>`,
+      tap: (A) => Object.assign({ '#held': '[data-act="drop"], [data-act="peel"]', '#mini-top': '[data-act="mini-float"]', '#mini-bot': '[data-act="mini-sink"]' },
+        Object.fromEntries(sortItems(A).map((k) => ['#it-' + k, `[data-act="obj-${k}"]`]))),
+      svg: (A) => `${KITCHEN}
+        <path d="M14 152 H132 M14 258 H132 M668 152 H786 M668 258 H786" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/><path d="M14 152 H132 M14 258 H132 M668 152 H786 M668 258 H786" stroke="#a16207" stroke-width="8" stroke-linecap="round"/>
+        ${waterBack(SORT_T)}<g id="objs"></g>${waterFront(SORT_T)}${glass(SORT_T)}
+        <g id="shelf">${sortItems(A).filter((k) => k !== 'peeled').map((k) => IMPL.sort.shelfItem(A, k)).join('')}</g><g id="fx"></g>`,
+      // Where each thing waits, beside the tank. The second orange takes the first one's place.
+      spot(A, k) {
+        const spots = A === 6 ? { apple: [73, 0], grape: [73, 1], key: [73, 2], cork: [727, 0], duck: [727, 1], orange: [727, 2] } : { apple: [73, 0], key: [73, 1], duck: [727, 0], orange: [727, 1] };
+        const s = spots[k === 'peeled' ? 'orange' : k];
+        return [s[0], [145, 251, 370][s[1]] - OBJ[k === 'peeled' ? 'orange' : k].h / 2];
+      },
+      shelfItem: (A, k) => { const p = IMPL.sort.spot(A, k); return `<g id="it-${k}" transform="translate(${p[0]} ${p[1]})">${(k === 'peeled' ? OBJ.orange : OBJ[k]).art}</g>`; },
+      // Two signs under the thing in the hand: on top of the water, or at the bottom
+      miniSigns(L, x) {
+        [['mini-top', '🛟', SORT_T.SURF], ['mini-bot', '⬇️', SORT_T.BOT - 38]].forEach(([id, e, y]) => {
+          const g = mk('g', { id, transform: `translate(${x} ${y})` }, L.svg);
+          g.innerHTML = `<circle r="32" fill="#fff" stroke="#0f172a" stroke-width="4"/><text y="13" text-anchor="middle" font-size="36">${e}</text>`;
+        });
+      },
       controls: (A) => IMPL.sort.tray(A, {}),
       tray: (A, done) => `<div class="row">${sortItems(A).filter((k) => !done[k] && (k !== 'peeled' || done.orange)).map((k) =>
         `<button class="btn white" data-act="obj-${k}">${icon(OBJ[k].art)} ${OBJ[k].name}</button>`).join('')}</div>`,
@@ -505,11 +526,14 @@
       async act(L, act) {
         if (act.startsWith('obj-')) {
           const k = act.slice(4), objs = L.q('#objs');
+          clearFlash(L.svg);
           L.st.hold = k; L.st.mini = null; L.st.peeledNow = false;
           const g = mk('g', { id: 'held' }, objs);
           g.innerHTML = k === 'peeled' ? OBJ.orange.art : OBJ[k].art;
-          at(g, L.st.slot[k], 62);
+          const from = IMPL.sort.spot(L.age, k), it = L.q('#it-' + k); if (it) it.remove();
           sfx('pop');
+          if (!(await tween(300, (t) => at(g, lerp(from[0], L.st.slot[k], t), lerp(from[1], 62, t) - 50 * Math.sin(t * Math.PI))))) return;
+          if (k !== 'orange' && k !== 'peeled') IMPL.sort.miniSigns(L, L.st.slot[k]);
           L.controls(IMPL.sort.holdControls(L));
           if (k === 'orange') say('The orange, with its peel on. Drop it in!');
           else if (k === 'peeled') say('Another orange. Peel it first!');
@@ -535,6 +559,7 @@
         }
         if (act === 'mini-float' || act === 'mini-sink') {
           L.st.mini = act.slice(5);
+          ['#mini-top', '#mini-bot'].forEach((s) => { const m = L.q(s); if (m) m.remove(); });
           sfx('pop');
           L.controls(IMPL.sort.holdControls(L));
           say(L.st.mini === 'float' ? 'You think it will float. Drop it in!' : 'You think it will sink. Drop it in!');
@@ -543,7 +568,7 @@
         if (act === 'drop') {
           const k = L.st.hold; if (!k) return;
           const o = OBJ[k], g = L.q('#held');
-          g.removeAttribute('id'); g.setAttribute('data-obj', k);
+          g.removeAttribute('id'); g.classList.remove('scene-tap'); g.setAttribute('data-obj', k);
           L.controls('');
           const ok = await dropObj(L, g, L.st.slot[k], 62, o);
           if (!ok) return;
@@ -560,6 +585,7 @@
           flash(L.svg, res === 'sink' ? '⬇️ Sinks!' : '🛟 Floats!', 400, 40, res === 'sink' ? '#fde68a' : '#bbf7d0');
           setTimeout(() => { if (L.alive()) clearFlash(L.svg); }, 1600);
           L.tried(k);
+          if (k === 'orange') L.q('#shelf').insertAdjacentHTML('beforeend', IMPL.sort.shelfItem(L.age, 'peeled'));
           IMPL.sort.readout(L);
           L.controls(IMPL.sort.tray(L.age, L.st.done));
           say(line);
@@ -584,6 +610,7 @@
     ];
     IMPL.shape = {
       need: () => [{ key: 'ball', emoji: '⚪' }, { key: 'boat', emoji: '🥣' }],
+      tap: { '#clay': '#ctl [data-act]:not([data-act="again"])' },   // the clay always does its next step
       svg: () => `${KITCHEN}
         <rect x="20" y="300" width="240" height="18" rx="6" fill="#a16207" stroke="#0f172a" stroke-width="4"/><path d="M40 318 V372 M240 318 V372" stroke="#0f172a" stroke-width="8"/>
         ${waterBack(SHAPE_T)}<g id="objs"><g id="clay"></g></g>${waterFront(SHAPE_T)}${glass(SHAPE_T)}
@@ -818,8 +845,10 @@
     const boatIcon = (k, size) => { const B = BOATS[k], s = 0.42, wt = B.wb + 12; return `<svg class="ico" viewBox="-34 -34 68 68" width="${size || 40}" height="${size || 40}" aria-hidden="true"><path transform="translate(0 ${(B.h * s) / 2}) scale(${s})" d="M${-wt / 2} ${-B.h} L${-B.wb / 2} 0 L${B.wb / 2} 0 L${wt / 2} ${-B.h}" fill="none" stroke="#475569" stroke-width="12" stroke-linejoin="round"/></svg>`; };
     IMPL.boat = {
       need: (A) => boatShapes(A).map((k) => ({ key: k, emoji: boatIcon(k, 34) })),
-      svg: () => `${KITCHEN}
-        <g transform="translate(735 300)"><ellipse rx="52" ry="12" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/><text y="-8" text-anchor="middle" font-size="44">🪙</text></g>
+      tap: (A) => Object.assign({ '#coin-plate': '[data-act="coin"]' }, Object.fromEntries(boatShapes(A).map((k) => ['#bs-' + k, `[data-act="b-${k}"]`]))),
+      svg: (A) => `${KITCHEN}
+        ${boatShapes(A).map((k, i) => { const y = (A === 6 ? [172, 264, 366] : [200, 366])[i]; return `${y < 366 ? `<rect x="6" y="${y + 3}" width="92" height="10" rx="4" fill="#a16207" stroke="#0f172a" stroke-width="3"/>` : ''}<g id="bs-${k}" transform="translate(52 ${y}) scale(.6)"><path d="M${-BOATS[k].wb / 2 - 6} ${-BOATS[k].h} L${-BOATS[k].wb / 2} 0 H${BOATS[k].wb / 2} L${BOATS[k].wb / 2 + 6} ${-BOATS[k].h} Z" fill="#fefce8"/>${boatArt(BOATS[k])}</g>`; }).join('')}
+        <g id="coin-plate" transform="translate(735 300)"><ellipse rx="52" ry="12" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/><text y="-8" text-anchor="middle" font-size="44">🪙</text></g>
         ${waterBack(BOAT_T)}<g id="objs"></g>${waterFront(BOAT_T)}<g id="boatg"></g>${glass(BOAT_T)}<g id="fx"></g>`,
       controls: (A) => IMPL.boat.shapeRow(A),
       shapeRow: (A) => `<div class="row">${boatShapes(A).map((k) => `<button class="btn white" data-act="b-${k}" data-key="${k}">${boatIcon(k)} ${BOATS[k].name}</button>`).join('')}</div>`,
@@ -840,6 +869,7 @@
           if (!L.alive()) return;
           bg.innerHTML = `<g>${boatArt(B)}</g>`;
           L.st.boat = k; L.st.n = 0; L.st.d = D0;
+          boatShapes(L.age).forEach((b) => L.q('#bs-' + b).setAttribute('opacity', b === k ? '0' : '1'));   // this one is in the water now
           sfx('whoosh');
           if (!(await tween(600, (t) => IMPL.boat.place(L, lerp(-150, D0, E.out(t)))))) return;
           splash(L, 390, BOAT_T.SURF); sfx('splash');
@@ -875,6 +905,7 @@
         sfx('tick');
         L.st.held[k] = L.st.n - 1;
         L.st.boat = null;
+        L.q('#bs-' + k).setAttribute('opacity', '1');
         L.tried(k);
         L.controls(IMPL.boat.shapeRow(L.age));
         IMPL.boat.readout(L);
@@ -890,19 +921,23 @@
     const subTop = (fill) => 62 + 40 * fill;
     IMPL.sub = {
       need: (A) => [{ key: 'bottom', emoji: '🐙' }].concat(A === 6 ? [{ key: 'hover', emoji: '💎' }] : []).concat([{ key: 'top', emoji: '☀️' }]),
+      tap: { '#valve': '[data-act="water"]', '#airtank': '[data-act="air"]' },
       svg: (A) => `<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
           <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#fef9c3"/></linearGradient></defs>
         <rect width="800" height="${SUB.SKY}" fill="url(#skyg)"/>
         <rect y="${SUB.SKY}" width="800" height="${400 - SUB.SKY}" fill="url(#sea)"/>
         <path d="M0 ${SUB.SKY} Q50 ${SUB.SKY - 6} 100 ${SUB.SKY} T200 ${SUB.SKY} T300 ${SUB.SKY} T400 ${SUB.SKY} T500 ${SUB.SKY} T600 ${SUB.SKY} T700 ${SUB.SKY} T800 ${SUB.SKY}" fill="none" stroke="#e0f2fe" stroke-width="5"/>
         <path d="M0 362 Q120 346 240 360 T480 358 T800 356 V400 H0 Z" fill="#fcd34d" stroke="#0f172a" stroke-width="3"/>
-        <path d="M60 362 q-12 -40 6 -70 q-14 -30 2 -56 M90 362 q10 -36 -6 -62" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
+        <path d="M176 362 q-12 -40 6 -70 q-14 -30 2 -56 M200 362 q10 -36 -6 -62" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
         <path d="M740 358 q-12 -40 6 -70 q-14 -30 2 -56" fill="none" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
         <text x="520" y="368" font-size="58">🐙</text>
-        <text x="130" y="190" font-size="36">🐟</text><text x="690" y="140" font-size="30">🐠</text>
+        <text x="476" y="186" font-size="36">🐟</text><text x="690" y="140" font-size="30">🐠</text>
         <path d="M560 300 Q570 262 640 258 Q720 256 740 300 Z" fill="#64748b" stroke="#0f172a" stroke-width="4"/>
         <g transform="translate(652 238)"><rect x="-30" y="-20" width="60" height="38" rx="6" fill="#a16207" stroke="#0f172a" stroke-width="4"/><path d="M-30 -20 Q0 -44 30 -20" fill="#ca8a04" stroke="#0f172a" stroke-width="4"/><rect x="-6" y="-6" width="12" height="12" fill="#facc15" stroke="#0f172a" stroke-width="2"/><text x="-22" y="-26" font-size="20">✨</text></g>
         ${A === 6 ? `<g id="band" opacity=".55"><path d="M440 ${SUB.BAND[0]} H780 M440 ${SUB.BAND[1]} H780" stroke="#fde047" stroke-width="3" stroke-dasharray="10 8"/></g>` : ''}
+        <g id="panel"><rect x="14" y="86" width="136" height="268" rx="22" fill="#e2e8f0" stroke="#0f172a" stroke-width="4"/>
+          <g id="valve" transform="translate(82 154)"><circle r="46" fill="#0284c7" stroke="#0f172a" stroke-width="4"/><circle r="30" fill="#e0f2fe" stroke="#0f172a" stroke-width="3"/><path d="M0 -46 V-30 M0 30 V46 M-46 0 H-30 M30 0 H46" stroke="#0f172a" stroke-width="5"/><text y="13" text-anchor="middle" font-size="36">💧</text></g>
+          <g id="airtank" transform="translate(82 284)"><rect x="-12" y="-62" width="24" height="16" rx="4" fill="#64748b" stroke="#0f172a" stroke-width="4"/><rect x="-36" y="-48" width="72" height="100" rx="24" fill="#f8fafc" stroke="#0f172a" stroke-width="4"/><text y="16" text-anchor="middle" font-size="40">💨</text></g></g>
         <g id="fx"></g>
         <g id="sub">
           <rect x="-24" y="-62" width="44" height="32" rx="8" fill="#facc15" stroke="#0f172a" stroke-width="4"/>

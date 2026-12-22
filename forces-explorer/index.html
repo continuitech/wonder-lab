@@ -80,6 +80,8 @@
       .tile .art { font-size: 64px; min-height: 112px; }
       .ctl .btn { font-size: 19px; padding: 6px 14px; }
     }
+    /* waiting for another step first: it looks the same, but its object in the scene has no yellow edge yet */
+    .lab-loop:not(.pre-guess) .btn.notyet.locked { opacity: 1; filter: none; }
   </style>
 </head>
 <body>
@@ -127,7 +129,7 @@
         const t0 = performance.now();
         const step = (now) => {
           if (my !== run) { resolve(false); return; }
-          const t = Math.min(1, (now - t0) / ms);
+          const t = Math.max(0, Math.min(1, (now - t0) / ms));
           fn(ease ? ease(t) : t);
           if (t < 1) requestAnimationFrame(step); else resolve(true);
         };
@@ -269,6 +271,7 @@
         },
         tried(key) { if (tried.has(key)) return; tried.add(key); paintTried(); if (!busy) ready(); },
         has: (key) => tried.has(key),
+        usable(sel, on) { $$('#ctl ' + sel).forEach((b) => { b.classList.toggle('notyet', !on); b.classList.toggle('locked', !on || !guessed); }); },
         isBusy: () => busy
       };
       function paintTried() {
@@ -363,6 +366,9 @@
       L.svg.innerHTML = impl.svg(A);
       L.controls(impl.controls(A));
       if (impl.start) impl.start(L);
+      if (impl.tap) WL.sceneTap(L.svg, typeof impl.tap === 'function' ? impl.tap(A, L) : impl.tap);
+      // An object whose button comes later has nothing to press yet: before the guess, still say so.
+      L.svg.addEventListener('click', (e) => { if (!guessed && !e.defaultPrevented) { sfx('tap'); say('Guess first! Tap a picture.'); } });
 
       guess = WL.guess($('#guess-host'), {
         id: PREFIX + ':' + lab.id, q: A === 6 ? lab.guess.q6 : lab.guess.q4,
@@ -371,7 +377,7 @@
           if (!L.alive()) return;
           guessed = true;
           $('#lab-panel').classList.remove('pre-guess');
-          $$('#ctl .btn').forEach((b) => b.classList.remove('locked'));
+          $$('#ctl .btn:not(.notyet)').forEach((b) => b.classList.remove('locked'));
           $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
           L.cue('🔬 ' + (A === 6 ? lab.cue6 : lab.cue4));
         }
@@ -390,7 +396,8 @@
     const PUSHES = { p1: { s: 1, emoji: '🤏', name: 'Little push', fill: '#38bdf8' }, p2: { s: 2, emoji: '✋', name: 'Middle push', fill: '#a78bfa' }, p3: { s: 3, emoji: '💪', name: 'Big push', fill: '#f97316' } };
     IMPL.push = {
       need: (A) => (A === 6 ? ['p1', 'p2', 'p3'] : ['p1', 'p3']).map((k) => ({ key: k, emoji: PUSHES[k].emoji })),
-      svg: () => {
+      tap: (A) => Object.assign({ '#car': '[data-act^="p"]:not(.tried)' }, Object.fromEntries((A === 6 ? ['p1', 'p2', 'p3'] : ['p1', 'p3']).map((k) => ['#h-' + k, `[data-act="${k}"]`]))),
+      svg: (A) => {
         const { START, BLOCK } = PUSH;
         let ticks = '';
         for (let i = 0; i <= 9; i++) {
@@ -405,6 +412,7 @@
           <rect x="${START - 12}" y="302" width="${9 * BLOCK + 40}" height="50" rx="8" fill="#fde68a" stroke="#0f172a" stroke-width="3"/>
           ${ticks}
           <path d="M${START} 300 V250" stroke="#16a34a" stroke-width="5" stroke-dasharray="8 6"/>
+          ${(A === 6 ? [['p1', 210], ['p2', 335], ['p3', 465]] : [['p1', 250], ['p3', 425]]).map(([k, x]) => { const s = PUSHES[k].s; return `<g id="h-${k}" transform="translate(${x} 104)"><circle r="${36 + s * 6}" fill="${PUSHES[k].fill}" stroke="#0f172a" stroke-width="4"/><text y="${10 + s * 4}" text-anchor="middle" font-size="${28 + s * 11}">${PUSHES[k].emoji}</text></g>`; }).join('')}
           <g id="marks"></g>
           <g id="hand" opacity="0">${FIST(1)}</g>
           <g id="car">
@@ -528,14 +536,21 @@
     };
     const PAIRS = { shoe: { left: 'shoe', emoji: '👟', name: 'Shoe and ball' }, flat: { left: 'flat', emoji: '📄', name: 'Flat paper and ball' }, crumple: { left: 'crumple', emoji: '⚪', name: 'Paper ball and ball' } };
     const PAPER_BALL_ICON = '<svg class="ico" viewBox="-30 -30 60 60" aria-hidden="true"><path d="M-22 -8 L-12 -24 L6 -20 L22 -12 L24 6 L14 22 L-6 24 L-22 14 Z" fill="#fff" stroke="#0f172a" stroke-width="4"/><path d="M-12 -10 L4 2 L14 -6 M-8 12 L6 4" stroke="#94a3b8" stroke-width="3" fill="none"/></svg>';
-    function dropScene() {
+    // The things to pick, on shelves at the left of both scenes (the ball is always the other one)
+    const RACK = `<path d="M28 152 H142 M28 252 H142" stroke="#0f172a" stroke-width="14" stroke-linecap="round"/><path d="M28 152 H142 M28 252 H142" stroke="#a16207" stroke-width="8" stroke-linecap="round"/>
+        <g id="rk-shoe" transform="translate(85 116)"><text y="22" text-anchor="middle" font-size="66">👟</text></g>
+        <g id="rk-flat" transform="translate(85 214)"><path d="M-24 -32 H14 L26 -20 V32 H-24 Z" fill="#fff" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><path d="M14 -32 V-20 H26 M-14 -8 H16 M-14 4 H16 M-14 16 H8" stroke="#94a3b8" stroke-width="3" fill="none"/></g>
+        <g id="rk-crumple" transform="translate(85 322) scale(1.2)">${DROP_OBJ.crumple.svg}</g>`;
+    function dropScene(A) {
       return `${SKY('gv-sky', '#bfdbfe', '#ecfccb')}
         <circle cx="700" cy="70" r="34" fill="#fde047" stroke="#0f172a" stroke-width="3"/>
         <rect x="0" y="${GROUND}" width="800" height="${400 - GROUND}" fill="#4ade80"/><path d="M0 ${GROUND} H800" stroke="#0f172a" stroke-width="4"/>
         <rect x="200" y="40" width="400" height="22" rx="10" fill="#a16207" stroke="#0f172a" stroke-width="4"/>
         <rect x="200" y="40" width="22" height="${GROUND - 40}" fill="#a16207" stroke="#0f172a" stroke-width="4"/>
         <rect x="578" y="40" width="22" height="${GROUND - 40}" fill="#a16207" stroke="#0f172a" stroke-width="4"/>
-        <g font-size="34"><text x="292" y="84">✋</text><text x="466" y="84">✋</text></g>
+        ${RACK}
+        ${A === 6 ? '<text id="go-earth" x="700" y="204" text-anchor="middle" font-size="76">🌍</text><text id="go-moon" x="700" y="318" text-anchor="middle" font-size="76">🌕</text>' : ''}
+        <g id="hands" font-size="34"><text x="292" y="84">✋</text><text x="466" y="84">✋</text></g>
         <g id="objL" transform="translate(320 118)"></g>
         <g id="objR" transform="translate(490 118)"></g>`;
     }
@@ -556,28 +571,34 @@
         <g fill="#64748b"><ellipse cx="480" cy="${GROUND + 18}" rx="26" ry="7"/><ellipse cx="700" cy="${GROUND + 26}" rx="34" ry="8"/></g>
         <path d="M400 0 V400" stroke="#0f172a" stroke-width="5"/>
         <text x="60" y="44" font-size="36">🌍</text><text x="420" y="44" font-size="36">🌕</text>
+        ${RACK}
         <g id="hmE"></g><g id="hmM"></g>
         <g id="kidE" transform="translate(200 ${GROUND})">${kid(false)}</g>
         <g id="kidM" transform="translate(600 ${GROUND})">${kid(true)}</g>`;
     }
     IMPL.gravity = {
       need: (A) => [{ key: 'shoe', emoji: '👟' }, { key: 'flat', emoji: '📄' }, { key: 'crumple', emoji: '⚪' }].concat(A === 6 ? [{ key: 'earth', emoji: '🌍' }, { key: 'moon', emoji: '🌕' }] : []),
-      svg: () => dropScene(),
+      tap: { '#rk-shoe': '[data-act="pick-shoe"]', '#rk-flat': '[data-act="pick-flat"]', '#rk-crumple': '[data-act="pick-crumple"]',
+        '#hands': '[data-act="drop"]', '#objL': '[data-act="drop"]', '#objR': '[data-act="drop"]',
+        '#go-earth': '[data-act="jump-earth"]', '#kidE': '[data-act="jump-earth"]', '#go-moon': '[data-act="jump-moon"]', '#kidM': '[data-act="jump-moon"]' },
+      svg: (A) => dropScene(A),
       controls: (A) => `<div class="row">${Object.keys(PAIRS).map((k) =>
           `<button class="btn white" data-act="pick-${k}" data-key="${k}">${k === 'crumple' ? PAPER_BALL_ICON : `<span class="emo">${PAIRS[k].emoji}</span>`}<span class="emo">⚽</span> ${PAIRS[k].name}</button>`).join('')}</div>
         <div class="row"><button class="btn big sun" data-act="drop"><span class="emo">✋</span> Let go!</button></div>
         ${A === 6 ? `<div class="row"><button class="btn space" data-act="jump-earth" data-key="earth"><span class="emo">🌍</span> Jump on Earth</button><button class="btn space" data-act="jump-moon" data-key="moon"><span class="emo">🌕</span> Jump on the Moon</button></div>` : ''}`,
-      start: (L) => { L.st.scene = 'drop'; L.st.pair = null; },
+      start: (L) => { L.st.scene = 'drop'; L.st.pair = null; L.usable('[data-act="drop"]', false); },
       async act(L, act) {
         if (act.startsWith('pick-')) {
           const k = act.slice(5);
-          if (L.st.scene !== 'drop') { L.svg.innerHTML = dropScene(); L.st.scene = 'drop'; }
+          if (L.st.scene !== 'drop') { L.svg.innerHTML = dropScene(L.age); L.st.scene = 'drop'; }
           clearFlash(L.svg);
           L.st.pair = k;
           $$('#ctl [data-act^="pick-"]').forEach((b) => b.classList.toggle('pick', b.dataset.act === act));
           const gl = L.q('#objL'), gr = L.q('#objR');
           gl.innerHTML = DROP_OBJ[PAIRS[k].left].svg; gr.innerHTML = DROP_OBJ.ball.svg;
           at(gl, 320, 118); at(gr, 490, 118);
+          Object.keys(PAIRS).forEach((p) => L.q('#rk-' + p).setAttribute('opacity', p === k ? '.25' : '1'));
+          L.usable('[data-act="drop"]', true);
           sfx('pop');
           say(PAIRS[k].name + '. Tap Let go!');
           return;
@@ -585,7 +606,7 @@
         if (act === 'drop') {
           const k = L.st.pair;
           if (!k || L.st.scene !== 'drop') { say('Pick two things to drop first!'); return; }
-          L.st.pair = null;
+          L.st.pair = null; L.usable('[data-act="drop"]', false);
           $$('#ctl [data-act^="pick-"]').forEach((b) => b.classList.remove('pick'));
           const gl = L.q('#objL'), gr = L.q('#objR');
           const left = PAIRS[k].left;
@@ -611,7 +632,7 @@
           return;
         }
         if (act === 'jump-earth' || act === 'jump-moon') {
-          if (L.st.scene !== 'jump') { L.svg.innerHTML = jumpScene(); L.st.scene = 'jump'; L.st.pair = null; $$('#ctl [data-act^="pick-"]').forEach((b) => b.classList.remove('pick')); }
+          if (L.st.scene !== 'jump') { L.svg.innerHTML = jumpScene(); L.st.scene = 'jump'; L.st.pair = null; L.usable('[data-act="drop"]', false); $$('#ctl [data-act^="pick-"]').forEach((b) => b.classList.remove('pick')); }
           const moon = act === 'jump-moon';
           const kid = L.q(moon ? '#kidM' : '#kidE'), x = moon ? 600 : 200;
           // Same take-off speed. The Moon pulls about 6 times less, so the jump
@@ -644,6 +665,7 @@
         <text x="-2" y="-34" text-anchor="middle" font-size="40">🧸</text></g>`;
     IMPL.friction = {
       need: () => Object.keys(FLOORS).map((k) => ({ key: k, emoji: FLOORS[k].emoji })),
+      tap: Object.assign({ '#sled': '[data-act="go"]' }, Object.fromEntries(Object.keys(FLOORS).map((k) => ['#sw-' + k, `[data-act="f-${k}"]`]))),
       svg: () => {
         let ticks = '';
         for (let i = 0; i <= 10; i++) { const x = FR.X0 + i * FR.BLOCK; ticks += `<line x1="${x}" y1="336" x2="${x}" y2="346" stroke="#0f172a" stroke-width="3"/><text x="${x}" y="366" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="18" font-weight="700" fill="#0f172a">${i}</text>`; }
@@ -663,12 +685,13 @@
           <rect x="752" y="252" width="20" height="48" rx="8" fill="#f472b6" stroke="#0f172a" stroke-width="3"/>
           ${ticks}
           <text id="fl-name" x="510" y="80" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="34" font-weight="700" fill="#4c1d95"></text>
+          ${Object.keys(FLOORS).map((k, i) => `<rect id="sw-${k}" x="${290 + i * 114}" y="112" width="96" height="76" rx="12" fill="url(#${FLOORS[k].pat})" stroke="#0f172a" stroke-width="4"/>`).join('')}
           <g id="marks"></g>
           ${SLED}`;
       },
       controls: () => `<div class="row">${Object.keys(FLOORS).map((k) => `<button class="btn white" data-act="f-${k}" data-key="${k}"><span class="emo">${FLOORS[k].emoji}</span> ${FLOORS[k].name}</button>`).join('')}</div>
         <div class="row"><button class="btn big sun" data-act="go"><span class="emo">✋</span> Let go!</button></div>`,
-      start: (L) => { L.st.floor = null; L.st.d = {}; IMPL.friction.place(L, 0); },
+      start: (L) => { L.st.floor = null; L.st.d = {}; IMPL.friction.place(L, 0); L.usable('[data-act="go"]', false); },
       // The sled on the slide: s = 0 at the top, 1 at the bottom.
       place(L, s) {
         const x = lerp(62, 250, s), y = lerp(160, 300, s);
@@ -677,7 +700,7 @@
       async act(L, act) {
         if (act.startsWith('f-')) {
           const k = act.slice(2), F = FLOORS[k];
-          L.st.floor = k;
+          L.st.floor = k; L.usable('[data-act="go"]', true);
           L.q('#floor').setAttribute('fill', `url(#${F.pat})`);
           const nm = L.q('#fl-name'); nm.textContent = F.emoji + ' ' + F.name;
           $$('#ctl [data-act^="f-"]').forEach((b) => b.classList.toggle('pick', b.dataset.act === act));
@@ -748,12 +771,23 @@
         loadsFor(A).forEach((k) => out.push({ key: 'stop-' + k, emoji: '🛑' }));
         return out;
       },
+      // The hand pushes, the stop sign stops; the wagon itself does the first of the two that is not done yet.
+      tap: (A) => {
+        const map = {};
+        loadsFor(A).forEach((k) => {
+          map['#ph-' + k] = `[data-act="push-${k}"]`; map['#sg-' + k] = `[data-act="stop-${k}"]`;
+          map['#w-' + k] = `[data-act="push-${k}"]:not(.tried), [data-act="stop-${k}"]`;
+        });
+        return map;
+      },
       svg: (A) => {
         const ks = loadsFor(A);
         let lanes = '';
         ks.forEach((k, i) => {
           const y = laneY(A, i);
           lanes += `<rect x="0" y="${y}" width="800" height="${A === 6 ? 22 : 26}" fill="#cbd5e1"/><path d="M0 ${y} H800" stroke="#0f172a" stroke-width="3"/>
+            <text id="ph-${k}" x="24" y="${y - 20}" text-anchor="middle" font-size="46">✋</text>
+            <g id="sg-${k}" transform="translate(752 ${y})"><path d="M0 0 V-24" stroke="#0f172a" stroke-width="7"/><text y="-22" text-anchor="middle" font-size="54">🛑</text></g>
             <g id="hand-${k}" opacity="0">${FIST(1)}</g>
             <g id="w-${k}" transform="translate(${HV.X0} ${y})">${wagonSVG(k)}</g>`;
         });
@@ -782,6 +816,7 @@
           L.q('#line').setAttribute('opacity', '0');
           if (Math.abs(L.st.x[k] - HV.X0) > 1) { const from = L.st.x[k]; if (!(await tween(400, (t) => setW(lerp(from, HV.X0, t)), E.inOut))) return; }
           const rear = HV.X0 - 60 - 20;
+          const rest = L.q('#ph-' + k); rest.setAttribute('opacity', '0');   // the waiting hand is the one that pushes
           hand.setAttribute('opacity', '1');
           if (!(await tween(220, (t) => at(hand, lerp(rear - 70, rear, t), y - 36), E.out))) return;
           sfx('whoosh');
@@ -793,6 +828,7 @@
             if (t < 0.12) at(hand, rear + d * (1 - (1 - t) * (1 - t)), y - 36);
           }))) return;
           sfx('tick');
+          rest.setAttribute('opacity', '1');
           const blocks = d / HV.BLOCK;
           L.st.push[k] = blocks;
           const marks = L.q('#marks'); const old = marks.querySelector(`[data-m="p-${k}"]`); if (old) old.remove();
@@ -842,13 +878,18 @@
       light: '<circle r="22" fill="#fff" stroke="#0f172a" stroke-width="4"/><path d="M0 -22 A22 22 0 0 1 22 0 L0 0 Z" fill="#ef4444"/><path d="M0 22 A22 22 0 0 1 -22 0 L0 0 Z" fill="#3b82f6"/><path d="M22 0 A22 22 0 0 1 0 22 L0 0 Z" fill="#facc15"/>'
     };
     const SK = { X: 360, Y: 330 };
-    function rocketScene(sc) {
+    // Pictures of the other two tests, at the top of each scene: a tap goes there
+    const SC_PIC = { skate: '🛹', balloon: '🎈', swim: '🏊' };
+    const scPics = (sc) => Object.keys(SC_PIC).filter((k) => k !== sc).map((k, i) => `<g id="go-${k}" transform="translate(${335 + i * 130} 46)"><rect x="-46" y="-38" width="92" height="76" rx="16" fill="#fff" stroke="#0f172a" stroke-width="4"/><text y="17" text-anchor="middle" font-size="50">${SC_PIC[k]}</text></g>`).join('');
+    const rocketScene = (sc, A) => rocketArt(sc, A) + scPics(sc);
+    function rocketArt(sc, A) {
       if (sc === 'skate') {
         return `${SKY('rk-sky', '#bae6fd', '#fef9c3')}
           <rect x="0" y="${SK.Y}" width="800" height="70" fill="#cbd5e1"/><path d="M0 ${SK.Y} H800" stroke="#0f172a" stroke-width="4"/>
           <path d="M${SK.X} ${SK.Y + 8} V${SK.Y + 60}" stroke="#16a34a" stroke-width="5" stroke-dasharray="8 6"/>
           <text x="40" y="80" font-size="44">🌳</text><text x="680" y="90" font-size="44">🌳</text>
           <g id="marks"></g>
+          ${A === 6 ? `<g id="gb-heavy" transform="translate(545 306)" opacity="0">${BALLS.heavy}</g><g id="gb-light" transform="translate(665 306)">${BALLS.light}</g>` : ''}
           <g id="skater" transform="translate(${SK.X} ${SK.Y})">${KID_SKATE}</g>
           <g id="tball" transform="translate(${SK.X + 50} ${SK.Y - 80})"></g>`;
       }
@@ -884,7 +925,10 @@
     }
     IMPL.rocket = {
       need: (A) => [{ key: 'heavy', emoji: '🛹' }].concat(A === 6 ? [{ key: 'light', emoji: '🏐' }] : []).concat([{ key: 'balloon', emoji: '🎈' }, { key: 'swim', emoji: '🏊' }]),
-      svg: () => rocketScene('skate'),
+      tap: (A) => ({ '#go-skate': '[data-act="sc-skate"]', '#go-balloon': '[data-act="sc-balloon"]', '#go-swim': '[data-act="sc-swim"]',
+        '#tball': '[data-act="throw-heavy"]', '#gb-heavy': '[data-act="throw-heavy"]', '#gb-light': '[data-act="throw-light"]',
+        '#skater': A === 6 ? '[data-act^="throw-"]:not(.tried)' : '[data-act="throw-heavy"]', '#bal': '[data-act="let-go"]', '#swimmer': '[data-act="stroke"]' }),
+      svg: (A) => rocketScene('skate', A),
       controls: (A) => `<div class="row"><button class="btn white pick" data-act="sc-skate"><span class="emo">🛹</span> Skateboard</button><button class="btn white" data-act="sc-balloon"><span class="emo">🎈</span> Balloon</button><button class="btn white" data-act="sc-swim"><span class="emo">🏊</span> Swimmer</button></div>
         <div class="row" id="rk-acts">${IMPL.rocket.actsFor('skate', A)}</div>`,
       actsFor: (sc, A) => {
@@ -898,11 +942,16 @@
       ready(L, which) {
         const b = L.q('#tball'); if (!b) return;
         b.innerHTML = BALLS[which]; at(b, SK.X + 50, SK.Y - 80);
+        IMPL.rocket.onGround(L, which);
+      },
+      // Age 6: the balls that are not in the skater's hand wait on the ground
+      onGround(L, held) {
+        ['heavy', 'light'].forEach((k) => { const g = L.q('#gb-' + k); if (g) g.setAttribute('opacity', k === held ? '0' : '1'); });
       },
       async act(L, act) {
         if (act.startsWith('sc-')) {
           const sc = act.slice(3);
-          L.st.sc = sc; L.svg.innerHTML = rocketScene(sc);
+          L.st.sc = sc; L.svg.innerHTML = rocketScene(sc, L.age);
           $$('#ctl [data-act^="sc-"]').forEach((b) => b.classList.toggle('pick', b.dataset.act === act));
           $('#rk-acts').innerHTML = IMPL.rocket.actsFor(sc, L.age);
           L.controls($('#ctl').innerHTML);
@@ -930,6 +979,7 @@
           const ok = await Promise.all([fly, roll]);
           if (!ok.every(Boolean)) return;
           arm.setAttribute('d', 'M14 -94 L44 -78');
+          IMPL.rocket.onGround(L, null);
           sfx('tick');
           const marks = L.q('#marks'); const old = marks.querySelector(`[data-m="${which}"]`); if (old) old.remove();
           const g = mk('g', { 'data-m': which }, marks);
