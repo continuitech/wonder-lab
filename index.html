@@ -471,6 +471,14 @@
       { id: 'set', emoji: '🍓', name: 'Berry Sharer' }
     ];
 
+    const DROP_STICKERS = [
+      { id: 'sea', emoji: '🌊', name: 'Sea Leaper' },
+      { id: 'cloud', emoji: '☁️', name: 'Cloud Builder' },
+      { id: 'ground', emoji: '⛲', name: 'Underground Explorer' },
+      { id: 'tree', emoji: '🍃', name: 'Tree Climber' },
+      { id: 'ice', emoji: '🏔️', name: 'Glacier Rider' },
+      { id: 'journey', emoji: '🗺️', name: 'World Traveller' }
+    ];
     const TIMES_STICKERS = [
       { id: 'groups', emoji: '🐣', name: 'Nest Counter' },
       { id: 'skip', emoji: '🐸', name: 'Skip Counter' },
@@ -561,6 +569,8 @@
         prog: () => `⭐ ${DINO_STICKERS.filter((s) => WL.has('dino:' + s.id)).length} / ${DINO_STICKERS.length} stickers` },
       { id: 'solar', title: 'Solar Zoom!', say: 'Solar Zoom! Fly a rocket to the planets!', emoji: '🪐', deco: ['🚀', '🌙'], url: './solar-explorer/index.html', color: '#6366f1',
         prog: () => `⭐ ${SOLAR_STICKERS.filter((s) => WL.has('solar:' + s.id)).length} / ${SOLAR_STICKERS.length} stickers` },
+      { id: 'drop', title: 'Follow the Drop!', say: 'Follow the Drop! Be a water drop! Float out of the sea, build a cloud, squeeze under the ground, climb a tree, ride a glacier, and plan your own Big Journey!', emoji: '💧', deco: ['☁️', '🐘'], url: './drop-explorer/index.html', color: '#0369a1', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${DROP_STICKERS.filter((s) => WL.has('drop:' + s.id)).length} / ${DROP_STICKERS.length} stickers` },
       { id: 'earth', title: 'Earth Shaker!', say: 'Earth Shaker! Volcanoes, earthquakes and moving continents!', emoji: '🌍', deco: ['🌋', '🏔️'], url: './earth-shaker/index.html', color: '#0ea5e9',
         prog: () => `⭐ ${EARTH_STICKERS.filter((s) => WL.has('earth:' + s.id)).length} / ${EARTH_STICKERS.length} stickers` }
     ];
@@ -690,7 +700,7 @@
       melt: ['melt', MELT_STICKERS], mix: ['mix', MIX_STICKERS],
       body: ['body', BODY_STICKERS], plant: ['plant', PLANT_STICKERS], nature: ['nature', NATURE_STICKERS],
       builders: ['builders', BUILDERS_STICKERS], ocean: ['ocean', OCEAN_STICKERS], dino: ['dino', DINO_STICKERS],
-      earth: ['earth', EARTH_STICKERS], weather: ['weather', WEATHER_STICKERS], solar: ['solar', SOLAR_STICKERS],
+      drop: ['drop', DROP_STICKERS], earth: ['earth', EARTH_STICKERS], weather: ['weather', WEATHER_STICKERS], solar: ['solar', SOLAR_STICKERS],
       town: ['town', TOWN_STICKERS], faiths: ['faith', FAITH_STICKERS]
     };
     const gotIn = (wid) => { const s = SETS[wid]; return s ? s[1].filter((k) => WL.has(s[0] + ':' + k.id)).length : 0; };
@@ -719,8 +729,8 @@
         say: 'Living Things! Biology Island: your body, plants, animal teams and animal builders, the deep ocean, and dinosaurs.',
         worlds: ['body', 'plant', 'nature', 'builders', 'ocean', 'dino'] },
       { id: 'earth', name: 'Earth & Space', emoji: '🌍', deco: ['🌋', '🪐'], color: '#0369a1', land: '#a3e635',
-        call: 'Earth and Space Island', say: 'Earth and Space! Volcanoes and earthquakes, weather, and the planets.',
-        worlds: ['earth', 'weather', 'solar'] },
+        call: 'Earth and Space Island', say: 'Earth and Space! Be a water drop, shake the Earth, make weather, and visit the planets.',
+        worlds: ['drop', 'earth', 'weather', 'solar'] },
       { id: 'people', name: 'People & Places', emoji: '🏘️', deco: ['🕊️', '🌉'], color: '#0f766e', land: '#4ade80',
         call: 'People and Places Island', say: 'People and Places! How towns work, and the faiths of the world.',
         worlds: ['town', 'faiths'] }
