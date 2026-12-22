@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Reading Path! | Wonder Lab</title>
-  <meta name="description" content="Reading Path: learn to read one sound at a time. First Sounds for brand new readers (say it fast games, sound cards, first words and tiny stories) and Reading Path for growing readers (one new sound a level, decodable stories with hidden pictures).">
+  <meta name="description" content="Reading Path: learn to read one sound at a time. Wake the letters, feed Nibs, hop the stones, run the word machine, and read stories that come alive when you read them.">
   <meta name="theme-color" content="#dc2626">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -13,236 +13,204 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../shared/wonder.css">
   <style>
-    body {
-      background:
-        radial-gradient(circle at 12% 10%, rgba(255,255,255,.88) 0 54px, transparent 55px),
-        radial-gradient(circle at 86% 16%, rgba(255,255,255,.72) 0 38px, transparent 39px),
-        linear-gradient(170deg, #fef3c7 0%, #ffe4e6 52%, #e0f2fe 100%);
-      background-attachment: fixed;
-    }
-    .intro-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 12px 2px 14px; }
-    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
-    .sub-nav h2 { flex: 1; min-width: 170px; font-size: clamp(23px, 4.6vw, 32px); }
-    .sub-nav #btn-back { --c: var(--sun); }
-    @media (max-width: 560px) { .sub-nav h2 { flex: 1 1 0; min-width: 110px; font-size: 22px; } }
-    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
-    .stage-actions, .pill-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; }
+    body { background: linear-gradient(170deg, #bae6fd 0%, #fef9c3 60%, #bbf7d0 100%); background-attachment: fixed; }
+    .wrap { padding-top: 8px; padding-bottom: 20px; }
+    .read-bar { display: flex; align-items: center; gap: 10px; margin: 4px 0 8px; }
+    .read-bar h2 { font-size: clamp(20px, 3.4vw, 30px); min-width: 0; min-height: 64px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .read-bar .grow { flex: 1; }
+    .dots { display: flex; gap: 6px; align-items: center; }
+    .dots i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--line); background: #fff; font-style: normal; font-size: 17px; display: grid; place-items: center; }
+    .dots i.done { background: #86efac; }
+    .dots i.on { background: var(--sun); width: 46px; height: 46px; font-size: 24px; }
 
-    /* Menu: two tracks, each a path of levels */
-    .track-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 14px; }
-    .track-tab {
-      display: flex; align-items: center; gap: 12px; min-height: 92px; padding: 10px 16px; text-align: left;
-      border: 4px solid var(--line); border-radius: 26px; background: #fff; box-shadow: 0 6px 0 var(--line);
-      font: inherit; color: var(--ink); cursor: pointer; transition: transform .1s, box-shadow .1s, background .2s;
-    }
-    .track-tab:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line); }
-    .track-tab .emo { font-size: 46px; line-height: 1; flex: none; }
-    .track-tab b { display: block; font-family: var(--font-display); font-size: 25px; font-weight: 700; line-height: 1.1; }
-    .track-tab small { display: block; font-size: 15px; font-weight: 800; color: var(--ink-soft); line-height: 1.25; margin-top: 2px; }
-    .track-tab.on { background: var(--tc); color: #fff; }
-    .track-tab.on small { color: rgba(255,255,255,.92); }
-    @media (max-width: 560px) {
-      .track-tab { flex-direction: column; text-align: center; gap: 4px; padding: 10px 8px; }
-      .track-tab b { font-size: 21px; }
-      .track-tab small { font-size: 13px; }
-    }
-    .path-strip { display: flex; align-items: center; gap: 0; margin: 4px 4px 16px; flex-wrap: nowrap; overflow: hidden; }
-    .path-strip .stone {
-      position: relative; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line);
-      background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px;
-    }
-    .path-strip .stone.got { background: var(--sun); }
-    .path-strip .stone.here { width: 40px; height: 40px; background: #fff; font-size: 26px; box-shadow: 0 0 0 4px var(--sun); }
-    .path-strip .link { flex: 1; min-width: 4px; height: 0; border-top: 4px dotted #94a3b8; }
-    .path-strip .link.got { border-top-style: solid; border-color: var(--sun-dk); }
-    .menu-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(5, 1fr); } }
-    .tile .art { min-height: 150px; font-size: 66px; align-items: flex-end; padding-bottom: 6px; }
-    .tile .label h2 { font-size: 22px; }
-    .tile .sub { font-size: 16px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
-    .tile .step-no {
-      position: absolute; bottom: 8px; left: 10px; z-index: 2; width: 40px; height: 40px; border-radius: 50%;
-      background: #fff; border: 3px solid var(--line); font-family: var(--font-display); font-weight: 700; font-size: 20px;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .tile.is-here { box-shadow: 0 8px 0 var(--line), 0 0 0 6px var(--sun); }
-    @media (max-width: 560px) { .tile .ribbon { font-size: 16px; padding: 3px 10px 3px 8px; } .tile .ribbon .rh { display: none; } .menu-grid { grid-template-columns: 1fr 1fr; gap: 12px; } .tile .art { min-height: 132px; font-size: 52px; } .tile .label { padding: 10px 10px 12px; } .tile .label h2 { font-size: 19px; } .tile .sub { font-size: 14px; padding: 0 10px 12px; } }
+    /* The play window: one drawn place that every game happens in */
+    .arena { position: relative; height: calc(100vh - 274px); height: calc(100dvh - 274px); min-height: 410px; max-height: 620px; border: 4px solid var(--line); border-radius: 28px; overflow: hidden; overflow: clip; background: #bae6fd; }
+    .arena > .bg, .stage > .bg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+    .layer { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 12px; }
+    .say-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; min-height: 92px; }
+    .say-row .sparky { flex: 1; min-width: 0; }
+    .say-row .sparky svg { width: 76px; height: 76px; }
+    .say-row .bubble { min-height: 64px; display: flex; align-items: center; flex-wrap: wrap; column-gap: .28em; }
+    .say-row #go { flex: none; }
+    .say-row #go:empty { display: none; }
+    @keyframes boing { 0%, 100% { transform: none; } 35% { transform: translateY(-26px) scale(1.06, .96); } 70% { transform: translateY(0) scale(.94, 1.08); } }
+    @keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-9px) rotate(-6deg); } 50% { transform: translateX(9px) rotate(6deg); } 80% { transform: translateX(-5px) rotate(-3deg); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes flip { 0% { transform: none; } 50% { transform: translateY(-90px) rotate(180deg); } 100% { transform: rotate(360deg); } }
+    @keyframes grow { 0%, 100% { transform: none; } 50% { transform: scale(1.6); } }
+    @keyframes popin { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: none; } }
+    @keyframes hop { 0%, 100% { transform: none; } 45% { transform: translateY(-58px); } }
+    @keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(50px); } }
+    @keyframes rainfall { from { transform: translateY(-40px); } to { transform: translateY(40px); } }
+    .do-jump { animation: boing .7s; } .do-shake { animation: shake .55s; } .do-spin { animation: spin .8s; }
+    .do-flip { animation: flip .95s; } .do-grow { animation: grow .9s; } .do-pop { animation: popin .4s; }
+    .drift { animation: drift 24s ease-in-out infinite alternate; }
 
-    /* Lesson stage stepper */
-    .lesson-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .stepper { display: flex; flex-wrap: wrap; gap: 6px; }
-    .step-pill {
-      padding: 6px 12px; border-radius: 999px; border: 3px solid var(--line);
-      font-family: var(--font-display); font-size: 15px; font-weight: 700; background: #f1f5f9; color: #475569;
-    }
-    .step-pill.on { background: var(--sun); color: var(--ink); }
-    .step-pill.done { background: #bbf7d0; color: #14532d; }
+    /* Letters: a line on top, joined letters, small silent letters, funny words */
+    .mac { position: relative; display: inline-block; }
+    .mac::before { content: ''; position: absolute; left: 6%; right: 6%; top: .13em; height: .09em; border-radius: 2px; background: currentColor; }
+    .dj { border-bottom: .1em solid #0284c7; }
+    .si { font-size: .62em; color: #64748b; }
+    .cap-i { font-family: Georgia, 'Times New Roman', serif; }
+    .nb { white-space: nowrap; display: inline-block; }
+    .fw { color: #6d28d9; }
+    .fw::after { content: '★'; font-size: .42em; vertical-align: super; color: #a855f7; }
+    .pic { display: inline-grid; place-items: center; line-height: 1; }
+    .pic svg { width: 1.25em; height: 1.1em; }
 
-    /* Coach tip box */
-    .coach-box {
-      background: #eff6ff; border: 3px solid #93c5fd; border-radius: 20px;
-      padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start;
-      font-size: 16px; font-weight: 800; color: #1e3a8a; line-height: 1.38;
-    }
-    .coach-box span { font-size: 24px; line-height: 1; flex: none; }
-    .coach-box .slow-say { font-family: var(--font-display); font-size: 22px; color: #7c2d12; letter-spacing: .02em; }
+    /* Map: the path, and the friends who have moved in */
+    .map-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 2px 0 10px; }
+    .map-head .sparky { flex: 1 1 260px; }
+    .map-head .sparky svg { width: 76px; height: 76px; }
+    .track-tab { min-height: 64px; border: 3px solid var(--line); border-radius: 20px; background: #fff; font-size: 19px; font-weight: 600; padding: 6px 14px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .track-tab .emo { font-size: 30px; }
+    .track-tab.on { background: var(--tc); color: #fff; box-shadow: inset 0 -5px 0 rgba(0,0,0,.2); }
+    .map { position: relative; border: 4px solid var(--line); border-radius: 28px; overflow: hidden; background: #86efac; }
+    .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .stop { position: absolute; transform: translate(-50%, -50%); width: 108px; height: 108px; border: 0; background: none; padding: 0; cursor: pointer; }
+    .stop .disc { position: absolute; left: 12px; top: 0; width: 84px; height: 84px; border-radius: 50%; border: 4px solid var(--line); background: #fff; box-shadow: 0 6px 0 var(--line); display: grid; place-items: center; font-size: 46px; line-height: 1; }
+    .stop .plate { position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); min-width: 52px; background: #fff; border: 3px solid var(--line); border-radius: 12px; font-size: 23px; line-height: 1.25; padding: 0 8px; white-space: nowrap; }
+    .stop:not(.done) .disc { font-size: 36px; background: #fef3c7; }
+    .stop.done .disc { background: var(--c); }
+    .stop.here .disc { background: var(--sun); outline: 6px solid #fff; }
+    .stop.gift .disc { background: #fbcfe8; }
+    .stop .who { position: absolute; left: 24px; top: -14px; width: 60px; height: 60px; }
+    .stop.here .disc { font-size: 0; }
 
-    /* Say It Fast (listening game) */
-    .fast-board {
-      background: #f0fdf4; border: 4px solid var(--line); border-radius: 28px; padding: 18px 14px;
-      display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center;
-    }
-    .fast-parts { display: flex; align-items: center; gap: 14px; }
-    .fast-parts .part {
-      width: 96px; height: 76px; border-radius: 40px; border: 4px solid var(--line); background: #fff;
-      display: flex; align-items: center; justify-content: center; font-size: 36px; transition: transform .2s, background .2s;
-    }
-    .fast-parts .part.lit { background: #fde047; transform: scale(1.12); }
-    .fast-parts .plus { font-family: var(--font-display); font-size: 40px; font-weight: 700; color: #166534; }
-    .fast-ear { font-size: 64px; line-height: 1; }
-    .fast-say { font-family: var(--font-display); font-size: 24px; font-weight: 600; color: #166534; margin: 0; }
-    .fast-pics .choice { min-height: 150px; }
-    .fast-pics .choice .emo { font-size: 84px; }
-    .fast-pics .choice.locked { filter: grayscale(.6); opacity: .55; }
-    @media (max-width: 560px) { .fast-pics { grid-template-columns: repeat(3, 1fr); gap: 10px; } .fast-pics .choice { min-height: 110px; padding: 6px; } .fast-pics .choice .emo { font-size: 56px; } }
+    /* Say it fast: two wagons that bump together */
+    .wagons { display: flex; align-items: flex-end; gap: 90px; transition: gap .5s; }
+    .wagons.join { gap: 0; }
+    .wagon { width: 168px; height: 128px; border: 0; background: none; padding: 0; cursor: pointer; }
+    .wagon.heard .crate { fill: #fde047; }
+    .pics { display: flex; gap: 18px; justify-content: center; }
+    .pic-card { width: 168px; min-height: 132px; border: 4px solid var(--line); border-radius: 24px; background: #fff; box-shadow: 0 6px 0 var(--line); font-size: 74px; cursor: pointer; display: grid; place-items: center; padding: 6px; }
+    .pic-card.nope, .door.nope, .feed-card.nope { animation: shake .5s; }
+    .pic-card.right { background: #bbf7d0; }
+    .dim { opacity: .4; }
 
-    /* Sound Detective */
-    .hunt-q { display: flex; align-items: center; gap: 14px; justify-content: center; flex-wrap: wrap; }
-    .hunt-pic { font-size: 92px; line-height: 1; }
-    .hunt-q h3 { font-size: 28px; margin: 0; }
+    /* Wake the letter */
+    .trace { position: relative; height: 100%; aspect-ratio: var(--ar); max-width: 100%; }
+    .trace svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: none; }
+    .trace.awake svg .inkwrap { animation: boing .8s; }
+    .t-dot { position: absolute; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+    .t-dot i { width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--line); background: var(--sun); font: 600 22px/38px var(--font-display); text-align: center; box-shadow: 0 0 0 7px rgba(255,255,255,.85); }
+    .star-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .star-word { min-width: 200px; min-height: 150px; border: 4px solid var(--line); border-radius: 28px; background: #ede9fe; font-size: 54px; box-shadow: 0 7px 0 var(--line); cursor: pointer; padding: 8px 22px; }
+    .star-word.met { background: #fde68a; }
 
-    /* Stage 1: Sound Cards with hold-arrow vs quick-dot cues */
-    .sound-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-    .sound-card {
-      position: relative; border: 4px solid var(--line); border-radius: 26px; background: #fff;
-      box-shadow: 0 7px 0 var(--line); min-height: 176px; padding: 14px 10px 12px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      cursor: pointer; transition: transform .08s, box-shadow .08s, background .2s;
-    }
-    .sound-card:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--line); }
-    .sound-card.active { background: #fef9c3; box-shadow: 0 7px 0 var(--line), 0 0 0 5px var(--sun); }
-    .sound-card.tried::after {
-      content: '\2713'; position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%;
-      background: #22c55e; color: #fff; border: 3px solid var(--line); font-size: 17px; line-height: 24px;
-      text-align: center; font-weight: 900;
-    }
-    .sound-card.funny { background: #f5f3ff; }
-    .sound-card.funny .sound-glyph { color: #6d28d9; font-size: 46px; }
-    .sound-card.wordcard .sound-glyph { font-size: 50px; }
-    .sound-new {
-      position: absolute; top: -12px; left: 10px; background: #dc2626; color: #fff;
-      border: 2.5px solid var(--line); border-radius: 999px; padding: 2px 10px;
-      font-family: var(--font-display); font-size: 13px; font-weight: 700;
-    }
-    .sound-pic { font-size: 28px; line-height: 1; min-height: 28px; }
-    .sound-glyph {
-      font-family: var(--font-display); font-size: 62px; font-weight: 700; line-height: 1; color: var(--ink);
-    }
-    .sound-glyph.joined { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 6px; text-decoration-color: #0284c7; }
-    .sound-cue { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
-    .sound-cue small { font-size: 13px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .03em; }
-    .sound-cue .star { font-size: 22px; color: #7c3aed; line-height: 1; }
+    /* Feed Nibs */
+    .feed { flex-direction: row; justify-content: space-evenly; align-items: flex-end; padding-bottom: 14px; }
+    .nibs-box { position: relative; width: min(38%, 330px); }
+    .nibs { width: 100%; display: block; transform-origin: 50% 100%; transition: transform .4s; overflow: visible; }
+    .nibs .open { display: none; } .nibs.eat .open { display: block; } .nibs.eat .shut { display: none; }
+    .nibs.eat { animation: boing .7s; } .nibs.yuck { animation: shake .55s; }
+    .wish { position: absolute; left: 62%; top: -56px; min-width: 104px; min-height: 104px; background: #fff; border: 4px solid var(--line); border-radius: 50%; display: grid; place-items: center; font-size: 54px; cursor: pointer; z-index: 2; }
+    .wish small { font-size: 26px; }
+    .feed-cards { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; max-width: 52%; align-self: center; }
+    .feed-card { min-width: 124px; height: 124px; border: 4px solid var(--line); border-radius: 26px; background: #fff; box-shadow: 0 7px 0 var(--line); font-size: 66px; line-height: 1; cursor: pointer; padding: 0 14px; }
+    .feed-card.wordy { font-size: 38px; }
+    .feed-card.go { transform: translate(var(--tx), var(--ty)) scale(.2); opacity: 0; transition: transform .5s, opacity .2s .4s; }
 
-    /* Stage 2: Word Blending Board + Ball and Arrow Rail */
-    .blend-board {
-      background: #fffbeb; border: 4px solid var(--line); border-radius: 28px;
-      padding: 20px 14px 16px; display: flex; flex-direction: column; align-items: center; gap: 12px;
-    }
-    .word-row {
-      display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 2px;
-      min-height: 92px; padding: 6px 8px;
-    }
-    .ph-chunk {
-      position: relative; display: inline-flex; flex-direction: column; align-items: center;
-      font-family: var(--font-display); font-size: clamp(50px, 11vw, 78px); font-weight: 700; line-height: 1.05;
-      color: var(--ink); padding: 4px 6px; border-radius: 16px; border: 0; background: transparent; cursor: pointer;
-      min-width: 64px; min-height: 64px;
-      transition: transform .15s ease, background .15s ease;
-    }
-    .ph-chunk.joined .ph-txt { border-bottom: 5px solid #0284c7; padding-bottom: 1px; }
-    .ph-chunk.silent { cursor: default; }
-    .ph-chunk.silent.marked .ph-txt { font-size: 0.64em; color: #94a3b8; font-weight: 600; }
-    .ph-chunk.lit { background: #fde047; transform: scale(1.1); }
-    .ph-chunk.fast { background: #bbf7d0; transform: scale(1.06); }
-    .ph-dot {
-      width: 14px; height: 14px; border-radius: 50%; margin-top: 6px;
-      border: 2.5px solid var(--line); background: #fff; transition: transform .15s, background .15s;
-    }
-    .ph-dot.hold { background: #22c55e; }
-    .ph-dot.quick { background: #f97316; }
-    .ph-dot.silent { opacity: 0; }
-    .ph-chunk.lit .ph-dot { background: #dc2626; transform: scale(1.35); }
-    .arrow-rail { width: 100%; max-width: 440px; height: 34px; position: relative; }
-    .word-pic {
-      font-size: 56px; line-height: 1; min-height: 60px; display: flex; align-items: center; justify-content: center; gap: 10px;
-      font-family: var(--font-display); color: #166534;
-    }
+    /* Stepping stones */
+    .water { position: absolute; left: 0; right: 0; bottom: 0; height: 43%; background: #0ea5e9; border-top: 6px solid #bae6fd; }
+    .skin-1 .water { background: #0284c7; border-color: #7dd3fc; } .skin-2 .water { background: #7dd3fc; border-color: #fff; } .skin-3 .water { background: #92400e; border-color: #fbbf24; }
+    .bank { position: absolute; bottom: 0; height: 47%; width: 13%; background: #65a30d; border: 4px solid var(--line); border-bottom: 0; }
+    .bank.l { left: -4px; border-radius: 0 40px 0 0; } .bank.r { right: -4px; border-radius: 40px 0 0 0; }
+    .stones { position: absolute; left: 14%; right: 14%; bottom: 13%; display: flex; justify-content: space-evenly; align-items: center; }
+    .stone { position: relative; min-width: 104px; height: 118px; padding: 0 12px; border: 4px solid var(--line); border-radius: 46% 54% 48% 52% / 58% 55% 45% 42%; background: #e2e8f0; box-shadow: 0 10px 0 #475569; font-size: 68px; line-height: 1; cursor: pointer; transition: transform .3s; }
+    .stone.tight { min-width: 74px; font-size: 52px; }
+    .skin-1 .stone { background: #86efac; box-shadow: 0 8px 0 #14532d; border-radius: 50%; } .skin-2 .stone { background: #fff; border-radius: 60px; box-shadow: 0 9px 0 #94a3b8; } .skin-3 .stone { background: #fdba74; border-radius: 22px; box-shadow: 0 10px 0 #7c2d12; }
+    .stone .cue { position: absolute; left: 0; right: 0; bottom: 5px; height: 12px; display: flex; justify-content: center; }
+    .stone .cue i { width: 12px; height: 12px; border-radius: 6px; background: #ea580c; } .stone .cue i.hold { width: 50px; background: #16a34a; }
+    .stone.silent { min-width: 64px; width: 64px; height: 74px; font-size: 36px; color: #64748b; opacity: .85; padding: 0; }
+    .stone.next { background: #fde047; } .stone.been { background: #bbf7d0; }
+    .stone.under { transform: translateY(12px); }
+    .hopper { position: absolute; width: 104px; height: 104px; margin: -104px 0 0 -52px; transition: left .42s linear, top .42s linear; z-index: 3; pointer-events: none; }
+    .hopper svg { width: 100%; height: 100%; } .hopper.hop svg { animation: hop .42s; }
+    .far { position: absolute; left: 0; right: 0; top: 16px; display: flex; gap: 18px; justify-content: center; }
+    .bird { width: 150px; background: none; border: 0; cursor: pointer; padding: 0; } .bird svg { width: 118px; }
+    .bird-pick { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .bird-pick .btn { visibility: hidden; } .bird-pick.heard .btn { visibility: visible; }
+    .bag { position: absolute; left: 12px; top: 12px; display: flex; gap: 4px; background: rgba(255,255,255,.85); border: 3px solid var(--line); border-radius: 18px; padding: 4px 10px; font-size: 30px; min-height: 46px; min-width: 60px; z-index: 2; }
 
-    /* Stage 3: Decodable Story Reader + Hidden-Until-Read Curtain */
-    .story-card {
-      background: #fff; border: 4px solid var(--line); border-radius: 26px; padding: 18px 16px;
-      display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center;
-    }
-    .story-line {
-      font-family: var(--font-display); font-size: clamp(28px, 6vw, 40px); font-weight: 600;
-      line-height: 1.5; color: var(--ink); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px;
-    }
-    .st-word {
-      position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 64px; min-height: 64px; padding: 6px 12px; border-radius: 14px; border: 2px solid transparent;
-      font-family: inherit; font-size: inherit; font-weight: inherit; color: inherit; line-height: 1.25;
-      background: #f8fafc; cursor: pointer; transition: background .15s, border-color .15s;
-    }
-    .st-word:hover, .st-word:focus-visible { background: #fef9c3; border-color: var(--line); outline: none; }
-    .st-word.speaking { background: #fde047; border-color: var(--line); }
-    .st-word.hinted { border-color: #0284c7; border-style: dashed; }
-    /* A funny word (said, was, of ...): purple with a small star, so the grown-up knows to help */
-    .st-word.funny, .fw { color: #6d28d9; }
-    .st-word.funny::after, .fw::after { content: '\2605'; font-size: .42em; color: #7c3aed; position: relative; top: -.9em; margin-left: 2px; }
-    .word-hint { font-size: 20px; }
-    .tricky-note { font-size: 15px; font-weight: 700; color: #1e3a8a; }
-    .st-word .dj, .ck-word .dj, .mk .dj { border-bottom: 4px solid #0284c7; }
-    /* Long-vowel line drawn in CSS: the font's own long-i glyph puts its line over the next letter */
-    /* The word I in a serif shape (bars top and bottom), so it is not mistaken for a small l */
-    .cap-i { font-family: Georgia, 'Times New Roman', serif; font-weight: 700; }
-    .mac { position: relative; display: inline-block; line-height: 1; }
-    .mac::after { content: ''; position: absolute; left: 2%; right: 2%; top: .07em; height: .085em; min-height: 3px; background: currentColor; border-radius: 4px; }
-    .grown .dj { border-bottom: 3px solid #0284c7; }
-    .grown .si { font-size: .75em; color: #94a3b8; }
-    .st-word .si, .ck-word .si, .mk .si { font-size: 0.7em; color: #94a3b8; }
-    .curtain-box {
-      width: 100%; border: 4px dashed #94a3b8; border-radius: 24px; background: #f8fafc;
-      padding: 18px 14px; text-align: center; font-family: var(--font-display); font-size: 20px; font-weight: 600; color: #475569;
-    }
-    .scene-box {
-      width: 100%; border-radius: 24px; border: 4px solid var(--line); overflow: hidden; background: #0f172a;
-      animation: pop .35s cubic-bezier(.34,1.56,.64,1);
-    }
-    @media (prefers-reduced-motion: reduce) { .scene-box { animation: none; } }
-    .story-all { font-family: var(--font-display); font-size: 24px; font-weight: 600; line-height: 1.5; color: var(--ink); }
+    /* Who is hiding? */
+    .doors { display: flex; gap: 26px; align-items: flex-end; }
+    .door { position: relative; width: 210px; height: 270px; border: 5px solid var(--line); border-radius: 100px 100px 10px 10px; background: #451a03; padding: 0; cursor: pointer; }
+    .door .in { position: absolute; inset: 0; display: grid; place-items: center; font-size: 92px; }
+    .door .leaf { position: absolute; inset: 0; border-radius: 94px 94px 5px 5px; background: var(--dc); transform-origin: 0 50%; transition: transform .45s; display: grid; place-items: center; font-size: 46px; }
+    .door .leaf b { background: #fff; border: 4px solid var(--line); border-radius: 14px; padding: 12px 12px 14px; min-width: 130px; font-weight: 600; line-height: 1; }
+    .door .leaf::after { content: ''; position: absolute; right: 14px; top: 62%; width: 18px; height: 18px; border-radius: 50%; background: var(--sun); border: 3px solid var(--line); }
+    .door.open .leaf { transform: perspective(700px) rotateY(-104deg); }
 
-    /* Grown-up check before the sticker (Yes opens the times-table gate) */
-    .gc-box { background: #f8fafc; border: 3px dashed #94a3b8; border-radius: 20px; padding: 12px 16px; display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center; }
-    .gc-box p { margin: 0; }
+    /* Word machine */
+    .machine { display: flex; flex-direction: column; align-items: center; background: #7c3aed; border: 5px solid var(--line); border-radius: 34px; padding: 16px 22px 20px; gap: 12px; box-shadow: 0 10px 0 var(--line); position: relative; }
+    .machine.run { animation: shake .55s; }
+    .machine .top { display: flex; gap: 16px; align-items: center; width: 100%; justify-content: space-between; }
+    .order { background: #fff; border: 4px solid var(--line); border-radius: 26px; min-height: 104px; min-width: 150px; font-size: 68px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; padding: 0 12px; }
+    .order small { font-size: 28px; }
+    .tray { flex: 1; background: #1e1b4b; border: 4px solid var(--line); border-radius: 20px; min-height: 104px; display: grid; place-items: center; font-size: 72px; color: #fff; min-width: 150px; }
+    .reels { display: flex; gap: 10px; background: #fef3c7; border: 4px solid var(--line); border-radius: 22px; padding: 10px; }
+    .reel { min-width: 116px; height: 128px; border: 4px solid var(--line); border-radius: 18px; background: #fff; font-size: 74px; line-height: 1; padding: 0 8px 14px; cursor: pointer; position: relative; }
+    .reel::after { content: '▼'; position: absolute; left: 0; right: 0; bottom: 5px; font-size: 17px; color: #7c3aed; }
+    .reel.fixed { border-color: transparent; background: none; min-width: 64px; cursor: default; display: grid; place-items: center; } .reel.fixed::after { content: none; }
+    .reel.turn span { display: inline-block; animation: popin .25s; }
 
-    .result-box { border: 3px solid var(--line); border-radius: 20px; padding: 14px 16px; font-size: 20px; font-weight: 800; line-height: 1.4; background: #fff; text-align: center; }
-    .result-box.win { background: #dcfce7; }
-    .result-box.try { background: #fef3c7; }
-    .word-choice { font-size: 30px !important; min-height: 112px !important; }
-    .letter-choice { font-size: 64px !important; font-family: var(--font-display); }
+    /* Story theatre */
+    .theatre { display: flex; flex-direction: column; }
+    .script { flex: none; background: #fffbeb; border-bottom: 4px solid var(--line); padding: 8px 10px; display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap; position: relative; z-index: 4; min-height: 92px; }
+    .st-word { min-height: 64px; min-width: 64px; border: 3px solid transparent; border-radius: 14px; background: none; font-size: 40px; font-weight: 600; line-height: 1.1; padding: 0 9px; cursor: pointer; }
+    .st-word.hinted { background: #fef08a; } .st-word.next { background: #fde047; border-color: var(--line); } .st-word.read { background: #bbf7d0; }
+    .stage { position: relative; flex: 1; overflow: hidden; overflow: clip; }
+    .actor { position: absolute; border: 0; background: none; padding: 0; width: 15%; min-width: 66px; max-width: 128px; height: 27%; min-height: 66px; transform: translate(-50%, -50%); transition: left .7s, top .7s, opacity .3s; cursor: pointer; font-size: clamp(50px, 8vw, 92px); line-height: 1; z-index: 2; }
+    .actor .fig { position: absolute; inset: 0; display: grid; place-items: center; filter: drop-shadow(0 5px 2px rgba(0,0,0,.28)); }
+    .actor .fig > span { display: grid; place-items: center; white-space: nowrap; }
+    .actor .fig svg { width: 1.45em; height: 1.2em; }
+    .actor .two { font-size: .62em; }
+    .actor.off { opacity: 0; pointer-events: none; }
+    .actor.found::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: rgba(253,224,71,.85); border: 4px solid #fff; }
+    .actor .tag { position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); background: #fff; border: 3px solid var(--line); border-radius: 9px; font: 600 22px/1.15 var(--font-display); padding: 0 7px; }
+    .actor .think { position: absolute; left: 68%; top: -30%; background: #fff; border: 3px solid var(--line); border-radius: 50%; width: 58px; height: 58px; font-size: 32px; display: grid; place-items: center; z-index: 3; animation: popin .35s; }
+    .stage .shade { position: absolute; inset: 0; background: #0f172a; opacity: 0; pointer-events: none; transition: opacity .6s; z-index: 1; }
+    .stage.dark .shade { opacity: .62; }
+    .stage .fx { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+    .stage .fx i { position: absolute; font-style: normal; font-size: 28px; } .stage .fx i.drop { width: 4px; height: 22px; border-radius: 3px; background: #e0f2fe; animation: rainfall .7s linear infinite; }
+    .stage .hold { position: absolute; inset: 0; background: rgba(15,23,42,.72); z-index: 6; display: grid; place-items: center; color: #fff; font: 600 28px/1.3 var(--font-display); text-align: center; padding: 16px; }
+    .curtain { position: absolute; top: 0; bottom: 0; width: 52%; background: repeating-linear-gradient(90deg, #dc2626 0 26px, #b91c1c 26px 52px); z-index: 5; transition: transform .9s; pointer-events: none; }
+    .curtain.l { left: 0; } .curtain.r { right: 0; } .up .curtain.l { transform: translateX(-100%); } .up .curtain.r { transform: translateX(100%); }
+    .slots { display: flex; gap: 6px; margin-left: 10px; } .slots i { width: 34px; height: 34px; border-radius: 50%; border: 4px dashed #94a3b8; } .slots i.full { border: 4px solid var(--line); background: #4ade80; }
+    .ask { background: rgba(255,255,255,.94); border: 4px solid var(--line); border-radius: 28px; padding: 16px 20px; width: min(94%, 780px); }
+    .ask h3 { font-size: 34px; text-align: center; margin-bottom: 14px; }
+    .ask .choices { grid-template-columns: repeat(3, 1fr); } .ask .choice { min-height: 130px; } .ask .choice .big { font-size: 38px; }
+
+    /* The end of a level */
+    .fin { gap: 12px; justify-content: safe center; overflow-y: auto; }
+    .friend { width: 128px; height: 128px; border-radius: 50%; border: 5px solid var(--line); background: var(--c); display: grid; place-items: center; font-size: 76px; line-height: 1; flex: none; }
+    .fin-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .gc-box { background: rgba(255,255,255,.94); border: 3px dashed #64748b; border-radius: 20px; padding: 10px 16px; display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; max-width: 860px; }
+    .gc-box p { margin: 0; flex: 1 1 320px; }
+    .big-card { background: #fff; border: 5px solid var(--line); border-radius: 34px; min-width: min(480px, 90%); min-height: 210px; padding: 20px 28px; display: flex; flex-direction: column; gap: 10px; align-items: center; justify-content: center; font: 600 64px/1.15 var(--font-display); text-align: center; box-shadow: 0 9px 0 var(--line); }
+    .big-card .face { font-size: 72px; }
     .grown table { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 15px; }
     .grown th, .grown td { border: 1px solid #cbd5e1; padding: 4px 8px; text-align: left; vertical-align: top; }
     .grown th { background: #f1f5f9; }
-    @media (max-width: 560px) {
-      .panel { padding: 14px; }
-      .sound-glyph { font-size: 52px; }
-      .sound-card { min-height: 150px; }
-      .word-choice { font-size: 24px !important; min-height: 92px !important; }
-      .letter-choice { font-size: 52px !important; }
-      .hunt-pic { font-size: 72px; }
-      .hunt-q h3 { font-size: 23px; }
-      #comp-choices { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-      #comp-choices .choice { min-height: 112px; padding: 8px 4px; font-size: 18px; }
-      #comp-choices .choice .emo { font-size: 44px; }
+
+    @media (max-width: 700px) {
+      .wrap { padding-left: 8px; padding-right: 8px; }
+      .read-bar { gap: 6px; } .read-bar h2 .nm { display: none; }
+      .dots { gap: 3px; } .dots i { width: 22px; height: 22px; font-size: 0; border-width: 2px; } .dots i.on { width: 32px; height: 32px; font-size: 16px; }
+      .arena { height: calc(100vh - 300px); height: calc(100dvh - 300px); max-height: none; }
+      .say-row { gap: 8px; flex-wrap: wrap; justify-content: center; } .say-row .sparky { flex: 1 1 100%; } .say-row .sparky svg { width: 58px; height: 58px; } .say-row .bubble { font-size: 18px; padding: 8px 12px; }
+      .map-head .sparky { flex-basis: 100%; } .track-tab { flex: 1; font-size: 17px; padding: 6px 8px; }
+      .wagon { width: 140px; height: 108px; } .wagons { gap: 40px; } .pics, .far { gap: 8px; } .pic-card { width: 112px; min-height: 108px; font-size: 54px; }
+      .feed { flex-direction: column; justify-content: space-evenly; align-items: center; } .nibs-box { width: 190px; } .feed-cards { max-width: 100%; gap: 10px; } .feed-card { min-width: 84px; height: 92px; font-size: 48px; padding: 0 8px; } .feed-card.wordy { font-size: 28px; }
+      .wish { left: 84%; top: -20px; min-width: 88px; min-height: 88px; font-size: 44px; }
+      .stones { left: 1%; right: 1%; bottom: 15%; } .bank { width: 5%; } .stone { min-width: 64px; padding: 0 3px; height: 92px; font-size: 42px; } .stone.tight { min-width: 64px; font-size: 36px; } .hopper { width: 78px; height: 78px; margin: -78px 0 0 -39px; } .stone .cue i.hold { width: 34px; }
+      .far { top: 64px; } .bird { width: 104px; } .bird svg { width: 92px; }
+      .doors { gap: 8px; } .door { width: 116px; height: 190px; border-width: 4px; } .door .in { font-size: 62px; } .door .leaf { font-size: 29px; } .door .leaf b { min-width: 84px; padding: 8px 4px 10px; border-width: 3px; }
+      .machine { padding: 12px 10px 16px; } .reels { gap: 5px; padding: 6px; } .reel { min-width: 72px; height: 104px; font-size: 50px; padding: 0 3px 12px; } .reel.fixed { min-width: 40px; } .order, .tray { min-width: 118px; font-size: 54px; min-height: 90px; }
+      .st-word { font-size: 28px; padding: 0 5px; } .actor { width: 23%; height: 22%; font-size: 50px; } .actor .think { width: 44px; height: 44px; font-size: 24px; top: -22%; } .actor .tag { font-size: 16px; }
+      .ask { padding: 12px 8px; } .ask h3 { font-size: 26px; } .ask .choices { gap: 8px; } .ask .choice { padding: 6px 2px; } .ask .choice .big { font-size: 26px; }
+      .big-card { font-size: 42px; min-width: 88%; } .star-word { min-width: 140px; min-height: 110px; font-size: 40px; } .friend { width: 100px; height: 100px; font-size: 58px; } .slots { margin-left: 4px; } .slots i { width: 26px; height: 26px; }
     }
   </style>
 </head>
@@ -254,8 +222,8 @@
   <script>
   (function () {
     'use strict';
-    const { $, $$, esc, sfx, say } = WL;
-    const { TRACKS, LESSONS, FUNNY, stripMarks, startHint, knownAt, trackOf } = window.READ_DATA;
+    const { $, $$, esc, sfx, say, wait, shuffle } = WL;
+    const { TRACKS, LESSONS, FUNNY, stripMarks, startHint, knownAt, trackOf, PLAY, PIC, LOOK, BIRDS, REAL, RECORDED, SOUND_ID, soundSay } = window.READ_DATA;
     const app = $('#app');
 
     WL.mountTopbar({ title: 'Reading Path!', logo: '📖', root: '../' });
@@ -263,176 +231,129 @@
     WL.startBreakTimer('../');
 
     const ageTrack = () => (WL.age() === 6 ? 'path' : 'first');
-    let view = 'menu'; // menu | lesson
-    let track = ageTrack(); // first | path (which path the menu shows)
-    let lessonId = 'f1';
-    let stage = 'sounds'; // fast | sounds | blend | story | check | hunt | done
-    let helperMarks = true; // Helper Marks ON (long-vowel lines, joined letters, small silent letters) vs Plain Print
+    let view = 'menu', track = ageTrack(), lessonId = 'f1', stage = 'meet';
+    let marks = true;       // helper marks on the letters, or plain print (the grown-up button)
+    let run = 0;            // goes up on every new screen, so an old animation knows to stop
+    const running = () => { const r = run; return () => r === run; };
 
-    // Stage progress state
-    let soundsTried = new Set();
-    let fastIdx = 0, fastHeard = false, fastSolved = false, fastOrder = [];
-    let huntIdx = 0, huntOrder = [];
-    let wordIdx = 0;
-    let blendTried = { slow: false, fast: false };
-    let blendAnimId = 0;
-    let blendIntroSaid = false; // the "say each sound" prompt is spoken once per level
-    let lineTried = false;      // the child has tapped "I read it!" for the current story line
-    let storyLineIdx = 0;
-    let storyRevealed = false;
-    let storyCompSolved = false;
-    let checkIdx = 0;
-    let grownStage = 'ask'; // ask | notyet (the grown-up check before the sticker)
+    // The place in each level and the levels waiting for a grown-up are kept on this device.
+    const KEY = 'wonderLabReading';
+    let kept = { at: {}, gift: {} };
+    try { kept = Object.assign(kept, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) {} };
 
-    function lessonById(id) { return LESSONS.find((l) => l.id === id) || LESSONS[0]; }
-    function trackById(id) { return TRACKS.find((t) => t.id === id) || TRACKS[0]; }
-    function lessonWords(l) { return WL.age() === 6 ? l.words : l.words.slice(0, 3); }
-    function storyLines(l) { return WL.age() === 6 ? l.story.lines6 : l.story.lines4; }
-    const sayBrief = (text, maxMs) => Promise.race([say(text), WL.wait(maxMs)]);
+    const lessonById = (id) => LESSONS.find((l) => l.id === id) || LESSONS[0];
+    const trackById = (id) => TRACKS.find((t) => t.id === id) || TRACKS[0];
+    const big = () => WL.age() === 6;
+    const lines = (l) => (big() ? l.story.lines6 : l.story.lines4);
+    const acts = (l) => (big() ? PLAY[l.id].do6 : PLAY[l.id].do4);
 
-    // The stages a level has, in order
-    const STAGE_INFO = {
-      fast: ['Say It Fast', '👂'], sounds: ['Sounds', '🔤'], blend: ['Blend', '👉'], story: ['Story', '📖'],
-      check: ['Word Detective', '🕵️'], hunt: ['Sound Detective', '🔎'], done: ['Sticker', '⭐']
+    const STAGES = {
+      fast: ['Bump the wagons', '🚃'], meet: ['Wake the letters', '✏️'], feed: ['Feed Nibs', '😋'], stones: ['Stepping stones', '🪨'],
+      doors: ['Who is hiding?', '🚪'], mix: ['Word machine', '⚙️'], story: ['Story time', '🎭']
     };
     function stagesOf(l) {
-      const s = [];
-      if (l.fast) s.push('fast');
-      s.push('sounds');
-      if (l.words) s.push('blend');
-      if (l.story) s.push('story');
-      if (l.checks) s.push('check');
-      if (l.hunt) s.push('hunt');
-      return s;
+      return ['fast', 'meet', 'feed', l.words && 'stones', l.checks && 'doors', PLAY[l.id].mix && 'mix', l.story && 'story']
+        .filter((s) => s && (s !== 'fast' || l.fast));
     }
-    function nextStageOf(l) { const s = stagesOf(l); return s[s.indexOf(stage) + 1] || 'done'; }
-    function nextStageBtn(l, label) {
-      const nx = nextStageOf(l);
-      const [name, emo] = STAGE_INFO[nx];
-      return `<button class="btn big hero" id="go-next-stage"><span class="emo">${emo}</span> ${esc(label || (nx === 'done' ? 'Finish!' : 'Next: ' + name + '!'))}</button>`;
-    }
-    function goNextStage(l) {
-      blendAnimId++;
+
+    // ------------------------------------------------------------ sound
+    /* One pure sound. When a grown-up has recorded it (RECORDED in data.js) the recording plays;
+       otherwise the device voice says the key word, or nothing when quiet is asked for.
+       The device voice is never handed a bare letter. */
+    function sound(g, quiet) {
+      const id = SOUND_ID[g] || SOUND_ID[stripMarks(g)] || SOUND_ID[g[0]];
+      const spare = () => (quiet ? Promise.resolve() : say(soundSay(g) + '.'));
+      if (!RECORDED.includes(id)) return spare();
+      if (!WL.state.sound) return Promise.resolve();
       WL.stop();
-      const nx = nextStageOf(l);
-      sfx(nx === 'done' ? 'fanfare' : 'whoosh');
-      enterStage(nx);
-      renderLesson();
-      window.scrollTo({ top: 0, behavior: 'auto' });
+      return new Promise((done) => {
+        const a = new Audio(`./sounds/${id}.mp3`);
+        a.onended = done; a.onerror = () => spare().then(done);
+        a.play().catch(() => spare().then(done));
+      });
     }
-    function enterStage(s) {
-      stage = s;
-      if (s === 'fast') { fastIdx = 0; newFastItem(); }
-      if (s === 'blend') { wordIdx = 0; blendTried = { slow: false, fast: false }; }
-      if (s === 'story') { storyLineIdx = 0; storyRevealed = false; storyCompSolved = false; lineTried = false; }
-      if (s === 'check') checkIdx = 0;
-      if (s === 'hunt') { huntIdx = 0; newHuntItem(); }
-      if (s === 'done') grownStage = 'ask';
-    }
-    function newFastItem() { fastHeard = false; fastSolved = false; fastOrder = WL.shuffle([0, 1, 2]); }
-    function newHuntItem() { const l = lessonById(lessonId); huntOrder = WL.shuffle(l.huntLetters.slice()); }
+    const wordSay = (w) => (w.toLowerCase() === 'a' ? 'uh' : w); // on its own, a voice says the letter name
 
-    function navigate(nextView, nextLesson, fromHistory) {
-      blendAnimId++;
-      WL.stop();
-      if (view === 'lesson' && nextView === 'menu') track = lessonById(lessonId).track;
-      view = nextView;
-      if (nextLesson) lessonId = nextLesson;
-      if (view === 'lesson') { track = lessonById(lessonId).track; resetLessonState(); }
-      const hash = view === 'menu' ? '#' + track : '#lesson-' + lessonId;
-      if (!fromHistory && location.hash !== hash) {
-        history.pushState({ view, lessonId }, '', location.pathname + hash);
-      }
-      render();
-      window.scrollTo({ top: 0, behavior: 'auto' });
-    }
-
-    function resetLessonState() {
-      soundsTried = new Set();
-      blendIntroSaid = false;
-      checkIdx = 0;
-      enterStage(stagesOf(lessonById(lessonId))[0]);
-    }
-
-    function syncFromHash() {
-      const h = (location.hash || '').replace(/^#/, '');
-      if (h.startsWith('lesson-')) {
-        const id = h.slice(7);
-        if (LESSONS.some((l) => l.id === id)) { view = 'lesson'; lessonId = id; track = lessonById(id).track; resetLessonState(); return; }
-      }
-      if (h === 'first' || h === 'path') track = h;
-      view = 'menu';
-    }
-
-    window.addEventListener('popstate', () => { blendAnimId++; WL.stop(); syncFromHash(); render(); });
-    window.addEventListener('hashchange', () => { blendAnimId++; WL.stop(); syncFromHash(); render(); });
-    document.addEventListener('wl:age', () => {
-      blendAnimId++;
-      if (view === 'lesson') {
-        // the other age has its own words and story lines: start this stage again so none is skipped
-        if (stage === 'blend' || stage === 'story') enterStage(stage);
-      } else {
-        track = ageTrack();
-      }
-      render();
-    });
-
-    function backHeader(l) {
-      const t = trackOf(l);
-      return `<div class="sub-nav">
-        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> ${esc(t.name)}</button>
-        <h2 data-say="${esc(l.sayName)}">${l.emoji} ${esc(l.short)}: ${markHtml(helperMarks ? l.newSound.sym : l.newSound.plain)}</h2>
-      </div>`;
-    }
-    function bindBack() { const b = $('#btn-back'); if (b) b.onclick = () => { sfx('tap'); navigate('menu'); }; }
-
-    // ------------------------------------------------------------ marks
+    // ------------------------------------------------------------ letters and words
     const MAC_BASE = { 'ā': 'a', 'ē': 'e', 'ī': '\u0131', 'ō': 'o', 'ū': 'u', 'ȳ': 'y' };
-    function markHtml(str) { return esc(str).replace(/[āēīōūȳ]/g, (m) => `<span class="mac">${MAC_BASE[m]}</span>`).replace(/\bI\b/g, '<span class="cap-i">I</span>'); }
-    // Marked text for grown-up notes: each word through the story formatter
-    function fmtNote(str) { return str.split(/(\s+)/).map((t) => (/^\s*$/.test(t) ? t : formatStoryToken(t, true))).join(''); }
-    // A whole line, word by word, with marks (or plain print) and funny-word stars
-    function fmtLine(str, l, useMarks) {
-      return str.split(/(\s+)/).map((t) => {
-        if (/^\s*$/.test(t)) return t;
-        const html = formatStoryToken(t, useMarks);
-        return l && isFunny(t, l) ? `<span class="fw">${html}</span>` : html;
-      }).join('');
+    const markHtml = (s) => esc(s).replace(/[āēīōūȳ]/g, (m) => `<span class="mac">${MAC_BASE[m]}</span>`).replace(/\bI\b/g, '<span class="cap-i">I</span>');
+    const plain = (s) => stripMarks(s).replace(/[\[\]()]/g, '');
+    function fmt(raw, on) {
+      if (!(on === undefined ? marks : on)) return markHtml(plain(raw));
+      return raw.replace(/\[([^\]]*)\]|\(([^)]*)\)|([^\[(]+)/g, (m, j, s, t) => (j !== undefined ? `<span class="dj">${markHtml(j)}</span>` : s !== undefined ? `<span class="si">${esc(s)}</span>` : markHtml(t)));
     }
+    const symHtml = (s) => (s.length > 1 && marks && !/[(\[]/.test(s) && s[0] !== s[1] || s === 'oo' && marks ? `<span class="dj">${markHtml(s)}</span>` : fmt(s));
+    const fmtNote = (s) => s.split(/(\s+)/).map((t) => fmt(t, true)).join('');
+    const wordOf = (tok) => plain(tok).replace(/[^a-zA-Z']/g, '');
+    const isTricky = (tok, l) => knownAt(l).tricky.some((x) => x.toLowerCase() === wordOf(tok).toLowerCase());
+    const isFunny = (tok, l) => FUNNY.includes(wordOf(tok).toLowerCase()) && isTricky(tok, l);
+    const fmtLine = (s, l) => s.split(/\s+/).map((t) => `<span class="nb ${l && isFunny(t, l) ? 'fw' : ''}">${fmt(t)}</span>`).join(' ');
+    const spokenQ = (q) => plain(q).trim().replace(/\s*\.\.\.(["\u201d]?)$/, '\u2026 what?$1').replace(/\s*\.\.\.\s*/g, ' something ').replace(/\s+/g, ' ').trim();
 
-    // Format a story token with optional helper marks vs plain book print
-    function formatStoryToken(raw, useMarks) {
-      const clean = stripMarks(raw).replace(/[\[\]()]/g, '');
-      if (!useMarks) return markHtml(clean);
-      let out = '';
-      let i = 0;
-      while (i < raw.length) {
-        if (raw[i] === '[') {
-          const end = raw.indexOf(']', i);
-          if (end > i) { out += `<span class="dj">${markHtml(raw.slice(i + 1, end))}</span>`; i = end + 1; continue; }
-        }
-        if (raw[i] === '(') {
-          const end = raw.indexOf(')', i);
-          if (end > i) { out += `<span class="si">${esc(raw.slice(i + 1, end))}</span>`; i = end + 1; continue; }
-        }
-        out += markHtml(raw[i]);
-        i++;
-      }
-      return out;
-    }
-    function plainLineText(rawLine) { return stripMarks(rawLine).replace(/[\[\]()]/g, ''); }
-    // What the voice says for a question with a gap: "... what?" at the end, "something" in the middle
-    function spokenQ(q) {
-      return plainLineText(q).trim().replace(/\s*\.\.\.(["\u201d]?)$/, '\u2026 what?$1').replace(/\s*\.\.\.\s*/g, ' something ').replace(/\s+/g, ' ').trim();
-    }
-    function wordOf(tok) { return plainLineText(tok).replace(/[^a-zA-Z']/g, ''); }
-    // The voice says the little word "a" as "uh" (said on its own, a voice says the letter name)
-    function wordSay(w) { return w.toLowerCase() === 'a' ? 'uh' : w; }
-    function isTricky(tok, l) { const w = wordOf(tok); return knownAt(l).tricky.some((x) => x.toLowerCase() === w.toLowerCase()); }
-    function isFunny(tok, l) { const w = wordOf(tok).toLowerCase(); return FUNNY.includes(w) && knownAt(l).tricky.includes(w); }
+    // ------------------------------------------------------------ drawings
+    const L = 'stroke="#0f172a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+    const DRAW = {
+      mat: `<path d="M12 62 L96 62 L112 84 L-2 84 Z" fill="#c026d3" ${L}/><path d="M18 70 H98 M10 78 H104" stroke="#fde047" stroke-width="4"/>`,
+      mud: `<path d="M6 74 Q0 56 26 58 Q36 42 58 54 Q92 44 100 62 Q120 80 88 86 Q46 96 14 86 Q4 84 6 74Z" fill="#78350f" ${L}/><ellipse cx="44" cy="68" rx="14" ry="4" fill="#b45309"/><circle cx="82" cy="74" r="5" fill="#b45309"/>`,
+      pond: `<ellipse cx="55" cy="70" rx="56" ry="24" fill="#0ea5e9" ${L}/><path d="M22 66 q8 -6 16 0 t16 0 M54 80 q8 -6 16 0 t16 0" fill="none" stroke="#e0f2fe" stroke-width="4"/>`,
+      sea: `<path d="M-2 56 q10 -12 20 0 t20 0 t20 0 t20 0 t20 0 t14 0 V92 H-2Z" fill="#0284c7" ${L}/><path d="M8 74 q8 -7 16 0 t16 0 t16 0 t16 0" fill="none" stroke="#bae6fd" stroke-width="4"/>`,
+      road: `<path d="M30 48 H80 L112 92 H-2 Z" fill="#475569" ${L}/><path d="M55 54 V62 M55 70 V80" stroke="#fde047" stroke-width="6"/>`,
+      gate: `<g fill="#d97706" ${L}><rect x="6" y="26" width="12" height="66"/><rect x="92" y="26" width="12" height="66"/><rect x="18" y="38" width="74" height="11"/><rect x="18" y="66" width="74" height="11"/><path d="M20 76 L82 38 L90 44 L30 80Z"/></g>`,
+      hill: `<path d="M-4 90 Q24 10 56 22 Q88 6 114 90 Z" fill="#22c55e" ${L}/><path d="M34 50 q6 -8 12 0 M66 60 q6 -8 12 0" fill="none" stroke="#14532d" stroke-width="4"/>`,
+      barn: `<path d="M8 50 L55 12 L102 50 V92 H8Z" fill="#dc2626" ${L}/><rect x="38" y="56" width="34" height="36" fill="#fef3c7" ${L}/><path d="M38 56 L72 92 M72 56 L38 92" stroke="#0f172a" stroke-width="3"/><circle cx="55" cy="36" r="8" fill="#fde047" ${L}/>`,
+      swing: `<path d="M8 92 L22 10 H88 L102 92" fill="none" stroke="#7c3aed" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 12 V66 M72 12 V66" stroke="#0f172a" stroke-width="4"/><rect x="30" y="64" width="50" height="10" rx="4" fill="#facc15" ${L}/>`,
+      roof: `<rect x="16" y="54" width="78" height="38" fill="#fef3c7" ${L}/><path d="M2 56 L55 14 L108 56Z" fill="#dc2626" ${L}/><rect x="44" y="66" width="22" height="26" fill="#0ea5e9" ${L}/>`,
+      cave: `<path d="M0 90 Q4 34 40 28 Q62 6 86 34 Q112 48 110 90Z" fill="#94a3b8" ${L}/><path d="M30 90 Q32 52 56 52 Q80 54 80 90Z" fill="#0f172a"/>`,
+      mop: `<path d="M56 6 V56" stroke="#b45309" stroke-width="8" stroke-linecap="round"/><path d="M34 56 H78 L88 90 H24Z" fill="#e0f2fe" ${L}/><path d="M42 62 L38 88 M56 62 V88 M70 62 L74 88" stroke="#0f172a" stroke-width="3"/>`,
+      dragonfly: `<g fill="#a5f3fc" ${L}><ellipse cx="32" cy="34" rx="28" ry="9" transform="rotate(16 32 34)"/><ellipse cx="78" cy="34" rx="28" ry="9" transform="rotate(-16 78 34)"/><ellipse cx="34" cy="50" rx="24" ry="8" transform="rotate(-14 34 50)"/><ellipse cx="76" cy="50" rx="24" ry="8" transform="rotate(14 76 50)"/></g><rect x="50" y="28" width="10" height="62" rx="5" fill="#0d9488" ${L}/><circle cx="55" cy="22" r="11" fill="#14b8a6" ${L}/><circle cx="51" cy="20" r="3"/><circle cx="59" cy="20" r="3"/>`
+    };
+    const pic = (e) => (e && e.startsWith('svg:') ? `<span class="pic"><svg viewBox="-6 0 122 100" aria-hidden="true">${DRAW[e.slice(4)]}</svg></span>` : `<span class="pic">${e || ''}</span>`);
+    const picOf = (w) => pic(PIC[w] || '');
 
-    // ------------------------------------------------------------ Parent Guide
-    function showParentGuide() {
+    // Nibs, who eats letters. Rounder with every bite.
+    const NIBS = `<svg class="nibs" viewBox="0 0 220 210" aria-hidden="true">
+      <path d="M62 34 Q48 4 30 12 Q36 30 48 46Z M158 34 Q172 4 190 12 Q184 30 172 46Z" fill="#f472b6" ${L}/>
+      <path d="M110 22 L122 34 L138 24 L146 40 L166 40 L168 58 L188 66 L184 84 L202 98 L192 114 L206 132 L190 146 L192 168 L172 174 L160 192 L138 186 L110 198 L82 186 L60 192 L48 174 L28 168 L30 146 L14 132 L28 114 L18 98 L36 84 L32 66 L52 58 L54 40 L74 40 L82 24 L98 34Z" fill="#a78bfa" ${L}/>
+      <ellipse cx="110" cy="152" rx="52" ry="30" fill="#ddd6fe"/>
+      <circle cx="78" cy="76" r="24" fill="#fff" ${L}/><circle cx="142" cy="76" r="24" fill="#fff" ${L}/><circle cx="84" cy="80" r="11"/><circle cx="136" cy="80" r="11"/><circle cx="88" cy="76" r="4" fill="#fff"/><circle cx="140" cy="76" r="4" fill="#fff"/>
+      <g class="shut"><path d="M62 116 Q110 146 158 116" fill="none" stroke="#0f172a" stroke-width="6" stroke-linecap="round"/><path d="M86 126 L92 140 L99 130Z M122 130 L129 140 L135 126Z" fill="#fff" stroke="#0f172a" stroke-width="3"/></g>
+      <g class="open"><path d="M56 110 Q110 104 164 110 Q166 180 110 180 Q54 180 56 110Z" fill="#4c1d95" ${L}/><path d="M78 164 Q110 138 142 164 Q130 180 110 180 Q90 180 78 164Z" fill="#fb7185"/><path d="M74 110 L82 126 L90 109Z M130 109 L138 126 L146 110Z" fill="#fff" stroke="#0f172a" stroke-width="3"/></g>
+      <ellipse cx="76" cy="200" rx="24" ry="9" fill="#7c3aed" ${L}/><ellipse cx="144" cy="200" rx="24" ry="9" fill="#7c3aed" ${L}/></svg>`;
+    const BIRD = (c) => `<svg viewBox="0 0 120 110" aria-hidden="true"><path d="M88 66 L118 52 L112 84Z" fill="${c}" ${L}/><ellipse cx="58" cy="62" rx="40" ry="36" fill="${c}" ${L}/><path d="M52 62 Q74 48 88 66 Q74 86 52 62Z" fill="#fff" opacity=".6"/><circle cx="38" cy="46" r="11" fill="#fff" ${L}/><circle cx="36" cy="47" r="5"/><path d="M20 54 L0 62 L22 70Z" fill="#facc15" ${L}/><path d="M50 98 V108 M68 98 V108" stroke="#ea580c" stroke-width="5"/><path d="M58 26 Q54 10 66 8 Q64 18 70 26" fill="${c}" ${L}/></svg>`;
+
+    // The places. Everything in a level happens in the place of its story.
+    const tree = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-10" y="-20" width="20" height="60" fill="#92400e" ${L}/><circle cx="-24" cy="-42" r="34" fill="#16a34a" ${L}/><circle cx="24" cy="-42" r="34" fill="#16a34a" ${L}/><circle cx="0" cy="-70" r="38" fill="#22c55e" ${L}/><circle cx="-10" cy="-80" r="9" fill="#86efac"/></g>`;
+    const pine = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><rect x="-8" y="0" width="16" height="30" fill="#78350f" ${L}/><path d="M0 -110 L44 -40 H26 L58 4 H-58 L-26 -40 H-44Z" fill="#0f766e" ${L}/><path d="M0 -110 L18 -82 Q0 -72 -18 -82Z M-44 -40 L-34 -56 Q0 -40 34 -56 L44 -40Z" fill="#fff"/></g>`;
+    const cloud = (x, y, k) => `<g class="drift"><g transform="translate(${x} ${y}) scale(${k})" fill="#fff"><ellipse cx="0" cy="0" rx="62" ry="24"/><circle cx="-20" cy="-18" r="26"/><circle cx="20" cy="-24" r="32"/></g></g>`;
+    const flowers = (y) => [70, 215, 390, 610, 770, 930].map((x, i) => `<g transform="translate(${x} ${y + (i % 3) * 32})"><path d="M0 0 V18" stroke="#166534" stroke-width="4"/><circle r="8" fill="${['#f472b6', '#fde047', '#fff'][i % 3]}"/><circle r="3" fill="#ea580c"/></g>`).join('');
+    const sun = '<g><circle cx="905" cy="82" r="66" fill="#fef08a" opacity=".6"/><circle cx="905" cy="82" r="44" fill="#facc15"/></g>';
+    const hills = (a, b) => `<path d="M0 300 Q180 170 380 270 T760 240 T1000 290 V500 H0Z" fill="${a}"/><path d="M0 350 Q240 270 520 340 T1000 330 V500 H0Z" fill="${b}"/>`;
+    const waves = (y, c) => `<path d="M0 ${y} ${'q25 -14 50 0 t50 0 '.repeat(10)}" fill="none" stroke="${c}" stroke-width="6"/>`;
+    let bgN = 0;
+    function bg(kind) {
+      const id = 'sky' + (++bgN);
+      const sky = (a, b) => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1000" height="500" fill="url(#${id})"/>`;
+      const day = sky('#38bdf8', '#e0f2fe') + sun + cloud(200, 90, 1) + cloud(560, 60, .8);
+      const B = {
+        park: () => day + hills('#86efac', '#4ade80') + tree(90, 300, 1) + tree(900, 280, .9) + '<path d="M420 500 Q470 400 560 345 L620 345 Q590 420 640 500Z" fill="#fde68a"/>' + flowers(400),
+        hill: () => day + '<path d="M0 330 Q260 90 560 260 T1000 250 V500 H0Z" fill="#4ade80"/><path d="M0 400 Q320 300 640 380 T1000 370 V500 H0Z" fill="#22c55e"/>' + tree(860, 262, .7) + flowers(420),
+        lake: () => day + hills('#86efac', '#4ade80') + tree(80, 290, .8) + '<ellipse cx="640" cy="448" rx="420" ry="84" fill="#0ea5e9" stroke="#fde68a" stroke-width="12"/><path d="M420 430 q20 -10 40 0 t40 0 M700 460 q20 -10 40 0 t40 0" stroke="#e0f2fe" stroke-width="5" fill="none"/>',
+        river: () => day + hills('#86efac', '#22c55e') + tree(930, 260, .8) + '<path d="M0 345 Q260 300 520 350 T1000 340 V500 H0Z" fill="#0284c7"/>' + waves(400, '#7dd3fc') + waves(460, '#38bdf8') + '<g stroke="#166534" stroke-width="8" stroke-linecap="round"><path d="M40 360 V280 M64 364 V296 M952 356 V286"/></g>',
+        sea: () => day + '<rect y="290" width="1000" height="210" fill="#0369a1"/>' + waves(294, '#e0f2fe') + waves(390, '#38bdf8') + waves(450, '#0ea5e9') + '<path d="M-10 280 H560 V318 H-10Z" fill="#b45309" stroke="#0f172a" stroke-width="4"/><path d="M60 318 V400 M260 318 V400 M460 318 V400" stroke="#78350f" stroke-width="16"/>',
+        rain: () => sky('#64748b', '#cbd5e1') + cloud(180, 80, 1.2) + cloud(520, 60, 1.1) + cloud(840, 90, 1.2) + hills('#4d7c0f', '#65a30d') + tree(910, 290, .8) + '<ellipse cx="300" cy="450" rx="80" ry="14" fill="#7dd3fc"/><ellipse cx="640" cy="424" rx="60" ry="11" fill="#7dd3fc"/>',
+        night: () => sky('#0f172a', '#4338ca') + [[60, 60], [170, 120], [290, 50], [420, 110], [560, 50], [680, 130], [780, 60], [960, 190], [110, 210]].map(([x, y]) => `<path d="M${x} ${y - 9} l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3Z" fill="#fef08a"/>`).join('') + '<path d="M0 340 Q240 240 520 320 T1000 300 V500 H0Z" fill="#312e81"/><path d="M0 400 Q300 330 620 390 T1000 380 V500 H0Z" fill="#1e1b4b"/>',
+        indoor: () => '<rect width="1000" height="500" fill="#fde68a"/><path d="M0 0 H1000 V330 H0Z" fill="#fef3c7"/>' + Array.from({ length: 13 }, (_, i) => `<rect x="${i * 80}" width="22" height="330" fill="#fde68a"/>`).join('') + `<rect y="324" width="1000" height="176" fill="#d97706"/><rect y="324" width="1000" height="14" fill="#92400e"/><rect x="100" y="60" width="190" height="150" rx="10" fill="#7dd3fc" stroke="#fff" stroke-width="14"/><path d="M195 60 V210 M100 135 H290" stroke="#fff" stroke-width="10"/><path d="M80 46 H140 Q136 140 92 216 H80Z M310 46 H250 Q254 140 298 216 H310Z" fill="#f472b6"/><rect x="660" y="150" width="250" height="14" fill="#92400e"/>${['#dc2626', '#2563eb', '#16a34a', '#facc15', '#7c3aed'].map((c, i) => `<rect x="${676 + i * 26}" y="${92 + (i % 2) * 10}" width="22" height="${58 - (i % 2) * 10}" fill="${c}"/>`).join('')}<circle cx="860" cy="126" r="24" fill="#0ea5e9"/><ellipse cx="500" cy="440" rx="330" ry="44" fill="#ef4444"/><ellipse cx="500" cy="440" rx="270" ry="32" fill="#fecaca"/>`,
+        farm: () => day + hills('#a3e635', '#65a30d') + `<g transform="translate(800 190) scale(1.5)">${DRAW.barn}</g>` + Array.from({ length: 9 }, (_, i) => `<rect x="${20 + i * 62}" y="316" width="16" height="64" rx="5" fill="#fff" stroke="#94a3b8" stroke-width="3"/>`).join('') + '<path d="M10 334 H540 M10 358 H540" stroke="#fff" stroke-width="10"/>' + flowers(410),
+        snow: () => sky('#93c5fd', '#eff6ff') + cloud(240, 80, 1) + '<path d="M0 310 Q240 190 520 290 T1000 260 V500 H0Z" fill="#dbeafe"/>' + pine(90, 320, 1) + pine(210, 330, .7) + pine(920, 300, .9) + '<path d="M0 380 Q300 320 620 370 T1000 360 V500 H0Z" fill="#fff"/>' + [[90, 60], [330, 130], [480, 40], [640, 150], [780, 70], [960, 120], [560, 220], [160, 190]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#fff"/>`).join(''),
+        town: () => day + [[20, 130, 150, '#fb923c'], [190, 170, 130, '#a78bfa'], [660, 160, 140, '#f472b6'], [820, 110, 160, '#34d399']].map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="${360 - y}" fill="${c}" ${L}/>${[0, 1].map((r) => [0, 1].map((k) => `<rect x="${x + 22 + k * (w / 2 - 6)}" y="${y + 26 + r * 70}" width="34" height="40" fill="#fef9c3" ${L}/>`).join('')).join('')}`).join('') + '<rect y="350" width="1000" height="150" fill="#64748b"/><rect y="340" width="1000" height="18" fill="#cbd5e1"/><path d="M0 430 H1000" stroke="#fde047" stroke-width="8" stroke-dasharray="60 40"/>'
+      };
+      return `<svg class="bg" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${(B[kind] || B.park)()}</svg>`;
+    }
+    const placeOf = (l) => PLAY[l.id].bg || l.story.bg;
+
+    // ------------------------------------------------------------ Parent Guide (and the switch for helper marks)
+        function showGuide(l) {
       sfx('tap');
       const rows = (t) => t.levels.map((l) => {
         const funny = l.sounds.filter((s) => s.kind === 'funny' || s.kind === 'word').map((s) => s.sym);
@@ -441,8 +362,12 @@
       }).join('');
       const table = (t) => `<table><tr><th>${t.id === 'first' ? 'Step' : 'Level'}</th><th>New</th><th>New words</th><th>Goes with</th></tr>${rows(t)}</table>`;
       const first = trackById('first'), path = trackById('path');
-      WL.overlay(`<div class="grown">
+      const here = l ? `<div class="box why"><strong>This level.</strong> ${esc(l.coach)}</div>` : '';
+      let again = false;
+      const o = WL.overlay(`<div class="grown">
         <h2 class="display" style="font-size:28px;margin:0 48px 8px 0">🧑‍🏫 Reading Path: guide for grown-ups</h2>
+        ${here}
+        <p><button class="btn white" id="toggle-marks"></button></p>
         <p><strong>Two paths.</strong> <strong>🐣 First Sounds</strong> is for a child who is just starting: listening games, then one sound at a time, first words and tiny stories. <strong>🦖 Reading Path</strong> is for a child who knows the First Sounds: one new sound a level, with longer stories. The menu opens on First Sounds for age 4 and on Reading Path for age 6; the other path is one tap away. Go by what your child knows, not by age.</p>
         <p><strong>If you use a book.</strong> The sounds come in the same order as in <em>Teach Your Child to Read in 100 Easy Lessons</em>. Each level below says which of its lessons it goes with ("Level 3 goes with lessons 41 to 42"). Open the level for the lessons your child has just done: it practises the same sounds with new words and stories. You do not need the book to use Reading Path.</p>
         <h3>🐣 First Sounds</h3>
@@ -464,750 +389,750 @@
           <li>Keep each sitting short: one level a day, or half a level, is plenty. Stop while it is still fun.</li>
         </ul>
         <h3>Each level, step by step</h3>
+        <p>About 5 to 10 minutes. The app keeps the place, so half a level is fine. The tent is a good place to stop.</p>
         <ol>
-          <li><strong>Say It Fast</strong> (First Sounds, early steps): a listening game with no letters. The voice says a word in two parts (sun... flower), or you say a word slowly with no stops (mmmooonnn); your child says it fast and taps the picture.</li>
-          <li><strong>Sounds:</strong> tap each card to hear it in its key word, then your child says the sound. Word cards (the, a, I and the funny words) are said whole.</li>
-          <li><strong>Blend:</strong> Sound It Out moves the ball under each sound without speaking. Your child says each sound as the ball reaches it, holding the green ones and not stopping between sounds. Say It Fast then waits so your child says the word first, before the app says it.</li>
-          <li><strong>Story:</strong> your child reads each line, then taps "I read it!". Only then can you hear the line or go on. Tap a word once for a hint (how it starts) and again to hear it. The picture stays hidden until the last line. The question after it is read aloud.</li>
-          <li><strong>Word Detective</strong> (or <strong>Sound Detective</strong> in the first two steps): listen and find the word, or the letter a word starts with.</li>
-          <li><strong>Grown-up check:</strong> before the sticker the app asks you whether your child did the reading. Tap Yes, then answer a times-table sum to confirm. "Not yet" is welcome; the sticker waits.</li>
+          <li><strong>Bump the wagons</strong> (Steps 1 to 4): each wagon says half a word; your child says the whole word fast. The end of the level gives you words to say slowly, for the same game with single sounds.</li>
+          <li><strong>Wake the letters:</strong> join the dots, starting where a pencil starts. Then your child says the sound. Funny words are met as star words, said whole.</li>
+          <li><strong>Feed Nibs:</strong> Nibs asks for a sound; your child finds its letter.</li>
+          <li><strong>Stepping stones:</strong> one hop is one sound. Hold a green stone, keep an orange one quick. Tapping a stone again gives help. Then your child says the word fast and shows what it means. A wrong picture means reading the word again. The voice says the word only after that.</li>
+          <li><strong>Who is hiding?</strong> Hear a word, find it among look-alikes.</li>
+          <li><strong>Word machine:</strong> change letters to spell the word on the order.</li>
+          <li><strong>Story time:</strong> your child reads a line, then taps who and what it is about, and the stage acts it out. Tap a word for a hint, wait a moment and tap again to hear it. After two misses the line is read again slowly, a finger on each word. The line can be heard only once it has been worked out.</li>
+          <li><strong>The show:</strong> the story again, read aloud to you. A child who is alone can practise it for a toy; the gift then waits on the map. When you have heard the reading, tap Yes and answer a times-table sum to give the sticker.</li>
+          <li><strong>Robot orders</strong> (from Step 4): for two. One reads the order, the other one does it. A new reader can be the robot.</li>
         </ol>
-        <h3>Helper marks and Plain Print</h3>
-        <p>A line on top means the vowel says its name (${markHtml('ā')}, ${markHtml('ē')}, ${markHtml('ī')}, ${markHtml('ō')}, ${markHtml('ȳ')}). Underlined letters are joined and make one sound (<span class="mk">${fmtNote('[th] [sh] [ch] [ar] [ing] [er] [oo] [wh]')}</span>). Small grey letters are silent (<span class="mk">${fmtNote('ē(a)t soc(k)')}</span>). Story text is in small letters, as children meet capital letters later; the word I is the only capital. In Reading Path, an s at the end can sound like z (is, has, eggs). Tap <strong>Plain Print</strong> to see ordinary letters, once your child is ready for them (after the last level).</p>
-      </div>`);
+        <h3>Helper marks and plain print</h3>
+        <p>A line on top means the vowel says its name (${markHtml('ā')}, ${markHtml('ē')}, ${markHtml('ī')}, ${markHtml('ō')}, ${markHtml('ȳ')}). Underlined letters are joined and make one sound (<span class="mk">${fmtNote('[th] [sh] [ch] [ar] [ing] [er] [oo] [wh]')}</span>). Small grey letters are silent (<span class="mk">${fmtNote('ē(a)t soc(k)')}</span>). Story text is in small letters, as children meet capital letters later; the word I is the only capital. In Reading Path, an s at the end can sound like z (is, has, eggs). Use the button at the top of this guide to see ordinary letters, once your child is ready for them (after the last level).</p>
+      </div>`, { onClose: () => { if (again) render(); } });
+      const tm = $('#toggle-marks', o.el), label = () => { tm.innerHTML = `<span class="emo">${marks ? '✨' : '📖'}</span> ${marks ? 'Helper marks: on' : 'Plain print'}`; };
+      label();
+      tm.onclick = () => { sfx('pop'); marks = !marks; label(); again = true; };
     }
 
-    // ------------------------------------------------------------ Story pictures (drawn from a few backgrounds and emoji)
-    function sceneSvg(sc) {
-      const W = 600, H = 214;
-      const grad = (c1, c2) => `<defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#skyg)"/>`;
-      const sun = '<circle cx="548" cy="44" r="26" fill="#fde047" stroke="#f59e0b" stroke-width="3"/>';
-      const cloud = (x, y) => `<g fill="#fff" opacity=".92"><ellipse cx="${x}" cy="${y}" rx="34" ry="13"/><ellipse cx="${x + 20}" cy="${y - 9}" rx="22" ry="14"/></g>`;
-      const grass = (y, c) => `<path d="M0,${y} Q150,${y - 16} 300,${y} T600,${y} L600,${H} L0,${H} Z" fill="${c || '#22c55e'}" stroke="#0f172a" stroke-width="3"/>`;
-      let back = '';
-      switch (sc.bg) {
-        case 'hill': back = grad('#38bdf8', '#e0f2fe') + sun + cloud(90, 44) + `<path d="M0,170 Q200,70 420,150 T600,140 L600,214 L0,214 Z" fill="#16a34a" stroke="#0f172a" stroke-width="3"/>`; break;
-        case 'lake': back = grad('#7dd3fc', '#e0f2fe') + sun + cloud(110, 40) + grass(140) + '<ellipse cx="400" cy="184" rx="190" ry="26" fill="#0ea5e9" stroke="#0f172a" stroke-width="3"/>'; break;
-        case 'river': back = grad('#7dd3fc', '#e0f2fe') + sun + grass(118, '#16a34a') + '<path d="M0,150 Q190,128 340,160 T600,156 L600,206 Q380,198 240,188 T0,200 Z" fill="#0284c7" stroke="#bae6fd" stroke-width="3"/>'; break;
-        case 'sea': back = grad('#38bdf8', '#bae6fd') + sun + cloud(80, 40) + '<rect y="122" width="600" height="92" fill="#0369a1"/><path d="M0,122 Q30,112 60,122 T120,122 T180,122 T240,122 T300,122 T360,122 T420,122 T480,122 T540,122 T600,122" fill="none" stroke="#e0f2fe" stroke-width="5"/>'; break;
-        case 'rain': back = grad('#64748b', '#cbd5e1') + cloud(100, 34) + cloud(300, 26) + cloud(480, 36) + grass(150, '#15803d') + Array.from({ length: 16 }, (_, i) => `<line x1="${20 + i * 37}" y1="${60 + (i % 3) * 18}" x2="${12 + i * 37}" y2="${80 + (i % 3) * 18}" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>`).join(''); break;
-        case 'night': back = grad('#0f172a', '#312e81') + '<circle cx="520" cy="50" r="30" fill="#fef9c3" stroke="#facc15" stroke-width="3"/>' + [[60, 30], [150, 60], [250, 28], [340, 52], [430, 24], [580, 100], [40, 100]].map(([x, y]) => `<text x="${x}" y="${y}" font-size="18">⭐</text>`).join('') + grass(170, '#14532d'); break;
-        case 'indoor': back = '<rect width="600" height="214" fill="#fde68a"/><rect y="150" width="600" height="64" fill="#b45309" stroke="#0f172a" stroke-width="3"/><rect x="40" y="26" width="120" height="86" rx="8" fill="#7dd3fc" stroke="#0f172a" stroke-width="4"/><line x1="100" y1="26" x2="100" y2="112" stroke="#0f172a" stroke-width="4"/>'; break;
-        case 'farm': back = grad('#7dd3fc', '#e0f2fe') + sun + grass(150) + '<polygon points="470,150 520,96 570,150" fill="#dc2626" stroke="#0f172a" stroke-width="3"/><rect x="480" y="150" width="80" height="44" fill="#dc2626" stroke="#0f172a" stroke-width="3"/><rect x="508" y="164" width="24" height="30" fill="#fef08a" stroke="#0f172a" stroke-width="2"/>' + Array.from({ length: 6 }, (_, i) => `<rect x="${20 + i * 26}" y="140" width="8" height="40" fill="#fff" stroke="#0f172a" stroke-width="2"/>`).join(''); break;
-        case 'snow': back = grad('#bfdbfe', '#f8fafc') + cloud(120, 40) + grass(150, '#f8fafc') + [[60, 60], [200, 90], [330, 40], [460, 80], [560, 120]].map(([x, y]) => `<text x="${x}" y="${y}" font-size="16">❄️</text>`).join(''); break;
-        case 'town': back = grad('#7dd3fc', '#e0f2fe') + sun + '<rect x="20" y="80" width="90" height="100" fill="#f97316" stroke="#0f172a" stroke-width="3"/><rect x="480" y="70" width="100" height="110" fill="#a78bfa" stroke="#0f172a" stroke-width="3"/><rect y="180" width="600" height="34" fill="#64748b" stroke="#0f172a" stroke-width="3"/>'; break;
-        default: back = grad('#38bdf8', '#e0f2fe') + sun + cloud(100, 44) + cloud(360, 30) + grass(150) + '<path d="M300,214 Q290,180 330,150" fill="none" stroke="#fde68a" stroke-width="22" stroke-linecap="round"/>';
-      }
-      const items = (sc.items || []).map(([e, x, y, s]) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle">${e}</text>`).join('');
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img" aria-label="The story picture">${back}${items}</svg>`;
-    }
 
-    // ------------------------------------------------------------ Menu
-    function renderMenu() {
-      const t = trackById(track);
-      const lv = t.levels;
-      const got = lv.filter((l) => WL.has('read:' + l.id)).length;
-      const startId = (lv.find((l) => !WL.has('read:' + l.id)) || {}).id;
-      const greet = t.id === 'first'
-        ? (WL.age() === 6
-          ? 'First Sounds! Play listening games, learn each sound, and read your first words and stories.'
-          : 'First Sounds! Listen, say the sounds, and read your first words with your grown-up.')
-        : (WL.age() === 6
-          ? 'Reading Path! One new sound each level. Sound out words, read stories, and open the hidden pictures!'
-          : 'Reading Path! Say the sounds, sound out words, and read stories with your grown-up!');
-      const noun = t.id === 'first' ? 'steps' : 'levels';
+    // ------------------------------------------------------------ the frame around every game
+    /* The bubble says what to do. `spoken` is what the voice says when it differs from the text
+       (for example, so that the answer is heard and not shown). */
+    function setText(text, spoken) {
+      const b = $('#msg'); if (!b) return null;
+      delete b.dataset.wrapped; b.textContent = text; b.setAttribute('data-say', spoken || '');
+      return b;
+    }
+    const tell = (text, spoken) => { const b = setText(text, spoken); return say(spoken || b); };
+    const intro = (text, spoken) => { const b = setText(text, spoken); return WL.autoSay(spoken || b); };
+    function setGo(emo, label, fn, cls) {
+      const g = $('#go'); if (!g) return;
+      g.innerHTML = label ? `<button class="btn big ${cls || 'lab'}" id="go-btn"><span class="emo">${emo}</span> ${esc(label)}</button>` : '';
+      if (label) $('#go-btn').onclick = fn;
+    }
+    function frame(l, inner, opt) {
+      run++; WL.stop();
+      const list = stagesOf(l), at = stage === 'camp' ? list.indexOf('story') : list.indexOf(stage);
       app.innerHTML = `
-        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
-        <div class="track-tabs" role="group" aria-label="Choose a path">
-          ${TRACKS.map((x) => `<button class="track-tab ${x.id === track ? 'on' : ''}" data-track="${x.id}" style="--tc:${x.colour}" aria-pressed="${x.id === track}">
-            <span class="emo">${x.emoji}</span><span><b>${esc(x.name)}</b><small>${esc(x.blurb)}</small></span></button>`).join('')}
+        <div class="read-bar">
+          <button class="btn round sun" id="btn-back" aria-label="Back to the map"><span class="emo">🗺️</span></button>
+          <h2 data-say="${esc(l.sayName)}"><span>${l.emoji}</span><span><span class="nm">${esc(l.short)}: </span>${markHtml(marks ? l.newSound.sym : l.newSound.plain)}</span></h2>
+          <span class="grow"></span>
+          <div class="dots" role="img" aria-label="Game ${Math.max(1, at + 1)} of ${list.length}">${list.map((s, i) => `<i class="${at < 0 || i < at ? 'done' : i === at ? 'on' : ''}">${at < 0 || i < at ? '✓' : STAGES[s][1]}</i>`).join('')}</div>
+          <button class="btn round white" id="btn-guide" aria-label="For grown-ups"><span class="emo">🧑‍🏫</span></button>
         </div>
-        <div class="pill-row" style="margin-bottom:10px">
-          <button class="btn big sun" id="go-guide"><span class="emo">🧑‍🏫</span> Parent Guide</button>
-          <button class="btn white" id="toggle-marks"><span class="emo">${helperMarks ? '✨' : '📖'}</span> ${helperMarks ? 'Helper Marks: ON' : 'Plain Print'}</button>
-        </div>
-        <div class="sec-h"><span class="emo">${t.emoji}</span><h2 data-say>${esc(t.name)}: ${got} of ${lv.length} ${noun} done</h2></div>
-        <div class="path-strip" aria-hidden="true">
-          ${lv.map((l, i) => {
-            const has = WL.has('read:' + l.id);
-            const here = l.id === startId;
-            return `${i ? `<span class="link ${has ? 'got' : ''}"></span>` : ''}<span class="stone ${has ? 'got' : ''} ${here ? 'here' : ''}">${here ? t.emoji : (has ? '⭐' : '')}</span>`;
-          }).join('')}
-        </div>
-        <div class="menu-grid">
-          ${lv.map((l) => {
-            const has = WL.has('read:' + l.id);
-            const here = l.id === startId;
-            return `<button class="tile ${here ? 'is-here' : ''}" data-les="${l.id}" style="--c:${l.colour}">
-              ${has ? '<span class="ribbon">⭐ Done!</span>' : (here ? '<span class="ribbon start">👉 Start<span class="rh"> here</span></span>' : '')}
-              <span class="hear" role="button" tabindex="0" data-hear="${l.id}" aria-label="Hear ${esc(l.sayName)}">🔊</span>
-              <div class="art"><span class="bob">${l.emoji}</span><span class="step-no">${l.num}</span></div>
-              <div class="label"><h2>${esc(l.short)}: ${markHtml(helperMarks ? l.newSound.sym : l.newSound.plain)}</h2></div>
-              <div class="sub">${esc(l.badge)}</div>
-            </button>`;
-          }).join('')}
-        </div>`;
+        <section class="arena ${opt && opt.cls || ''}" id="arena">${opt && opt.noBg ? '' : bg(opt && opt.bg || placeOf(l))}${inner}</section>
+        <div class="say-row">${WL.sparky('', 'msg')}<span id="go"></span></div>
+        <div id="after"></div>`;
+      $('#btn-back').onclick = () => { sfx('tap'); go('menu'); };
+      $('#btn-guide').onclick = () => showGuide(l);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function setStage(l, s) {
+      stage = s;
+      if (s === 'done') { delete kept.at[l.id]; if (!WL.has('read:' + l.id)) kept.gift[l.id] = 1; } else kept.at[l.id] = s;
+      keep();
+    }
+    function finish(l) {
+      const list = stagesOf(l), nx = list[list.indexOf(stage) + 1] || 'done';
+      setStage(l, nx === 'story' ? 'camp' : nx);
+      sfx('whoosh'); render();
+    }
+    const nextLabel = (l) => { const s = stagesOf(l), n = s[s.indexOf(stage) + 1]; return n ? STAGES[n] : ['Finish!', '⭐']; };
+    const endGame = (l) => { const [name, emo] = nextLabel(l); setGo(emo, name, () => finish(l), 'hero'); };
+    const kick = (el, cls, ms) => { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms || 1000); };
 
-      $('#go-guide').onclick = showParentGuide;
-      $('#toggle-marks').onclick = () => { sfx('pop'); helperMarks = !helperMarks; renderMenu(); };
-      $$('[data-track]').forEach((b) => {
-        b.onclick = () => {
-          sfx('pop');
-          track = b.dataset.track;
-          history.replaceState({ view }, '', location.pathname + '#' + track);
-          renderMenu();
-          say(trackById(track).sayName);
+    // ------------------------------------------------------------ Bump the wagons: two parts make a word
+    const WAGON = `<svg viewBox="0 0 168 128" aria-hidden="true"><rect class="crate" x="24" y="10" width="120" height="62" rx="8" fill="#fef3c7" ${L}/><path d="M24 10 L144 72 M144 10 L24 72" stroke="#d97706" stroke-width="4"/><path d="M4 62 H164 L152 100 H16Z" fill="#dc2626" ${L}/><circle cx="44" cy="106" r="18" fill="#334155" ${L}/><circle cx="124" cy="106" r="18" fill="#334155" ${L}/><circle cx="44" cy="106" r="6" fill="#facc15"/><circle cx="124" cy="106" r="6" fill="#facc15"/></svg>`;
+    function playFast(l) {
+      let n = 0;
+      const next = () => {
+        const it = l.fast[n], heard = [false, false]; let solved = false;
+        frame(l, `<div class="layer" style="justify-content:space-evenly">
+          <div class="wagons" id="wagons">${[0, 1].map((i) => `<button class="wagon" data-wagon="${i}" aria-label="Wagon ${i + 1}">${WAGON}</button>`).join('')}</div>
+          <div class="pics" id="pics" style="visibility:hidden">${shuffle([0, 1, 2]).map((i) => `<button class="pic-card" data-fp="${i}" aria-label="Picture">${pic(i ? it.others[i - 1] : it.emoji)}</button>`).join('')}</div></div>`);
+        const on = running();
+        intro(n ? 'Tap the two wagons.' : 'Each wagon has half a word. Tap the two wagons!');
+        $$('[data-wagon]').forEach((b) => {
+          b.onclick = async () => {
+            const i = +b.dataset.wagon;
+            if (i === 1 && !heard[0]) { kick(b, 'do-shake'); tell('Tap the first wagon first.'); return; }
+            if (solved) { say(it.parts[i]); return; }
+            kick(b, 'do-jump'); sfx('pop'); b.classList.add('heard'); heard[i] = true;
+            await Promise.race([say(it.parts[i]), wait(2500)]);
+            if (!on() || solved || !(heard[0] && heard[1]) || i === 0) return;
+            $('#wagons').classList.add('join'); sfx('boom');
+            $('#pics').style.visibility = '';
+            tell('Bump! Say it fast. What word is it?');
+          };
+        });
+        $$('[data-fp]').forEach((b) => {
+          b.onclick = () => {
+            if (solved || !(heard[0] && heard[1])) return;
+            if (b.dataset.fp !== '0') { sfx('boing'); kick(b, 'nope'); tell('Not that one. Tap the wagons again and listen.'); $('#pics').style.visibility = 'hidden'; heard[0] = heard[1] = false; $$('.wagon').forEach((w) => w.classList.remove('heard')); $('#wagons').classList.remove('join'); return; }
+            solved = true; sfx('ding'); b.classList.add('right'); kick(b, 'do-jump');
+            $$('[data-fp]').forEach((x) => x !== b && x.classList.add('dim'));
+            tell(`${it.word}!`);
+            n++;
+            if (n < l.fast.length) setGo('🚃', 'More wagons', () => { sfx('whoosh'); next(); }); else endGame(l);
+          };
+        });
+      };
+      next();
+    }
+
+    // ------------------------------------------------------------ Wake the letters: join the dots, and the letter wakes up
+    // Strokes in a box 60 wide: tall letters start at 0, small ones at 42, the line is at 100. [width, stroke, stroke ...]
+    const INK = {
+      a: [64, [[52, 52], [30, 42], [10, 70], [30, 99], [52, 86]], [[54, 42], [54, 100]]],
+      b: [62, [[12, 0], [12, 50], [12, 100]], [[12, 60], [36, 42], [54, 70], [36, 99], [12, 86]]],
+      c: [58, [[52, 53], [31, 42], [10, 70], [31, 99], [52, 88]]],
+      d: [64, [[52, 54], [30, 42], [10, 70], [30, 99], [52, 86]], [[54, 0], [54, 50], [54, 100]]],
+      e: [62, [[11, 70], [53, 68], [32, 41], [10, 70], [31, 99], [52, 88]]],
+      f: [48, [[44, 6], [24, 18], [24, 100]], [[6, 44], [42, 44]]],
+      g: [64, [[52, 52], [30, 42], [10, 68], [30, 95], [52, 82]], [[54, 42], [54, 112], [32, 130], [10, 122]]],
+      h: [62, [[12, 0], [12, 50], [12, 100]], [[12, 62], [36, 42], [52, 64], [52, 100]]],
+      i: [30, [[15, 44], [15, 100]], [[15, 20]]],
+      j: [44, [[30, 44], [30, 112], [8, 126]], [[30, 20]]],
+      k: [58, [[12, 0], [12, 50], [12, 100]], [[48, 42], [14, 72], [50, 100]]],
+      m: [88, [[10, 42], [10, 100]], [[10, 60], [30, 42], [44, 62], [44, 100]], [[44, 60], [64, 42], [78, 62], [78, 100]]],
+      n: [62, [[12, 42], [12, 100]], [[12, 62], [36, 42], [52, 64], [52, 100]]],
+      o: [64, [[32, 41], [10, 70], [32, 99], [54, 70], [32, 41]]],
+      p: [62, [[12, 42], [12, 86], [12, 130]], [[12, 58], [36, 42], [54, 70], [36, 99], [12, 86]]],
+      r: [48, [[12, 42], [12, 100]], [[12, 62], [26, 44], [44, 48]]],
+      s: [56, [[50, 52], [30, 41], [12, 56], [32, 70], [50, 86], [30, 99], [8, 90]]],
+      t: [50, [[26, 12], [26, 80], [44, 98]], [[8, 44], [46, 44]]],
+      u: [62, [[10, 42], [10, 80], [30, 99], [52, 80]], [[52, 42], [52, 100]]],
+      v: [60, [[8, 42], [30, 100], [52, 42]]],
+      w: [80, [[6, 42], [23, 100], [40, 50], [57, 100], [74, 42]]],
+      l: [30, [[15, 0], [15, 50], [15, 100]]],
+      y: [62, [[10, 42], [31, 88]], [[52, 42], [31, 88], [12, 130]]]
+    };
+    function inkOf(sym) {
+      let x = 6; const strokes = [];
+      Array.from(sym).forEach((ch) => {
+        const p = stripMarks(ch), [w, ...ss] = INK[p] || INK.o;
+        ss.forEach((s) => { if (!(p !== ch && p === 'i' && s.length === 1)) strokes.push(s.map(([a, b]) => [a + x, b])); });
+        if (p !== ch) strokes.push([[x + w / 2 - 22, 18], [x + w / 2 + 22, 18]]);
+        x += w;
+      });
+      return { w: x + 6, strokes };
+    }
+    // A smooth line through the dots
+    const curve = (p) => p.length < 2 ? `M${p[0]} l.1 0` : p.reduce((d, a, i) => {
+      if (!i) return `M${a}`;
+      const p0 = p[i - 2] || p[i - 1], p1 = p[i - 1], p3 = p[i + 1] || a;
+      return `${d} C${p1[0] + (a[0] - p0[0]) / 6} ${p1[1] + (a[1] - p0[1]) / 6} ${a[0] - (p3[0] - p1[0]) / 6} ${a[1] - (p3[1] - p1[1]) / 6} ${a}`;
+    }, '');
+    function playMeet(l) {
+      const letters = l.sounds.filter((s) => s.isNew && (s.kind === 'hold' || s.kind === 'quick'));
+      const stars = l.sounds.filter((s) => s.isNew && (s.kind === 'funny' || s.kind === 'word'));
+      let n = 0;
+      const nextOne = () => { n++; if (n < letters.length) trace(); else if (n === letters.length && stars.length) starCards(); else finish(l); };
+      const after = () => { if (n + 1 < letters.length) setGo('✏️', 'Next letter', nextOne); else if (stars.length && n < letters.length) setGo('⭐', 'Star words', nextOne); else endGame(l); };
+      function trace() {
+        const sd = letters[n], ink = inkOf(sd.sym), H = 150, top = 10;
+        frame(l, `<div class="layer"><div class="trace card" id="trace" style="--ar:${ink.w}/${H};background:rgba(255,255,255,.93)"><svg viewBox="0 ${-top} ${ink.w} ${H}"><g class="inkwrap">
+          <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="15">${ink.strokes.map((s) => `<path d="${curve(s)}" stroke="#e2e8f0"/>`).join('')}<g id="ink" stroke="${l.colour}"></g></g><g id="face"></g></g></svg></div></div>`);
+        const box = $('#trace');
+        let si = 0, pi = 0, awake = false;
+        intro(n ? 'Another letter is asleep. Tap the dots!' : 'This letter is asleep. Tap the dots to wake it!');
+        const dot = () => {
+          $$('.t-dot', box).forEach((d) => d.remove());
+          const [x, y] = ink.strokes[si][pi];
+          const b = document.createElement('button');
+          b.className = 't-dot'; b.setAttribute('aria-label', 'Next dot'); b.innerHTML = `<i>${pi + 1}</i>`;
+          b.style.left = x / ink.w * 100 + '%'; b.style.top = (y + top) / H * 100 + '%';
+          b.onclick = step; box.appendChild(b);
         };
+        const step = () => {
+          if (awake) return;
+          sfx('tick');
+          let p = $(`#ink path[data-s="${si}"]`);
+          if (!p) { p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.dataset.s = si; $('#ink').appendChild(p); }
+          p.setAttribute('d', curve(ink.strokes[si].slice(0, pi + 1)));
+          pi++;
+          if (pi >= ink.strokes[si].length) { pi = 0; si++; }
+          if (si < ink.strokes.length) { dot(); return; }
+          awake = true;
+          $$('.t-dot', box).forEach((d) => d.remove());
+          const cx = ink.w / 2;
+          $('#face').innerHTML = `<g stroke="#0f172a" stroke-width="1.8"><circle cx="${cx - 9}" cy="58" r="8" fill="#fff"/><circle cx="${cx + 9}" cy="58" r="8" fill="#fff"/><path d="M${cx - 9} 78 Q${cx} 88 ${cx + 9} 78Z" fill="#fb7185"/></g><circle cx="${cx - 7}" cy="59" r="3.6"/><circle cx="${cx + 7}" cy="59" r="3.6"/>`;
+          box.classList.add('awake'); sfx('sparkle');
+          const t = sd.hint.replace(/^New sound!\s*/, 'It is awake! ') + ' Your turn: say its sound!';
+          if (RECORDED.includes(SOUND_ID[sd.sym])) { setText(t); sound(sd.sym); } else tell(t);
+          box.onclick = () => { kick(box, 'awake', 1000); box.classList.add('awake'); sound(sd.sym); };
+          after();
+        };
+        // Sliding a finger along the dots works too
+        box.addEventListener('pointermove', (e) => {
+          const d = $('.t-dot', box); if (!d || !e.buttons) return;
+          const r = d.getBoundingClientRect();
+          if (Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < 30) step();
+        });
+        dot();
+      }
+      function starCards() {
+        frame(l, `<div class="layer"><div class="star-words">${stars.map((s, i) => `<button class="star-word" data-star="${i}">${s.kind === 'funny' ? `<span class="fw">${fmt(s.sym)}</span>` : fmt(s.sym)}</button>`).join('')}</div></div>`);
+        const met = new Set();
+        intro(stars.some((s) => s.kind === 'funny') ? 'Star words do not play fair! You just have to know them. Tap to meet them.' : 'A little word to know. Tap it to meet it.');
+        $$('[data-star]').forEach((b) => {
+          b.onclick = () => {
+            const s = stars[+b.dataset.star];
+            sfx('sparkle'); kick(b, 'do-jump'); b.classList.add('met'); met.add(b.dataset.star);
+            const line = s.kind === 'funny' ? `This word says: ${s.sym}.` : `This word says: ${s.spoken}`;
+            tell(s.kind === 'funny' ? 'Now you say it, and give it a wink!' : s.hint, `${line} Now you say it!`);
+            if (met.size === stars.length) after();
+          };
+        });
+      }
+      if (letters.length) trace(); else { n = 0; starCards(); }
+    }
+
+    // ------------------------------------------------------------ Feed Nibs: from a sound to its letter
+    const SAME = [['c', 'k'], ['w', 'wh'], ['ī', 'ȳ'], ['ē', 'ee']]; // two letters, one sound: Nibs likes both
+    const theSound = (sp) => (/^the /.test(sp) ? sp : `the sound ${sp}`);
+    function playFeed(l) {
+      const isWord = (s) => s.kind === 'funny' || s.kind === 'word';
+      let list = l.sounds.map((s) => (isWord(s)
+        ? { sym: s.sym, pic: '⭐', ask: `Nibs wants the word: ${wordSay(s.sym)}.`, is: `the word ${wordSay(s.sym)}` }
+        : { sym: s.sym, pic: s.pic, ask: `Nibs wants ${theSound(s.spoken)}.`, is: theSound(s.spoken), rec: true }));
+      if (l.hunt) list = shuffle(l.hunt.map((h) => ({ sym: h.answer, pic: h.emoji, ask: `${h.word}. Nibs wants the first sound in ${h.word}.` }))).concat(list.slice(0, 2));
+      else { const first = list[0]; list = [first].concat(shuffle(list.slice(1)), [first]); }
+      const cards = l.sounds.map((s) => s.sym);
+      const isOf = (sym) => { const s = l.sounds.find((x) => x.sym === sym); return isWord(s) ? `the word ${wordSay(sym)}` : theSound(s.spoken); };
+      let n = 0, busy = false;
+      frame(l, `<div class="layer feed"><div class="nibs-box"><button class="wish" id="wish" aria-label="Hear what Nibs wants"></button>${NIBS}</div><div class="feed-cards" id="feed-cards"></div></div>`);
+      const on = running(), nibs = $('.nibs');
+      const ask = (first) => {
+        const it = list[n]; busy = false;
+        $('#wish').innerHTML = `<span>${it.pic || ''}<small>🔊</small></span>`;
+        $('#arena').dataset.want = it.sym;
+        $('#feed-cards').innerHTML = shuffle(cards).map((c) => `<button class="feed-card ${isWord(l.sounds.find((s) => s.sym === c)) ? 'wordy' : ''}" data-feed="${esc(c)}" aria-label="Letter card">${isWord(l.sounds.find((s) => s.sym === c)) ? fmt(c) : symHtml(c)}</button>`).join('');
+        $$('[data-feed]').forEach((b) => { b.onclick = () => bite(b, it); });
+        const hi = first ? 'This is Nibs. Nibs eats letters! ' : '';
+        const rec = it.rec && RECORDED.includes(SOUND_ID[it.sym]);
+        const text = `${hi}What does Nibs want?`;
+        $('#wish').onclick = () => { sfx('tap'); if (rec) sound(it.sym); else say(it.ask); };
+        if (rec) { setText(text, it.ask); say(hi + 'Nibs wants this sound.').then(() => { if (on()) sound(it.sym); }); } else intro(text, hi + it.ask);
+      };
+      async function bite(b, it) {
+        if (busy) return; busy = true;
+        const ok = b.dataset.feed === it.sym || SAME.some((g) => g.includes(it.sym) && g.includes(b.dataset.feed));
+        if (!ok) {
+          sfx('boing'); kick(nibs, 'yuck', 600); kick(b, 'nope', 600);
+          tell('Yuck! Listen again.', `Yuck! That is ${isOf(b.dataset.feed)}. ${it.ask}`);
+          await wait(1100); if (on()) busy = false;
+          return;
+        }
+        const r = b.getBoundingClientRect(), m = nibs.getBoundingClientRect();
+        b.style.setProperty('--tx', m.left + m.width / 2 - r.left - r.width / 2 + 'px'); b.style.setProperty('--ty', m.top + m.height * .66 - r.top - r.height / 2 + 'px');
+        nibs.classList.add('eat'); b.classList.add('go'); sfx('pop');
+        n++;
+        nibs.style.transform = `scale(${1 + n * .025}, ${1 + n * .012})`;
+        await wait(750); if (!on()) return;
+        nibs.classList.remove('eat');
+        if (n < list.length) { sfx('ding'); await wait(250); if (on()) ask(); return; }
+        $('#feed-cards').innerHTML = ''; $('#wish').remove(); sfx('boom'); kick(nibs, 'do-jump');
+        tell('Buuurp! Nibs is full. Good feeding!', 'Burp! Nibs is full. Good feeding!');
+        endGame(l);
+      }
+      ask(true);
+    }
+
+    // ------------------------------------------------------------ Stepping stones: the child sounds a word out, one hop a sound
+    function playStones(l) {
+      const list = big() ? l.words : l.words.slice(0, 3);
+      const skin = l.num % 4, bag = [];
+      let n = 0;
+      const next = () => {
+        const w = list[n], birds = BIRDS[w.word];
+        const order = w.chunks.map((c, i) => (c.kind === 'silent' ? -1 : i)).filter((i) => i >= 0);
+        const others = (birds || LOOK[w.word]).split(',');
+        frame(l, `<div class="skin-${skin}"><div class="water"></div><div class="bank l"></div><div class="bank r"></div>
+          <div class="bag" aria-label="Words you read">🎒 ${bag.map(pic).join('')}</div>
+          <div class="far" id="far" style="visibility:hidden"></div>
+          <div class="stones" id="stones">${w.chunks.map((c, i) => `<button class="stone ${c.kind === 'silent' ? 'silent' : ''} ${w.chunks.length > 4 ? 'tight' : ''}" data-ph="${i}" aria-label="${c.kind === 'silent' ? 'Silent letter' : 'Stone ' + (i + 1)}">${c.kind === 'silent' ? esc(c.p) : symHtml(marks ? c.g : c.p)}${c.kind === 'silent' ? '' : `<span class="cue"><i class="${c.kind}"></i></span>`}</button>`).join('')}</div>
+          <div class="hopper" id="hopper">${WL.SPARKY_SVG}</div></div>`);
+        const on = running(), arena = $('#arena'), hopper = $('#hopper');
+        let at = -1, busy = false, solved = false, ready = false;
+        arena.dataset.word = w.word;
+        const stoneEl = (k) => $(`[data-ph="${order[k]}"]`);
+        const put = (k) => {
+          const A = arena.getBoundingClientRect(); let x, y;
+          if (k < 0) { x = A.width * .065; y = A.height * .56; }
+          else if (k >= order.length) { x = A.width * .935; y = A.height * .56; }
+          else { const r = stoneEl(k).getBoundingClientRect(); x = r.left - A.left + r.width / 2; y = r.top - A.top + 14; }
+          hopper.style.left = x + 'px'; hopper.style.top = y + 'px';
+        };
+        const mark = () => $$('.stone').forEach((s) => { const k = order.indexOf(+s.dataset.ph); s.classList.toggle('next', k === at + 1 && !ready); s.classList.toggle('been', k >= 0 && k <= at); s.classList.toggle('under', k === at && !ready); });
+        const leap = async (k) => { kick(hopper, 'hop', 420); put(k); sfx('pop'); await wait(430); };
+        put(-1); mark();
+        window.onresize = () => { if (on()) put(ready ? order.length : at); };
+        if (n === 0) intro('Hop Sparky across! Tap a stone and say its sound. Green means hold it.'); else intro('A new word. Hop across and say each sound!');
+        $$('.stone').forEach((s) => {
+          s.onclick = async () => {
+            const i = +s.dataset.ph, ch = w.chunks[i], k = order.indexOf(i);
+            if (busy) return;
+            if (ch.kind === 'silent') { kick(s, 'do-shake'); tell('That little letter is silent. Sparky jumps over it.'); return; }
+            if (k <= at) { kick(s, 'do-shake'); sound(ch.g); return; }   // a stone he has been on: help with its sound
+            if (k !== at + 1) { sfx('boing'); kick(s, 'do-shake'); setText('One at a time! Hop to the yellow stone.'); return; }
+            busy = true; WL.stop();
+            await leap(k); if (!on()) return;
+            at = k; mark();
+            await wait(ch.kind === 'hold' ? 850 : 260); if (!on()) return; // he stands there as long as the sound lasts
+            if (at < order.length - 1) { busy = false; return; }
+            await leap(order.length); if (!on()) return;
+            ready = true; busy = false; mark(); showFar();
+          };
+        });
+        function back() { ready = false; at = -1; $('#far').style.visibility = 'hidden'; put(-1); mark(); }
+        function win(el) {
+          solved = true; sfx('ding'); if (el) { el.classList.add('right'); kick(el, 'do-jump'); }
+          kick(hopper, 'hop', 420);
+          bag.push(birds ? '🐦' : PIC[w.word]);
+          tell(`Yes! ${w.word}!`);
+          n++;
+          if (n < list.length) setGo('👣', 'Next word', () => { sfx('whoosh'); next(); }); else endGame(l);
+        }
+        function showFar() {
+          const far = $('#far'); far.style.visibility = '';
+          const opts = shuffle([w.word].concat(others));
+          if (birds) {
+            far.innerHTML = opts.map((o, i) => `<div class="bird-pick"><button class="bird" data-bird="${o}" aria-label="Bird">${BIRD(['#f472b6', '#38bdf8', '#a3e635'][i])}</button><button class="btn lab" data-birdyes="${o}" aria-label="This bird"><span class="emo">👍</span></button></div>`).join('');
+            tell('Say it fast! Now tap the birds. Which bird says your word?');
+            $$('[data-bird]').forEach((b) => { b.onclick = () => { sfx('tick'); kick(b, 'do-jump'); b.parentElement.classList.add('heard'); say(b.dataset.bird + '.'); }; });
+            $$('[data-birdyes]').forEach((b) => { b.onclick = () => { if (solved) return; if (b.dataset.birdyes === w.word) win(b.previousElementSibling); else { sfx('boing'); tell('Not that bird. Cross again and say every sound.'); back(); } }; });
+            return;
+          }
+          far.innerHTML = opts.map((o) => `<button class="pic-card" data-far="${o}" aria-label="Picture">${picOf(o)}</button>`).join('');
+          tell('Now say it fast! Which picture is your word?');
+          $$('[data-far]').forEach((b) => {
+            b.onclick = async () => {
+              if (solved || busy) return;
+              if (b.dataset.far === w.word) { $$('[data-far]').forEach((x) => x !== b && x.classList.add('dim')); win(b); return; }
+              busy = true; sfx('boing'); kick(b, 'nope');
+              tell('Not that one! Cross again and say every sound.', `That picture is ${b.dataset.far}. Cross again and say every sound.`);
+              await wait(700); if (!on()) return;
+              busy = false; back();
+            };
+          });
+        }
+      };
+      next();
+    }
+
+    // ------------------------------------------------------------ Who is hiding? hear a word, find it on a door
+    const SILLY = ['🧦', '🕸️', '🧀', '🪣', '🥕', '🎈'];
+    function playDoors(l) {
+      let n = 0;
+      const next = () => {
+        const ck = l.checks[n], fun = shuffle(SILLY); let busy = false, solved = false;
+        frame(l, '<div class="layer"><div class="doors" id="doors"></div></div>');
+        const on = running();
+        const ask = `Somebody is hiding! Find the door that says: ${wordSay(ck.target)}.`;
+        $('#arena').dataset.word = ck.target;
+        const deal = () => {
+          $('#doors').innerHTML = shuffle(ck.choices).map((c, i) => `<button class="door" data-pick="${esc(plain(c))}" style="--dc:${['#dc2626', '#2563eb', '#16a34a'][i]}" aria-label="Door"><span class="in">${plain(c) === ck.target ? pic(PIC[ck.target] || ck.emoji) : fun[i]}</span><span class="leaf"><b>${fmt(c)}</b></span></button>`).join('');
+          $$('.door').forEach((d) => { d.onclick = () => knock(d); });
+        };
+        async function knock(d) {
+          if (busy || solved) return;
+          d.classList.add('open'); sfx('whoosh');
+          if (d.dataset.pick === ck.target) {
+            solved = true; sfx('ding'); kick($('.in', d), 'do-jump'); $$('.door').forEach((x) => x !== d && x.classList.add('dim'));
+            tell(`You found it: ${ck.target}!`, `You found it! ${wordSay(ck.target)}!`);
+            n++;
+            if (n < l.checks.length) setGo('🚪', 'More doors', () => { sfx('whoosh'); next(); }); else endGame(l);
+            return;
+          }
+          busy = true;
+          tell('Nobody here! Listen again.', `Nobody here! ${ck.hint}`);
+          await wait(1500); if (!on()) return;
+          d.classList.remove('open'); await wait(450); if (!on()) return;
+          deal(); busy = false;                    // the doors change places, so knocking on them all does not help
+        }
+        deal();
+        setGo('🔊', 'Hear it', () => { sfx('tap'); say(`Find the word: ${wordSay(ck.target)}.`); }, 'sun');
+        intro('Somebody is hiding! Listen, then read the doors.', ask);
+      };
+      next();
+    }
+
+    // ------------------------------------------------------------ The word machine: change a letter, change the thing
+    function playMix(l) {
+      const { reels, make } = PLAY[l.id].mix, goals = big() ? make : make.slice(0, 2);
+      const wheels = reels.map((r) => r.split(','));
+      let n = 0; const at = wheels.map(() => 0);
+      const made = () => wheels.map((w, i) => plain(w[at[i]])).join('');
+      const next = () => {
+        const want = goals[n]; let busy = false, solved = false;
+        if (made() === want) { const i = wheels.findIndex((w) => w.length > 1); at[i] = (at[i] + 1) % wheels[i].length; }
+        frame(l, `<div class="layer"><div class="machine" id="machine"><div class="top"><button class="order" id="order" aria-label="Hear the order">${picOf(want)}<small>🔊</small></button><div class="tray" id="tray" aria-live="polite">❔</div></div>
+          <div class="reels">${wheels.map((w, i) => (w.length > 1 ? `<button class="reel" data-reel="${i}" aria-label="Change this letter"><span></span></button>` : `<div class="reel fixed"><span></span></div>`)).join('')}</div></div></div>`);
+        const on = running();
+        $('#arena').dataset.word = want;
+        const show = () => $$('.reel > span').forEach((s, i) => { s.innerHTML = fmt(wheels[i][at[i]]); });
+        show();
+        const ask = `Make the word: ${want}.`;
+        $('#order').onclick = () => { sfx('tap'); say(ask); };
+        $$('[data-reel]').forEach((b) => {
+          b.onclick = () => { if (busy || solved) return; const i = +b.dataset.reel; at[i] = (at[i] + 1) % wheels[i].length; sfx('tick'); show(); kick(b, 'turn', 260); $('#tray').textContent = '❔'; };
+        });
+        const pull = async () => {
+          if (busy || solved) return; busy = true; WL.stop();
+          kick($('#machine'), 'run', 600); sfx('fizz');
+          await wait(800); if (!on()) return;
+          const w = made(), tray = $('#tray');
+          kick(tray, 'do-pop', 400);
+          if (w === want) {
+            solved = true; sfx('ding'); tray.innerHTML = picOf(w); tell(`You made it: ${w}!`); n++;
+            if (n < goals.length) setGo('⚙️', 'New order', () => { sfx('whoosh'); next(); }); else endGame(l);
+            return;
+          }
+          if (PIC[w]) { tray.innerHTML = picOf(w); sfx('boing'); tell(`Ha! You made: ${w}. Change a letter!`, `Ha! You made ${w}. ${ask} Change a letter!`); }
+          else if (REAL.includes(w)) { tray.textContent = '💬'; sfx('boing'); tell(`${w} is a real word, but not our order. Change a letter!`); }
+          else { tray.textContent = '💨'; sfx('oops'); tell('Poof! That is a silly word. Change a letter!'); }
+          await wait(500); if (on()) busy = false;
+        };
+        setGo('🕹️', 'Make it!', pull, 'sun');
+        WL.sceneTap($('#machine'), { '#tray': '#go-btn' });
+        intro(n ? 'A new order! Tap the letters to change them.' : 'Word machine! Tap the letters to change them. Then tap Make it!', `${n ? 'A new order!' : 'This is the word machine! Tap the letters to change them.'} ${ask}`);
+      };
+      next();
+    }
+
+    // ------------------------------------------------------------ Story theatre: the reader makes the story happen
+    const SPOT = { s: 15, b: 47, f: 79 }, COL = [0, 14, 38, 62, 86];
+    const KNOWN = { me: 'the kid', sam: 'Sam', lil: 'Lil', wind: 'the wind' };
+    /* theatre(l, { show, done }): one line of the story at a time.
+       Playing: read the line, tap who or what it is about, and the stage does what the line says.
+       Two wrong taps and the stage goes dark until every word has been touched in order: a slow
+       second reading, never a lost turn. show: true is the performance, with nothing to find. */
+    function theatre(l, o) {
+      const ls = lines(l), todo = acts(l), P = PLAY[l.id];
+      frame(l, `<div class="layer theatre" style="padding:0;gap:0;justify-content:flex-start;align-items:stretch">
+        <div class="script" id="script"></div>
+        <div class="stage" id="stage">${bg(placeOf(l))}<div class="shade"></div><div class="fx" id="fx"></div><div class="curtain l"></div><div class="curtain r"></div></div></div>`, { noBg: true });
+      const on = running(), stageEl = $('#stage');
+      const cast = {};
+      P.cast.split(', ').forEach((c, i) => {
+        const [name, face, spot, tag] = c.split(' ');
+        const el = document.createElement('button');
+        el.className = 'actor' + (spot.endsWith('?') ? ' off' : ''); el.dataset.actor = name; el.setAttribute('aria-label', 'On the stage');
+        el.innerHTML = `<span class="fig"><span class="${Array.from(face).length > 1 && !/^svg|\ufe0f/.test(face) ? 'two' : ''}">${pic(face)}</span></span>${tag ? `<span class="tag">${name === 'sister' ? fmt('sist[er]') : esc(name)}</span>` : ''}`;
+        stageEl.appendChild(el);
+        cast[name] = { el, x: COL[+spot[1]], y: SPOT[spot[0]], z: 2 };
+        el.onclick = () => tap(name);
       });
-      $$('[data-les]').forEach((b) => { b.onclick = (e) => { if (e.target.closest('[data-hear]')) return; sfx('whoosh'); navigate('lesson', b.dataset.les); }; });
-      $$('[data-hear]').forEach((sp) => {
-        const speak = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); const l = lessonById(sp.dataset.hear); say(`${l.sayName}.${l.id === startId ? ' Start here!' : ''}`); };
-        sp.onclick = speak;
-        sp.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') speak(e); };
-      });
+      const place = (n) => { const a = cast[n]; a.el.style.left = a.x + '%'; a.el.style.top = a.y + '%'; a.el.style.zIndex = a.z; };
+      Object.keys(cast).forEach(place);
+      function move(n, x, y, z) {
+        const a = cast[n], dx = x - a.x, dy = y - a.y;
+        a.x = x; a.y = y; if (z) a.z = z; place(n);
+        Object.keys(cast).forEach((r) => { if (cast[r].on === n) move(r, cast[r].x + dx, cast[r].y + dy, a.z + 1); });
+      }
+      const think = (n, e) => { const t = document.createElement('span'); t.className = 'think'; t.innerHTML = pic(e); cast[n].el.appendChild(t); };
+      async function act(script) {
+        $$('.think', stageEl).forEach((t) => t.remove());
+        for (const e of script.split(' ')) {
+          if (!on()) return;
+          let m;
+          if (e[0] === '%') {
+            const fx = $('#fx');
+            if (e === '%rain') { fx.innerHTML = Array.from({ length: 26 }, (_, i) => `<i class="drop" style="left:${(i * 37) % 100}%;top:${(i * 53) % 90}%;animation-delay:-${(i % 7) / 10}s"></i>`).join(''); sfx('fizz'); }
+            if (e === '%dark') stageEl.classList.add('dark');
+            if (e === '%stars') { fx.innerHTML = Array.from({ length: 18 }, (_, i) => `<i class="do-pop" style="left:${4 + (i * 29) % 92}%;top:${3 + (i * 17) % 42}%">⭐</i>`).join(''); sfx('sparkle'); }
+            if (e === '%ding') sfx('ding');
+          } else if (e[0] === '+') { cast[e.slice(1)].el.classList.remove('off'); sfx('pop'); }
+          else if (e[0] === '-') { cast[e.slice(1)].el.classList.add('off'); sfx('pop'); } else if ((m = e.match(/^(\w+)([>@*:])(.+)$/))) {
+            const [, a, how, b] = m, to = cast[b];
+            if (how === '*') { kick($('.fig', cast[a].el), 'do-' + b, 1000); if (b === 'shrink') $('.fig', cast[a].el).style.scale = '.55'; sfx(b === 'shake' ? 'tick' : 'boing'); }
+            else if (how === ':') think(a, b);
+            else if (!to) { cast[a].on = null; move(a, COL[+b[1]], SPOT[b[0]], 3); sfx('whoosh'); }
+            else if (how === '>') {
+              const mates = Object.keys(cast).filter((k) => k !== a && cast[k].on === b).length;
+              if (to.on === a) to.on = null;
+              cast[a].on = b; move(a, to.x + mates * (to.x > 50 ? -11 : 11), Math.max(12, to.y - 17), to.z + 1); sfx('whoosh');
+            } else { cast[a].on = null; move(a, to.x + (to.x > 50 ? -12 : 12), to.y + 2, to.z + 1); sfx('whoosh'); }
+          }
+          await wait(/[>@]/.test(e) ? 620 : 240);
+        }
+      }
+
+      let n = 0, need = [], picked = new Set(), misses = 0, busy = false, solved = false, slow = -1;
+      function script() {
+        const toks = ls[n].split(/\s+/);
+        $('#script').innerHTML = toks.map((t, i) => `<button class="st-word ${isFunny(t, l) ? 'funny' : ''}" data-w="${i}"><span class="${isFunny(t, l) ? 'fw' : ''}">${fmt(t)}</span></button>`).join('')
+          + (o.show ? '' : `<span class="slots" aria-hidden="true">${need.map((x, i) => `<i class="${i < picked.size ? 'full' : ''}"></i>`).join('')}</span>`)
+          + (solved ? '<button class="btn round white" id="hear-line" aria-label="Hear the line"><span class="emo">🔊</span></button>' : '');
+        $$('[data-w]').forEach((b) => { b.onclick = () => word(b, toks[+b.dataset.w]); });
+        const h = $('#hear-line'); if (h) h.onclick = () => { sfx('tap'); say(plain(ls[n])); };
+        markSlow();
+      }
+      function markSlow() { $$('[data-w]').forEach((b, i) => { b.classList.toggle('next', i === slow); b.classList.toggle('read', slow >= 0 && i < slow); }); }
+      // First touch: how the word starts. A second touch, after a moment to try, says the word.
+      function word(b, tok) {
+        const w = wordOf(tok), i = +b.dataset.w;
+        if (slow >= 0 && i === slow) {
+          slow++; sfx('tick'); markSlow();
+          if (slow >= $$('[data-w]').length) { slow = -1; $('.hold', stageEl).remove(); sfx('sparkle'); script(); tell('Now you know! Tap it in the picture.'); }
+          return;
+        }
+        sfx('tap');
+        const t0 = +b.dataset.hint || 0;
+        if (t0 && Date.now() - t0 > 1500) { say(wordSay(w)); return; }
+        $$('[data-w]').forEach((x) => { if (x !== b) { x.classList.remove('hinted'); delete x.dataset.hint; } });
+        b.classList.add('hinted'); if (!t0) b.dataset.hint = Date.now();
+        say(isTricky(tok, l) ? 'You know this one. Try it! Then tap it again to hear it.' : `${startHint(tok)} Sound it out. Then tap it again to hear it.`);
+      }
+      async function tap(name) {
+        if (busy || slow >= 0) return;
+        const a = cast[name], fig = $('.fig', a.el);
+        if (o.show || solved) { kick(fig, 'do-jump'); sfx('boing'); return; }
+        if (picked.has(name)) return;
+        if (need.includes(name)) {
+          picked.add(name); a.el.classList.add('found'); sfx('pop'); kick(fig, 'do-jump');
+          const s = $$('.slots i')[picked.size - 1]; if (s) s.classList.add('full');
+          if (picked.size < need.length) { setText('Yes! Who or what else is in the line?'); return; }
+          busy = true; WL.stop(); setText('You read it, so it happens!');
+          await wait(350); if (!on()) return;
+          $$('.found', stageEl).forEach((x) => x.classList.remove('found'));
+          await act(todo[n].split(' | ')[1]); if (!on()) return;
+          busy = false; solved = true; sfx('ding'); script(); moveOn();
+          return;
+        }
+        misses++; sfx('boing'); kick(fig, 'do-shake');
+        if (misses % 2 === 0) {
+          slow = 0; markSlow();
+          const h = document.createElement('div'); h.className = 'hold'; h.innerHTML = '<div>👆<br>Touch each word as you read it.</div>'; stageEl.appendChild(h);
+          tell('Let us read it slowly. Touch each word as you read it.');
+        } else tell('That is not in this line. Read it again!', `That is ${KNOWN[name] || 'the ' + name}. Read the line again!`);
+      }
+      const last = () => n >= ls.length - 1;
+      function moveOn() {
+        setGo(last() ? '🎭' : '➡️', last() ? (o.show ? 'Take a bow!' : 'The end!') : 'Next line', () => {
+          if (!last()) { sfx('pop'); n++; line(); return; }
+          if (o.show) { bow(); return; }
+          question();
+        });
+      }
+      function line() {
+        solved = false; picked = new Set(); misses = 0; need = todo[n].split(' | ')[0].split(' ');
+        script();
+        if (o.show) {
+          setGo('🎬', 'Action!', async () => { if (busy) return; busy = true; setGo(); await act(todo[n].split(' | ')[1]); if (!on()) return; busy = false; solved = true; script(); moveOn(); }, 'sun');
+          if (n) setText('Read it out loud. Then tap Action!'); else intro('Show time! Read each line out loud, nice and big. Then tap Action!');
+          return;
+        }
+        setGo();
+        const two = need.length > 1;
+        if (n === 0) intro(`You are the reader! Read the line. Then tap ${two ? 'who and what it is about' : 'who it is about'}, and watch it happen.`);
+        else setText(`Read it. Then find ${need.length === 1 ? '1 thing' : need.length + ' things'} from the line.`);
+      }
+      function question() {
+        const ask = big() ? l.story.ask6 : l.story.ask4, reads = l.track === 'path';
+        setGo();
+        $('#script').innerHTML = `<span style="font:600 clamp(20px,2.6vw,28px)/1.35 var(--font-display);text-align:center">${ls.map((x) => fmtLine(x, l)).join(' ')}</span>`;
+        const q = document.createElement('div'); q.className = 'layer'; q.style.zIndex = 7; q.style.background = 'rgba(15,23,42,.35)';
+        q.innerHTML = `<div class="ask"><h3>${fmtLine(ask.q, l)}</h3><div class="choices">${shuffle(ask.choices.map((c, i) => i)).map((i) => `<button class="choice" data-comp="${i}">${reads ? '' : `<span class="emo">${ask.choices[i][0]}</span>`}<span class="${reads ? 'big' : 'lbl'}">${reads ? fmtLine(ask.choices[i][1], l) : esc(ask.choices[i][1])}</span></button>`).join('')}</div></div>`;
+        stageEl.appendChild(q);
+        const btns = $$('[data-comp]', q), full = () => [spokenQ(ask.q)].concat(...btns.map((b, i) => (i === btns.length - 1 ? ['or'] : []).concat(plain(ask.choices[+b.dataset.comp][1]) + '.')));
+        if (reads && big()) { intro('Read this, and tap the right word. The story is up there if you need it.'); } else { setText('Which one is right?'); WL.autoSay(full()); }
+        setGo('🔊', 'Hear it', () => { sfx('tap'); say(full()); }, 'sun');
+        let wait2 = false, ok = false;
+        btns.forEach((b) => {
+          b.onclick = async () => {
+            if (wait2 || ok) return;
+            if (+b.dataset.comp === ask.answer) {
+              ok = true; sfx('ding'); b.classList.add('right');
+              if (reads) b.insertAdjacentHTML('afterbegin', `<span class="emo do-pop">${ask.choices[ask.answer][0]}</span>`);
+              btns.forEach((x) => { x.disabled = x !== b; });
+              tell('Yes! You read that story, and you know what happened.');
+              endGame(l); return;
+            }
+            wait2 = true; sfx('boing'); kick(b, 'nope'); b.style.opacity = .5;
+            tell('Hmm, not that. Look back at the story up there.');
+            await wait(1600); if (!on()) return; b.style.opacity = ''; wait2 = false;
+          };
+        });
+      }
+      async function bow() {
+        setGo(); $$('.think', stageEl).forEach((t) => t.remove());
+        Object.values(cast).forEach((a) => kick($('.fig', a.el), 'do-jump'));
+        sfx('fanfare'); WL.confetti(['👏', '🎉', '⭐', '🌹']);
+        tell('Take a bow! What a reader!');
+        await wait(1100); if (!on()) return;
+        stageEl.classList.remove('up');
+        await wait(900); if (on()) o.done();
+      }
+      requestAnimationFrame(() => setTimeout(() => stageEl.classList.add('up'), 60));
+      line();
+    }
+
+    // Half way: a good place to stop. The place is kept.
+    function playCamp(l) {
+      frame(l, `<div class="layer fin"><div class="friend" style="--c:#fde68a">⛺</div><div class="card" style="padding:14px 22px;text-align:center"><h2 class="display" style="font-size:30px">Your words are ready!</h2></div>
+        <div class="fin-btns"><button class="btn big hero" id="camp-go"><span class="emo">🎭</span> Story time</button><button class="btn big white" id="camp-stop"><span class="emo">⛺</span> Stop for today</button></div></div>`);
+      intro('You know all the words for the story. Keep going, or stop here. Sparky will keep your place!');
+      $('#camp-go').onclick = () => { sfx('whoosh'); setStage(l, 'story'); render(); };
+      $('#camp-stop').onclick = () => { sfx('tap'); go('menu'); };
+    }
+
+    // ------------------------------------------------------------ Show for the levels with no story: letters and words to say out loud
+    function cardShow(l, back) {
+      const list = l.sounds.filter((s) => s.kind === 'hold' || s.kind === 'quick').map((s) => ({ html: symHtml(s.sym), pic: s.pic, what: 'Say this sound out loud!', told: () => sound(s.sym) }))
+        .concat((l.words || []).slice(0, big() ? 5 : 3).map((w) => ({ html: w.chunks.map((c) => (c.kind === 'silent' ? `<span class="si">${c.p}</span>` : symHtml(c.g))).join(''), pic: PIC[w.word], what: 'Sound it out, then say it fast!', told: () => say(`${w.word}!`) })));
+      let n = 0;
+      const next = () => {
+        const c = list[n]; let open = false;
+        frame(l, `<div class="layer"><button class="big-card" id="show-card"><span>${c.html}</span><span class="face" id="face-pic"></span></button></div>`);
+        intro(c.what);
+        const flip = () => {
+          if (open) { c.told(); return; }
+          open = true; sfx('sparkle'); $('#face-pic').innerHTML = pic(c.pic); kick($('#show-card'), 'do-jump'); c.told(); n++;
+          if (n < list.length) setGo('➡️', 'Next card', () => { sfx('pop'); next(); }); else setGo('🎭', 'Take a bow!', () => { sfx('fanfare'); WL.confetti(['👏', '🎉', '⭐']); back(); });
+        };
+        $('#show-card').onclick = flip;
+        setGo('🗣️', 'I said it!', flip, 'sun');
+      };
+      next();
+    }
+    const putOnShow = (l) => { const back = () => { stage = 'done'; render(); }; if (l.story) theatre(l, { show: true, done: back }); else cardShow(l, back); };
+
+    // ------------------------------------------------------------ Robot orders: one reads, the other one does it
+    function robotOrders(l) {
+      const list = PLAY[l.id].orders; let n = 0;
+      const next = () => {
+        let open = false;
+        frame(l, '<div class="layer"><button class="big-card" id="order-card"><span class="face">🤖</span></button></div>');
+        intro(n % 2 ? 'Swap! The robot is the reader now. New robot, close your eyes. Reader, tap the card.' : 'Robot orders, for two! One of you is the robot. Robot, close your eyes. Reader, tap the card.');
+        $('#order-card').onclick = () => {
+          if (open) { sfx('tap'); return; }
+          open = true; sfx('pop');
+          $('#order-card').innerHTML = `<span>${fmtLine(list[n], l)}</span><span class="face">🤫</span>`;
+          tell('Reader, read it to yourself. Then give the order in a robot voice!');
+          setGo('🤖', 'The robot did it!', () => {
+            sfx('ding'); n++;
+            if (n < list.length) { next(); return; }
+            WL.confetti(['🤖', '⚙️', '⭐']); stage = 'done'; render(); tell('Great team! Robot orders are done.');
+          });
+        };
+      };
+      next();
+    }
+
+    // ------------------------------------------------------------ The end of a level, the grown-up check and the sticker
+    function grownQuestion(l) {
+      if (l.story) return 'Did your child read the story out loud to you? Help with a few words is fine.';
+      if (l.words) return 'Did your child sound out the words and say them fast? Your help is fine.';
+      return 'Did your child say the sounds to you?';
+    }
+    function playDone(l) {
+      const t = trackOf(l), got = WL.has('read:' + l.id), nx = t.levels[t.levels.indexOf(l) + 1], P = PLAY[l.id];
+      frame(l, `<div class="layer fin" style="--c:${l.colour}">
+        ${got ? `<div class="friend" id="friend">${l.sticker.emoji}</div><span class="card" style="padding:8px 18px;font:600 24px var(--font-display)" data-say>⭐ ${esc(l.sticker.name)} lives on your path!</span>`
+          : '<div class="friend" id="friend" style="--c:#fbcfe8">🎁</div>'}
+        <div class="fin-btns">
+          <button class="btn big ${got ? 'white' : 'sun'}" id="go-show"><span class="emo">🎭</span> ${l.story ? 'Put on the show' : 'Show what you know'}</button>
+          ${P.orders ? '<button class="btn big white" id="go-orders"><span class="emo">🤖</span> Robot orders: 2 players</button>' : ''}
+          ${got ? '<button class="btn white" id="go-again"><span class="emo">🔁</span> Play again</button>' : ''}
+        </div>
+        ${got ? '' : `<div class="gc-box grown"><p><strong>Grown-up:</strong> ${esc(grownQuestion(l))} The app cannot hear, so this is up to you.${P.slow ? ` Bonus: say ${P.slow.map((s) => `<strong>${esc(s)}</strong>`).join(' and ')} slowly, with no stops. Can your child say it fast?` : ''}</p>
+          <button class="btn big lab" id="gc-yes"><span class="emo">🎁</span> Yes, open it</button></div>`}</div>`);
+      const text = got ? 'What do you want to do?' : `You played every game! Practise your ${l.story ? 'show' : 'sounds'}, then ${l.story ? 'read it' : 'say them'} to a grown-up to open the gift.`;
+      intro(text);
+      $('#friend').onclick = () => { kick($('#friend'), 'do-jump'); sfx('boing'); };
+      $('#go-show').onclick = () => { sfx('whoosh'); putOnShow(l); };
+      if ($('#go-orders')) $('#go-orders').onclick = () => { sfx('whoosh'); robotOrders(l); };
+      if ($('#go-again')) $('#go-again').onclick = () => { sfx('whoosh'); setStage(l, stagesOf(l)[0]); render(); };
+      if (got) {
+        if (nx) setGo(nx.emoji, nx.short, () => { sfx('whoosh'); go('lesson', nx.id); });
+        else if (t.id === 'first') setGo('🦖', 'Reading Path!', () => { sfx('whoosh'); track = 'path'; go('menu', null, 'path'); });
+        $('#after').innerHTML = WL.realCard(big() ? l.try6 : l.try4, { emoji: l.tryEmoji, id: 'try-real' });
+      } else {
+        setGo('🗺️', 'Keep it for later', () => { sfx('tap'); go('menu'); }, 'white');
+        // Yes opens the times-table gate, so tapping through cannot win the sticker
+        $('#gc-yes').onclick = async () => {
+          sfx('tap');
+          if (!await WL.gate('To give the sticker, type the answer:')) return;
+          delete kept.gift[l.id]; keep();
+          WL.award('read:' + l.id, Object.assign({}, l.sticker, { onClose: () => { if (view === 'lesson' && stage === 'done') { render(); const c = $('#try-real'); if (c) say([$('b', c), $('p', c)]); } } }));
+        };
+      }
+    }
+
+    // ------------------------------------------------------------ The map
+    function renderMenu() {
+      run++; WL.stop();
+      const t = trackById(track), lv = t.levels, small = window.innerWidth <= 700;
+      const has = (l) => WL.has('read:' + l.id);
+      const hereAt = lv.findIndex((l) => !has(l) && !kept.gift[l.id]), gifts = lv.filter((l) => kept.gift[l.id] && !has(l));
+      const cols = small ? 3 : (lv.length > 9 ? 6 : 5), rows = Math.ceil(lv.length / cols), W = 1000, rh = small ? 330 : (rows === 2 ? 215 : 163), H = rows * rh + (small ? 40 : 30);
+      const pts = lv.map((l, i) => { const r = Math.floor(i / cols), c = i % cols, k = r % 2 ? cols - 1 - c : c; return [Math.round((k + .5) * W / cols), Math.round((r + .5) * rh + (c % 2 ? 22 : -8) + 16)]; });
+      const road = curve(pts);
+      const here = lv[hereAt], sayHere = here ? (kept.at[here.id] ? 'Sparky kept your place!' : 'Sparky is waiting for you.') : 'You finished the whole path!';
+      const deco = Array.from({ length: rows + 1 }, (_, r) => `${tree(small ? 335 : W / cols + 6, r * rh + 20, small ? .7 : .5)}${tree(small ? 670 : W - W / cols, r * rh + 30, small ? .6 : .45)}<ellipse cx="${W / 2 + (r % 2 ? 140 : -160)}" cy="${r * rh + 14}" rx="50" ry="13" fill="#38bdf8"/>`).join('');
+      app.innerHTML = `
+        <div class="map-head">${WL.sparky(gifts.length ? 'A gift is waiting! Read to a grown-up to open it.' : `Let us read! ${sayHere}`, 'hi')}
+          ${here ? '<button class="btn big lab" id="play-here"><span class="emo">▶️</span> Play</button>' : ''}
+          ${TRACKS.map((x) => `<button class="track-tab ${x.id === track ? 'on' : ''}" data-track="${x.id}" style="--tc:${x.colour}" aria-pressed="${x.id === track}"><span class="emo">${x.emoji}</span>${esc(x.name)}</button>`).join('')}
+          <button class="btn round white" id="btn-guide" aria-label="For grown-ups"><span class="emo">🧑‍🏫</span></button></div>
+        <div class="map" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+            <rect width="${W}" height="${H}" fill="${t.id === 'first' ? '#a7f3d0' : '#bbf7d0'}"/>${deco}
+            <path d="${road}" fill="none" stroke="#b45309" stroke-width="42" stroke-linecap="round"/><path d="${road}" fill="none" stroke="#fde68a" stroke-width="32" stroke-linecap="round"/><path d="${road}" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="14 16"/></svg>
+          ${lv.map((l, i) => { const k = has(l) ? 'done' : kept.gift[l.id] ? 'gift' : i === hereAt ? 'here' : ''; return `<button class="stop ${k}" data-les="${l.id}" style="left:${pts[i][0] / W * 100}%;top:${pts[i][1] / H * 100}%;--c:${l.colour}" aria-label="${esc(l.sayName)}"><span class="disc">${k === 'done' ? l.sticker.emoji : k === 'gift' ? '🎁' : l.num}</span>${k === 'here' ? `<span class="who">${WL.SPARKY_SVG}</span>` : ''}<span class="plate">${markHtml(marks ? l.newSound.sym : l.newSound.plain)}</span></button>`; }).join('')}
+        </div>`;
+      $('#btn-guide').onclick = () => showGuide();
+      $$('[data-track]').forEach((b) => { b.onclick = () => { sfx('pop'); track = b.dataset.track; history.replaceState({}, '', location.pathname + '#' + track); renderMenu(); say(trackById(track).sayName); }; });
+      $$('[data-les]').forEach((b) => { b.onclick = () => { sfx('whoosh'); go('lesson', b.dataset.les); }; });
+      if (here) $('#play-here').onclick = () => { sfx('whoosh'); go('lesson', here.id); };
       WL.autoSay($('#hi'));
     }
 
-    // ------------------------------------------------------------ Lesson Player
-    function renderLesson() {
-      const l = lessonById(lessonId);
-      const list = stagesOf(l);
-      const stIdx = list.indexOf(stage);
-
-      let bodyHtml = '';
-      if (stage === 'fast') bodyHtml = renderFastHtml(l);
-      else if (stage === 'sounds') bodyHtml = renderSoundsHtml(l);
-      else if (stage === 'blend') bodyHtml = renderBlendHtml(l);
-      else if (stage === 'story') bodyHtml = renderStoryHtml(l);
-      else if (stage === 'check') bodyHtml = renderCheckHtml(l);
-      else if (stage === 'hunt') bodyHtml = renderHuntHtml(l);
-      else bodyHtml = renderDoneHtml(l);
-
-      app.innerHTML = `
-        ${backHeader(l)}
-        <section class="card panel">
-          <div class="lesson-bar">
-            <div class="stepper" aria-label="Level progress">
-              ${list.map((id, i) => {
-                const cls = stage === 'done' || i < stIdx ? 'done' : (i === stIdx ? 'on' : '');
-                return `<span class="step-pill ${cls}">${i + 1}. ${esc(STAGE_INFO[id][0])}</span>`;
-              }).join('')}
-            </div>
-            <div class="pill-row">
-              <button class="btn white" id="btn-marks" style="font-size:16px"><span class="emo">${helperMarks ? '✨' : '📖'}</span> ${helperMarks ? 'Helper Marks' : 'Plain Print'}</button>
-              <button class="btn white" id="btn-guide" style="font-size:16px"><span class="emo">🧑‍🏫</span> Tips</button>
-            </div>
-          </div>
-          ${bodyHtml}
-        </section>`;
-
-      bindBack();
-      $('#btn-marks').onclick = () => { sfx('pop'); helperMarks = !helperMarks; renderLesson(); };
-      $('#btn-guide').onclick = showParentGuide;
-
-      // Tap the picture itself: the two sound buttons, the ball and its track, the hidden picture (once every line is read), the picture word
-      WL.sceneTap($('.panel', app), {
-        '.fast-parts': '#btn-listen', '.arrow-rail': '#btn-slow', '.curtain-box': '#btn-next-line.sun:not(.locked)', '.hunt-pic': '#hunt-hear'
-      });
-      if (stage === 'fast') bindFast(l);
-      else if (stage === 'sounds') bindSounds(l);
-      else if (stage === 'blend') bindBlend(l);
-      else if (stage === 'story') bindStory(l);
-      else if (stage === 'check') bindCheck(l);
-      else if (stage === 'hunt') bindHunt(l);
-      else bindDone(l);
-    }
-
-    // ----- Say It Fast: a listening game. The voice says a word in two parts (or the grown-up says it slowly);
-    // the child says it fast, then taps its picture.
-    function renderFastHtml(l) {
-      const it = l.fast[fastIdx];
-      const pics = [it.emoji].concat(it.others);
-      const locked = it.parts && !fastHeard && !fastSolved;
-      const last = fastIdx >= l.fast.length - 1;
-      const coach = it.slow
-        ? `<strong>Grown-up (${fastIdx + 1} of ${l.fast.length}):</strong> say this word slowly, with no stops between sounds: <span class="slow-say">${esc(it.slow)}</span>. Your child says it fast, then taps the picture.`
-        : `<strong>Word ${fastIdx + 1} of ${l.fast.length}:</strong> tap Listen. The voice says a word in two parts. Your child says the whole word fast, then taps its picture.`;
-      return `
-        <div class="coach-box"><span>🧑‍🏫</span><div>${coach}</div></div>
-        <div class="fast-board">
-          ${it.slow
-            ? `<div class="fast-ear" aria-hidden="true">🧑‍🏫👂</div><p class="fast-say" id="fast-say" data-say>Listen to your grown-up. Say it fast! Then tap the picture.</p>`
-            : `<div class="fast-parts" aria-hidden="true"><span class="part" id="part0">🔊</span><span class="plus">+</span><span class="part" id="part1">🔊</span></div>
-               <button class="btn big sun ${fastHeard ? 'tried' : ''}" id="btn-listen"><span class="emo">👂</span> Listen</button>`}
-        </div>
-        <div class="choices fast-pics" id="fast-choices">
-          ${fastOrder.map((i) => `<button class="choice ${locked ? 'locked' : ''}" data-fp="${i}" aria-label="Picture"><span class="emo">${pics[i]}</span></button>`).join('')}
-        </div>
-        <div id="fast-res">${fastSolved ? `<div class="result-box win" id="fast-msg" data-say="${esc(it.word)}!">${it.emoji} ${esc(it.word)}!</div>
-          <div class="stage-actions" style="margin-top:12px">${last ? nextStageBtn(l) : '<button class="btn big lab" id="fast-next"><span class="emo">➡️</span> Next Word</button>'}</div>` : ''}</div>`;
-    }
-
-    function bindFast(l) {
-      const it = l.fast[fastIdx];
-      const unlock = () => $$('[data-fp]').forEach((b) => b.classList.remove('locked'));
-      const listen = $('#btn-listen');
-      if (listen) {
-        listen.onclick = async () => {
-          const myAnim = ++blendAnimId;
-          WL.stop();
-          sfx('tap');
-          const light = (i) => $$('.fast-parts .part').forEach((p, k) => p.classList.toggle('lit', k === i));
-          light(0);
-          await sayBrief(it.parts[0], 3000);
-          if (myAnim !== blendAnimId) return;
-          await WL.wait(450);
-          if (myAnim !== blendAnimId) return;
-          light(1);
-          await sayBrief(it.parts[1], 3000);
-          if (myAnim !== blendAnimId) return;
-          light(-1);
-          await sayBrief('Your turn: say it fast! Then tap the picture.', 4000);
-          if (myAnim !== blendAnimId) return;
-          fastHeard = true;
-          listen.classList.add('tried');
-          unlock();
-        };
-      }
-      $$('[data-fp]').forEach((btn) => {
-        btn.onclick = () => {
-          if (fastSolved || btn.disabled) return;
-          if (it.parts && !fastHeard) { sfx('tap'); say('Tap Listen first!'); return; }
-          if (+btn.dataset.fp === 0) {
-            fastSolved = true;
-            sfx('ding');
-            renderLesson();
-            say(`${it.word}!`);
-          } else {
-            btn.disabled = true;
-            sfx('pop');
-            $('#fast-res').innerHTML = `<div class="result-box try" id="fast-msg" data-say>Good try! Listen again, say it fast, and try another picture.</div>`;
-            say($('#fast-msg'));
-          }
-        };
-      });
-      const nxt = $('#fast-next');
-      if (nxt) nxt.onclick = () => { sfx('pop'); fastIdx++; newFastItem(); renderLesson(); };
-      const go = $('#go-next-stage');
-      if (go) go.onclick = () => goNextStage(l);
-      if (!fastSolved) {
-        if (it.slow) WL.autoSay($('#fast-say'));
-        else if (fastIdx === 0) WL.autoSay('Tap Listen. Then say the word fast!');
-      }
-    }
-
-    // ----- Sound cards
-    function renderSoundsHtml(l) {
-      const allTried = soundsTried.size >= l.sounds.length;
-      const n = l.sounds.length;
-      const anyWord = l.sounds.some((s) => s.kind === 'funny' || s.kind === 'word');
-      return `
-        <div class="coach-box"><span>🧑‍🏫</span><div><strong>Grown-up Coach:</strong> ${esc(l.coach)} Tap each card to hear it, then your child says it.</div></div>
-        <div class="sound-grid">
-          ${l.sounds.map((sd, i) => {
-            const word = sd.kind === 'funny' || sd.kind === 'word';
-            const sym = helperMarks ? sd.sym : sd.plain;
-            const joined = helperMarks && !word && sd.sym.length > 1;
-            const tried = soundsTried.has(i);
-            let cue;
-            if (sd.kind === 'hold') cue = `<svg viewBox="0 0 120 22" style="width:104px;height:20px" aria-hidden="true"><circle cx="14" cy="11" r="7" fill="#22c55e" stroke="#0f172a" stroke-width="2.5"/><line x1="22" y1="11" x2="104" y2="11" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/><polygon points="100,4 114,11 100,18" fill="#0f172a"/></svg><small>Hold it</small>`;
-            else if (sd.kind === 'quick') cue = `<svg viewBox="0 0 60 22" style="width:52px;height:20px" aria-hidden="true"><circle cx="30" cy="11" r="7" fill="#f97316" stroke="#0f172a" stroke-width="2.5"/></svg><small>Quick</small>`;
-            else if (sd.kind === 'funny') cue = '<span class="star" aria-hidden="true">★</span><small>Funny word</small>';
-            else cue = '<small>Word</small>';
-            return `<button class="sound-card ${tried ? 'tried' : ''} ${sd.kind === 'funny' ? 'funny' : ''} ${word ? 'wordcard' : ''}" data-snd="${i}" aria-label="${word ? 'Word' : 'Sound'} ${esc(sd.spoken)}">
-              ${sd.isNew ? '<span class="sound-new">NEW!</span>' : ''}
-              <span class="sound-pic" aria-hidden="true">${sd.pic || ''}</span>
-              <div class="sound-glyph ${joined ? 'joined' : ''}">${markHtml(sym)}</div>
-              <div class="sound-cue">${cue}</div>
-            </button>`;
-          }).join('')}
-        </div>
-        <div class="result-box" id="snd-msg" data-say>Tap all ${n} cards! A green arrow means hold it. An orange dot means a quick sound.${anyWord ? ' A word card is said all at once.' : ''}</div>
-        <div class="stage-actions">
-          ${nextStageBtn(l).replace('class="btn big hero"', `class="btn big lab ${allTried ? '' : 'locked'}"`)}
-        </div>`;
-    }
-
-    function bindSounds(l) {
-      $$('[data-snd]').forEach((btn) => {
-        btn.onclick = () => {
-          const i = +btn.dataset.snd;
-          const sd = l.sounds[i];
-          soundsTried.add(i);
-          $$('[data-snd]').forEach((x) => x.classList.remove('active'));
-          btn.classList.add('active', 'tried');
-          sfx('pop');
-          const msg = $('#snd-msg');
-          if (msg) { delete msg.dataset.wrapped; msg.textContent = sd.hint; }
-          const cue = sd.kind === 'hold' ? ' Hold it.' : (sd.kind === 'quick' ? ' Quick sound.' : '');
-          say(`${sd.spoken}.${cue} ${sd.hint}`);
-          if (soundsTried.size >= l.sounds.length) {
-            const nxt = $('#go-next-stage');
-            if (nxt) nxt.classList.remove('locked');
-          }
-        };
-      });
-      $('#go-next-stage').onclick = () => {
-        if (soundsTried.size < l.sounds.length) { sfx('tap'); say(`Tap all ${l.sounds.length} cards first!`); return; }
-        goNextStage(l);
-      };
-    }
-
-    // ----- Sound It Out -> Say It Fast!
-    function renderBlendHtml(l) {
-      const list = lessonWords(l);
-      const w = list[wordIdx];
-      const bothDone = blendTried.slow && blendTried.fast;
-      const last = wordIdx >= list.length - 1;
-      return `
-        <div class="coach-box"><span>👉</span><div><strong>Word ${wordIdx + 1} of ${list.length}:</strong> Your turn: say each sound as the ball reaches it. Hold the green ones, keep the orange ones quick, and do not stop between sounds. Then tap <strong>Say It Fast!</strong> and say the whole word before the voice does.</div></div>
-        <div class="blend-board">
-          <div class="word-row" id="word-row">
-            ${w.chunks.map((ch, i) => {
-              const txt = helperMarks ? ch.g : ch.p;
-              const joined = helperMarks && ch.g.length > 1 && ch.g[0] !== ch.g[1];
-              const sil = ch.kind === 'silent';
-              return `<button class="ph-chunk ${joined ? 'joined' : ''} ${sil ? 'silent' : ''} ${helperMarks ? 'marked' : ''}" data-ph="${i}" ${sil ? 'aria-label="Silent letter"' : `aria-label="Sound ${esc(ch.say)}"`}>
-                <span class="ph-txt">${markHtml(txt)}</span>
-                <span class="ph-dot ${ch.kind}"></span>
-              </button>`;
-            }).join('')}
-          </div>
-          <svg class="arrow-rail" viewBox="0 0 440 34" aria-hidden="true">
-            <line x1="24" y1="17" x2="404" y2="17" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
-            <polygon points="398,7 420,17 398,27" fill="#0f172a"/>
-            <circle id="track-ball" cx="28" cy="17" r="11" fill="#facc15" stroke="#0f172a" stroke-width="3" style="transition:cx .35s ease"/>
-          </svg>
-          <div class="word-pic" id="word-pic">${blendTried.fast ? `<span>${w.emoji}</span> <span>${esc(w.word)}!</span>` : '<span style="font-size:20px;color:#64748b" data-say>Sound it out, then say it fast!</span>'}</div>
-        </div>
-        <div class="stage-actions">
-          <button class="btn big sun ${blendTried.slow ? 'tried' : ''}" id="btn-slow"><span class="emo">🐢</span> Sound It Out</button>
-          <button class="btn big lab ${blendTried.fast ? 'tried' : ''}" id="btn-fast"><span class="emo">🚀</span> Say It Fast!</button>
-        </div>
-        <div class="stage-actions">
-          ${last ? nextStageBtn(l).replace('id="go-next-stage"', `id="btn-next-word"`).replace('class="btn big hero"', `class="btn big hero ${bothDone ? '' : 'locked'}"`)
-                 : `<button class="btn big hero ${bothDone ? '' : 'locked'}" id="btn-next-word"><span class="emo">➡️</span> Next Word</button>`}
-        </div>`;
-    }
-
-    function bindBlend(l) {
-      const list = lessonWords(l);
-      const w = list[wordIdx];
-      const spokenIdxs = w.chunks.map((c, i) => (c.kind === 'silent' ? -1 : i)).filter((i) => i >= 0);
-
-      function moveBall(frac) {
-        const ball = $('#track-ball');
-        if (ball) ball.setAttribute('cx', String(Math.round(28 + frac * 366)));
-      }
-
-      // Tap one sound: the voice says it inside its key word (never a bare letter name)
-      $$('[data-ph]').forEach((btn) => {
-        btn.onclick = () => {
-          const i = +btn.dataset.ph;
-          const ch = w.chunks[i];
-          sfx('tap');
-          if (ch.kind === 'silent') { say('This small letter is silent. It makes no sound.'); return; }
-          $$('[data-ph]').forEach((x) => x.classList.remove('lit', 'fast'));
-          btn.classList.add('lit');
-          const pos = spokenIdxs.indexOf(i);
-          moveBall(spokenIdxs.length > 1 ? pos / (spokenIdxs.length - 1) : 0.5);
-          say(ch.say);
-        };
-      });
-
-      // Sound It Out is silent: the ball sets the pace and the child says the sounds.
-      $('#btn-slow').onclick = async () => {
-        const myAnim = ++blendAnimId;
-        WL.stop();
-        sfx('tap');
-        $$('[data-ph]').forEach((x) => x.classList.remove('lit', 'fast'));
-        moveBall(0);
-        if (!blendIntroSaid) {
-          blendIntroSaid = true;
-          await sayBrief('Your turn! Say each sound as the ball gets to it.', 5000);
-          if (myAnim !== blendAnimId) return;
-        }
-        await WL.wait(400);
-        for (let k = 0; k < spokenIdxs.length; k++) {
-          if (myAnim !== blendAnimId) return;
-          const idx = spokenIdxs[k];
-          const ch = w.chunks[idx];
-          $$('[data-ph]').forEach((x) => x.classList.remove('lit'));
-          const el = $(`[data-ph="${idx}"]`);
-          if (el) el.classList.add('lit');
-          moveBall(spokenIdxs.length > 1 ? k / (spokenIdxs.length - 1) : 0.5);
-          await WL.wait(ch.kind === 'hold' ? 1400 : 600);
-        }
-        if (myAnim !== blendAnimId) return;
-        $$('[data-ph]').forEach((x) => x.classList.remove('lit'));
-        blendTried.slow = true;
-        $('#btn-slow').classList.add('tried');
-        if (blendTried.slow && blendTried.fast) $('#btn-next-word').classList.remove('locked');
-      };
-
-      // Say It Fast: the ball zips, the child says the word first, then the voice confirms it.
-      $('#btn-fast').onclick = async () => {
-        const myAnim = ++blendAnimId;
-        WL.stop();
-        sfx('ding');
-        moveBall(0);
-        await WL.wait(80);
-        if (myAnim !== blendAnimId) return;
-        $$('[data-ph]').forEach((x) => { x.classList.remove('lit'); if (!x.classList.contains('silent')) x.classList.add('fast'); });
-        moveBall(1);
-        const pic = $('#word-pic');
-        if (pic) pic.innerHTML = '<span style="font-size:24px;color:#166534" data-say>Your turn: say it fast!</span>';
-        await sayBrief('Your turn: say it fast!', 3000);
-        if (myAnim !== blendAnimId) return;
-        await WL.wait(1800);
-        if (myAnim !== blendAnimId) return;
-        if (pic) pic.innerHTML = `<span>${w.emoji}</span> <span data-say>${esc(w.word)}!</span>`;
-        say(w.word);
-        blendTried.fast = true;
-        $('#btn-fast').classList.add('tried');
-        if (blendTried.slow && blendTried.fast) $('#btn-next-word').classList.remove('locked');
-      };
-
-      $('#btn-next-word').onclick = () => {
-        if (!blendTried.slow || !blendTried.fast) { sfx('tap'); say('Try Sound It Out and Say It Fast first!'); return; }
-        blendAnimId++;
-        if (wordIdx + 1 < list.length) {
-          sfx('pop'); wordIdx++; blendTried = { slow: false, fast: false }; renderLesson();
-        } else {
-          goNextStage(l);
-        }
-      };
-    }
-
-    // ----- Decodable Story (read first, then hear) + Hidden Picture Reveal + Comprehension
-    function storyTricky(l) {
-      const found = new Set();
-      storyLines(l).forEach((ln) => ln.split(/\s+/).forEach((t) => { if (isTricky(t, l)) found.add(wordOf(t)); }));
-      return Array.from(found);
-    }
-
-    function renderStoryHtml(l) {
-      const lines = storyLines(l);
-      const ask = WL.age() === 6 ? l.story.ask6 : l.story.ask4;
-
-      if (!storyRevealed) {
-        const rawLine = lines[storyLineIdx];
-        const tokens = rawLine.split(/\s+/);
-        const last = storyLineIdx >= lines.length - 1;
-        const tricky = storyTricky(l);
-        return `
-          <div class="coach-box"><span>📖</span><div><strong>Story (Line ${storyLineIdx + 1} of ${lines.length}):</strong> Your child reads the line first, then taps "I read it!". Tap a word once for a hint, twice to hear it.
-            ${tricky.length ? `<div class="tricky-note">Words to tell your child if needed: ${esc(tricky.join(', '))}</div>` : ''}</div></div>
-          <div class="story-card">
-            <div class="story-line" id="story-line">
-              ${tokens.map((tok, i) => `<button class="st-word ${isFunny(tok, l) ? 'funny' : ''}" data-w="${i}"><span>${formatStoryToken(tok, helperMarks)}</span></button>`).join('')}
-            </div>
-            <div class="result-box word-hint" id="word-hint" data-say hidden></div>
-            <div class="stage-actions">
-              ${lineTried
-                ? '<button class="btn white" id="btn-hear-line"><span class="emo">🔊</span> Hear Line</button>'
-                : '<button class="btn big sun" id="btn-read-it"><span class="emo">🗣️</span> I read it!</button>'}
-              <button class="btn big ${last ? 'sun' : 'lab'} ${lineTried ? '' : 'locked'}" id="btn-next-line"><span class="emo">${last ? '🎁' : '➡️'}</span> ${last ? 'Reveal the Picture!' : 'Next Line'}</button>
-            </div>
-          </div>
-          <div class="curtain-box" data-say>🎁 Hidden story picture: read all ${lines.length} lines to open the curtain!</div>`;
-      }
-
-      const order = WL.shuffle(ask.choices.map((c, idx) => ({ c, idx })));
-      return `
-        <div class="scene-box">${sceneSvg(l.story.scene)}</div>
-        <div class="story-card">
-          <h3 class="display mk" style="font-size:26px;margin:0" data-say="${esc(plainLineText(l.story.title))}">🎉 ${fmtLine(l.story.title, l, helperMarks)}</h3>
-          <div class="story-all mk" id="story-all" data-say="${esc(lines.map(plainLineText).join(' '))}">
-            ${lines.map((ln) => fmtLine(ln, l, helperMarks)).join(' ')}
-          </div>
-        </div>
-        <div class="q-row">
-          <h3 class="display mk" style="font-size:24px" id="comp-q" data-say="${esc(spokenQ(ask.q))}">${fmtLine(ask.q, l, helperMarks)}</h3>
-          <button class="btn round white" id="comp-hear" aria-label="Hear question"><span class="emo">🔊</span></button>
-        </div>
-        <div class="choices" id="comp-choices">
-          ${order.map(({ c, idx }) => `
-            <button class="choice" data-comp="${idx}" data-plain="${esc(plainLineText(c[1]))}"><span class="emo">${c[0]}</span><span class="lbl mk">${fmtLine(c[1], null, helperMarks)}</span></button>
-          `).join('')}
-        </div>
-        <div id="comp-res"></div>`;
-    }
-
-    function bindStory(l) {
-      const lines = storyLines(l);
-      if (!storyRevealed) {
-        const rawLine = lines[storyLineIdx];
-        const tokens = rawLine.split(/\s+/);
-        const hintBox = $('#word-hint');
-        const showHint = (text) => { if (!hintBox) return; hintBox.hidden = false; delete hintBox.dataset.wrapped; hintBox.textContent = text; };
-        // First tap: a hint (how the word starts). Second tap on the same word: the voice says the word.
-        $$('[data-w]').forEach((btn) => {
-          btn.onclick = () => {
-            const tok = tokens[+btn.dataset.w];
-            const wordClean = wordOf(tok);
-            sfx('tap');
-            if (btn.dataset.hinted !== '1') {
-              $$('[data-w]').forEach((x) => { x.classList.remove('speaking', 'hinted'); delete x.dataset.hinted; });
-              btn.dataset.hinted = '1';
-              btn.classList.add('hinted');
-              const hint = isFunny(tok, l)
-                ? 'A funny word, with a star. Do you remember it? Tap it again to hear it.'
-                : isTricky(tok, l)
-                  ? 'A little word you know. Do you remember it? Tap it again to hear it.'
-                  : `${startHint(tok)} Sound it out. Tap it again to hear it.`;
-              showHint(hint);
-              say(hint);
-              return;
-            }
-            $$('[data-w]').forEach((x) => x.classList.remove('speaking'));
-            btn.classList.add('speaking');
-            showHint(wordClean);
-            if (hintBox) hintBox.setAttribute('data-say', wordSay(wordClean));
-            say(wordSay(wordClean));
-            setTimeout(() => btn.classList.remove('speaking'), 700);
-          };
-        });
-        const readIt = $('#btn-read-it');
-        if (readIt) readIt.onclick = () => { sfx('pop'); lineTried = true; renderLesson(); say('Well done! Now you can hear the line, or go on.'); };
-        const hearLine = $('#btn-hear-line');
-        if (hearLine) hearLine.onclick = () => { sfx('tap'); say(plainLineText(rawLine)); };
-        $('#btn-next-line').onclick = () => {
-          if (!lineTried) { sfx('tap'); say('Read the line first, then tap I read it!'); return; }
-          lineTried = false;
-          if (storyLineIdx + 1 < lines.length) {
-            sfx('pop'); storyLineIdx++; renderLesson();
-          } else {
-            sfx('fanfare'); storyRevealed = true; renderLesson();
-          }
-        };
-        if (storyLineIdx === 0 && !lineTried) WL.autoSay('Read this line. Then tap I read it!');
-        return;
-      }
-
-      const ask = WL.age() === 6 ? l.story.ask6 : l.story.ask4;
-      const btns = $$('#comp-choices .choice');
-      storyCompSolved = false;   // drawn again (Helper Marks): the question is open again, so the child is never stuck
-      const readQ = () => {
-        const seq = [spokenQ(ask.q)];
-        btns.forEach((b, i) => { if (i === btns.length - 1) seq.push('or'); seq.push(b.dataset.plain + '.'); });
-        return say(seq);
-      };
-      $('#comp-hear').onclick = () => { sfx('tap'); readQ(); };
-      btns.forEach((btn) => {
-        btn.onclick = () => {
-          if (storyCompSolved || btn.disabled) return;
-          if (+btn.dataset.comp === ask.answer) {
-            storyCompSolved = true;
-            btns.forEach((x) => { x.disabled = true; });
-            btn.classList.add('right');
-            sfx('ding');
-            $('#comp-res').innerHTML = `
-              <div class="result-box win" id="comp-msg" data-say>Yes! Great reading and great listening!</div>
-              <div class="stage-actions" style="margin-top:12px">${nextStageBtn(l)}</div>`;
-            $('#go-next-stage').onclick = () => goNextStage(l);
-          } else {
-            btn.disabled = true;
-            sfx('pop');
-            $('#comp-res').innerHTML = `<div class="result-box try" id="comp-msg" data-say>Good try! Peek back at the story and try another answer.</div>`;
-          }
-          say($('#comp-msg'));
-        };
-      });
-      if (WL.state.settings.autoRead) readQ();
-    }
-
-    // ----- Word Detective Check (3 look-alike words; no stars here, so the word itself is read)
-    const plainChoice = (c) => stripMarks(c).replace(/[\[\]()]/g, '');
-    function renderCheckHtml(l) {
-      const ck = l.checks[checkIdx];
-      return `
-        <div class="q-row">
-          <h3 class="display" style="font-size:26px" id="ck-q" data-say>Word Detective (${checkIdx + 1} of ${l.checks.length}): Listen, then tap the word you hear!</h3>
-          <button class="btn big sun" id="ck-hear" aria-label="Hear the word"><span class="emo">🔊</span> Hear Word</button>
-        </div>
-        <div class="choices" id="ck-choices">
-          ${WL.shuffle(ck.choices).map((wd) => `<button class="choice word-choice" data-pick="${esc(plainChoice(wd))}"><span class="lbl ck-word">${formatStoryToken(wd, helperMarks)}</span></button>`).join('')}
-        </div>
-        <div id="ck-res"></div>`;
-    }
-
-    function bindCheck(l) {
-      const ck = l.checks[checkIdx];
-      const last = checkIdx >= l.checks.length - 1;
-      const speakTarget = () => say(`Find the word: ${wordSay(ck.target)}.`);
-      $('#ck-hear').onclick = () => { sfx('tap'); speakTarget(); };
-      let solved = false;
-      $$('[data-pick]').forEach((btn) => {
-        btn.onclick = () => {
-          if (solved || btn.disabled) return;
-          if (btn.dataset.pick === ck.target) {
-            solved = true;
-            $$('[data-pick]').forEach((x) => { x.disabled = true; });
-            btn.classList.add('right');
-            sfx('ding');
-            $('#ck-res').innerHTML = `
-              <div class="result-box win" id="ck-msg" data-say>Yes! ${ck.emoji} ${esc(ck.target)}!</div>
-              <div class="stage-actions" style="margin-top:12px">
-                ${last ? nextStageBtn(l) : '<button class="btn big lab" id="ck-next"><span class="emo">➡️</span> Next Word</button>'}
-              </div>`;
-            const nx = $('#ck-next');
-            if (nx) nx.onclick = () => { sfx('pop'); checkIdx++; renderLesson(); };
-            const go = $('#go-next-stage');
-            if (go) go.onclick = () => goNextStage(l);
-          } else {
-            btn.disabled = true;
-            sfx('pop');
-            $('#ck-res').innerHTML = `<div class="result-box try" id="ck-msg" data-say>Close! Here is a sound clue: ${esc(ck.hint)}</div>`;
-          }
-          say($('#ck-msg'));
-        };
-      });
-      if (WL.state.settings.autoRead) speakTarget();
-    }
-
-    // ----- Sound Detective (first steps): which letter makes the first sound of a picture word?
-    const huntQ = (it) => `Which letter makes the first sound in ${it.word}?`;
-    function renderHuntHtml(l) {
-      const it = l.hunt[huntIdx];
-      return `
-        <div class="coach-box"><span>🔎</span><div><strong>Sound Detective (${huntIdx + 1} of ${l.hunt.length}):</strong> Say the picture word slowly together. Which sound do you hear first? Your child taps its letter.</div></div>
-        <div class="hunt-q">
-          <div class="hunt-pic" aria-hidden="true">${it.emoji}</div>
-          <h3 class="display" id="hunt-q" data-say="${esc(huntQ(it))}">Which letter starts ${esc(it.word)}?</h3>
-          <button class="btn round white" id="hunt-hear" aria-label="Hear the question"><span class="emo">🔊</span></button>
-        </div>
-        <div class="choices" id="hunt-choices">
-          ${huntOrder.map((g) => `<button class="choice word-choice letter-choice" data-hl="${esc(g)}" aria-label="Letter"><span class="ck-word">${markHtml(helperMarks ? g : stripMarks(g))}</span></button>`).join('')}
-        </div>
-        <div id="hunt-res"></div>`;
-    }
-
-    function bindHunt(l) {
-      const it = l.hunt[huntIdx];
-      const last = huntIdx >= l.hunt.length - 1;
-      const ask = () => say(`${it.word}. ${huntQ(it)}`);
-      $('#hunt-hear').onclick = () => { sfx('tap'); ask(); };
-      let solved = false;
-      $$('[data-hl]').forEach((btn) => {
-        btn.onclick = () => {
-          if (solved || btn.disabled) return;
-          if (btn.dataset.hl === it.answer) {
-            solved = true;
-            $$('[data-hl]').forEach((x) => { x.disabled = true; });
-            btn.classList.add('right');
-            sfx('ding');
-            $('#hunt-res').innerHTML = `
-              <div class="result-box win" id="hunt-msg" data-say>Yes! ${esc(it.word[0].toUpperCase() + it.word.slice(1))} starts with that sound!</div>
-              <div class="stage-actions" style="margin-top:12px">
-                ${last ? nextStageBtn(l) : '<button class="btn big lab" id="hunt-next"><span class="emo">➡️</span> Next Picture</button>'}
-              </div>`;
-            const nx = $('#hunt-next');
-            if (nx) nx.onclick = () => { sfx('pop'); huntIdx++; newHuntItem(); renderLesson(); };
-            const go = $('#go-next-stage');
-            if (go) go.onclick = () => goNextStage(l);
-          } else {
-            btn.disabled = true;
-            sfx('pop');
-            $('#hunt-res').innerHTML = `<div class="result-box try" id="hunt-msg" data-say>Good try! Say ${esc(it.word)} slowly with your grown-up, and try another letter.</div>`;
-          }
-          say($('#hunt-msg'));
-        };
-      });
-      WL.autoSay(`${it.word}. ${huntQ(it)}`);
-    }
-
-    // ----- Grown-up check, then Sticker + Off-Screen card
-    function grownQuestion(l) {
-      if (l.story) return 'did your child read the story out loud (with your help on a few words is fine)?';
-      if (l.words) return 'did your child sound out the words and say them fast (with your help is fine)?';
-      return 'did your child play Say It Fast and say the sounds with you?';
-    }
-    function renderDoneHtml(l) {
-      const t = trackOf(l);
-      const idx = t.levels.indexOf(l);
-      const nextLes = t.levels[idx + 1] || null;
-      const got = WL.has('read:' + l.id);
-      const tryTxt = WL.age() === 6 ? l.try6 : l.try4;
-      const again = l.story ? 'Read the Story Again' : 'Play Again';
-      let earn = '';
-      if (got) {
-        earn = `<span class="earned-badge" data-say>⭐ ${esc(l.sticker.name)} sticker: earned!</span>`;
-      } else if (grownStage === 'notyet') {
-        earn = `<div class="result-box try" id="gc-msg" data-say>That is OK! ${l.story ? 'Read the story again' : 'Play again'} with your grown-up, then come back for your sticker.</div>
-          <button class="btn big sun" id="gc-again"><span class="emo">${l.story ? '📖' : '🔁'}</span> ${again}</button>`;
-      } else {
-        earn = `${WL.sparky('Time for a grown-up check! Ask your grown-up to come and see.', 'gc-say')}
-          <div class="gc-box grown">
-            <p><strong>Grown-up check:</strong> ${esc(grownQuestion(l))} Reading Path cannot hear your child, so the sticker depends on your honest answer.</p>
-            <div class="pill-row">
-              <button class="btn big lab" id="gc-yes"><span class="emo">👍</span> Yes, they did it</button>
-              <button class="btn white" id="gc-no"><span class="emo">🔁</span> Not yet</button>
-            </div>
-          </div>`;
-      }
-      let nextBtn = '';
-      if (nextLes) nextBtn = `<button class="btn big lab" id="go-next-les"><span class="emo">${nextLes.emoji}</span> Start ${esc(nextLes.short)}!</button>`;
-      else if (t.id === 'first') nextBtn = `<button class="btn big lab" id="go-path"><span class="emo">🦖</span> On to Reading Path!</button>`;
-      return `
-        <div class="result-box win" id="done-msg" data-say="Amazing! You finished ${esc(l.sayName)}!">🏆 Amazing! You finished ${esc(l.short)} (${esc(l.badge)})!</div>
-        <div class="stage-actions" id="read-earn">${earn}</div>
-        <div id="read-real">${got ? WL.realCard(tryTxt, { emoji: l.tryEmoji, id: 'try-real' }) : ''}</div>
-        <div class="stage-actions">
-          ${nextBtn}
-          <button class="btn white" id="go-menu"><span class="emo">${t.emoji}</span> All ${t.id === 'first' ? 'Steps' : 'Levels'}</button>
-        </div>`;
-    }
-
-    function bindDone(l) {
-      const t = trackOf(l);
-      const nextLes = t.levels[t.levels.indexOf(l) + 1] || null;
-      const giveSticker = () => {
-        WL.award('read:' + l.id, Object.assign({}, l.sticker, {
-          onClose: () => {
-            if (view === 'lesson' && stage === 'done') {
-              renderLesson();
-              const card = $('#try-real');
-              if (card) say([$('#try-real b'), $('#try-real p')]);
-            }
-          }
-        }));
-      };
-      // Yes opens the grown-up gate (a times-table sum), so tapping through cannot win the sticker.
-      const yes = $('#gc-yes');
-      if (yes) {
-        yes.onclick = async () => {
-          sfx('tap');
-          if (await WL.gate('To give the sticker, type the answer:')) { sfx('ding'); giveSticker(); }
-        };
-        $('#gc-no').onclick = () => { sfx('tap'); grownStage = 'notyet'; renderLesson(); };
-      }
-      const again = $('#gc-again');
-      if (again) {
-        again.onclick = () => {
-          sfx('whoosh');
-          soundsTried = new Set();
-          enterStage(l.story ? 'story' : stagesOf(l)[0]);
-          renderLesson();
-        };
-      }
-      if ($('#go-next-les') && nextLes) {
-        $('#go-next-les').onclick = () => { sfx('whoosh'); navigate('lesson', nextLes.id); };
-      }
-      const toPath = $('#go-path');
-      if (toPath) toPath.onclick = () => { sfx('whoosh'); view = 'menu'; track = 'path'; navigate('menu'); };
-      $('#go-menu').onclick = () => { sfx('tap'); navigate('menu'); };
-      const doneSpoken = $('#done-msg').getAttribute('data-say');
-      if (yes) WL.autoSay([doneSpoken, $('#gc-say')]);
-      else if (again) WL.autoSay($('#gc-msg'));
-      else WL.autoSay(doneSpoken);
-    }
-
+    // ------------------------------------------------------------ getting around
+    const GAMES = { fast: playFast, meet: playMeet, feed: playFeed, stones: playStones, doors: playDoors, mix: playMix, camp: playCamp, done: playDone, story: (l) => theatre(l, {}) };
     function render() {
-      if (view === 'lesson') renderLesson();
-      else renderMenu();
+      window.onresize = null;
+      if (view === 'menu') { renderMenu(); return; }
+      GAMES[stage](lessonById(lessonId));
     }
-
+    function openLesson(id) {
+      const l = lessonById(id);
+      lessonId = id; view = 'lesson'; track = l.track;
+      const at = kept.at[id];
+      stage = at && (at === 'camp' ? l.story : stagesOf(l).includes(at)) ? at : (WL.has('read:' + id) || kept.gift[id] ? 'done' : stagesOf(l)[0]);
+    }
+    function go(where, id) {
+      if (where === 'menu') { if (view === 'lesson' && !id && track !== 'path') track = lessonById(lessonId).track; view = 'menu'; } else openLesson(id);
+      const hash = view === 'menu' ? '#' + track : '#lesson-' + lessonId;
+      if (location.hash !== hash) history.pushState({}, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').slice(1);
+      if (h.startsWith('lesson-') && LESSONS.some((l) => l.id === h.slice(7))) { openLesson(h.slice(7)); return; }
+      if (h === 'first' || h === 'path') track = h;
+      view = 'menu';
+    }
+    window.addEventListener('popstate', () => { syncFromHash(); render(); });
+    document.addEventListener('wl:age', () => { if (view === 'menu') track = ageTrack(); render(); });
     syncFromHash();
     render();
   })();
