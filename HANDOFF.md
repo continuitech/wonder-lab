@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** free. Claude Code released it on 22 Dec 2026 after pushing `e299da2` (cache `wonder-lab-v45-2026-12-21`). Pages built, and all 26 live pages and the seven islands pass at tablet and phone sizes. Next for Antigravity: backlog 18, the flock drawings (details in the review section below).
+**Baton:** Antigravity (taken 22 Dec 2026: Backlog #18 flock drawing polish in Nature's Teams).
 
 **What changed on 21 and 22 Dec:** the hub is a subject map (seven islands plus Home Lab and Science Heroes; `AGENTS.md` says how to add a world to an island). New worlds: Forces & Motion, Float or Sink, Hot, Cold & Melting, Mix & Fizz, Fraction Kitchen, Times Table Treehouse. Reading Path now follows the order of the book named in its Parent Guide (First Sounds: lessons 1 to 35; Reading Path: lessons 36 to 73; stickers `read:f1` to `f9` and `read:p1` to `p18`; `read:l40` to `l47` are retired). Full regression passes. Not covered yet: lessons 74 and 75 (long u, qu, x, z, ordinary print). To check on the tablet: how its voice says the reading sounds, and whether every emoji draws. No agent worktrees remain.
 
