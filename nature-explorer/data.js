@@ -17,6 +17,8 @@
       try4: 'Spread your arms like big goose wings and walk behind someone in a V shape! Then trade places so someone else gets to be the front leader.',
       try6: 'Watch the sky on a clear day or try walking into a breeze: notice how walking behind a tall grown-up blocks the wind, then swap leaders just like migrating geese!',
       tryEmoji: '🦢',
+      check4: { q: 'What happens when the front goose gets tired?', choices: [['🔄', 'Another goose leads'], ['🛑', 'They all stop flying'], ['🐌', 'They all fly slowly']], answer: 0, hint: 'Who was at the front after you switched?' },
+      check6: { q: 'Which goose works the hardest?', choices: [['🥇', 'The one in front'], ['🔚', 'The one at the back'], ['🤝', 'They all work the same']], answer: 0, hint: 'The other geese ride on rising air. Who has no goose ahead?' },
       age4: {
         title: 'Surfing Invisible Wing Wind!',
         text: 'When a big bird flaps down, swirling air curls up off its wingtips like a tiny invisible ramp! The bird flying just behind rides that rising air so flapping feels much easier. When the front bird gets tired, they trade places!',
@@ -51,6 +53,8 @@
       try4: 'Play Mirror Fish with a friend or grown-up! Face each other and sway left and right at the exact same time, without saying a word.',
       try6: 'Try a 3-person Mirror School: stand in a small group, silently match whoever moves first, and notice how fast a turn ripples from one side to the other!',
       tryEmoji: '🐟',
+      check4: { q: 'What did the fish do when the shark came?', choices: [['↩️', 'They turned together'], ['🛑', 'They stopped still'], ['🫧', 'They swam up for air']], answer: 0, hint: 'Think of the shiny wave that went across the school.' },
+      check6: { q: 'Which fish turned first?', choices: [['📍', 'The ones near the shark'], ['👑', 'The biggest ones'], ['🔚', 'The ones far away']], answer: 0, hint: 'Who would notice the shark before the others?' },
       age4: {
         title: 'Turning Together Without a Boss!',
         text: 'Thousands of silvery fish swim and turn together like one giant shimmering cloud, with no boss fish at all! Each little fish watches its closest neighbours and feels tiny water ripples along its sides.',
@@ -85,6 +89,8 @@
       try4: 'Hold up 6 fingers! Now flap your hands fast and swoop up and down like a swirling evening flock of birds.',
       try6: 'Look outside just before sunset to see if birds gather and fly together towards their sleeping trees. Count how many fly past in 30 seconds!',
       tryEmoji: '🐦',
+      check4: { q: 'What made the whole flock bend away?', choices: [['🦅', 'A diving falcon'], ['🌧️', 'Some heavy rain'], ['🌳', 'A tall tree']], answer: 0, hint: 'Who swooped in very fast?' },
+      check6: { q: 'How did the turn move through the flock?', choices: [['🌊', 'From bird to bird'], ['📣', 'One bird called to all'], ['🎲', 'Each bird turned by luck']], answer: 0, hint: 'In slow motion, did every bird turn at the same moment?' },
       age4: {
         title: 'Dancing Clouds in the Evening Sky!',
         text: 'Just before bedtime, thousands of starlings swoop and swirl across the sky like a giant ribbon! Nobody is the boss. Each bird simply watches its six or seven closest neighbours and turns the moment they turn!',
@@ -119,6 +125,8 @@
       try4: 'Go outside with a grown-up and look quietly on the ground for ants. Watch them, but never touch: some ants bite! Are they walking in a neat line?',
       try6: 'Find an outdoor ant trail with a grown-up and watch quietly for one minute. Do ants walk in BOTH directions on the highway? Stand back, because some ants bite!',
       tryEmoji: '🐜',
+      check4: { q: 'The rock blocked the road. What did the ants do?', choices: [['🔀', 'They went around it'], ['🏠', 'They all went home'], ['💪', 'They pushed it away']], answer: 0, hint: 'Look at the green path in the picture.' },
+      check6: { q: 'Why did the shorter path win?', choices: [['👃', 'Its scent got strong faster'], ['🍪', 'It had more food'], ['👑', 'The queen picked it']], answer: 0, hint: 'Ants on a short path can make more trips. What do they leave behind each time?' },
       age4: {
         title: 'Invisible Scent Roads!',
         text: 'When a tiny scout ant finds yummy food, it taps invisible scent drops along the ground all the way home! Other ants sniff the scent with their feelers, follow the trail, and add more drops too!',
@@ -153,6 +161,8 @@
       try4: 'Do a bee waggle dance! Wiggle straight ahead in a little line, loop around left, wiggle again, then loop around right! Remember: watch real bees calmly from a distance, and never go near a beehive.',
       try6: 'Hide a toy in the room and give a friend a waggle clue: point your waggle line towards the toy, and waggle 2 seconds if it is close or 6 seconds if it is far!',
       tryEmoji: '🐝',
+      check4: { q: 'How does a bee tell her friends where the flowers are?', choices: [['💃', 'She does a dance'], ['🎵', 'She sings a song'], ['🎨', 'She draws a picture']], answer: 0, hint: 'Think about how she moved in the hive.' },
+      check6: { q: 'What does the angle of the dance tell the other bees?', choices: [['🧭', 'Which way to fly'], ['📏', 'How far to fly'], ['🌈', 'What colour to look for']], answer: 0, hint: 'Long or short tells how far. The angle tells something else.' },
       age4: {
         title: 'A Secret Map Made of Dancing!',
         text: 'Inside a dark beehive, a honeybee tells her friends where yummy flowers are by doing a figure-eight waggle dance! The way she waggles points the direction, and a longer wiggle means the flowers are farther away!',
@@ -187,6 +197,8 @@
       try4: 'Play Firefly Clap with a grown-up! Start clapping at different speeds, then listen closely and slowly match your claps until you clap at the exact same beat!',
       try6: 'Try Firefly Sync with 2 or 3 people: each person starts tapping their knees at a different rhythm, then watches neighbours and gently nudges their beat until everyone locks in sync!',
       tryEmoji: '✨',
+      check4: { q: 'When the fireflies started, how did they blink?', choices: [['🎲', 'At mixed-up times'], ['🤝', 'All together'], ['🌑', 'They did not blink']], answer: 0, hint: 'Think about the forest before they matched.' },
+      check6: { q: 'What did each firefly change to match its neighbours?', choices: [['⏱️', 'When it blinked'], ['🎨', 'Its colour'], ['📍', 'Where it sat']], answer: 0, hint: 'They stayed in the same place, and their light stayed yellow.' },
       age4: {
         title: 'A Whole Forest Blinking Together!',
         text: 'Fireflies make cool glowing light right inside their tails! In a few special forests, thousands of fireflies start blinking at different times, then watch their neighbours and slowly match beats until the whole forest flashes ON and OFF together!',

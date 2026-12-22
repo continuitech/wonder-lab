@@ -59,6 +59,15 @@
     .pre-guess .pre-hide { opacity: 0; pointer-events: none; transition: opacity .45s ease; }
     .pre-hide { transition: opacity .45s ease; }
 
+    /* Tap targets over a canvas scene: clear shapes that sit on the drawing, never part of it */
+    .sim-wrap { position: relative; }
+    .sim-tap { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .sim-tap * { fill: transparent; }
+    .tap-ring { stroke: transparent; stroke-width: 3; }
+    .tap-ring.scene-tap { stroke: rgba(250, 204, 21, .9); }
+    .sim-on .tap-ring.scene-tap { stroke: transparent; filter: none; }
+    .sim-prop { position: absolute; right: 1%; bottom: 5%; width: 15%; height: auto; }
+
     @keyframes haloPulse { 0%,100%{transform:scale(0.9);opacity:0.9} 50%{transform:scale(1.22);opacity:0.35} }
     .map-halo { transform-box: fill-box; transform-origin: center; animation: haloPulse 1.7s ease-in-out infinite; }
     @keyframes beeWiggle { 0%,100%{transform:translate(0,0) rotate(0deg)} 25%{transform:translate(-4px,-3px) rotate(-14deg)} 75%{transform:translate(4px,3px) rotate(14deg)} }
@@ -1257,11 +1266,41 @@
       ctx.fill();
     }
 
+    // ---------- Tap targets over the canvas: the lead goose, one fish or bird, the shark, the falcon.
+    // They only add clear shapes on top (WL.sceneTap reads them); the flock drawings stay as they are.
+    function simTaps(id) {
+      const svg = (inner) => `<svg class="sim-tap" viewBox="0 0 600 240" aria-hidden="true">${inner}</svg>`;
+      if (id === 'vflight') return svg('<circle class="tap-goose tap-ring" cx="404" cy="80" r="33"/><circle class="tap-goose tap-ring" cx="404" cy="160" r="33"/><circle class="tap-goose" cx="322" cy="46" r="36"/><circle class="tap-goose" cx="322" cy="194" r="36"/><circle class="tap-goose" cx="240" cy="30" r="28"/><circle class="tap-goose" cx="240" cy="210" r="28"/><circle id="tap-lead" class="tap-ring" cx="486" cy="120" r="38"/>');
+      const all = svg('<rect id="tap-all" x="3" y="3" width="594" height="234"/><circle id="tap-focus" class="tap-ring" r="24"/>');
+      return id === 'fireflies' ? all : all + '<canvas id="tap-hunter" class="sim-prop" width="180" height="120" aria-hidden="true"></canvas>';
+    }
+    // The shark or the falcon waits in the corner until it is tapped.
+    function drawHunter(s) {
+      const c = $('#tap-hunter');
+      if (!c || !s) return;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(1.3, 0, 0, 1.3, 90, 66);
+      if (s.type === 'fish') drawShark(ctx, -9, 4);
+      else { ctx.scale(1.35, 1.35); drawFalcon(ctx, 2, 0, Math.PI * 1.16); }
+    }
+    // The ring goes round the fish, bird or firefly the scene follows, when it is still.
+    function placeRing(s) {
+      const ring = $('#tap-focus');
+      const f = ring && s && (s.type === 'fish' ? s.fish[s.focusIdx] : s.type === 'murmuration' ? s.birds[s.focusIdx] : s.flies && s.flies[12]);
+      if (f) { ring.setAttribute('cx', f.x.toFixed(1)); ring.setAttribute('cy', f.y.toFixed(1)); }
+    }
+    function simRunning(on, s) {
+      const w = $('#sim-wrap'), h = $('#tap-hunter');
+      if (w) w.classList.toggle('sim-on', on);
+      if (h) h.style.opacity = on && (s.shark || s.falcon).active ? '0' : '1';
+    }
+
     function startSimLoop(canvas, s) {
       stopSim();
       simState = s;
       if (WL.reducedMotion()) {
         renderCurrentSim(canvas, s, true);
+        simRunning(true, s);
         return;
       }
       let last = performance.now();
@@ -1273,9 +1312,11 @@
         else if (s.type === 'vflight') stepVFlight(s, dt);
         else if (s.type === 'fireflies') stepFireflies(s, dt);
         renderCurrentSim(canvas, s, false);
+        simRunning(s.t < s.dur, s);
         if (s.t < s.dur) {
           activeRaf = requestAnimationFrame(tick);
         } else {
+          placeRing(s);
           activeRaf = 0; // Settle cleanly after 4.5 to 5.5 s (rule 11: no infinite loops!)
         }
       }
@@ -1429,23 +1470,23 @@
     // ------------------------------------------------------------ 6 Natural Phenomena Labs
     function natStage(id) {
       if (id === 'vflight') {
-        return `<div class="stage-bar" id="vf-badge" style="border-color:#38bdf8" data-say>🦢 Seven Canada geese fly in a V! Tap the buttons below to test!</div>
-          <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Seven geese flying in a V formation with flapping wings and leader rotation"></canvas>`;
+        return `<div class="stage-bar" id="vf-badge" style="border-color:#38bdf8" data-say>🦢 Seven Canada geese fly in a V! Tap the geese or the buttons to test!</div>
+          <div class="sim-wrap" id="sim-wrap"><canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Seven geese flying in a V formation with flapping wings and leader rotation"></canvas>${simTaps(id)}</div>`;
       }
       if (id === 'fish') {
-        return `<div class="stage-bar" id="fs-badge" style="border-color:#22d3ee" data-say>🐟 A school of 45 silvery fish swims calmly. Tap both buttons to test!</div>
-          <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="School of 45 fish swimming with neighbour rules and turning away from a predator"></canvas>`;
+        return `<div class="stage-bar" id="fs-badge" style="border-color:#22d3ee" data-say>🐟 A school of 45 silvery fish swims calmly. Tap a fish, the shark, or the buttons to test!</div>
+          <div class="sim-wrap" id="sim-wrap"><canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="School of 45 fish swimming with neighbour rules and turning away from a predator"></canvas>${simTaps(id)}</div>`;
       }
       if (id === 'murmuration') {
-        return `<div class="stage-bar" id="mu-badge" style="border-color:#a5b4fc" data-say>🐦 A cloud of 210 starlings gathers at dusk! Tap below to test!</div>
-          <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Murmuration of 210 starlings following their 7 closest neighbours"></canvas>`;
+        return `<div class="stage-bar" id="mu-badge" style="border-color:#a5b4fc" data-say>🐦 A cloud of 210 starlings gathers at dusk! Tap a bird, the falcon, or the buttons to test!</div>
+          <div class="sim-wrap" id="sim-wrap"><canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Murmuration of 210 starlings following their 7 closest neighbours"></canvas>${simTaps(id)}</div>`;
       }
       if (id === 'ants') {
         return `<div class="stage-bar" id="an-badge" style="border-color:#fbbf24" data-say>🐜 An ant nest sits on the left and a tasty crumb on the right!</div>
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#451a03" stroke="#fbbf24" stroke-width="2"/>
-            <g transform="translate(76, 114)"><circle r="40" fill="#78350f" stroke="#fbbf24" stroke-width="3"/><text y="10" text-anchor="middle" font-size="30">⛰️</text><text y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Ant Nest</text></g>
-            <g transform="translate(524, 114)"><circle r="38" fill="#713f12" stroke="#facc15" stroke-width="3"/><text y="10" text-anchor="middle" font-size="32">🍪</text><text y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Crumb!</text></g>
+            <g id="tap-nest" transform="translate(76, 114)"><circle r="40" fill="#78350f" stroke="#fbbf24" stroke-width="3"/><text y="10" text-anchor="middle" font-size="30">⛰️</text><text y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Ant Nest</text></g>
+            <g id="tap-crumb" transform="translate(524, 114)"><circle r="38" fill="#713f12" stroke="#facc15" stroke-width="3"/><text y="10" text-anchor="middle" font-size="32">🍪</text><text y="58" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Crumb!</text></g>
             <path id="an-main" d="M118,114 L484,114" fill="none" stroke="#fde047" stroke-width="8" stroke-dasharray="10 8" opacity="0.15" style="transition:opacity .5s ease"/>
             <path id="an-short" d="M118,114 Q300,48 484,114" fill="none" stroke="#4ade80" stroke-width="8" stroke-dasharray="10 8" opacity="0" style="transition:opacity .5s ease"/>
             <path id="an-long" d="M118,114 Q300,204 484,114" fill="none" stroke="#94a3b8" stroke-width="4" stroke-dasharray="8 8" opacity="0" style="transition:opacity .5s ease"/>
@@ -1453,6 +1494,7 @@
               <ellipse rx="34" ry="24" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
               <text y="6" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fff">🪨 Rock</text>
             </g>
+            <g id="tap-rock" transform="translate(300, 180)" style="transition:opacity .45s ease"><ellipse rx="34" ry="21" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/><path d="M-16 -4 q10 -9 22 -7" fill="none" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/></g>
             <g id="an-ants" font-size="22" text-anchor="middle" opacity="0.35" style="transition:opacity .5s ease">
               <text x="190" y="106">🐜</text><text x="260" y="106">🐜</text><text x="340" y="106">🐜</text><text x="410" y="106">🐜</text>
             </g>
@@ -1460,7 +1502,7 @@
           </svg>`;
       }
       if (id === 'bees') {
-        return `<div class="stage-bar" id="be-badge" style="border-color:#facc15" data-say>🐝 Inside the honeycomb! Tap Near or Far Flowers to watch the waggle dance!</div>
+        return `<div class="stage-bar" id="be-badge" style="border-color:#facc15" data-say>🐝 Inside the honeycomb! Tap the near or far flowers to watch the waggle dance!</div>
           <svg viewBox="0 0 600 214" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#451a03" stroke="#facc15" stroke-width="2"/>
             <g transform="translate(174, 108)">
@@ -1476,20 +1518,20 @@
             <g transform="translate(454, 108)">
               <rect x="-126" y="-86" width="252" height="172" rx="20" fill="#0c4a6e" stroke="#38bdf8" stroke-width="2.5"/>
               <text x="-88" y="-52" text-anchor="middle" font-size="28">☀️</text>
-              <g id="be-near" transform="translate(-32, 34)" opacity="0.35" style="transition:opacity .4s ease">
+              <g id="be-near" transform="translate(-32, 22)" opacity="0.6" style="transition:opacity .4s ease">
                 <text text-anchor="middle" font-size="30">🌼</text>
-                <text y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">Near (Short!)</text>
+                <text class="pre-hide" y="26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">Near (Short!)</text>
               </g>
-              <g id="be-far" transform="translate(66, -12)" opacity="0.35" style="transition:opacity .4s ease">
+              <g id="be-far" transform="translate(66, -12)" opacity="0.6" style="transition:opacity .4s ease">
                 <text text-anchor="middle" font-size="34">🌻</text>
-                <text y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fde68a">Far (Long!)</text>
+                <text class="pre-hide" y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fde68a">Far (Long!)</text>
               </g>
-              <text y="72" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#bae6fd">Angle = Way · Time = Distance</text>
+              <text class="pre-hide" y="72" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#bae6fd">Angle = Way · Time = Distance</text>
             </g>
           </svg>`;
       }
-      return `<div class="stage-bar" id="ff-badge" style="border-color:#4ade80" data-say>✨ Twilight in the firefly forest! Tap both buttons to test how they flash!</div>
-        <canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Forest of 32 fireflies starting out of step and nudging into synchronized flashes"></canvas>`;
+      return `<div class="stage-bar" id="ff-badge" style="border-color:#4ade80" data-say>✨ Twilight in the firefly forest! Tap the fireflies or the buttons to test how they flash!</div>
+        <div class="sim-wrap" id="sim-wrap"><canvas id="sim-canvas" class="sim-canvas" width="600" height="240" role="img" aria-label="Forest of 32 fireflies starting out of step and nudging into synchronized flashes"></canvas>${simTaps(id)}</div>`;
     }
 
     function natButtons(id) {
@@ -1523,7 +1565,7 @@
         if (id === 'vflight' && simState) { simState.mode = 'swap'; simState.swapping = true; simState.t = 0; simState.dur = 4.6; startSimLoop(canvas, simState); }
         if (id === 'fish' && simState) { simState.mode = 'predator'; simState.t = 0; simState.dur = 5.0; startSimLoop(canvas, simState); }
         if (id === 'murmuration' && simState) { simState.mode = 'dive'; simState.showLinks = false; simState.slowMo = false; simState.t = 0; simState.dur = 5.0; startSimLoop(canvas, simState); }
-        if (id === 'ants') { const rk = $('#an-rock'); if (rk) rk.setAttribute('opacity', '1'); const sh = $('#an-short'); if (sh) sh.setAttribute('opacity', '1'); }
+        if (id === 'ants') { const rk = $('#an-rock'); if (rk) { rk.setAttribute('opacity', '1'); $('#tap-rock').setAttribute('opacity', '0'); } const sh = $('#an-short'); if (sh) sh.setAttribute('opacity', '1'); }
         if (id === 'fireflies' && simState) { simState.mode = 'sync'; simState.coupled = true; simState.t = 0; simState.dur = 5.4; startSimLoop(canvas, simState); }
       });
     }
@@ -1568,19 +1610,22 @@
       say([$('#try-real b'), $('#try-real p')]);
     }
 
-    function refreshEarnSlot(p) {
+    // The sticker: one question about this lab, asked after the explanation. The right answer
+    // gives the sticker, and then comes the "Your turn, for real" card. Asked on a replay too.
+    function startCheck(p, run) {
+      const c = WL.age() === 6 ? p.check6 : p.check4;
+      return WL.check($('#check-host'), Object.assign({}, c, {
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('nature:' + p.id, Object.assign({}, p.sticker, { onClose: () => { if (run === labRun) { showEarned(p); sayReal(); } } }));
+        }
+      }));
+    }
+    function showEarned(p) {
       const slot = $('#earn-slot');
-      if (!slot) return;
-      if (WL.has('nature:' + p.id)) {
-        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(p.sticker.name)} sticker: earned!</span>`;
-        showReal(p);
-        return;
-      }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => {
-        const run = labRun;
-        WL.award('nature:' + p.id, Object.assign({}, p.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(p); sayReal(); } } }));
-      };
+      if (slot) slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(p.sticker.name)} sticker: earned!</span>`;
+      showReal(p);
     }
 
     function explainLab(p, run) {
@@ -1594,32 +1639,65 @@
       $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
       const box = $('#explain');
       box.hidden = false;
-      refreshEarnSlot(p);
+      const ck = startCheck(p, run);
       sfx('ding');
       box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
-      if (WL.has('nature:' + p.id)) seq.push($('#try-real b'), $('#try-real p'));
-      say(seq);
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
     }
 
+    // Tap the picture itself: each object in the scene, and the button it presses.
+    // LAB_NEXT: one object with two states goes through these buttons in turn (data-next).
+    // LAB_MS: how long a test needs to show its result (1200 ms if not listed). Taps wait for
+    // that, so fast tapping cannot skip a test. A long test calls labDone() when it is over.
+    const LAB_TAP = {
+      vflight: { '.tap-goose': '#na-1', '#tap-lead': '#na-2' },
+      fish: { '#tap-all': '#na-1', '#tap-focus': '#na-1', '#tap-hunter': '#na-2' },
+      murmuration: { '#tap-all': '#na-1', '#tap-focus': '#na-1', '#tap-hunter': '[data-next]' },
+      ants: { '#tap-nest': '#na-1', '#tap-crumb': '#na-1', '#tap-rock': '#na-2', '#an-rock': '#na-1' },
+      bees: { '#be-near': '#na-1', '#be-far': '#na-2' },
+      fireflies: { '#tap-all': '[data-next]', '#tap-focus': '[data-next]' }
+    };
+    const LAB_NEXT = { murmuration: ['na-2', 'na-3'], fireflies: ['na-1', 'na-2'] };
+    const LAB_MS = { 'vflight:na-1': 2500, 'vflight:na-2': 3500, 'fish:na-1': 2500, 'fish:na-2': 3000, 'murmuration:na-1': 2500, 'murmuration:na-2': 2500, 'murmuration:na-3': 5600, 'fireflies:na-1': 2500, 'fireflies:na-2': 4500 };
+    let labBusy = false;
+    let labDone = () => {};
+    function setNext(list, id) {
+      const at = list.indexOf(id);
+      if (at < 0 && id) return;
+      const on = list.filter((x) => $('#' + x));
+      const next = id ? on[(on.indexOf(id) + 1) % on.length] : on[0];
+      on.forEach((x) => { if (x === next) $('#' + x).dataset.next = ''; else delete $('#' + x).dataset.next; });
+    }
+
+    // Lab buttons wait for the guess, then tick when tried. All tried: notice and explain.
     function guardLabButtons(p) {
       const run = labRun;
       const btns = $$('#lab-btns .btn');
-      // Age 6 slow-mo button is optional bonus, or required? Required core buttons are na-1 & na-2 so kids never get stuck, while na-3 also ticks!
-      const coreIds = new Set(['na-1', 'na-2']);
+      const ring = LAB_NEXT[p.id];
+      labBusy = false; labDone = () => {};
+      if (ring) setNext(ring);
       btns.forEach((b) => {
         const act = b.onclick;
         b.classList.add('locked');
         b.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (labBusy) return;
+          labBusy = true;
+          WL.stop();   // the test answers the tap at once, without waiting for the cue to be read
           if (act) act.call(b, e);
-          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
-          const allCoreDone = Array.from(coreIds).every((cid) => labTried.has(cid));
-          if (!labExplained && allCoreDone) {
+          if (ring) setNext(ring, b.id);
+          let over = false;
+          const done = () => {
+            if (over || run !== labRun) return;
+            over = true; labBusy = false;
+            labTried.add(b.id); b.classList.add('tried');
+            if (labExplained || labTried.size < btns.length) return;
             labExplained = true;
             setCue('👀 What did you notice?');
-            WL.wait(2800).then(() => WL.afterSpeech(9000)).then(() => explainLab(p, run));
-          }
+            WL.wait(1400).then(() => WL.afterSpeech(12000)).then(() => explainLab(p, run));
+          };
+          labDone = done;
+          WL.wait(LAB_MS[p.id + ':' + b.id] || 1200).then(done);
         };
       });
     }
@@ -1633,7 +1711,7 @@
       else if (id === 'murmuration') simState = initMurmSim();
       else if (id === 'vflight') simState = initVFlightSim();
       else if (id === 'fireflies') simState = initFireflySim();
-      if (simState) renderCurrentSim(canvas, simState, WL.reducedMotion());
+      if (simState) { renderCurrentSim(canvas, simState, WL.reducedMotion()); placeRing(simState); drawHunter(simState); }
     }
 
     function renderLab() {
@@ -1660,6 +1738,7 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
@@ -1669,19 +1748,20 @@
       initLabCanvas(p.id);
       wireLabButtons(p);
       guardLabButtons(p);
+      WL.sceneTap($('#sim-wrap') || $('#lab-test .stage-box svg'), LAB_TAP[p.id]);
       labGuess = WL.guess($('#guess-host'), {
         id: 'nature:' + p.id, q: p.predict.q, choices: p.predict.choices, answer: p.predict.answer,
         onPick: () => {
           if (run !== labRun) return;
           $('#lab-panel').classList.remove('pre-guess');
           $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
-          const cue = setCue('🔬 Now test it! Try every button.');
+          const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!');
           $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
           say(cue);
         }
       });
       $('#btn-story').onclick = () => {
-        sfx('tap');
+        sfx('tap'); labDone();
         $('#step-banner').hidden = false;
         $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
         runNatStory(p.id);
@@ -1746,8 +1826,8 @@
           };
         }
       } else if (p.id === 'ants') {
-        b1.onclick = () => { story.cancel(); sfx('pop'); $('#an-main').setAttribute('opacity', '1'); $('#an-ants').setAttribute('opacity', '1'); $('#an-rock').setAttribute('opacity', '0'); $('#an-short').setAttribute('opacity', '0'); $('#an-long').setAttribute('opacity', '0'); $('#an-badge').textContent = '🍪 Invisible scent trail leads ants straight to the crumb!'; say('The scout ant lays invisible pheromone scent drops so the whole line follows straight to the crumb!'); };
-        b2.onclick = () => { story.cancel(); sfx('ding'); $('#an-rock').setAttribute('opacity', '1'); $('#an-main').setAttribute('opacity', '0.2'); $('#an-short').setAttribute('opacity', '1'); $('#an-long').setAttribute('opacity', '0.55'); $('#an-ants').setAttribute('opacity', '1'); $('#an-badge').textContent = '🪨 Rock blocked the road, so the shorter green detour wins!'; say('Smart colony! Ants try both ways around the rock, and the shorter path gets stronger scent fastest!'); };
+        b1.onclick = () => { story.cancel(); sfx('pop'); $('#an-main').setAttribute('opacity', '1'); $('#an-ants').setAttribute('opacity', '1'); $('#an-rock').setAttribute('opacity', '0'); $('#tap-rock').setAttribute('opacity', '1'); $('#an-short').setAttribute('opacity', '0'); $('#an-long').setAttribute('opacity', '0'); $('#an-badge').textContent = '🍪 Invisible scent trail leads ants straight to the crumb!'; say('The scout ant lays invisible pheromone scent drops so the whole line follows straight to the crumb!'); };
+        b2.onclick = () => { story.cancel(); sfx('ding'); $('#an-rock').setAttribute('opacity', '1'); $('#tap-rock').setAttribute('opacity', '0'); $('#an-main').setAttribute('opacity', '0.2'); $('#an-short').setAttribute('opacity', '1'); $('#an-long').setAttribute('opacity', '0.55'); $('#an-ants').setAttribute('opacity', '1'); $('#an-badge').textContent = '🪨 Rock blocked the road, so the shorter green detour wins!'; say('Smart colony! Ants try both ways around the rock, and the shorter path gets stronger scent fastest!'); };
       } else if (p.id === 'bees') {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#be-dancer').setAttribute('class', 'bee-fast'); $('#be-path').style.transform = 'rotate(-18deg)'; $('#be-near').setAttribute('opacity', '1'); $('#be-far').setAttribute('opacity', '0.3'); $('#be-len').textContent = 'Short Quick Waggle!'; $('#be-badge').textContent = '🌼 Quick waggle tells sisters: yummy daisies are close by!'; say('Quick waggle! The short dance tells the hive that daisies are right nearby.'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#be-dancer').setAttribute('class', 'bee-long'); $('#be-path').style.transform = 'rotate(36deg)'; $('#be-near').setAttribute('opacity', '0.3'); $('#be-far').setAttribute('opacity', '1'); $('#be-len').textContent = 'Long Waggle (Far!)'; $('#be-badge').textContent = '🌻 Long angled waggle points straight to distant sunflowers!'; say('Long waggle! Her angle shows the way from the Sun, and the long dance tells sisters the sunflowers are far away.'); };

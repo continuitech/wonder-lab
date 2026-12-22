@@ -344,11 +344,11 @@
             <path d="M6,182 Q155,164 300,180 Q450,196 594,174 L594,212 L6,212 Z" fill="#fde68a"/>
             <path d="M66,192 L66,154 M66,172 L50,156 M66,166 L84,152" stroke="#fb7185" stroke-width="9" stroke-linecap="round"/>
             <path d="M134,194 L134,160 M134,176 L118,164 M134,172 L152,160" stroke="#a855f7" stroke-width="8" stroke-linecap="round"/>
-            <g transform="translate(216, 86)"><g class="swim-drift">
+            <g id="tap-whale" transform="translate(216, 86)"><g class="swim-drift">
               <path d="M-86,6 C-76,-28 24,-34 78,-6 C94,2 108,-14 118,-20 C114,-4 106,8 118,22 C102,16 90,6 76,12 C28,32 -66,30 -86,6 Z" fill="#1d4ed8" stroke="#93c5fd" stroke-width="2.5"/>
               <circle cx="-54" cy="-2" r="4.5" fill="#0f172a"/><text x="10" y="48" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#e0f2fe">🐋 Blue Whale</text>
             </g></g>
-            <g transform="translate(494, 98)">
+            <g id="tap-plankton" transform="translate(494, 98)">
               <circle r="76" fill="#082f49" stroke="#4ade80" stroke-width="3.5"/>
               <text y="-44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fef08a">🔍 PLANKTON</text>
               <circle cx="-22" cy="-6" r="12" fill="#4ade80"/><circle cx="14" cy="-12" r="14" fill="#22c55e"/><circle cx="0" cy="18" r="11" fill="#86efac"/>
@@ -362,7 +362,7 @@
           <svg viewBox="0 0 600 210" style="width:100%;height:auto;display:block">
             <defs><linearGradient id="twG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0369a1"/><stop offset="100%" stop-color="#172554"/></linearGradient></defs>
             <rect x="6" y="6" width="588" height="198" rx="20" fill="url(#twG)"/>
-            <g transform="translate(116, 108)"><g class="sub-bob">
+            <g id="tap-sub" transform="translate(116, 108)"><g class="sub-bob">
               <rect x="-12" y="-32" width="24" height="16" rx="5" fill="#f59e0b"/><rect x="-48" y="-20" width="96" height="40" rx="20" fill="#facc15" stroke="#fef9c3" stroke-width="2.5"/>
               <circle cx="-14" cy="0" r="9" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/><circle cx="16" cy="0" r="9" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2.5"/>
               <text y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">Yellow Sub</text>
@@ -386,7 +386,8 @@
         return `<div class="stage-bar" id="mid-badge" style="border-color:#22d3ee" data-say>🌑 Pitch Black! Deep Creatures Make Their Own Light!</div>
           <svg viewBox="0 0 600 210" style="width:100%;height:auto;display:block">
             <rect x="6" y="6" width="588" height="198" rx="20" fill="#020617" stroke="#312e81" stroke-width="2"/>
-            <polygon id="sub-beam" points="14,108 460,20 460,196" fill="#fef08a" opacity="0.05" style="transition:opacity .45s ease"/>
+            <polygon id="sub-beam" points="82,108 460,20 460,196" fill="#fef08a" opacity="0.05" style="transition:opacity .45s ease"/>
+            <g id="tap-sub" transform="translate(52, 108)"><rect x="-9" y="-27" width="18" height="13" rx="4" fill="#b45309"/><rect x="-36" y="-17" width="68" height="34" rx="17" fill="#ca8a04" stroke="#fde68a" stroke-width="2.5"/><circle cx="-14" r="7" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/><circle cx="6" r="7" fill="#38bdf8" stroke="#0c4a6e" stroke-width="2"/><path d="M28,-8 L38,-11 L38,11 L28,8 Z" fill="#e2e8f0" stroke="#475569" stroke-width="2"/></g>
             <g transform="translate(210, 108)"><g class="swim-drift">
               <path d="M22,-34 Q68,-74 96,-28" fill="none" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
               <g transform="translate(98, -22)"><g class="bio-glow pre-hide"><circle r="24" fill="#22d3ee" opacity="0.35"/><circle r="11" fill="#a5f3fc" stroke="#fff" stroke-width="2"/></g></g>
@@ -408,7 +409,7 @@
             <g transform="translate(446, 108)">
               <rect x="-132" y="-86" width="264" height="172" rx="20" fill="#172554" stroke="#a78bfa" stroke-width="2.5"/>
               <text y="-56" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">🥤 PRESSURE LAB</text>
-              <g transform="translate(0, 44)"><g id="foam-cup"><polygon points="-32,-64 32,-64 22,0 -22,0" fill="#fff" stroke="#94a3b8" stroke-width="2.5"/><ellipse cy="-64" rx="32" ry="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><text y="-26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#0284c7">FOAM</text></g></g>
+              <g id="tap-cup" transform="translate(0, 44)"><g id="foam-cup"><polygon points="-32,-64 32,-64 22,0 -22,0" fill="#fff" stroke="#94a3b8" stroke-width="2.5"/><ellipse cy="-64" rx="32" ry="7" fill="#e2e8f0" stroke="#94a3b8" stroke-width="2"/><text y="-26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13" font-weight="700" fill="#0284c7">FOAM</text></g></g>
               <text id="cup-lbl" y="72" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#c4b5fd">Full Size (1 atm)</text>
             </g>
           </svg>
@@ -419,12 +420,13 @@
           <rect x="6" y="6" width="588" height="208" rx="20" fill="#020617" stroke="#c084fc" stroke-width="2"/>
           <rect x="8" y="8" width="584" height="28" rx="12" fill="#0284c7" opacity="0.55"/><text x="128" y="28" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#e0f2fe">🌊 Surface (0 m)</text>
           <path d="M8,74 L126,74 L214,206 L344,206 L432,74 L592,74 L592,212 L8,212 Z" fill="#1e1b4b" stroke="#6366f1" stroke-width="2.5"/>
-          <polygon points="214,204 279,60 344,204" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><polygon points="279,60 260,104 276,94 285,105 299,104" fill="#f8fafc"/>
+          <polygon id="ev-peak" points="214,204 279,60 344,204" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/><polygon points="279,60 260,104 276,94 285,105 299,104" fill="#f8fafc"/>
           <line x1="279" y1="36" x2="279" y2="58" stroke="#fde047" stroke-width="3" stroke-dasharray="4 3"/>
+          <text id="tap-mini" x="279" y="66" text-anchor="middle" font-size="46">🏔️</text>
           <text x="415" y="56" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fde047">2+ km ABOVE Everest!</text>
           <text x="279" y="162" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fff">Mount Everest</text>
           <text x="279" y="182" text-anchor="middle" font-family="Nunito,sans-serif" font-size="13.5" font-weight="800" fill="#e2e8f0">8,849 m</text>
-          <g transform="translate(502, 144)"><rect x="-78" y="-52" width="156" height="106" rx="18" fill="#0f172a" stroke="#c084fc" stroke-width="2"/><text y="-26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#e9d5ff">🐟 SNAILFISH</text><g transform="translate(0,10)"><g class="swim-drift"><path d="M-38,2 C-24,-18 14,-18 32,0 C42,4 50,-4 54,-8 C52,4 46,10 32,12 C10,18 -26,16 -38,2 Z" fill="rgba(244,114,182,0.55)" stroke="#fbcfe8" stroke-width="2"/><circle cx="-22" cy="-2" r="3.5" fill="#0f172a"/></g></g><text y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#f9a8d4">Past 8,000 m!</text></g>
+          <g id="tap-fish" transform="translate(502, 144)"><rect x="-78" y="-52" width="156" height="106" rx="18" fill="#0f172a" stroke="#c084fc" stroke-width="2"/><text y="-26" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#e9d5ff">🐟 SNAILFISH</text><g transform="translate(0,10)"><g class="swim-drift"><path d="M-38,2 C-24,-18 14,-18 32,0 C42,4 50,-4 54,-8 C52,4 46,10 32,12 C10,18 -26,16 -38,2 Z" fill="rgba(244,114,182,0.55)" stroke="#fbcfe8" stroke-width="2"/><circle cx="-22" cy="-2" r="3.5" fill="#0f172a"/></g></g><text y="42" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#f9a8d4">Past 8,000 m!</text></g>
           <g transform="translate(96, 144)"><rect x="-76" y="-44" width="152" height="90" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><text y="-16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">🛡️ TITANIUM SUB</text><text y="10" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#bae6fd">Thick round</text><text y="29" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#bae6fd">metal sphere!</text></g>
         </svg>
         <div class="stage-note" data-say>Thick titanium spheres protect human explorers, while soft flexible Mariana snailfish swim past 8,000 metres!</div>`;
@@ -455,9 +457,10 @@
 
     // ------------------------------------------------------------ The lab loop
     // 1. Wonder and guess: Sparky asks (WL.guess); the lab buttons wait for the guess.
-    // 2. Test: "Try every button"; each tried button gets a tick.
-    // 3. Notice and explain: once every button is tried, the guess line, then the
-    //    paragraph is read aloud. 4. Then the sticker. 5. Then "Your turn, for real".
+    // 2. Test: tap the pictures or the buttons; each tried button gets a tick.
+    // 3. Notice and explain: once every test is done, the guess line, then the
+    //    paragraph is read aloud. 4. Then one question (WL.check), and the right answer
+    //    gives the sticker. 5. Then "Your turn, for real".
     // The three-step story is optional, behind "Watch the story", after that.
     let labRun = 0;              // a new number on every lab screen, so late timers from an old one do nothing
     let labGuess = null;
@@ -499,20 +502,22 @@
       say([$('#try-real b'), $('#try-real p')]);
     }
 
-    // The sticker: a Collect button only after guess, test and explain. Owned: shown as earned.
-    function refreshEarnSlot(z) {
+    // The sticker: one question about this lab, asked after the explanation. The right answer
+    // gives the sticker, and then comes the "Your turn, for real" card. Asked on a replay too.
+    function startCheck(z, run) {
+      const c = WL.age() === 6 ? z.check6 : z.check4;
+      return WL.check($('#check-host'), Object.assign({}, c, {
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('ocean:' + z.id, Object.assign({}, z.sticker, { onClose: () => { if (run === labRun) { showEarned(z); sayReal(); } } }));
+        }
+      }));
+    }
+    function showEarned(z) {
       const slot = $('#earn-slot');
-      if (!slot) return;
-      if (WL.has('ocean:' + z.id)) {
-        slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(z.sticker.name)} sticker: earned!</span>`;
-        showReal(z);
-        return;
-      }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => {
-        const run = labRun;
-        WL.award('ocean:' + z.id, Object.assign({}, z.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(z); sayReal(); } } }));
-      };
+      if (slot) slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(z.sticker.name)} sticker: earned!</span>`;
+      showReal(z);
     }
 
     function explainLab(z, run) {
@@ -526,30 +531,64 @@
       $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
       const box = $('#explain');
       box.hidden = false;
-      refreshEarnSlot(z);
+      const ck = startCheck(z, run);
       sfx('ding');
       box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')];
-      if (WL.has('ocean:' + z.id)) seq.push($('#try-real b'), $('#try-real p'));
-      say(seq);
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+    }
+
+    // Tap the picture itself: each object in the scene, and the button it presses.
+    // LAB_NEXT: one object with two states goes through these buttons in turn (data-next).
+    // LAB_MS: how long a test needs to show its result (1200 ms if not listed). Taps wait for
+    // that, so fast tapping cannot skip a test. A long test calls labDone() when it is over.
+    const LAB_TAP = {
+      sunlight: { '#tap-plankton': '#za-1', '#tap-whale': '#za-2' },
+      twilight: { '#tap-sub': '#za-1', '#mig-g': '#za-2' },
+      midnight: { '#tap-sub': '[data-next]' },
+      abyss: { '#tap-cup': '[data-next]' },
+      trench: { '#tap-mini': '#za-1', '#ev-peak': '#za-1', '#tap-fish': '#za-2' }
+    };
+    const LAB_NEXT = { midnight: ['za-2', 'za-1'], abyss: ['za-1', 'za-2'] };
+    const LAB_MS = {};
+    let labBusy = false;
+    let labDone = () => {};
+    function setNext(list, id) {
+      const at = list.indexOf(id);
+      if (at < 0 && id) return;
+      const on = list.filter((x) => $('#' + x));
+      const next = id ? on[(on.indexOf(id) + 1) % on.length] : on[0];
+      on.forEach((x) => { if (x === next) $('#' + x).dataset.next = ''; else delete $('#' + x).dataset.next; });
     }
 
     // Lab buttons wait for the guess, then tick when tried. All tried: notice and explain.
     function guardLabButtons(z) {
       const run = labRun;
       const btns = $$('#lab-btns .btn');
+      const ring = LAB_NEXT[z.id];
+      labBusy = false; labDone = () => {};
+      if (ring) setNext(ring);
       btns.forEach((b) => {
         const act = b.onclick;
         b.classList.add('locked');
         b.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (labBusy) return;
+          labBusy = true;
+          WL.stop();   // the test answers the tap at once, without waiting for the cue to be read
           if (act) act.call(b, e);
-          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
-          if (!labExplained && labTried.size === btns.length) {
+          if (ring) setNext(ring, b.id);
+          let over = false;
+          const done = () => {
+            if (over || run !== labRun) return;
+            over = true; labBusy = false;
+            labTried.add(b.id); b.classList.add('tried');
+            if (labExplained || labTried.size < btns.length) return;
             labExplained = true;
             setCue('👀 What did you notice?');
-            WL.wait(2600).then(() => WL.afterSpeech(9000)).then(() => explainLab(z, run));
-          }
+            WL.wait(1400).then(() => WL.afterSpeech(12000)).then(() => explainLab(z, run));
+          };
+          labDone = done;
+          WL.wait(LAB_MS[z.id + ':' + b.id] || 1200).then(done);
         };
       });
     }
@@ -578,6 +617,7 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
@@ -586,19 +626,20 @@
       bindBack();
       wireLabButtons(z);
       guardLabButtons(z);
+      WL.sceneTap($('#lab-test .stage-box svg'), LAB_TAP[z.id]);
       labGuess = WL.guess($('#guess-host'), {
         id: 'ocean:' + z.id, q: z.predict.q, choices: z.predict.choices, answer: z.predict.answer,
         onPick: () => {
           if (run !== labRun) return;
           $('#lab-panel').classList.remove('pre-guess');
           $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked'));
-          const cue = setCue('🔬 Now test it! Try every button.');
+          const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!');
           $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
           say(cue);
         }
       });
       $('#btn-story').onclick = () => {
-        sfx('tap');
+        sfx('tap'); labDone();
         $('#step-banner').hidden = false;
         $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
         runZoneStory(z.id);
@@ -612,6 +653,7 @@
       const els = Array.from(svg.querySelectorAll('polygon[points^="214,204"], polygon[points^="279,60"], line[x1="279"][y1="36"]'))
         .concat(Array.from(svg.querySelectorAll('text')).filter((t) => /Everest|8,849/.test(t.textContent)));
       els.forEach((e) => { e.style.transition = 'opacity .8s ease'; e.style.opacity = show ? '1' : '0'; });
+      $('#tap-mini').style.opacity = show ? '0' : '1';   // the little mountain waits at the surface until it is dropped in
     }
 
     function wireLabButtons(z) {

@@ -13,6 +13,8 @@
       try4: 'Look out of the window. Can you see any clouds? What shapes are they?',
       try6: 'Breathe on a cold window or mirror. See the tiny drops? Clouds are made of drops like that. Now draw the clouds you can see outside.',
       tryEmoji: '☁️',
+      check4: { q: 'What came down from the heavy cloud?', choices: [['🌧️', 'Rain'], ['🌬️', 'Wind'], ['🍃', 'Leaves']], answer: 0, hint: 'Pitter patter! What makes that sound?' },
+      check6: { q: 'High up, the water vapour gets cool. What does it make?', choices: [['☁️', 'Tiny cloud drops'], ['🧂', 'Grains of salt'], ['🌬️', 'Strong wind']], answer: 0, hint: 'Breathe on a cold window. What do you see on the glass?' },
       age4: {
         title: 'Water Goes Up and Comes Down',
         text: 'The warm Sun heats sea water, and invisible water vapour floats up into the sky. High up, it cools into fluffy clouds. When clouds get heavy, rain falls back down!',
@@ -44,6 +46,8 @@
       try4: 'Be a storm! Throw your arms up for the flash. Count 1, 2, 3. Then stomp for the boom!',
       try6: 'Next time there is a storm, stay inside and count the seconds from the flash to the boom. Divide by 3: that is about how many kilometres away it is.',
       tryEmoji: '⛈️',
+      check4: { q: 'What bumps around inside a storm cloud?', choices: [['🧊', 'Bits of ice'], ['🪨', 'Little stones'], ['🍃', 'Dry leaves']], answer: 0, hint: 'It is very, very cold up there.' },
+      check6: { q: 'You hear thunder. What should you do?', choices: [['🏠', 'Go indoors'], ['🌳', 'Stand under a tree'], ['☂️', 'Open an umbrella']], answer: 0, hint: 'Lightning often hits tall things. Where is it safe?' },
       age4: {
         title: 'Flash First, Boom Second!',
         text: 'Inside big storm clouds, tiny bits of ice bump together, like socks rubbing on a carpet. Zap! Lightning flashes, and the hot air makes a booming thunder sound!',
@@ -75,6 +79,8 @@
       try4: 'Next time the Sun comes out after rain, stand with the Sun behind you and look for a rainbow. Never look straight at the Sun!',
       try6: 'Next time the Sun comes out after rain, stand with the Sun behind you and look for a rainbow. Which colour is on the top? Never look straight at the Sun!',
       tryEmoji: '🌦️',
+      check4: { q: 'You want to see a rainbow. Where should the Sun be?', choices: [['↩️', 'Behind you'], ['👀', 'In front of you'], ['⬆️', 'Right above you']], answer: 0, hint: 'Remember, we never look straight at the Sun.' },
+      check6: { q: 'Which colour is at the very bottom of the rainbow?', choices: [['🟣', 'Violet'], ['🔴', 'Red'], ['🟡', 'Yellow']], answer: 0, hint: 'Say the colours in order: red, orange, yellow, green. Keep going to the end!' },
       age4: {
         title: 'Colours Hiding in Sunlight',
         text: 'White sunlight is secretly all seven rainbow colours mixed together! When sunshine passes through falling raindrops, each drop bends the light into a glowing rainbow arc!',
@@ -106,6 +112,8 @@
       try4: 'Go outside with a grown-up and feel the wind. Hold up a leaf and let go. Which way does it fly?',
       try6: 'Go outside with a grown-up. Drop a leaf or a tissue and count how many big steps away it lands. Try again on another day!',
       tryEmoji: '🍃',
+      check4: { q: 'What is wind made of?', choices: [['〰️', 'Moving air'], ['💧', 'Moving water'], ['🍃', 'Moving leaves']], answer: 0, hint: 'You can feel it, but you cannot see it.' },
+      check6: { q: 'Which way did the wind blow?', choices: [['➡️', 'From cool air to warm air'], ['⬅️', 'From warm air to cool air'], ['⬆️', 'Straight up into space']], answer: 0, hint: 'Warm air floats up. Something has to rush in to fill the space.' },
       age4: {
         title: 'What Makes the Wind Blow?',
         text: 'Wind is moving air! Sunshine warms the ground, and warm air floats up like a balloon. Cool air rushes in sideways to fill the space. That rushing air is wind!',
@@ -137,6 +145,8 @@
       try4: 'Ask a grown-up for an ice cube on a plate. Look again after your snack. What happened? Ice is for looking, not for eating.',
       try6: 'Put one ice cube on a plate in a sunny spot and one in the shade. Which one melts first? Check every 10 minutes.',
       tryEmoji: '🧊',
+      check4: { q: 'How many sides does a snow crystal have?', choices: [['6️⃣', 'Six'], ['3️⃣', 'Three'], ['🔟', 'Ten']], answer: 0, hint: 'Count the arms on the crystal in the picture.' },
+      check6: { q: 'What fell when you made the cloud warmer?', choices: [['🌧️', 'Rain'], ['❄️', 'Snow'], ['➖', 'Nothing at all']], answer: 0, hint: 'Think about what ice turns into when it melts.' },
       age4: {
         title: 'Snowflakes Have Six Sides',
         text: 'When a cloud gets very cold, well below 0 degrees Celsius, water vapour freezes into tiny ice crystals instead of rain. Snow crystals have six sides, and many grow six lacy arms!',
