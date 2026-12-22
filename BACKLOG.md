@@ -4,7 +4,6 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Now
 
-- [ ] **18. Lifelike flock drawings, polish** (Claude Code review, 21 Dec): starling silhouettes instead of triangles and glowing discs, a real falcon shape, Canada geese in their true colours (brown body, black neck and head, white chin strap), fish caption clear of the school. Details in `HANDOFF.md`. Antigravity.
 - [ ] **4. Real-device test** on the children's phone or tablet: install, offline (airplane mode), voice quality, tap sizes, sound unlock. Write findings into `HANDOFF.md`. Owner with either tool.
 
 ## Next
@@ -25,6 +24,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **18. Lifelike flock drawings polish (`nature-explorer/index.html`)** (pointed-wing dark starling silhouettes with zero glowing discs and subtle golden wing-edge rim in slow-mo, swept crescent peregrine falcon silhouette oriented along its stoop, authentic Canada geese with grey-brown bodies/wings, darker flight tips, white rump band, black neck/head, and white chin strap, and guaranteed vertical clearance so the fish and starling caption pills sit cleanly below the swimming/flying zone; `sw.js` `wonder-lab-v46-2026-12-22`) (22 Dec 2026, Antigravity)
 - [x] **Reading Path! world (`read-explorer/`)**: eight phonics levels of our own (long `ī`, long `ō`, `ch`, `oo`, `er`, `ing`, `wh`/`qu`, `ar`), held and quick sound cards, silent Sound It Out then Say It Fast, Helper Marks or Plain Print, decodable hidden-picture stories with an "I read it!" step, Word Detective, a grown-up check before each of the 8 reader stickers (`read:l40`..`read:l47`), writing cards and a Parent Guide (21 Dec 2026, Antigravity; reworked by Claude Code after review: safe spoken sounds, decodability against stated prerequisites, own level names)
 - [x] **17. Lifelike fish school, starling flock, V-flight geese, and pulse-coupled fireflies in Nature's Teams (`nature-explorer/index.html`)** (45-fish boids school with predator turn wave & silver flank flashes, 210-starling topological 7-neighbour murmuration with falcon dive wave + age-6 Slow Motion Wave mode, 7 flapping Canada geese in V formation with wingtip upwash & smooth leader rotation, 32 pulse-coupled fireflies syncing into one beat; all finite 4.5 to 6 s canvas `requestAnimationFrame` runs that settle and stop cleanly, plus still Before/After frames under `prefers-reduced-motion`; `sw.js` `wonder-lab-v35-2026-12-21`) (21 Dec 2026, Antigravity)
 - [x] **16. Realistic guess choices, usually three, across every world** (replaced all silly distractors with genuine misconceptions and expanded sensible two-choice guesses to three choices across all 11 explorer `data.js` files, `home-lab/experiments.js`, `science-heroes/heroes.js`, and inline stage guesses in `dino-explorer/`, `solar-explorer/`, and `earth-shaker/`; crisp 5-words-or-fewer labels, non-hinting emojis, zero overlapping right answers) (21 Dec 2026, Antigravity)

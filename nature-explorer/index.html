@@ -152,7 +152,7 @@
         const jitterY = Math.cos(i * 7.3) * 10;
         fish.push({
           x: 112 + col * 36 + jitterX,
-          y: 56 + row * 31 + jitterY,
+          y: 44 + row * 27 + jitterY * 0.85,
           vx: 1.55 + (i % 3) * 0.1,
           vy: Math.sin(i) * 0.12,
           angle: 0,
@@ -167,7 +167,7 @@
         type: 'fish',
         mode: 'idle',
         fish,
-        shark: { x: 690, y: 122, vx: 0, active: false },
+        shark: { x: 690, y: 102, vx: 0, active: false },
         showLateral: false,
         focusIdx: 22,
         t: 0,
@@ -185,7 +185,7 @@
         if (s.t < 2.8) {
           s.shark.active = true;
           s.shark.x = 670 - (s.t / 2.8) * 760;
-          s.shark.y = 122 + Math.sin(s.t * 3.2) * 14;
+          s.shark.y = 102 + Math.sin(s.t * 3.2) * 12;
         } else {
           s.shark.active = false;
         }
@@ -270,15 +270,15 @@
           ay += (waveDirY / mag) * 0.48;
         }
 
-        // Soft tank bounds & calm reform after predator passes
+        // Soft tank bounds & calm reform after predator passes (clear of bottom caption lane!)
         if (f.x < 56) ax += ((56 - f.x) / 30) * 0.36;
         if (f.x > W - 56) ax -= ((f.x - (W - 56)) / 30) * 0.36;
-        if (f.y < 38) ay += ((38 - f.y) / 24) * 0.42;
-        if (f.y > H - 48) ay -= ((f.y - (H - 48)) / 24) * 0.48;
+        if (f.y < 34) ay += ((34 - f.y) / 22) * 0.45;
+        if (f.y > H - 68) ay -= ((f.y - (H - 68)) / 24) * 0.62;
         if (s.t > 3.2) {
           // Gently steer back toward calm rightward cruising school
           ax += (1.5 - f.vx) * 0.035;
-          ay += (114 - f.y) * 0.003;
+          ay += (100 - f.y) * 0.0035;
         }
 
         let vx = f.vx + ax;
@@ -301,9 +301,9 @@
         f.vy = nextVy[i];
         f.alert = nextAlert[i];
         f.x = Math.max(24, Math.min(W - 24, f.x + f.vx * (dt * 52)));
-        f.y = Math.max(24, Math.min(H - 36, f.y + f.vy * (dt * 52)));
+        f.y = Math.max(22, Math.min(182, f.y + f.vy * (dt * 52)));
         if ((f.x <= 24 && f.vx < 0) || (f.x >= W - 24 && f.vx > 0)) f.vx = -f.vx * 0.65;
-        if ((f.y <= 24 && f.vy < 0) || (f.y >= H - 36 && f.vy > 0)) f.vy = -f.vy * 0.65;
+        if ((f.y <= 22 && f.vy < 0) || (f.y >= 182 && f.vy > 0)) f.vy = -f.vy * 0.65;
         const newAng = Math.atan2(f.vy, f.vx);
         let diff = Math.abs(newAng - prevAng);
         if (diff > Math.PI) diff = Math.PI * 2 - diff;
@@ -409,9 +409,9 @@
       }
 
       if (s.mode === 'predator' && s.t > 0.2 && s.t < 4.5) {
-        drawPillLabel(ctx, '⚡ Fast turn wave ripples neighbour to neighbour!', 300, 214, 'rgba(15,23,42,0.88)', '#fde047', '#fef08a');
+        drawPillLabel(ctx, '⚡ Fast turn wave ripples neighbour to neighbour!', 300, 220, 'rgba(15,23,42,0.9)', '#fde047', '#fef08a');
       } else if (s.showLateral && s.mode === 'lateral') {
-        drawPillLabel(ctx, '〰️ Lateral lines feel neighbour ripples (no boss fish!)', 300, 214, 'rgba(15,23,42,0.88)', '#38bdf8', '#e0f2fe');
+        drawPillLabel(ctx, '〰️ Lateral lines feel neighbour ripples (no boss fish!)', 300, 220, 'rgba(15,23,42,0.9)', '#38bdf8', '#e0f2fe');
       }
     }
 
@@ -561,7 +561,7 @@
         type: 'murmuration',
         mode: 'idle',
         birds,
-        falcon: { x: 660, y: -30, active: false },
+        falcon: { x: 660, y: -30, ang: 0.3, active: false },
         showLinks: false,
         slowMo: false,
         focusIdx: 12,
@@ -594,8 +594,10 @@
         if (s.t < 1.85) {
           s.falcon.active = true;
           const u = s.t / 1.85;
+          const prevX = s.falcon.x, prevY = s.falcon.y;
           s.falcon.x = 590 - u * 440;
-          s.falcon.y = 14 + Math.sin(u * Math.PI) * 124;
+          s.falcon.y = 16 + Math.sin(u * Math.PI) * 114;
+          s.falcon.ang = Math.atan2(s.falcon.y - prevY, s.falcon.x - prevX);
         } else {
           s.falcon.active = false;
         }
@@ -649,9 +651,9 @@
         let ax = (aliX / 7 - b.vx) * 0.13 + (cohX / 7 - b.x) * 0.0065 + sepX * 0.56;
         let ay = (aliY / 7 - b.vy) * 0.13 + (cohY / 7 - b.y) * 0.0065 + sepY * 0.56;
 
-        // Smooth sky-ribbon home pull keeps the 210-bird cloud centered in the sunset sky
+        // Smooth sky-ribbon home pull keeps the 210-bird cloud centered well above caption lane
         const targetX = 300 + Math.cos(s.t * 0.8) * 105;
-        const targetY = 118 + Math.sin(s.t * 1.25) * 26;
+        const targetY = 104 + Math.sin(s.t * 1.25) * 24;
         ax += (targetX - cx) * 0.0028 + (targetX - b.x) * 0.0038;
         ay += (targetY - cy) * 0.0042 + (targetY - b.y) * 0.0055;
 
@@ -675,11 +677,11 @@
           ay += (wvy / mag) * 0.42;
         }
 
-        // Smooth spring boundary cushions so the flock never pins to the ceiling or floor
+        // Smooth spring boundary cushions so the flock never pins to the ceiling or caption lane
         if (b.x < 68) ax += ((68 - b.x) / 34) * 0.58;
         if (b.x > W - 68) ax -= ((b.x - (W - 68)) / 34) * 0.58;
-        if (b.y < 52) ay += ((52 - b.y) / 28) * 0.72;
-        if (b.y > H - 56) ay -= ((b.y - (H - 56)) / 28) * 0.72;
+        if (b.y < 46) ay += ((46 - b.y) / 26) * 0.72;
+        if (b.y > H - 68) ay -= ((b.y - (H - 68)) / 26) * 0.78;
 
         let vx = b.vx + ax, vy = b.vy + ay;
         const sp = Math.hypot(vx, vy) || 0.01;
@@ -696,9 +698,9 @@
         const prev = Math.atan2(b.vy, b.vx);
         b.vx = nvx[i]; b.vy = nvy[i]; b.wave = nwave[i];
         b.x = Math.max(24, Math.min(W - 24, b.x + b.vx * (dt * 48)));
-        b.y = Math.max(24, Math.min(H - 34, b.y + b.vy * (dt * 48)));
+        b.y = Math.max(22, Math.min(184, b.y + b.vy * (dt * 48)));
         if ((b.x <= 24 && b.vx < 0) || (b.x >= W - 24 && b.vx > 0)) b.vx = -b.vx * 0.65;
-        if ((b.y <= 24 && b.vy < 0) || (b.y >= H - 34 && b.vy > 0)) b.vy = -b.vy * 0.65;
+        if ((b.y <= 22 && b.vy < 0) || (b.y >= 184 && b.vy > 0)) b.vy = -b.vy * 0.65;
         const cur = Math.atan2(b.vy, b.vx);
         let diff = Math.abs(cur - prev); if (diff > Math.PI) diff = Math.PI * 2 - diff;
         b.bank = Math.max(Math.min(1, diff * 7 + b.wave * 0.8), b.bank - dt * 2.1);
@@ -779,70 +781,99 @@
         ctx.restore();
       }
 
-      // Draw all 210 small dark starlings (darker + slightly broader silhouette as turn wave ripples!)
+      // Draw all 210 small dark starling silhouettes with pointed wings (no discs!)
       for (let i = 0; i < s.birds.length; i++) {
         const b = s.birds[i];
         const ang = Math.atan2(b.vy, b.vx);
         const isFocus = s.showLinks && i === s.focusIdx;
-        if (s.slowMo && b.wave > 0.45) {
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, 7.5, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(253, 224, 71, ${b.wave * 0.36})`;
-          ctx.fill();
-        }
-        drawStarlingDot(ctx, b.x, b.y, ang, b.bank, Math.sin(b.flap), isFocus);
+        const slowWaveRim = s.slowMo && b.wave > 0.42;
+        drawStarlingDot(ctx, b.x, b.y, ang, b.bank, Math.sin(b.flap), isFocus, slowWaveRim);
       }
 
       if (s.falcon.active) {
-        drawFalcon(ctx, s.falcon.x, s.falcon.y);
+        drawFalcon(ctx, s.falcon.x, s.falcon.y, s.falcon.ang);
       }
 
       if (s.showLinks && s.mode === 'links') {
-        drawPillLabel(ctx, '👀 Tracking just 7 closest neighbours!', 300, 214, 'rgba(15,23,42,0.88)', '#fde047', '#fef08a');
+        drawPillLabel(ctx, '👀 Tracking just 7 closest neighbours!', 300, 220, 'rgba(15,23,42,0.9)', '#fde047', '#fef08a');
       } else if (s.mode === 'dive' && s.t > 0.15) {
-        drawPillLabel(ctx, s.slowMo ? '🐢 Slow Motion: watch the wave pass bird to bird!' : '🦅 Dark turn wave ripples through 210 starlings!', 300, 214, 'rgba(15,23,42,0.88)', '#fde047', '#fef08a');
+        drawPillLabel(ctx, s.slowMo ? '🐢 Slow Motion: watch the wave pass bird to bird!' : '🦅 Dark turn wave ripples through 210 starlings!', 300, 220, 'rgba(15,23,42,0.9)', '#fde047', '#fef08a');
       }
     }
 
-    function drawStarlingDot(ctx, x, y, ang, bank, flap, isFocus) {
+    function drawStarlingDot(ctx, x, y, ang, bank, flap, isFocus, slowWaveRim) {
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(ang);
-      const wingSpan = 5.5 + bank * 2.8 + flap * 1.4;
+      const span = 6.2 + bank * 2.6 + flap * 1.6;
+      const sweep = -2.2 - flap * 0.8;
+      // Sleek pointed-wing starling silhouette (beak, curved pointed wings, short forked tail)
       ctx.beginPath();
-      ctx.moveTo(5.5, 0);
-      ctx.lineTo(-2.5, -wingSpan);
-      ctx.lineTo(-1, 0);
-      ctx.lineTo(-2.5, wingSpan);
+      ctx.moveTo(6.2, 0);                        // pointed beak / head
+      ctx.quadraticCurveTo(2.5, -1.6, 0.4, -1.8);
+      ctx.quadraticCurveTo(-0.2, -span * 0.65, sweep, -span);  // pointed upper wingtip
+      ctx.quadraticCurveTo(-2.4, -span * 0.42, -3.2, -1.3);
+      ctx.lineTo(-6.2, -1.6);                    // short tail edge
+      ctx.lineTo(-4.8, 0);                       // tail notch
+      ctx.lineTo(-6.2, 1.6);
+      ctx.lineTo(-3.2, 1.3);
+      ctx.quadraticCurveTo(-2.4, span * 0.42, sweep, span);    // pointed lower wingtip
+      ctx.quadraticCurveTo(-0.2, span * 0.65, 0.4, 1.8);
+      ctx.quadraticCurveTo(2.5, 1.6, 6.2, 0);
       ctx.closePath();
-      ctx.fillStyle = isFocus ? '#fde047' : (bank > 0.42 ? '#020617' : '#0f172a');
+      ctx.fillStyle = isFocus ? '#fde047' : (bank > 0.36 ? '#020617' : '#111827');
       ctx.fill();
       if (isFocus) {
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = 1.6;
         ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+      } else if (slowWaveRim) {
+        ctx.lineWidth = 1.05;
+        ctx.strokeStyle = '#fde047';
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    function drawFalcon(ctx, x, y) {
+    function drawFalcon(ctx, x, y, ang) {
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(-0.35);
+      // Orient falcon along its stooping trajectory (default facing left-down)
+      ctx.rotate(typeof ang === 'number' ? ang : Math.PI * 0.85);
+      // Scythe-shaped swept peregrine falcon silhouette facing +X
       ctx.beginPath();
-      ctx.moveTo(-22, 2);
-      ctx.quadraticCurveTo(-2, -14, 16, -24);
-      ctx.lineTo(8, -2);
-      ctx.lineTo(24, 2);
-      ctx.lineTo(8, 6);
-      ctx.lineTo(14, 22);
-      ctx.quadraticCurveTo(-2, 12, -22, 2);
+      ctx.moveTo(22, 0);                         // hooked raptor beak / head
+      ctx.quadraticCurveTo(14, -4.5, 6, -5);     // broad shoulders
+      ctx.quadraticCurveTo(-2, -16, -15, -28);   // long pointed crescent wingtip
+      ctx.quadraticCurveTo(-11, -13, -7, -5.5);  // curved trailing wing edge
+      ctx.lineTo(-24, -4);                       // slender tapered tail
+      ctx.lineTo(-22, 0);
+      ctx.lineTo(-24, 4);
+      ctx.lineTo(-7, 5.5);
+      ctx.quadraticCurveTo(-11, 13, -15, 28);    // matching lower pointed wingtip
+      ctx.quadraticCurveTo(-2, 16, 6, 5);
+      ctx.quadraticCurveTo(14, 4.5, 22, 0);
       ctx.closePath();
-      ctx.fillStyle = '#0f172a';
+      ctx.fillStyle = '#1e293b';
       ctx.fill();
       ctx.lineWidth = 2;
-      ctx.strokeStyle = '#facc15';
+      ctx.strokeStyle = '#020617';
       ctx.stroke();
+
+      // Lighter pale-slate peregrine chest / underwing bar & dark helmet cap
+      ctx.beginPath();
+      ctx.ellipse(5, 0, 8, 3.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(15, 0, 3.6, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      // Small pale cheek patch & yellow cere/eye glint
+      ctx.beginPath();
+      ctx.arc(13.5, 1.5, 1.4, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
       ctx.restore();
     }
 
@@ -999,48 +1030,95 @@
     function drawGoose(ctx, x, y, flap, isLeader, num) {
       ctx.save();
       ctx.translate(x, y);
-      // Wings flapping up/down
       const wy = flap * 11;
+
+      // Authentic Canada goose flapping wings: warm brown-grey coverts + dark tips
       ctx.beginPath();
-      ctx.moveTo(6, -2);
-      ctx.quadraticCurveTo(-8, -16 - wy * 0.7, -22, -12 - wy);
-      ctx.quadraticCurveTo(-12, -3, -8, 0);
-      ctx.quadraticCurveTo(-12, 3, -22, 12 + wy);
-      ctx.quadraticCurveTo(-8, 16 + wy * 0.7, 6, 2);
+      ctx.moveTo(7, -2);
+      ctx.quadraticCurveTo(-4, -17 - wy * 0.75, -24, -13 - wy);
+      ctx.quadraticCurveTo(-15, -4, -9, -1);
+      ctx.quadraticCurveTo(-15, 4, -24, 13 + wy);
+      ctx.quadraticCurveTo(-4, 17 + wy * 0.75, 7, 2);
       ctx.closePath();
-      ctx.fillStyle = isLeader ? '#fef9c3' : '#f1f5f9';
+      ctx.fillStyle = '#7c5b3e';
       ctx.fill();
-      ctx.lineWidth = 2.2;
+      ctx.lineWidth = 2.1;
       ctx.strokeStyle = '#0f172a';
       ctx.stroke();
 
-      // Elongated body + Canada goose dark neck & white cheek
+      // Darker outer flight-feather wing tips
       ctx.beginPath();
-      ctx.ellipse(-2, 0, 14, 5.5, 0, 0, Math.PI * 2);
-      ctx.fillStyle = '#cbd5e1';
+      ctx.moveTo(-11, -10 - wy * 0.65);
+      ctx.lineTo(-24, -13 - wy);
+      ctx.lineTo(-16, -6 - wy * 0.35);
+      ctx.closePath();
+      ctx.moveTo(-11, 10 + wy * 0.65);
+      ctx.lineTo(-24, 13 + wy);
+      ctx.lineTo(-16, 6 + wy * 0.35);
+      ctx.closePath();
+      ctx.fillStyle = '#3f2e21';
       ctx.fill();
+
+      // Short black tail + crisp white rump patch
+      ctx.beginPath();
+      ctx.moveTo(-13, -3.5);
+      ctx.lineTo(-22, -4.5);
+      ctx.lineTo(-20, 0);
+      ctx.lineTo(-22, 4.5);
+      ctx.lineTo(-13, 3.5);
+      ctx.closePath();
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+
+      // Warm brown feathered body
+      ctx.beginPath();
+      ctx.ellipse(-2, 0, 14, 5.8, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#8d6c4e';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0f172a';
       ctx.stroke();
 
+      // Distinctive pale white rump band at base of tail
       ctx.beginPath();
-      ctx.moveTo(8, 0);
-      ctx.lineTo(22, 0);
-      ctx.lineWidth = 5;
+      ctx.ellipse(-12.5, 0, 3.2, 4.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#f8fafc';
+      ctx.fill();
+
+      // Long slender black Canada goose neck & head
+      ctx.beginPath();
+      ctx.moveTo(9, 0);
+      ctx.lineTo(22.5, 0);
+      ctx.lineWidth = 5.4;
       ctx.lineCap = 'round';
       ctx.strokeStyle = '#0f172a';
       ctx.stroke();
 
-      // White cheek patch
+      // Rounded black head + pointed dark bill
       ctx.beginPath();
-      ctx.arc(20, -0.5, 2.2, 0, Math.PI * 2);
+      ctx.ellipse(23.5, 0, 4.2, 3.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(27, -1.2);
+      ctx.lineTo(31.5, 0.2);
+      ctx.lineTo(27, 1.6);
+      ctx.closePath();
+      ctx.fillStyle = '#1e293b';
+      ctx.fill();
+
+      // Iconic curved white chin strap / cheek patch
+      ctx.beginPath();
+      ctx.ellipse(22.2, 0.6, 2.3, 2.7, -0.2, 0, Math.PI * 2);
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
-      // Small number badge
+      // Crisp leader label badge (never turns the goose pale yellow)
       if (isLeader) {
-        ctx.font = '700 12px Fredoka, sans-serif';
+        ctx.font = '700 12.5px Fredoka, sans-serif';
         ctx.fillStyle = '#fef08a';
         ctx.textAlign = 'center';
-        ctx.fillText(`Lead #${num}`, 0, 26);
+        ctx.fillText(`Lead #${num}`, 4, 28);
       }
       ctx.restore();
     }
