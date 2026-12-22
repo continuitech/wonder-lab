@@ -2229,15 +2229,14 @@
     // =========================================================================
     // 6. LAB 1: FEED & SIZE-UP
     // =========================================================================
-    // A dinosaur counts toward the sticker only when the first food tapped
-    // for it, on this visit, is a right one. A wrong first pick still gets
-    // the clue and then the meal, but no tick until the next visit (tapping
-    // that dinosaur again, or another one and back). The foods come in a
-    // fresh order on every visit, so the place of the right food is no help.
-    let activeFeedId = 'trex', feedFirst = null;
+    // One wrong food is fine: the child hears the clue, and a right second pick
+    // still counts. After two wrong picks the meal is given but not ticked, and the
+    // child comes back to that dinosaur, so tapping every food in turn does not work.
+    // The foods come in a fresh order on every visit.
+    let activeFeedId = 'trex', feedMisses = 0;
     const fedIds = new Set();
     function newFeedVisit() {
-      feedFirst = null;
+      feedMisses = 0;
       const grid = $('#feed-food-grid');
       WL.shuffle($$('[data-food]', grid)).forEach((x) => grid.appendChild(x));
     }
@@ -2282,15 +2281,15 @@
         const d = D.FEED_DINOS.find((x) => x.id === activeFeedId) || D.FEED_DINOS[0];
         const avatar = $('#feed-dino-avatar');
         const right = d.diet.includes(food);
-        if (feedFirst === null) feedFirst = right;
+        if (!right) feedMisses++;
         if (right) {
           dinoSound(food === 'fish' ? 'splash' : 'chomp');
           avatar.style.transform = 'scale(1.22) rotate(-6deg)';
           setTimeout(() => { avatar.style.transform = ''; }, 340);
           const wasAll = allFed();
-          if (feedFirst) { fedIds.add(d.id); saveFed(); }
+          if (feedMisses < 2) { fedIds.add(d.id); saveFed(); }
           setCopy($('#feed-feedback'), (age === 4 ? d.yum4 : d.yum6)
-            + (fedIds.has(d.id) ? '' : ` Come back to ${d.name} later, and pick the right food first!`));
+            + (fedIds.has(d.id) ? '' : ` Come back to ${d.name} later, and use the clue to find its food!`));
           renderFeedLab();
           if (allFed() && !wasAll) finishLab('feed', { lead: [$('#feed-feedback')] });
           else say($('#feed-feedback'));
