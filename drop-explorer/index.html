@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Follow the Drop! | Wonder Lab</title>
+  <meta name="description" content="Be a water drop. Float out of the sea, build a cloud, squeeze under the ground, climb a tree, ride a glacier and plan your own journey round the world.">
+  <meta name="theme-color" content="#0369a1">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #bae6fd 0%, #e0f2fe 50%, #dcfce7 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+    .tile-wrap { position: relative; display: flex; }
+    .tile-wrap .tile { flex: 1; }
+    .tile-wrap .hear {
+      position: absolute; top: 10px; right: 10px; z-index: 2; width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid var(--line); background: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--line); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .tile-wrap .hear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+    .tile .art { font-size: 80px; min-height: 140px; }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 17px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .menu-foot { display: flex; justify-content: center; margin: 26px 0 6px; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box > span { font-size: 32px; line-height: 1; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .stage-wrap { border: 4px solid var(--line); border-radius: 24px; overflow: hidden; background: #e0f2fe; max-width: calc(54vh * var(--ratio, 2)); width: 100%; margin: 0 auto; }
+    .stage-wrap svg { display: block; width: 100%; height: auto; }
+    .stage-wrap.map { max-width: calc(66vh * 1.667); }
+    .node .halo { fill: #fef08a; fill-opacity: .55; stroke: #ca8a04; stroke-width: 5; opacity: 0; }
+    .node.scene-tap .halo { opacity: 1; }
+    .node .mark { fill: #facc15; stroke: #0f172a; stroke-width: 3.5; stroke-linejoin: round; opacity: 0; }
+    .node.scene-tap .mark { opacity: 1; }
+    .stage-actions { display: flex; justify-content: center; }
+    .scene-tap#me { filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 0 3px #facc15); }
+    .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.6s infinite; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    .sway { animation: sway 5s ease-in-out infinite; }
+    .drift { animation: sway 14s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(16px); } }
+    .pour { animation: pour 1.2s linear infinite; }
+    @keyframes pour { to { stroke-dashoffset: -34; } }
+    .mist { animation: mist 3.4s ease-in-out infinite; }
+    @keyframes mist { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+    .dot { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 3px solid var(--line); vertical-align: -4px; margin-right: 8px; }
+    .readout td.route { font-size: 28px; line-height: 1.3; }
+    .readout td.route i { font-style: normal; color: #64748b; padding: 0 5px; font-size: 22px; }
+    .readout .stop { white-space: nowrap; }
+    .readout td.stays span:not(.vh) { display: inline-block; background: #fef9c3; border-radius: 12px; padding: 4px 10px; margin: 3px 4px 3px 0; font-size: 18px; }
+    .tile .art svg { width: 100px; height: 100px; flex: none; filter: drop-shadow(0 5px 0 rgba(0,0,0,.18)); }
+    .tile .art .pic { margin-left: -6px; }
+    .ctl { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .ctl .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
+    .ctl .btn { min-height: 72px; }
+    .ctl .btn.big { min-height: 84px; }
+    .ctl .btn.pick { box-shadow: 0 6px 0 var(--line), 0 0 0 5px var(--sun); }
+    .ctl .btn .ico { width: 40px; height: 40px; flex: none; }
+    .prog { display: flex; gap: 10px; justify-content: center; align-items: center; min-height: 44px; }
+    .prog span { font-size: 30px; width: 52px; height: 52px; border-radius: 50%; border: 3px dashed #94a3b8; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .prog span i { font-style: normal; filter: grayscale(1); opacity: .4; }
+    .prog span.done { border: 3px solid var(--line); background: #bbf7d0; }
+    .prog span.done i { filter: none; opacity: 1; }
+    .readout { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 10px 16px; }
+    .readout table { width: 100%; border-collapse: collapse; font-size: 20px; font-weight: 800; }
+    .readout td { padding: 6px 8px; border-bottom: 2px dashed #e2e8f0; }
+    .readout tr:last-child td { border-bottom: 0; }
+    .readout td.n { text-align: right; font-family: var(--font-display); color: #1d4ed8; }
+    .notice { margin: 0; text-align: center; font-size: 22px; font-weight: 800; line-height: 1.35; background: #e0f2fe; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; }
+    .lab-title { font-size: 28px; }
+    .end-row { display: flex; justify-content: center; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 560px) {
+      .panel { padding: 12px; }
+      .big-copy { font-size: 19px; }
+      .notice { font-size: 19px; }
+      .lab-title { font-size: 24px; }
+      .readout table { font-size: 17px; }
+      .prog span { width: 46px; height: 46px; font-size: 26px; }
+      .sub-nav h2 { min-width: 110px; font-size: 23px; }
+      .tile .art { font-size: 64px; min-height: 112px; }
+      .ctl .btn { font-size: 19px; padding: 6px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const DATA = window.DROP_DATA;
+    const LABS = DATA.LABS;
+    const PREFIX = 'drop';
+    const WORLD = 'Follow the Drop!';
+    const app = $('#app');
+
+    WL.mountTopbar({ title: WORLD, logo: '💧', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    /* ------------------------------------------------------------ helpers */
+    const NS = 'http://www.w3.org/2000/svg';
+    let run = 0;                       // every screen change starts a new run; old animations stop
+    const rm = () => WL.reducedMotion();
+    const scrollWay = () => (rm() ? 'auto' : 'smooth');
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const E = {
+      in: (t) => t * t,
+      out: (t) => 1 - (1 - t) * (1 - t),
+      inOut: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+    };
+    function mk(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach((k) => e.setAttribute(k, attrs[k]));
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    /* tween(ms, fn): calls fn(0..1) each frame. With reduced motion it jumps to
+       the end (a still). Resolves true when it finished on the current screen. */
+    function tween(ms, fn, ease) {
+      const my = run;
+      return new Promise((resolve) => {
+        if (rm() || ms <= 0) { if (my === run) fn(1); resolve(my === run); return; }
+        const t0 = performance.now();
+        const step = (now) => {
+          if (my !== run) { resolve(false); return; }
+          const t = Math.min(1, (now - t0) / ms);
+          fn(ease ? ease(t) : t);
+          if (t < 1) requestAnimationFrame(step); else resolve(true);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    const pause = (ms) => new Promise((r) => setTimeout(r, rm() ? Math.min(ms, 120) : ms));
+    const at = (g, x, y, extra) => g && g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})${extra || ''}`);
+    function flash(svg, text, x, y, colour) {
+      const g = mk('g', { class: 'flash' }, svg);
+      const w = Math.max(120, text.length * 17 + 30);
+      mk('rect', { x: x - w / 2, y: y - 30, width: w, height: 52, rx: 24, fill: colour || '#facc15', stroke: '#0f172a', 'stroke-width': 4 }, g);
+      const t = mk('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-family': 'Fredoka, sans-serif', 'font-size': 28, 'font-weight': 700, fill: '#0f172a' }, g);
+      t.textContent = text;
+      return g;
+    }
+    function clearFlash(svg) { svg.querySelectorAll('.flash').forEach((f) => f.remove()); }
+
+    /* ------------------------------------------------------------ navigation */
+    let view = 'menu', labId = LABS[0].id;
+    const labById = (id) => LABS.find((l) => l.id === id) || LABS[0];
+    function navigate(v, id) {
+      WL.stop();
+      view = v; if (id) labId = id;
+      const hash = v === 'lab' ? '#lab-' + labId : '';
+      if (location.hash !== hash) history.pushState({ v, id: labId }, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h.startsWith('lab-') && LABS.some((l) => l.id === h.slice(4))) { view = 'lab'; labId = h.slice(4); }
+      else view = 'menu';
+    }
+    window.addEventListener('popstate', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    window.addEventListener('hashchange', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    document.addEventListener('wl:age', () => render());
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> All labs</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+
+    /* ------------------------------------------------------------ menu */
+    function renderMenu() {
+      run++;
+      const got = LABS.filter((l) => WL.has(PREFIX + ':' + l.id)).length;
+      const greet = WL.age() === 6 ? DATA.greet6 : DATA.greet4;
+      const head = got === LABS.length
+        ? `🏆 You have all ${LABS.length} stickers! Try a lab again, or do one for real.`
+        : `Pick a lab! You have ${got} of ${LABS.length} stickers.`;
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="sec-h"><span class="emo">🔬</span><h2 data-say id="menu-h">${esc(head)}</h2></div>
+        <div class="menu-grid">
+          ${LABS.map((l) => {
+            const has = WL.has(PREFIX + ':' + l.id);
+            const sub = has ? '⭐ ' + (WL.age() === 6 ? l.age6.title : l.age4.title) : 'Guess and test!';
+            return `<div class="tile-wrap">
+              <button class="tile" data-lab="${l.id}" style="--c:${l.colour}">
+                ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+                <div class="art" style="background:linear-gradient(170deg, ${l.art[0]}, ${l.art[1]})" aria-hidden="true"><svg viewBox="-46 -46 92 92">${LOOK[{ sea: 'vapour', ice: 'ice' }[l.id] || 'water']}</svg><span class="pic">${l.emoji}</span></div>
+                <div class="label"><h2>${esc(l.name)}</h2></div>
+                <div class="sub">${esc(sub)}</div>
+              </button>
+              <button class="hear" data-hear="${l.id}" aria-label="Hear ${esc(l.name)}">🔊</button>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="menu-foot"><button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> For grown-ups</button></div>`;
+      $$('[data-lab]').forEach((b) => { b.onclick = () => { sfx('whoosh'); navigate('lab', b.dataset.lab); }; });
+      $$('[data-hear]').forEach((b) => {
+        b.onclick = () => {
+          sfx('tap');
+          const l = labById(b.dataset.hear);
+          say(`${l.name}. ${WL.has(PREFIX + ':' + l.id) ? 'You have this sticker!' : 'Guess and test!'}`);
+        };
+      });
+      $('#grown').onclick = () => {
+        sfx('tap');
+        WL.overlay(`<div class="grown"><h2 class="display" style="font-size:26px;margin:0 60px 10px 0">🧑‍🔬 ${esc(WORLD)} for grown-ups</h2>
+          <ul>${DATA.grown.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`);
+      };
+      WL.autoSay([$('#hi'), $('#menu-h')]);
+    }
+
+    /* ------------------------------------------------------------ the lab loop
+       wonder (Sparky asks) > guess (WL.guess) > test (the child runs it) >
+       notice and explain (after "What happened?") > check question (WL.check) > sticker >
+       "Your turn, for real!" */
+    function renderLab() {
+      const lab = labById(labId), A = WL.age(), impl = IMPL[lab.id], myRun = ++run;
+      const copy = A === 6 ? lab.age6 : lab.age4;
+      let guessed = false, busy = false, offered = false, explained = false, passed = false, guess = null;
+      const tried = new Set();
+      const need = impl.need(A);
+
+      app.innerHTML = `${backHeader(lab.emoji + ' ' + lab.name)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-wrap${impl.view ? ' map' : ''}"><svg id="stage" viewBox="${impl.view || '0 0 800 400'}" role="img" aria-label="${esc(lab.name)}"></svg></div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="ctl" id="ctl"></div>
+            <div class="prog" id="prog" aria-hidden="true">${need.map((n) => `<span data-need="${n.key}"><i>${n.emoji}</i></span>`).join('')}</div>
+            <div class="readout" id="readout" hidden></div>
+            <div class="stage-actions" id="notice-slot"></div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <p class="notice" id="notice" data-say></p>
+            <h3 class="display lab-title" id="lab-title" data-say>${esc(copy.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(copy.text)}</p>
+            <div class="secret-box"><span aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(copy.fact)}</p></div>
+            <div id="check-host"></div>
+            <div id="real-slot"></div>
+          </div>
+        </section>`;
+      $('#btn-back').onclick = () => { sfx('tap'); navigate('menu'); };
+
+      const L = {
+        lab, age: A, st: {}, svg: $('#stage'), acts: 0,
+        guessed: () => guessed,
+        alive: () => myRun === run,
+        q: (sel) => $('#stage').querySelector(sel),
+        cue(text, speak) {
+          const c = $('#lab-cue'); if (!c) return;
+          delete c.dataset.wrapped; c.setAttribute('data-say', ''); c.textContent = text || ''; c.hidden = !text;
+          if (speak !== false && text) say(c);
+        },
+        controls(html) { $('#ctl').innerHTML = html; paintTried(); if (!guessed) $$('#ctl .btn').forEach((b) => b.classList.add('locked')); },
+        readout(html) {
+          const box = $('#readout'); if (!box) return;
+          box.hidden = !html; box.innerHTML = html || '';
+          // a tap reads the table aloud, row by row
+          const rows = $$('tr', box).map((tr) => $$('td', tr).map((td) => td.textContent.trim()).filter(Boolean).join(': ')).filter(Boolean);
+          box.setAttribute('data-say', rows.length ? rows.join('. ') + '.' : '');
+        },
+        tried(key) { if (tried.has(key)) return; tried.add(key); paintTried(); if (!busy) ready(); },
+        has: (key) => tried.has(key),
+        isBusy: () => busy
+      };
+      function paintTried() {
+        $$('#ctl [data-key]').forEach((b) => b.classList.toggle('tried', tried.has(b.dataset.key)));
+        $$('#prog [data-need]').forEach((s) => s.classList.toggle('done', tried.has(s.dataset.need)));
+      }
+      function ready() {
+        if (offered || !L.alive() || !need.every((n) => tried.has(n.key))) return;
+        offered = true;
+        $('#notice-slot').innerHTML = `<button class="btn big sun" id="btn-notice"><span class="emo">👀</span> What happened?</button>`;
+        $('#btn-notice').onclick = () => { sfx('pop'); explain(); };
+        $('#btn-notice').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        WL.afterSpeech(8000).then(() => { if (L.alive() && !explained) L.cue('🎉 You did every test! Tap What happened?'); });
+      }
+      function explain() {
+        if (explained) return;
+        explained = true;
+        $('#notice-slot').innerHTML = '';
+        L.cue('', false);
+        const line = guess.line(); guess.reveal();
+        const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+        $('#guess-line').textContent = (guess.right() ? '🎉 ' : '😮 ') + line;
+        $('#notice').textContent = impl.notice(L);
+        $('#lab-panel').classList.add('explained');
+        $('#explain').hidden = false;
+        const c = A === 6 ? lab.check6 : lab.check4;
+        const ck = WL.check($('#check-host'), { q: c.q, choices: c.choices, answer: c.answer, hint: c.hint, onPass: pass });
+        $('#explain').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        const seq = [$('#guess-line'), $('#notice'), $('#lab-title'), $('#lab-copy')];
+        say(seq.concat(ck.seq()));
+      }
+      function pass() {
+        if (passed || !L.alive()) return;
+        passed = true;
+        WL.award(PREFIX + ':' + lab.id, { emoji: lab.sticker.emoji, name: lab.sticker.name, onClose: () => { if (L.alive()) showReal(); } });
+      }
+      function showReal() {
+        const slot = $('#real-slot'); if (!slot) return;
+        slot.innerHTML = WL.realCard(A === 6 ? lab.try6 : lab.try4, {
+          emoji: lab.tryEmoji, id: 'try-real',
+          link: lab.home ? ['../home-lab/index.html#' + lab.home.id, '🧪 ' + lab.home.label] : null
+        }) + `<div class="end-row"><button class="btn big white" id="btn-more"><span class="emo">🔬</span> Pick another lab</button></div>`;
+        $('#btn-more').onclick = () => { sfx('tap'); navigate('menu'); };
+        $('#try-real').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        say([$('#try-real b'), $('#try-real p')]);
+      }
+
+      // The test controls wait for the guess.
+      $('#ctl').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (!b) return;
+        if (!guessed) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+        if (busy) return;
+        L.acts++; busy = true; $('#ctl').classList.add('busy');
+        Promise.resolve(impl.act(L, b.dataset.act, b)).catch((err) => console.error(err)).then(() => {
+          if (!L.alive()) return;
+          busy = false; $('#ctl').classList.remove('busy');
+          ready();
+        });
+      });
+
+      L.svg.innerHTML = impl.svg(A);
+      L.controls(impl.controls(A));
+      if (impl.start) impl.start(L);
+      if (impl.tap) WL.sceneTap(L.svg, typeof impl.tap === 'function' ? impl.tap(A, L) : impl.tap);
+
+      const g = A === 6 ? lab.guess6 : lab.guess4;
+      guess = WL.guess($('#guess-host'), {
+        id: PREFIX + ':' + lab.id, q: g.q, choices: g.choices, answer: g.answer,
+        onPick: () => {
+          if (!L.alive()) return;
+          guessed = true;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#ctl .btn').forEach((b) => b.classList.remove('locked'));
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          L.cue('🔬 ' + (A === 6 ? lab.cue6 : lab.cue4));
+        }
+      });
+    }
+
+    /* ============================================================ the labs */
+    const IMPL = {};
+
+    /* ---------------- the drop: you! ---------------- */
+    const FACE = `<g class="eyes"><ellipse cx="-9" cy="6" rx="4.4" ry="5.8" fill="#0f172a"/><ellipse cx="9" cy="6" rx="4.4" ry="5.8" fill="#0f172a"/><circle cx="-7.4" cy="4" r="1.7" fill="#fff"/><circle cx="10.6" cy="4" r="1.7" fill="#fff"/></g>
+      <path d="M-7 15 Q0 23 7 15" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/><ellipse cx="-16" cy="14" rx="4" ry="2.6" fill="#fb7185" opacity=".75"/><ellipse cx="16" cy="14" rx="4" ry="2.6" fill="#fb7185" opacity=".75"/>`;
+    const BODY = 'M0 -38 C7 -20 27 -8 27 11 A27 26 0 0 1 -27 11 C-27 -8 -7 -20 0 -38 Z';
+    const flakeArms = (r, w, c) => [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a})"><path d="M0 0 V${-r} M0 ${-r * 0.68} l${-r * 0.2} ${-r * 0.2} M0 ${-r * 0.68} l${r * 0.2} ${-r * 0.2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/></g>`).join('');
+    const LOOK = {
+      water: `<path d="${BODY}" fill="#38bdf8" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/><path d="M-16 2 Q-14 -8 -7 -15" fill="none" stroke="#e0f2fe" stroke-width="5" stroke-linecap="round"/>${FACE}`,
+      vapour: `<path d="${BODY}" fill="#fff" fill-opacity=".5" stroke="#475569" stroke-width="3" stroke-dasharray="7 6" stroke-linejoin="round"/><g opacity=".8">${FACE}</g>`,
+      snow: `${flakeArms(40, 11, '#0f172a')}${flakeArms(40, 6, '#e0f2fe')}<circle cy="8" r="23" fill="#f8fafc" stroke="#0f172a" stroke-width="3.5"/>${FACE}`,
+      ice: `<rect x="-29" y="-23" width="58" height="54" rx="11" fill="#bae6fd" stroke="#0f172a" stroke-width="4"/><path d="M-19 -13 h18 M-19 -13 v14" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>${FACE}`
+    };
+    const me = (id) => `<g id="${id || 'me'}"><g class="body">${LOOK.water}</g></g>`;
+    const look = (L, k) => { const b = L.q('#me .body'); if (b && L.st.look !== k) { b.innerHTML = LOOK[k]; } L.st.look = k; };
+    const put = (L, x, y, s, rot) => { L.st.mx = x; L.st.my = y; L.st.ms = s || L.st.ms || 1; at(L.q('#me'), x, y, ` rotate(${(rot || 0).toFixed(1)}) scale(${L.st.ms.toFixed(3)})`); };
+    /* Move the drop to (x, y): wob is a sideways sway, hop an arc upwards. */
+    function go(L, x, y, ms, o) {
+      o = o || {};
+      const x0 = L.st.mx, y0 = L.st.my, s0 = L.st.ms, s1 = o.s || s0;
+      return tween(ms, (t) => put(L, lerp(x0, x, t) + (o.wob || 0) * Math.sin(t * Math.PI * 4) * (1 - t), lerp(y0, y, t) - (o.hop || 0) * Math.sin(t * Math.PI), lerp(s0, s1, t), (o.wob ? 8 * Math.sin(t * Math.PI * 4) * (1 - t) : 0)), o.ease || E.inOut);
+    }
+
+    /* The next cue, once the voice is quiet, unless the child has already moved on. */
+    function nextCue(L, ms, text) {
+      const n = L.acts;
+      WL.afterSpeech(ms).then(() => { if (L.alive() && L.acts === n) L.cue(text); });
+    }
+
+    /* ---------------- shared drawing ---------------- */
+    const line = '#0f172a';
+    const cloudArt = (fill, s) => `<g transform="scale(${s || 1})"><path d="M-74 30 A30 30 0 0 1 -66 -28 A38 38 0 0 1 2 -46 A34 34 0 0 1 62 -22 A28 28 0 0 1 70 30 Z" fill="${fill || '#fff'}" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M-46 -14 q10 -16 28 -14" fill="none" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/></g>`;
+    const sunArt = (r) => `<g class="rays">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path transform="rotate(${a})" d="M-7 ${-r - 7} L0 ${-r - 24} L7 ${-r - 7} Z" fill="#fb923c" stroke="${line}" stroke-width="3" stroke-linejoin="round"/>`).join('')}</g>
+      <circle r="${r}" fill="#facc15" stroke="${line}" stroke-width="4"/><circle cx="${-r * 0.32}" cy="-3" r="3.6" fill="${line}"/><circle cx="${r * 0.32}" cy="-3" r="3.6" fill="${line}"/><path d="M${-r * 0.32} 10 Q0 ${10 + r * 0.32} ${r * 0.32} 10" fill="none" stroke="${line}" stroke-width="3.5" stroke-linecap="round"/>`;
+    const grad = (id, a, b) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+    const waves = (x0, x1, y, c, w) => { let d = `M${x0} ${y}`; for (let x = x0; x < x1; x += 40) d += ' q10 -6 20 0 t20 0'; return `<path d="${d}" fill="none" stroke="${c || '#e0f2fe'}" stroke-width="${w || 4}" stroke-linecap="round"/>`; };
+    /* Vapour cannot be seen: a pale dashed puff and a faint wavy arrow stand for it. */
+    function vapours(L, spots, rise, ms) {
+      const fx = L.q('#fx'); if (!fx) return Promise.resolve(false);
+      const g = mk('g', { class: 'vap' }, fx);
+      const items = spots.map((p) => {
+        const e = mk('g', { opacity: 0 }, g);
+        e.innerHTML = `<path d="M0 34 q-10 -12 0 -24 t0 -24" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".95"/><path d="M0 34 q-10 -12 0 -24 t0 -24 M-9 -6 L0 -17 L9 -6" fill="none" stroke="#334155" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>`;
+        return e;
+      });
+      if (rm()) { items.forEach((e, i) => { at(e, spots[i][0], spots[i][1] - rise / 2); e.setAttribute('opacity', '.9'); }); return pause(120).then(() => true); }
+      return tween(ms || 1500, (t) => items.forEach((e, i) => {
+        const tt = Math.max(0, Math.min(1, t * 1.5 - (i % 5) * 0.12));
+        at(e, spots[i][0] + 8 * Math.sin(tt * 6 + i), spots[i][1] - rise * tt); e.setAttribute('opacity', (tt <= 0 || tt >= 1 ? 0 : Math.min(1, 4 * tt * (1 - tt) + 0.15)).toFixed(2));
+      })).then((ok) => { g.remove(); return ok; });
+    }
+    const clearVap = (L) => L.svg.querySelectorAll('.vap').forEach((v) => v.remove());
+    /* Little things that fall: rain drops or snowflakes. */
+    function fallers(L, o) {
+      const g = mk('g', {}, L.q('#fx')), n = rm() ? 0 : o.n || 10, bits = [];
+      for (let i = 0; i < n; i++) {
+        const e = mk('g', { opacity: 0 }, g);
+        e.innerHTML = o.snow ? flakeArms(9, 3, o.dark ? '#7dd3fc' : '#fff') : '<path d="M0 -9 C3 -3 6 0 6 4 A6 6 0 0 1 -6 4 C-6 0 -3 -3 0 -9 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>';
+        bits.push(e);
+      }
+      return tween(o.ms || 1100, (t) => bits.forEach((e, i) => {
+        const tt = Math.max(0, Math.min(1, t * 1.6 - ((i * 7) % 10) * 0.06));
+        const x = o.x0 + ((i * 0.618) % 1) * (o.x1 - o.x0);
+        at(e, x + (o.snow ? 10 * Math.sin(tt * 8 + i) : 0), lerp(o.y0, o.y1, o.snow ? tt : tt * tt)); e.setAttribute('opacity', tt > 0 && tt < 1 ? '1' : '0');
+      })).then((ok) => { g.remove(); return ok; });
+    }
+    function burst(L, x, y, list, r) {
+      if (rm()) return;
+      const g = mk('g', {}, L.q('#fx'));
+      const bits = []; for (let i = 0; i < 8; i++) { const t = mk('text', { 'text-anchor': 'middle', 'font-size': 24 }, g); t.textContent = list[i % list.length]; bits.push(t); }
+      tween(800, (t) => bits.forEach((b, i) => { const a = (i / 8) * Math.PI * 2; b.setAttribute('x', (x + Math.cos(a) * (r || 70) * E.out(t)).toFixed(1)); b.setAttribute('y', (y + Math.sin(a) * (r || 70) * 0.8 * E.out(t) + 30 * t * t).toFixed(1)); b.setAttribute('opacity', String(1 - t * t)); })).then(() => g.remove());
+    }
+    function note(L, text, x, y, colour, ms) {
+      clearFlash(L.svg);
+      const v = L.st.vb || [0, 0, 800, 400], half = Math.max(120, text.length * 17 + 30) / 2 + 8;   // keep it inside the picture
+      const f = flash(L.svg, text, Math.max(v[0] + half, Math.min(v[0] + v[2] - half, x)), Math.max(v[1] + 38, y), colour);
+      setTimeout(() => f.remove(), ms || 2200);
+    }
+    const btn = (act, emoji, label, o) => `<button class="btn ${(o && o.cls) || 'big white'}" data-act="${act}"${o && o.key ? ` data-key="${o.key}"` : ''}><span class="emo" aria-hidden="true">${emoji}</span> ${esc(label)}</button>`;
+    const rowOf = (...b) => `<div class="row">${b.join('')}</div>`;
+
+    /* ---------------- sea: the Sun lifts water, the salt stays ---------------- */
+    const SALTS = [[60, 300], [120, 345], [175, 285], [240, 330], [300, 375], [330, 290], [400, 335], [455, 285], [470, 372], [540, 300], [205, 372], [30, 365]];
+    const saltBit = (x, y, s) => `<g transform="translate(${x} ${y}) rotate(${(x * 7) % 40}) scale(${s || 1})"><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#fff" stroke="#64748b" stroke-width="2"/><path d="M-6 -2 L0 1 L6 -2 M0 1 V6" stroke="#cbd5e1" stroke-width="1.5" fill="none"/></g>`;
+    IMPL.sea = {
+      need: () => [{ key: 'sun', emoji: '☀️' }, { key: 'lens', emoji: '🔍' }, { key: 'cup', emoji: '🌧️' }],
+      tap: { '#sun': '[data-act="sun"]', '#lens': '[data-act="lens"]', '#cup': '[data-act="cup"]' },
+      svg: () => `<defs>${grad('s-sky', '#7dd3fc', '#fef3c7')}${grad('s-sea', '#38bdf8', '#075985')}<linearGradient id="s-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#fdba74" stop-opacity="0"/></linearGradient><radialGradient id="s-glow"><stop offset=".35" stop-color="#fde047"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient><clipPath id="lensclip"><circle r="92"/></clipPath></defs>
+        <rect width="800" height="400" fill="url(#s-sky)"/>
+        <g id="seacloud" transform="translate(640 80)" opacity="0">${cloudArt('#fff', 1.05)}</g>
+        <circle id="glow" cx="115" cy="88" r="70" fill="url(#s-glow)" opacity="0"/><g id="sun" transform="translate(115 88)">${sunArt(44)}</g>
+        <rect y="240" width="800" height="160" fill="url(#s-sea)"/><rect id="warm" y="240" width="800" height="110" fill="url(#s-warm)" opacity="0"/>
+        <g class="sway">${waves(-40, 840, 242, '#e0f2fe', 5)}</g>${waves(20, 200, 275, '#7dd3fc', 3)}${waves(360, 520, 268, '#7dd3fc', 3)}
+        <g id="salts">${SALTS.map((p) => saltBit(p[0], p[1])).join('')}</g>
+        <path d="M590 400 Q600 268 690 240 Q770 226 800 236 V400 Z" fill="#fde68a" stroke="${line}" stroke-width="4"/><path d="M768 240 q-6 -46 6 -80" stroke="#a16207" stroke-width="12" fill="none" stroke-linecap="round"/><g fill="#16a34a" stroke="${line}" stroke-width="3" stroke-linejoin="round"><path d="M774 160 q-34 -22 -60 4 q34 -8 60 -4 Z"/><path d="M774 160 q-20 -40 -52 -34 q34 10 52 34 Z"/><path d="M774 160 q4 -34 30 -44 q-10 26 -30 44 Z"/></g>
+        <g id="cup" transform="translate(690 268)"><path d="M-30 -36 L-23 36 H23 L30 -36 Z" fill="#fff" fill-opacity=".85" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path id="cupw" d="M-24 34 H24 V34 H-24 Z" fill="#38bdf8"/><path d="M-30 -36 L-23 36 H23 L30 -36" fill="none" stroke="${line}" stroke-width="4" stroke-linejoin="round"/></g>
+        <g id="lens" transform="translate(530 340)"><path d="M16 16 L42 42" stroke="${line}" stroke-width="15" stroke-linecap="round"/><path d="M18 18 L41 41" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/><circle r="26" fill="#e0f2fe" fill-opacity=".85" stroke="${line}" stroke-width="6"/><path d="M-13 -5 q3 -9 12 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        ${me()}<g id="fx"></g><g id="zoom" opacity="0" transform="translate(360 190)"></g>`,
+      controls: () => rowOf(btn('sun', '☀️', 'Warm the sea', { cls: 'big sun', key: 'sun' })),
+      more: () => rowOf(btn('lens', '🔍', 'Look at the sea up close', { key: 'lens' }), btn('cup', '🌧️', 'Catch the rain', { key: 'cup' })),
+      start(L) { L.st.heat = 0; L.st.ms = 0.95; put(L, 330, 238, 0.95); },
+      table(L) {
+        if (L.age !== 6) return;
+        const r = [];
+        if (L.has('lens')) r.push('<tr><td>🌊 Salt in one litre of the sea</td><td class="n">about 35 grams</td></tr>');
+        if (L.has('cup')) r.push('<tr><td>🌧️ Salt in one litre of rain</td><td class="n">almost none</td></tr>');
+        L.readout(r.length ? `<table>${r.join('')}</table>` : '');
+      },
+      async act(L, act) {
+        if (act === 'sun') {
+          if (L.st.heat >= 3) { sfx('tap'); say('The sea is nice and warm. Now look closer, or catch the rain!'); return; }
+          const h = ++L.st.heat; sfx(h === 3 ? 'sparkle' : 'pop');
+          say(['', 'Mmm, warm sunshine! Some water starts to float away.', 'Warmer! More water turns into vapour. You cannot see vapour, so these arrows show it.', 'Now it is your turn! You turn into vapour, and up you go!'][h]);
+          const glow = L.q('#glow'), warm = L.q('#warm'), cl = L.q('#seacloud');
+          const a = tween(700, (t) => { glow.setAttribute('opacity', (0.33 * (h - 1 + t)).toFixed(2)); glow.setAttribute('r', (80 + 26 * (h - 1 + t)).toFixed(0)); warm.setAttribute('opacity', (0.27 * (h - 1 + t)).toFixed(2)); cl.setAttribute('opacity', (Math.max(0, h - 2 + t) / 2).toFixed(2)); });
+          const spots = [[70, 225], [190, 230], [260, 222], [430, 228], [510, 224], [140, 226], [570, 230]].slice(0, 2 + h * 2 - (h === 3 ? 1 : 0));
+          const v = vapours(L, spots, 130, 1600);
+          if (h < 3) { await go(L, 330, 238, 900, { hop: 14 * h }); await a; await v; clearVap(L); return; }
+          await a; look(L, 'vapour');
+          const s = L.q('#salts'); [[318, 268], [345, 262], [332, 282]].forEach((p) => { s.insertAdjacentHTML('beforeend', saltBit(p[0], p[1], 1.2)); });
+          if (!(await go(L, 470, 120, 1000, { wob: 16 }))) return;
+          if (!(await go(L, 640, 78, 800, { wob: 8, s: 0.8 }))) return;
+          clearVap(L); look(L, 'water'); sfx('ding');
+          note(L, 'The salt stayed behind!', 330, 200, '#fef08a', 2600);
+          L.tried('sun'); L.controls(IMPL.sea.more());
+          nextCue(L, 6000, L.age === 6 ? '🔍 Now test for salt! Tap the magnifying glass. Then tap the cup to catch the rain.' : '🔍 Now tap the magnifying glass. Then tap the cup to catch the rain!');
+          return;
+        }
+        if (act === 'lens') {
+          sfx('whoosh');
+          clearFlash(L.svg);
+          const z = L.q('#zoom');
+          z.innerHTML = `<circle r="98" fill="${line}"/><g clip-path="url(#lensclip)"><rect x="-92" y="-92" width="184" height="184" fill="#e0f2fe"/><rect x="-92" y="-22" width="184" height="114" fill="#38bdf8"/>${waves(-100, 100, -22, '#fff', 4)}${[[-60, 20], [-22, 48], [20, 12], [58, 40], [-52, 66], [34, 68], [0, 30]].map((p) => saltBit(p[0], p[1], 1.6)).join('')}
+            <g class="ups">${[-58, -20, 22, 60].map((x) => `<path d="M${x} -28 q-7 -10 0 -20 t0 -18 M${x - 8} -58 L${x} -68 L${x + 8} -58" fill="none" stroke="#475569" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g></g><path d="M70 70 L112 112" stroke="${line}" stroke-width="20" stroke-linecap="round"/>`;
+          say(L.age === 6 ? 'Up close, you can see the salt. Water floats away, but the salt stays. One litre of sea water has about 35 grams of salt.' : 'Look! The water floats away. The bits of salt stay in the sea.');
+          if (!(await tween(500, (t) => { z.setAttribute('opacity', String(t)); at(z, lerp(530, 360, t), lerp(340, 190, t), ` scale(${lerp(0.3, 1.25, t).toFixed(2)})`); }, E.out))) return;
+          L.tried('lens'); IMPL.sea.table(L);
+          await pause(1700);
+          return;
+        }
+        if (act === 'cup') {
+          L.q('#zoom').setAttribute('opacity', '0');
+          say(L.age === 6 ? 'You fall as rain, right into the cup. Test it: almost no salt at all. Rain is fresh!' : 'You fall as rain, right into the cup. Is it salty? No! Rain is fresh.');
+          look(L, 'water'); put(L, 640, 78, 0.8);
+          const f = fallers(L, { n: 14, x0: 600, x1: 720, y0: 110, y1: 235 });
+          if (!(await go(L, 690, 262, 900, { s: 0.55, ease: E.in }))) return;
+          await f; sfx('splash');
+          await tween(500, (t) => { const h = 44 * t; L.q('#cupw').setAttribute('d', `M-24 34 H24 L${(24 + h * 0.09).toFixed(1)} ${(34 - h).toFixed(1)} H${(-24 - h * 0.09).toFixed(1)} Z`); });
+          note(L, L.age === 6 ? 'Rain: almost no salt' : 'Not salty!', 640, 170, '#bbf7d0', 2600);
+          L.tried('cup'); IMPL.sea.table(L);
+        }
+      },
+      notice: (L) => (L.age === 6 ? 'The Sun turned water into vapour, and it rose up. The salt stayed in the sea: about 35 grams in a litre. The rain had almost none!' : 'The Sun warmed the sea and water floated up. The salt stayed in the sea. The rain was not salty!')
+    };
+
+    /* ---------------- cloud: cool, gather, join, fall ---------------- */
+    const DUST = [[330, 120], [392, 82], [455, 128], [518, 92], [560, 140], [288, 76], [420, 160]];
+    const LEVELS = [[300, 25], [235, 16], [170, 9], [112, 3]];
+    IMPL.cloud = {
+      need: () => [{ key: 'rise', emoji: '🌬️' }, { key: 'dust', emoji: '✨' }, { key: 'join', emoji: '🤝' }, { key: 'rain', emoji: '🌧️' }, { key: 'snow', emoji: '❄️' }],
+      tap: { '#wind': '[data-act="rise"]', '#dust': '[data-act="dust"]', '#drops': '[data-act="join"]', '#thermo': '[data-act^="t-"]', '#bigcloud': '[data-act="fall"]' },
+      svg: () => `<defs>${grad('c-sky', '#3730a3', '#bae6fd')}</defs><rect width="800" height="400" fill="url(#c-sky)"/>
+        <path d="M0 352 Q160 300 330 344 T640 336 T800 344 V400 H0 Z" fill="#4ade80" stroke="${line}" stroke-width="4"/><path id="white" d="M0 352 Q160 300 330 344 T640 336 T800 344 V400 H0 Z" fill="#fff" stroke="${line}" stroke-width="4" opacity="0"/><ellipse id="pud" cx="430" cy="368" rx="0" ry="9" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/>
+        <text x="650" y="350" font-size="46">🏡</text><text x="240" y="352" font-size="40">🌲</text>
+        <g id="bigcloud" opacity="0"><g transform="translate(424 138) scale(2.25 1.55)">${cloudArt('#f1f5f9', 1).replace(/stroke-width="4"/, 'stroke-width="4" vector-effect="non-scaling-stroke"')}</g></g>
+        <g id="dust" opacity="0">${DUST.map((p, i) => `<path transform="translate(${p[0]} ${p[1]}) rotate(${i * 50})" d="M-7 -3 L0 -8 L8 -2 L5 7 L-4 6 Z" fill="#b45309" stroke="#fde68a" stroke-width="2"/>`).join('')}</g>
+        <g id="drops"></g>
+        <g id="wind" transform="translate(585 262)"><rect x="-52" y="-50" width="104" height="100" fill="transparent"/><g fill="none" stroke="${line}" stroke-width="13" stroke-linecap="round"><path id="w1" d="M-40 34 H10 Q38 34 38 12 Q38 -8 18 -8 Q4 -8 4 6"/><path d="M-40 14 H-16 Q-2 14 -2 -14 V-38 M-18 -24 L-2 -42 L14 -24"/></g><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M-40 34 H10 Q38 34 38 12 Q38 -8 18 -8 Q4 -8 4 6"/><path d="M-40 14 H-16 Q-2 14 -2 -14 V-38 M-18 -24 L-2 -42 L14 -24"/></g></g>
+        <g id="thermo" transform="translate(84 0)"><rect x="-54" y="36" width="108" height="292" rx="22" fill="#fff" fill-opacity=".9" stroke="${line}" stroke-width="4"/><text id="ttop" y="72" text-anchor="middle" font-size="30">❄️</text><rect x="-13" y="82" width="26" height="180" rx="13" fill="#f1f5f9" stroke="${line}" stroke-width="4"/><rect id="merc" x="-6" y="120" width="12" height="150" rx="6" fill="#ef4444"/><circle id="bulb" cy="276" r="24" fill="#ef4444" stroke="${line}" stroke-width="4"/><path d="M-32 214 H-16" stroke="#0284c7" stroke-width="5"/><text x="-40" y="204" font-size="22" font-weight="800" fill="#0284c7" font-family="Fredoka, sans-serif">0</text><text id="tnum" y="319" text-anchor="middle" font-size="22" font-weight="700" fill="${line}" font-family="Fredoka, sans-serif">25</text></g>
+        ${me()}<g id="fx"></g>`,
+      controls: () => rowOf(btn('rise', '🌬️', 'Rise up', { cls: 'big sun', key: 'rise' })),
+      fallCtl: (L) => rowOf(L.st.cold ? btn('t-warm', '🌡️', 'Make it a bit warmer') : btn('t-cold', '🌡️', 'Make it freezing'), btn('fall', '☁️', 'Let it fall', { cls: 'big sun' })),
+      temp(L, v) {
+        L.st.temp = v; const y = 214 - v * 4, c = v < 0 ? '#0284c7' : '#ef4444', m = L.q('#merc');
+        m.setAttribute('y', y.toFixed(1)); m.setAttribute('height', (264 - y).toFixed(1)); m.setAttribute('fill', c); L.q('#bulb').setAttribute('fill', c); L.q('#tnum').textContent = `${Math.round(v)} °C`;
+      },
+      start(L) { L.st.lvl = 0; L.st.cold = false; L.st.joins = 0; L.st.look = 'water'; look(L, 'vapour'); put(L, 424, 300, 0.95); IMPL.cloud.temp(L, 25); },
+      async act(L, act) {
+        const I = IMPL.cloud;
+        if (act === 'rise') {
+          const l = ++L.st.lvl, to = LEVELS[l], t0 = L.st.temp; sfx('whoosh');
+          say(l === 1 ? 'Whoosh! Warm air lifts you up. It gets a little cooler.' : l === 2 ? 'Higher! It is chilly up here.' : 'You are very high now. Brr! Look: there are tiny specks of dust in the air. Tap the dust!');
+          vapours(L, [[330, to[0] + 90], [510, to[0] + 90]], 100, 1000);
+          if (!(await go(L, 424, to[0], 1000, { wob: 14 }))) return;
+          await tween(250, (t) => I.temp(L, lerp(t0, to[1], t)));
+          clearVap(L);
+          if (l < 3) return;
+          await tween(400, (t) => L.q('#dust').setAttribute('opacity', String(t)));
+          L.q('#wind').setAttribute('opacity', '0'); L.cue('✨ Tap the specks of dust!', false);
+          L.tried('rise'); L.controls(rowOf(btn('dust', '✨', 'Gather on the dust', { cls: 'big sun', key: 'dust' })));
+          return;
+        }
+        if (act === 'dust') {
+          sfx('sparkle'); say(L.age === 6 ? 'You hold on to a speck of dust, and turn back into a tiny drop. That is condensation! Now tap the tiny drops to join them.' : 'You hold on to a speck of dust. Pop! You are a tiny drop again. Now tap the tiny drops to join them.');
+          L.q('#drops').innerHTML = DUST.map((p) => `<g class="d" transform="translate(${p[0]} ${p[1]}) scale(0)"><circle r="15" fill="#7dd3fc" fill-opacity=".85" stroke="#075985" stroke-width="3"/><circle cx="-5" cy="-5" r="3.5" fill="#fff"/></g>`).join('');
+          const ds = [...L.svg.querySelectorAll('#drops .d')];
+          look(L, 'water'); put(L, 424, 112, 0.42);
+          if (!(await tween(900, (t) => { ds.forEach((d, i) => at(d, DUST[i][0], DUST[i][1], ` scale(${Math.max(0, Math.min(1, t * 1.8 - i * 0.12)).toFixed(2)})`)); L.q('#bigcloud').setAttribute('opacity', (0.45 * t).toFixed(2)); }))) return;
+          L.cue('🤝 Tap the tiny drops. Bump and join them!', false);
+          L.tried('dust'); L.controls(rowOf(btn('join', '🤝', 'Bump and join', { cls: 'big sun', key: 'join' })));
+          return;
+        }
+        if (act === 'join') {
+          const n = ++L.st.joins, ds = [...L.svg.querySelectorAll('#drops .d')], take = ds.slice(-2);
+          const from = take.map((d) => d.getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)/).slice(1).map(Number)), s0 = L.st.ms;
+          sfx('pop'); say(['', 'Bump! Two drops join you. You are bigger.', 'Bump! Bigger and heavier.', 'Bump! Now you are heavy. You are almost too heavy to float!'][n]);
+          if (!(await tween(650, (t) => { take.forEach((d, i) => at(d, lerp(from[i][0], 424, t), lerp(from[i][1], 112, t))); put(L, 424, 112, s0 + 0.2 * Math.max(0, t - 0.6) / 0.4); L.q('#bigcloud').setAttribute('opacity', (0.45 + 0.18 * (n - 1 + t)).toFixed(2)); }, E.in))) return;
+          take.forEach((d) => d.remove()); sfx('boing'); await go(L, 424, 116, 260, { hop: 12 });
+          if (n < 3) return;
+          L.q('#dust').setAttribute('opacity', '0'); L.q('#drops').innerHTML = '';
+          L.tried('join'); L.controls(I.fallCtl(L));
+          nextCue(L, 4200, L.age === 6 ? '🌡️ Now you choose! Tap the thermometer to change the air. Tap the cloud to fall. Try it cool, and try it freezing.' : '🌡️ Tap the cloud to fall down. Then tap the thermometer, and fall again!');
+          return;
+        }
+        if (act === 't-cold' || act === 't-warm') {
+          L.st.cold = act === 't-cold'; const t0 = L.st.temp, t1 = L.st.cold ? -6 : 3; sfx('tick');
+          say(L.st.cold ? 'Brr! Now the air is freezing, all the way down to the ground.' : 'Now the air is a bit warmer. It is not freezing.');
+          await tween(500, (t) => I.temp(L, lerp(t0, t1, t)));
+          L.q('#bigcloud path').setAttribute('fill', L.st.cold ? '#e0f2fe' : '#f1f5f9'); look(L, L.st.cold ? 'snow' : 'water');
+          L.controls(I.fallCtl(L)); return;
+        }
+        if (act === 'fall') {
+          const cold = L.st.cold; sfx(cold ? 'sparkle' : 'splash');
+          say(cold ? 'You grow into a snowflake, and float down softly. It is snowing!' : 'Too heavy! Down you fall. It is raining!');
+          L.q('#pud').setAttribute('rx', '0'); L.q('#white').setAttribute('opacity', '0');
+          const f = fallers(L, { n: 26, x0: 270, x1: 590, y0: 170, y1: 350, snow: cold, ms: cold ? 1900 : 1100 });
+          if (!(await go(L, 424, 340, cold ? 1900 : 900, { wob: cold ? 26 : 0, ease: cold ? undefined : E.in }))) return;
+          await f; if (!cold) { sfx('splash'); burst(L, 424, 345, ['💧'], 60); }
+          await tween(450, (t) => { if (cold) L.q('#white').setAttribute('opacity', (0.95 * t).toFixed(2)); else L.q('#pud').setAttribute('rx', (90 * t).toFixed(1)); });
+          note(L, cold ? '❄️ Snow!' : '🌧️ Rain!', 640, 210, '#fef08a', 2200);
+          L.tried(cold ? 'snow' : 'rain');
+          await pause(900); if (!L.alive()) return;
+          put(L, 424, 116, L.st.ms); L.controls(I.fallCtl(L));
+          if (!(L.has('snow') && L.has('rain'))) { nextCue(L, 3500, cold ? '🌡️ Now make the air a bit warmer, and fall again!' : '🌡️ Now tap the thermometer to make it freezing, and fall again!'); }
+        }
+      },
+      notice: (L) => (L.age === 6 ? 'As you rose, the air cooled from 25 degrees to 3 degrees. Vapour gathered on dust, and drops joined up. Just above zero you fell as rain. Below zero you fell as snow!' : 'You rose up, and tiny drops joined together. In cool air you fell as rain. In freezing air you fell as snow!')
+    };
+
+    /* ---------------- ground: soak in, run off, creep, come out ---------------- */
+    const SOILS = {
+      sand: { x: 22, name: 'sand', fill: '#fcd34d', soak: 9 }, clay: { x: 288, name: 'clay', fill: '#c2703d', soak: 3 }, road: { x: 554, name: 'road', fill: '#64748b', soak: 0 }
+    };
+    const soilArt = (k) => {
+      let d = '';
+      if (k === 'sand') for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) d += `<circle cx="${14 + c * 25 + (r % 2) * 12 - 4}" cy="${212 + r * 23}" r="9.5" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>`;
+      if (k === 'clay') for (let r = 0; r < 14; r++) d += `<path d="M4 ${205 + r * 10} q22 -5 44 0 t44 0 t44 0 t32 0" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-dasharray="${16 + (r % 3) * 4} 4" opacity=".65"/>`;
+      if (k === 'road') d = `<rect y="222" width="172" height="118" fill="#a8a29e"/>${[0, 1, 2, 3, 4].map((c) => `<circle cx="${20 + c * 34}" cy="${262 + (c % 2) * 40}" r="13" fill="#d6d3d1" stroke="#57534e" stroke-width="2"/>`).join('')}<rect y="190" width="172" height="32" fill="#334155"/><path d="M12 206 H40 M64 206 H92 M116 206 H144" stroke="#fde047" stroke-width="6"/>`;
+      return d;
+    };
+    const patch = (k) => { const S = SOILS[k]; return `<g id="p-${k}" transform="translate(${S.x} 0)">
+        <g transform="translate(86 66)">${cloudArt('#cbd5e1', 0.85)}</g>
+        <clipPath id="pc-${k}"><rect y="190" width="172" height="150" rx="6"/></clipPath><g clip-path="url(#pc-${k})"><rect y="190" width="172" height="150" fill="${S.fill}"/>${soilArt(k)}<rect class="wet" y="190" width="172" height="0" fill="#0284c7" opacity=".5"/></g>
+        <rect y="190" width="172" height="150" rx="6" fill="none" stroke="${line}" stroke-width="4"/>
+        <path d="M178 262 H222 L217 340 H183 Z" fill="#fff" fill-opacity=".8"/><path class="off" d="M183 338 H217 V338 H183 Z" fill="#38bdf8"/><path d="M178 262 L183 340 H217 L222 262" fill="none" stroke="${line}" stroke-width="4" stroke-linejoin="round"/>
+        <text x="86" y="374" text-anchor="middle" font-size="25" font-weight="700" font-family="Fredoka, sans-serif" fill="${line}">${k === 'sand' ? 'Sand' : k === 'clay' ? 'Clay' : 'Road'}</text></g>`; };
+    /* the underground picture: grains on a grid, so the drop can follow the real gaps */
+    const GX = 56, GY = 46, gapAt = (r, c) => [28 + c * GX + (r % 2) * 28, 98 + r * GY];
+    const HILL = 'M0 74 C140 70 230 86 340 130 S560 222 660 262 L800 286 V400 H0 Z';
+    const GAPS = [[[0, 1], [1, 1], [2, 2]], [[3, 2], [4, 3]], [[5, 3], [4, 4], [5, 4]], [[4, 5], [5, 5], [4, 6], [5, 6], [4, 7]]];
+    const grains = () => { let d = ''; for (let r = 0; r < 7; r++) for (let c = -1; c < 15; c++) { const p = gapAt(r, c); d += `<circle cx="${p[0] + 28}" cy="${p[1]}" r="${20 - ((r * 5 + c * 3) % 4)}" fill="${['#fde68a', '#fcd34d', '#fbbf24', '#e7c08a'][(r + c * 3 + 9) % 4]}" stroke="#92400e" stroke-width="2.5"/>`; } return d; };
+    IMPL.ground = {
+      need: () => [{ key: 'sand', emoji: '🏖️' }, { key: 'clay', emoji: '🏺' }, { key: 'road', emoji: '🛣️' }, { key: 'gaps', emoji: '🔎' }, { key: 'spring', emoji: '⛲' }, { key: 'well', emoji: '🪣' }],
+      tap: { '#p-sand': '[data-act="sand"]', '#p-clay': '[data-act="clay"]', '#p-road': '[data-act="road"]', '#spade': '[data-act="dig"]', '#me': '[data-act="gaps"]', '#spring': '[data-act="spring"]', '#well': '[data-act="well"]' },
+      svg: () => `<defs>${grad('g-sky', '#bae6fd', '#f0f9ff')}</defs><rect width="800" height="400" fill="url(#g-sky)"/><rect y="340" width="800" height="60" fill="#86efac"/><g id="phase">${patch('sand')}${patch('clay')}${patch('road')}</g><g id="mewrap">${me()}</g><g id="fx"></g>`,
+      controls: () => rowOf(btn('sand', '🏖️', 'Rain on sand', { cls: 'white', key: 'sand' }), btn('clay', '🏺', 'Rain on clay', { cls: 'white', key: 'clay' }), btn('road', '🛣️', 'Rain on the road', { cls: 'white', key: 'road' })),
+      out: () => rowOf(btn('spring', '⛲', 'Come out at the spring', { key: 'spring' }), btn('well', '🪣', 'Come up the well', { key: 'well' })),
+      start(L) { L.st.g = 0; L.st.done = {}; L.st.ms = 0.6; put(L, 108, 62, 0.6); },
+      table(L) {
+        if (L.age !== 6) return;
+        const ks = ['sand', 'clay', 'road'].filter((k) => L.st.done[k]);
+        L.readout(`<table>${ks.map((k) => `<tr><td>${{ sand: '🏖️ Sand', clay: '🏺 Clay', road: '🛣️ Road' }[k]}</td><td class="n">${SOILS[k].soak} cups in, ${10 - SOILS[k].soak === 1 ? '1 cup' : (10 - SOILS[k].soak) + ' cups'} off</td></tr>`).join('')}</table>`);
+      },
+      async act(L, act) {
+        const I = IMPL.ground;
+        if (SOILS[act]) {
+          const S = SOILS[act], g = L.q('#p-' + act), wet = g.querySelector('.wet'), off = g.querySelector('.off');
+          sfx('splash'); say('Down comes the rain on the ' + S.name + '!');
+          wet.setAttribute('height', '0'); put(L, S.x + 86, 62, 0.6);
+          const f = fallers(L, { n: 16, x0: S.x + 24, x1: S.x + 150, y0: 100, y1: 186 });
+          if (!(await go(L, S.x + 86, 172, 650, { ease: E.in }))) return;
+          const inn = S.soak / 10, slide = act !== 'sand';
+          const m = slide ? go(L, S.x + 200, 318 - 5 * (10 - S.soak), 1000, { hop: 26, s: 0.5 }) : go(L, S.x + 86, 268, 1000);
+          if (!(await tween(1000, (t) => { wet.setAttribute('height', (150 * inn * t).toFixed(1)); const h = 7 * (10 - S.soak) * t; off.setAttribute('d', `M183 338 H217 L${(217 + h * 0.06).toFixed(1)} ${(338 - h).toFixed(1)} H${(183 - h * 0.06).toFixed(1)} Z`); }))) return;
+          await m; await f; sfx('ding');
+          L.st.done[act] = true;
+          const num = L.age === 6 ? ` ${S.soak} cups soaked in, and ${10 - S.soak} ran off.` : '';
+          say({ sand: 'Sand has roomy gaps. Most of the water soaked in!', clay: 'Clay has teeny gaps. Only a little soaked in. The rest ran off.', road: 'A road has almost no gaps. The water ran right off!' }[act] + num);
+          L.tried(act); I.table(L);
+          if (Object.keys(L.st.done).length === 3 && !L.st.spade) {
+            L.st.spade = true;
+            L.q('#phase').insertAdjacentHTML('beforeend', `<g id="spade" transform="translate(272 300)"><rect x="-34" y="-60" width="68" height="140" fill="transparent"/><path d="M0 -44 V22" stroke="${line}" stroke-width="13"/><path d="M0 -44 V22" stroke="#a16207" stroke-width="7"/><path d="M-15 -48 H15" stroke="${line}" stroke-width="12" stroke-linecap="round"/><path d="M-19 20 H19 V46 Q14 66 0 74 Q-14 66 -19 46 Z" fill="#94a3b8" stroke="${line}" stroke-width="4"/></g>`);
+            L.controls(I.controls() + rowOf(btn('dig', '⛏️', 'Go under the ground', { cls: 'big sun' })));
+            nextCue(L, 7000, '⛏️ Now go under the ground. Tap the spade!');
+          }
+          return;
+        }
+        if (act === 'dig') {
+          sfx('whoosh'); L.controls('');
+          const ph = L.q('#phase');
+          await tween(300, (t) => { ph.setAttribute('opacity', String(1 - t)); L.q('#mewrap').setAttribute('opacity', String(1 - t)); });
+          if (!L.alive()) return;
+          ph.innerHTML = `<clipPath id="hillc"><path d="${HILL}"/></clipPath><rect width="800" height="400" fill="url(#g-sky)"/><g transform="translate(120 34)">${cloudArt('#fff', 0.6)}</g>
+            <g clip-path="url(#hillc)"><rect width="800" height="400" fill="#b45309"/><path d="M0 262 Q300 262 660 264 L800 288 V400 H0 Z" fill="#38bdf8"/>${grains()}<path d="M0 262 Q300 262 660 264 L800 288 V400 H0 Z" fill="#0ea5e9" opacity=".34"/><rect y="378" width="800" height="22" fill="#475569"/></g>
+            <path d="${HILL}" fill="none" stroke="${line}" stroke-width="4"/><path d="M0 74 C140 70 230 86 340 130 S560 222 660 262 L800 286" fill="none" stroke="#22c55e" stroke-width="11"/>
+            <text x="20" y="70" font-size="44">🌳</text><text x="196" y="86" font-size="34">🌼</text>
+            <g id="well" transform="translate(474 0)"><rect x="-13" y="168" width="26" height="156" fill="#e2e8f0" stroke="${line}" stroke-width="4"/><rect id="wellw" x="-10" y="264" width="20" height="58" fill="#38bdf8"/><rect x="-32" y="146" width="64" height="44" rx="6" fill="#f87171" stroke="${line}" stroke-width="4"/><path d="M-32 160 H32 M-10 146 V160 M12 160 V190" stroke="${line}" stroke-width="3"/><path d="M-30 146 V104 M30 146 V104" stroke="${line}" stroke-width="7"/><path d="M-46 108 L0 72 L46 108 Z" fill="#a16207" stroke="${line}" stroke-width="4" stroke-linejoin="round"/></g>
+            <g id="spring" transform="translate(694 262)"><ellipse cx="34" cy="20" rx="62" ry="15" fill="#38bdf8" stroke="${line}" stroke-width="4"/><path d="M-34 8 Q-30 -26 -4 -20 Q8 -40 26 -22 Q46 -22 42 6 Z" fill="#94a3b8" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M4 0 q12 -14 22 2 q4 10 2 18" fill="none" stroke="#e0f2fe" stroke-width="7" stroke-linecap="round"/></g>`;
+          ph.setAttribute('opacity', '1'); L.q('#mewrap').setAttribute('opacity', '1');
+          const s = gapAt(0, 1); put(L, s[0], 60, 0.5);
+          L.controls(rowOf(btn('gaps', '💧', 'Squeeze down', { cls: 'big sun', key: 'gaps' })));
+          L.cue('💧 You are under the ground now. Tap yourself, the drop, to squeeze through the gaps!');
+          return;
+        }
+        if (act === 'gaps') {
+          if (L.st.g >= 4) { sfx('tap'); say('You are in the wet sand. Now find a way out!'); return; }
+          const i = L.st.g++;
+          sfx('pop'); say(['Squeeze! In between the grains you go.', 'Slowly, slowly. This takes a very long time.', 'Down to the wet sand, where every gap is full of water.' + (L.age === 6 ? ' This is an aquifer.' : ''), 'Creep along sideways, from gap to gap.'][i]);
+          for (const p of GAPS[i]) { const q = gapAt(p[0], p[1]); if (!(await go(L, q[0], q[1], i === 3 ? 330 : 420, { s: 0.42 }))) return; }
+          note(L, ['⏳ One day', '⏳ One week', '⏳ One month', '⏳ One year!'][i], 610, 70, '#fef08a', 2200);
+          if (i < 3) return;
+          L.tried('gaps'); L.controls(I.out());
+          nextCue(L, 4000, '👀 Two ways out! Tap the spring. Tap the well.');
+          return;
+        }
+        const home = gapAt(4, 7); put(L, home[0], home[1], 0.42);
+        if (act === 'spring') {
+          say('You creep on to where the wet sand meets the open air. Bubble, bubble! Out you come at a spring!'); sfx('pop');
+          for (const p of [[5, 7], [4, 8], [5, 8], [4, 9], [5, 9], [4, 10], [4, 11]]) { const q = gapAt(p[0], p[1]); if (!(await go(L, q[0], q[1], 190))) return; }
+          if (!(await go(L, 730, 246, 500, { hop: 40, s: 0.75 }))) return;
+          sfx('splash'); burst(L, 722, 250, ['💧', '💦'], 66); L.tried('spring');
+        }
+        if (act === 'well') {
+          say('Pump, pump! The well pulls you up, up, up into the daylight!'); sfx('boing');
+          if (!(await go(L, 474, 300, 500))) return;
+          if (!(await go(L, 474, 160, 1000))) return;
+          if (!(await go(L, 540, 128, 420, { hop: 40, s: 0.75 }))) return;
+          sfx('splash'); burst(L, 540, 128, ['💧', '💦'], 60); L.tried('well');
+        }
+        await pause(500);
+      },
+      notice: (L) => (L.age === 6 ? 'With the same 10 cups of rain, 9 soaked into the sand, 3 into the clay and none into the road. Then you crept through tiny gaps, and came out at a spring and a well.' : 'Lots of rain soaked into the sand, a little into the clay, and none into the road. Under the ground you squeezed through tiny gaps, then popped out again!')
+    };
+
+    /* ---------------- tree: drink, climb, puff ---------------- */
+    const LEAFY = [[330, 150], [365, 92], [430, 70], [495, 100], [530, 152], [400, 140], [465, 150], [385, 182], [480, 190]];
+    const smallTree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-6 0 V-34 H6 V0 Z" fill="#92400e" stroke="${line}" stroke-width="3"/><circle cy="-52" r="28" fill="#22c55e" stroke="${line}" stroke-width="3"/></g>`;
+    IMPL.tree = {
+      need: (A) => [{ key: 'drink', emoji: '🥤' }, { key: 'sun', emoji: '☀️' }, { key: 'wind', emoji: '🌬️' }, { key: 'both', emoji: '🤝' }].concat(A === 6 ? [{ key: 'night', emoji: '🌙' }, { key: 'forest', emoji: '🌲' }] : []),
+      tap: { '#roots': '[data-act="drink"]', '#sun': '[data-act="sun"]', '#wind': '[data-act="wind"]', '#moon': '[data-act="night"]', '#seedling': '[data-act="forest"]' },
+      svg: (A) => `<defs>${grad('t-sky', '#7dd3fc', '#ecfccb')}</defs><rect width="800" height="400" fill="url(#t-sky)"/><rect id="dark" width="800" height="290" fill="#1e1b4b" opacity="0"/>
+        <circle id="glow" cx="105" cy="92" r="84" fill="#fde047" opacity="0"/><g id="sun"><g transform="translate(105 92)">${sunArt(42)}</g><g id="veil" transform="translate(112 104)">${cloudArt('#e2e8f0', 0.95)}</g></g>
+        <g id="wind" transform="translate(702 104)"><rect x="-60" y="-54" width="120" height="104" fill="transparent"/>${cloudArt('#f8fafc', 0.7)}<circle cx="-16" cy="-4" r="4" fill="${line}"/><circle cx="8" cy="-4" r="4" fill="${line}"/><ellipse cx="-8" cy="12" rx="6" ry="7" fill="${line}"/><path id="gust" d="M-62 6 h-34 M-60 22 h-48 M-58 38 h-30" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0"/></g>
+        ${A === 6 ? `<g id="moon" transform="translate(236 62)"><rect x="-40" y="-40" width="80" height="80" fill="transparent"/><path d="M10 -32 A33 33 0 1 0 28 20 A27 27 0 0 1 10 -32 Z" fill="#fef9c3" stroke="${line}" stroke-width="4" stroke-linejoin="round"/></g>` : ''}
+        <g id="raincloud" transform="translate(600 58)" opacity="0">${cloudArt('#cbd5e1', 1)}</g>
+        <g id="forest"></g>
+        <path d="M0 286 Q200 272 400 284 T800 282 V400 H0 Z" fill="#a16207" stroke="${line}" stroke-width="4"/><path d="M0 286 Q200 272 400 284 T800 282" fill="none" stroke="#22c55e" stroke-width="12"/>
+        ${[[60, 330], [150, 370], [250, 380], [620, 372], [720, 330], [560, 325]].map((p) => `<ellipse cx="${p[0]}" cy="${p[1]}" rx="14" ry="8" fill="#78350f" opacity=".6"/>`).join('')}
+        ${[[210, 350], [300, 385], [560, 366], [180, 318], [640, 340]].map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#38bdf8" stroke="#075985" stroke-width="2"/>`).join('')}
+        <g id="roots"><path d="M430 270 Q430 320 360 340 Q300 352 262 344 M430 300 Q440 350 430 388 M430 290 Q470 330 540 340 Q590 346 610 372 M380 334 Q350 366 330 372 M500 333 Q520 366 510 384" fill="none" stroke="${line}" stroke-width="19" stroke-linecap="round"/><path d="M430 270 Q430 320 360 340 Q300 352 262 344 M430 300 Q440 350 430 388 M430 290 Q470 330 540 340 Q590 346 610 372 M380 334 Q350 366 330 372 M500 333 Q520 366 510 384" fill="none" stroke="#b45309" stroke-width="11" stroke-linecap="round"/></g>
+        <g id="canopy"><path d="M396 292 Q410 240 404 160 H456 Q450 240 464 292 Z" fill="#b45309" stroke="${line}" stroke-width="4"/><path d="M420 288 Q424 230 422 160 M430 288 V150 M440 288 Q436 230 438 160" stroke="#7dd3fc" stroke-width="4" fill="none" opacity=".9"/>
+          <g stroke="${line}" stroke-width="4" fill="#22c55e"><circle cx="350" cy="150" r="52"/><circle cx="510" cy="150" r="52"/><circle cx="385" cy="98" r="52"/><circle cx="475" cy="98" r="52"/><circle cx="430" cy="70" r="46"/></g><circle cx="430" cy="130" r="70" fill="#22c55e"/>
+          ${LEAFY.map((p, i) => `<path transform="translate(${p[0]} ${p[1]}) rotate(${i * 47})" d="M-15 0 Q0 -14 15 0 Q0 14 -15 0 Z M-11 0 H11" fill="#86efac" stroke="#166534" stroke-width="2.5"/>`).join('')}
+          <g transform="translate(560 122) rotate(-14)"><path d="M-34 6 Q0 -34 46 -4 Q6 32 -34 6 Z" fill="#4ade80" stroke="${line}" stroke-width="4"/><path d="M-34 6 Q4 0 38 -3" stroke="#166534" stroke-width="3" fill="none"/></g></g>
+        ${A === 6 ? `<g id="seedling" transform="translate(716 246)"><rect x="-40" y="-44" width="80" height="84" fill="transparent"/><path d="M0 8 V-24" stroke="#15803d" stroke-width="6"/><path d="M0 -20 Q-26 -40 -30 -16 Q-14 -6 0 -14 Q14 -6 30 -16 Q26 -40 0 -20 Z" fill="#4ade80" stroke="${line}" stroke-width="3"/><path d="M-24 4 H24 L18 36 H-18 Z" fill="#ea580c" stroke="${line}" stroke-width="4" stroke-linejoin="round"/></g>` : ''}
+        ${me()}<g id="fx"></g>`,
+      controls: () => rowOf(btn('drink', '🥤', 'Roots, drink!', { cls: 'big sun', key: 'drink' })),
+      more(L) {
+        const s = L.st, all = L.has('sun') && L.has('wind') && L.has('both') && L.has('night');
+        return rowOf(btn('sun', '☀️', s.sun ? 'Cover the Sun' : 'Bring out the Sun', { key: 'sun' }), btn('wind', '🌬️', s.wind ? 'Stop the wind' : 'Blow the wind', { key: 'wind' }),
+          L.age === 6 ? btn('night', '🌙', s.night ? 'Make it day' : 'Make it night', { key: 'night' }) : '') + (L.age === 6 && all && !L.has('forest') ? rowOf(btn('forest', '🌲', 'Plant a forest', { cls: 'big sun', key: 'forest' })) : '');
+      },
+      start(L) { L.st.sun = L.st.wind = L.st.night = false; L.st.seen = {}; L.st.ms = 0.62; put(L, 206, 338, 0.62); },
+      paint(L) {
+        const s = L.st;
+        const t = s.sun && !s.night ? 1 : 0, v0 = s.v || 0, d0 = s.d || 0, d1 = s.night ? 1 : 0;
+        s.v = t; s.d = d1;
+        L.q('#gust').setAttribute('opacity', s.wind ? '1' : '0');
+        return tween(500, (k) => { const v = lerp(v0, t, k); L.q('#veil').setAttribute('transform', `translate(${(112 - 210 * v).toFixed(1)} 104) scale(1)`); L.q('#glow').setAttribute('opacity', (0.45 * v).toFixed(2)); L.q('#dark').setAttribute('opacity', (0.72 * lerp(d0, d1, k)).toFixed(2)); });
+      },
+      async puffs(L) {
+        const s = L.st, n = s.night ? 0 : 2 + (s.sun ? 3 : 0) + (s.wind ? 2 : 0) + (s.sun && s.wind ? 1 : 0);
+        const key = s.night ? '🌙 Night' : s.sun && s.wind ? '☀️🌬️ Sunny and windy' : s.sun ? '☀️ Sunny' : s.wind ? '🌬️ Cloudy and windy' : '☁️ Cloudy and still';
+        s.seen[key] = n;
+        const can = L.q('#canopy');
+        if (s.wind) tween(1400, (t) => can.setAttribute('transform', `rotate(${(-2.4 * Math.sin(t * Math.PI * 3) * (1 - t * 0.5)).toFixed(2)} 430 290)`)).then(() => can.setAttribute('transform', 'rotate(0)'));
+        if (n) { const v = vapours(L, LEAFY.slice(0, n).map((p) => [p[0], p[1] - 10]), 110, 1700); await v; clearVap(L); } else await pause(900);
+        note(L, n ? `${n} puffs` : 'Hardly any!', 250, 200, n >= 8 ? '#fef08a' : '#e0f2fe', 2600);
+        if (L.age === 6) L.readout(`<table>${Object.keys(s.seen).map((k) => `<tr><td>${k}</td><td class="n">${s.seen[k] ? s.seen[k] + ' puffs' : 'hardly any'}</td></tr>`).join('')}</table>`);
+        return n;
+      },
+      async act(L, act) {
+        const I = IMPL.tree, s = L.st;
+        if (act === 'drink') {
+          sfx('splash'); say('Slurp! A root sips you up. You climb up tiny tubes in the trunk, all the way to a leaf. Then, puff! Out you go as vapour.');
+          for (const p of [[262, 342, 380], [360, 338, 340], [428, 296, 340], [430, 170, 900], [470, 130, 300], [556, 122, 420]]) if (!(await go(L, p[0], p[1], p[2], { s: 0.55 }))) return;
+          await pause(300); look(L, 'vapour'); sfx('whoosh');
+          if (!(await go(L, 600, 44, 1000, { wob: 14, s: 0.8 }))) return;
+          note(L, 'Up into the air!', 230, 200, '#bbf7d0', 2400);
+          L.tried('drink'); L.controls(I.more(L));
+          nextCue(L, 9000, L.age === 6 ? '👀 Now tap the Sun, the wind and the moon. When does the tree puff out the most water?' : '👀 Now tap the Sun. Then tap the wind. Count the puffs!'); return;
+        }
+        if (act === 'forest') {
+          sfx('sparkle'); say('More trees! Together they puff out lots of water. It helps to make a cloud, and down comes the rain!');
+          s.night = false; s.sun = s.wind = true; L.controls(''); await I.paint(L);
+          L.q('#forest').innerHTML = [[60, 284, 1], [130, 282, 1.25], [205, 280, 1.05], [275, 282, 1.3], [585, 284, 1.2], [650, 283, 1], [768, 284, 1.15]].map((p) => smallTree(p[0], p[1], p[2])).join('');
+          const spots = [[60, 200], [130, 180], [205, 200], [275, 180], [400, 60], [470, 60], [585, 190], [650, 200], [768, 190]];
+          await vapours(L, spots, 120, 1700); clearVap(L);
+          await tween(500, (t) => L.q('#raincloud').setAttribute('opacity', String(t)));
+          look(L, 'water'); put(L, 600, 70, 0.6);
+          const f = fallers(L, { n: 22, x0: 535, x1: 665, y0: 100, y1: 278 });
+          if (!(await go(L, 600, 262, 1000, { ease: E.in }))) return;
+          await f; sfx('splash'); L.tried('forest'); L.controls(I.more(L)); return;
+        }
+        if (act === 'night') { s.night = !s.night; if (s.night) s.sun = false; sfx('tick'); } else {
+          if (s.night) s.night = false;
+          s[act] = !s[act]; sfx(act === 'wind' ? 'whoosh' : 'pop');
+        }
+        say(s.night ? 'Night time. The tree closes the tiny holes in its leaves. Hardly any water gets out.' : s.sun && s.wind ? 'Sunny and windy! Look at all those puffs!' : s.sun ? 'Here comes the Sun! The leaves puff out more water.' : s.wind ? 'Whoosh! The wind blows the damp air away, so more can puff out.' : 'Cloudy and still. Only a few puffs.');
+        await I.paint(L); if (!L.alive()) return;
+        await I.puffs(L); if (!L.alive()) return;
+        if (s.night) L.tried('night'); if (s.sun) L.tried('sun'); if (s.wind) L.tried('wind'); if (s.sun && s.wind) L.tried('both');
+        L.controls(I.more(L));
+        if (L.has('sun') && L.has('wind') && !L.has('both')) nextCue(L, 6000, '🤝 Now try both together: the Sun and the wind!');
+        else if (L.age === 6 && L.has('both') && !L.has('night')) nextCue(L, 6000, '🌙 What happens at night? Tap the moon!');
+        else if (L.age === 6 && L.has('both') && L.has('night') && !L.has('forest')) nextCue(L, 6000, '🌲 What if there were lots of trees? Tap the baby tree!');
+      },
+      notice: (L) => (L.age === 6 ? 'When it was sunny and windy, our tree puffed out 8 puffs. When it was dark, hardly any. A whole forest helped to make a rain cloud!' : 'You went up the trunk and out of a leaf. When it was sunny and windy, the tree puffed out the most water!')
+    };
+
+    /* ---------------- ice: pile, squash, slide, melt ---------------- */
+    const layerArt = (stage, w, h, seed) => {
+      const fill = ['#ffffff', '#f1f5f9', '#dbeafe', '#bae6fd', '#7dd3fc'][stage];
+      let d = `<rect width="${w}" height="${h.toFixed(1)}" fill="${fill}" stroke="#64748b" stroke-width="2.5"/>`;
+      if (stage < 2) for (let i = 0; i < 9; i++) d += `<g transform="translate(${14 + i * (w - 28) / 8} ${(h * (0.3 + 0.4 * (i % 2))).toFixed(1)}) scale(${(1 - stage * 0.3).toFixed(2)})">${flakeArms(9, 2.5, '#93c5fd')}</g>`;
+      else if (stage === 2) for (let i = 0; i < 20; i++) d += `<circle cx="${8 + i * (w - 16) / 19}" cy="${(h * (0.32 + 0.36 * ((i + seed) % 2))).toFixed(1)}" r="4" fill="#fff" stroke="#94a3b8" stroke-width="1.5"/>`;
+      else for (let i = 0; i < 6; i++) d += `<path d="M${10 + i * 44 + seed * 7} ${(h * 0.25).toFixed(1)} l12 ${(h * 0.5).toFixed(1)}" stroke="#fff" stroke-width="3" opacity=".6"/>`;
+      return d;
+    };
+    const LH = [58, 44, 32, 24, 20], ICE_X = 270, ICE_W = 260, ICE_B = 350;
+    const TONGUE = (k, m) => { const e = 470 + 44 * k - 96 * m, y = 305 + (e - 470) * 0.7; return `M108 84 Q160 74 210 118 L${e.toFixed(0)} ${(y - 34 + 14 * m).toFixed(0)} Q${(e + 34).toFixed(0)} ${(y - 14).toFixed(0)} ${(e + 22).toFixed(0)} ${(y + 16).toFixed(0)} L${(e - 30).toFixed(0)} ${(y + 6).toFixed(0)} L196 158 Q128 138 108 84 Z`; };
+    IMPL.ice = {
+      need: (A) => [{ key: 'pile', emoji: '🌨️' }].concat(A === 6 ? [{ key: 'drill', emoji: '🔩' }] : [], [{ key: 'slide', emoji: '🐌' }, { key: 'melt', emoji: '☀️' }]),
+      tap: { '#snowcloud': '[data-act="pile"]', '#rig': '[data-act="drill"]', '#glacier': '[data-act="slide"]', '#sun': '[data-act="melt"]', '#signpost': '[data-act="zoom"]' },
+      svg: () => `<defs>${grad('i-sky', '#93c5fd', '#f0f9ff')}</defs><rect width="800" height="400" fill="url(#i-sky)"/><g id="phase">
+        <path d="M-20 400 L90 170 L160 240 L250 90 L330 210 L420 120 L520 240 L640 110 L820 330 V400 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M0 400 L20 330 L${ICE_X} 330 V${ICE_B} H${ICE_X + ICE_W} V330 L780 320 L800 400 Z" fill="#64748b" stroke="${line}" stroke-width="4" stroke-linejoin="round"/>
+        <g id="layers"></g><path d="M${ICE_X} 140 V${ICE_B} H${ICE_X + ICE_W} V140" fill="none" stroke="${line}" stroke-width="5"/>
+        <g id="rig" opacity="0" transform="translate(620 230)"><path d="M-34 96 L0 -30 L34 96 M-22 52 H22 M-28 74 L20 52" stroke="${line}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M-34 96 L0 -30 L34 96 M-22 52 H22" stroke="#f97316" stroke-width="4" fill="none"/><path d="M0 -24 V92" stroke="#94a3b8" stroke-width="9"/><path d="M-9 84 L0 104 L9 84 Z" fill="#475569" stroke="${line}" stroke-width="3"/></g>
+        <g id="signpost" opacity="0" transform="translate(150 262)"><path d="M0 -20 V70" stroke="${line}" stroke-width="12"/><path d="M0 -20 V70" stroke="#a16207" stroke-width="6"/><path d="M-58 -50 H40 L66 -24 L40 2 H-58 Z" fill="#fde68a" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><text x="-4" y="-10" text-anchor="middle" font-size="36">🏔️</text></g>
+        <g id="snowcloud" transform="translate(400 70)">${cloudArt('#f8fafc', 0.86)}</g></g><g id="mewrap">${me()}</g><g id="over"></g><g id="fx"></g>`,
+      controls: () => rowOf(btn('pile', '🌨️', 'More snow', { cls: 'big sun', key: 'pile' })),
+      start(L) { L.st.n = 1; L.st.sl = 0; L.st.look = ''; look(L, 'snow'); IMPL.ice.draw(L, 1, 1); },
+      /* n layers; t: how far the newest squash has gone. The oldest layer is at the bottom. */
+      draw(L, n, t) {
+        let y = ICE_B, d = '', mid = 0, h0 = 0;
+        for (let i = 0; i < n; i++) {
+          const st = n - 1 - i, prev = Math.max(0, st - 1), h = i === n - 1 ? LH[0] * t : lerp(LH[prev], LH[st], t);
+          y -= h; if (i === 0) { mid = y + h / 2; h0 = h; }
+          d += `<g transform="translate(${ICE_X} ${y.toFixed(1)})">${layerArt(t > 0.5 || i === n - 1 ? st : prev, ICE_W, Math.max(1, h), i)}</g>`;
+        }
+        L.q('#layers').innerHTML = d; L.st.top = y; put(L, 400, mid - 1, Math.max(0.44, h0 / 74));
+      },
+      async act(L, act) {
+        const I = IMPL.ice;
+        if (act === 'pile') {
+          if (L.st.n >= 5) return;
+          const n = ++L.st.n; sfx('sparkle');
+          say(['', '', 'New snow! The flakes on the bottom get squeezed.', 'More snow, year after year. Now you are packed into little grains.', 'Squash! The air is pressed out. It is getting hard.', 'Squash! You are solid blue ice now. This is how a glacier starts!'][n]);
+          const f = fallers(L, { n: 24, x0: ICE_X + 10, x1: ICE_X + ICE_W - 10, y0: 100, y1: L.st.top, snow: true, dark: true, ms: 1100 });
+          await pause(350);
+          if (!(await tween(1000, (t) => I.draw(L, n, t), E.inOut))) return;
+          await f; if (n >= 4) look(L, 'ice');
+          note(L, ['', '', 'One year', 'A few years', 'Many years', 'Lots of years!'][n], 640, 60, '#fef08a', 2200);
+          if (n < 5) return;
+          L.tried('pile');
+          if (L.age === 6) { L.q('#rig').setAttribute('opacity', '1'); L.controls(rowOf(btn('drill', '🔩', 'Drill into the ice', { cls: 'big sun', key: 'drill' }))); nextCue(L, 6000, '🔩 Scientists drill deep into ice sheets to see how old they are. Tap the drill!'); } else { L.q('#signpost').setAttribute('opacity', '1'); L.controls(rowOf(btn('zoom', '🏔️', 'See the whole glacier', { cls: 'big sun' }))); }
+          return;
+        }
+        if (act === 'drill') {
+          if (L.has('drill')) return;
+          sfx('fizz'); say('Whirr! Up comes a long stick of ice, from a giant ice sheet. The snow on top fell last year. The ice at the bottom is the oldest: thousands of years old!');
+          const o = L.q('#over');
+          o.innerHTML = `<g id="core"><rect x="-26" y="0" width="52" height="250" rx="16" fill="#fff" stroke="${line}" stroke-width="4"/>${[0, 1, 2, 3, 4].map((i) => `<rect x="-24" y="${10 + i * 46}" width="48" height="46" fill="${['#ffffff', '#f1f5f9', '#dbeafe', '#bae6fd', '#38bdf8'][i]}" stroke="#94a3b8" stroke-width="2"/>`).join('')}<rect x="-26" y="0" width="52" height="250" rx="16" fill="none" stroke="${line}" stroke-width="4"/></g>`;
+          const c = L.q('#core');
+          if (!(await tween(1400, (t) => { at(c, lerp(400, 700, E.inOut(t)), lerp(330, 100, E.out(t))); }))) return;
+          L.q('#rig').setAttribute('opacity', '0');
+          clearFlash(L.svg);
+          o.insertAdjacentHTML('beforeend', [['Last year', 130], ['Hundreds of years', 222], ['Thousands of years', 316]].map((r) => { const w = r[0].length * 11 + 22; return `<g><rect x="${660 - w}" y="${r[1] - 19}" width="${w}" height="36" rx="16" fill="#fef08a" stroke="${line}" stroke-width="3"/><text x="${660 - w / 2}" y="${r[1] + 6}" text-anchor="middle" font-size="21" font-weight="700" font-family="Fredoka, sans-serif" fill="${line}">${r[0]}</text></g>`; }).join(''));
+          sfx('ding'); L.tried('drill'); L.q('#signpost').setAttribute('opacity', '1');
+          L.controls(rowOf(btn('zoom', '🏔️', 'See the whole glacier', { cls: 'big sun' })));
+          return;
+        }
+        if (act === 'zoom') {
+          sfx('whoosh'); L.q('#over').innerHTML = '';
+          L.q('#phase').innerHTML = `<g id="sun" transform="translate(700 78)">${sunArt(42)}</g>
+            <path d="M-10 400 V150 L90 40 L150 96 L230 60 L330 170 L560 330 L820 344 V400 Z" fill="#94a3b8" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M42 94 L90 40 L150 96 L128 112 L104 92 L80 116 Z" fill="#fff" stroke="${line}" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M560 330 L820 344 V400 H430 L400 330 Z" fill="#4ade80" stroke="${line}" stroke-width="4"/><path id="riv" d="M512 336 Q590 338 640 352 T810 366" fill="none" stroke="#38bdf8" stroke-width="0" stroke-linecap="round"/>
+            <path id="glacier" d="${TONGUE(0, 0)}" fill="#e0f2fe" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><g id="cracks" stroke="#38bdf8" stroke-width="5" stroke-linecap="round" fill="none"><path d="M196 124 l-8 24 M262 160 l-9 26 M330 198 l-9 26 M396 234 l-9 26"/></g>
+            <g id="flag" transform="translate(360 176)"><path d="M0 40 V-26" stroke="${line}" stroke-width="6"/><path d="M0 -26 L34 -14 L0 0 Z" fill="#ef4444" stroke="${line}" stroke-width="3"/></g>
+            <text x="640" y="334" font-size="38">🌲</text><text x="736" y="342" font-size="38">🌲</text>`;
+          look(L, 'ice'); put(L, 214, 138, 0.5);
+          L.controls(rowOf(btn('slide', '🐌', 'Let the years go by', { cls: 'big sun', key: 'slide' })));
+          L.cue('🐌 Here is the whole glacier. Tap the ice to let the years go by. Watch the red flag!');
+          return;
+        }
+        if (act === 'slide') {
+          if (L.st.sl >= 3) { sfx('tap'); say('Now warm the glacier. Tap the Sun!'); return; }
+          const i = ++L.st.sl; sfx('boing');
+          say(['', 'Creak! The heavy ice slides downhill, very, very slowly.', 'More years go by. You have passed the red flag!', 'You are near the end of the glacier now. What a long, slow ride!'][i]);
+          const g = L.q('#glacier'), cr = L.q('#cracks'), T = [214, 312, 400, 480][i];
+          const a = go(L, T, 138 + (T - 214) * 0.6, 1700);
+          await tween(1700, (t) => { const k = (i - 1 + t) / 3; g.setAttribute('d', TONGUE(k, 0)); at(cr, 40 * k, 24 * k); });
+          await a; note(L, ['', '⏳ 20 years', '⏳ 50 years', '⏳ 100 years'][i], 480, 80, '#fef08a', 2400);
+          if (i < 3) return;
+          L.tried('slide'); L.controls(rowOf(btn('melt', '☀️', 'Warm it up', { cls: 'big sun', key: 'melt' })));
+          nextCue(L, 5000, '☀️ Now warm it up. Tap the Sun!'); return;
+        }
+        if (act === 'melt') {
+          if (L.has('melt')) return;
+          sfx('sparkle'); say('The Sun is warm. Drip, drip, drip! The ice melts, and you are water again. Off you go, down the river!');
+          const g = L.q('#glacier'), riv = L.q('#riv');
+          look(L, 'water');
+          const a = go(L, 520, 326, 1300, { hop: 10, s: 0.55 });
+          if (!(await tween(1500, (t) => { g.setAttribute('d', TONGUE(1, t)); L.q('#cracks').setAttribute('opacity', String(1 - 0.5 * t)); riv.setAttribute('stroke-width', (26 * t).toFixed(1)); }))) return;
+          await a; sfx('splash');
+          if (!(await go(L, 650, 346, 700))) return;
+          if (!(await go(L, 750, 354, 500))) return;
+          burst(L, 750, 350, ['💧'], 50); L.tried('melt');
+        }
+      },
+      notice: (L) => (L.age === 6 ? 'Year after year of snow squashed you into ice. The oldest ice was at the bottom. The glacier crept downhill, past the flag. When it was warm, it melted into a river.' : 'Snow piled up and squashed you into ice. The ice slid very slowly. When it was warm, you melted and ran down the river!')
+    };
+
+    /* ---------------- journey: the big map ---------------- */
+    const P = DATA.PLACES;
+    const TRIP_C = ['#e11d48', '#7c3aed', '#ea580c'];
+    const SPOT = { // x, y of the place; w, h: the tap area; ly: label offset
+      cloud: [520, 88, 170, 96, 66], snow: [182, 104, 120, 96, 0], glacier: [268, 212, 120, 92, 0], stream: [420, 284, 120, 66, 34], town: [655, 246, 128, 96, 60],
+      soil: [138, 322, 128, 74, 40], spring: [158, 418, 110, 72, 38], animal: [318, 352, 112, 92, 0], river: [444, 424, 116, 60, 30], tree: [520, 352, 104, 96, 0],
+      falls: [612, 462, 112, 118, 74], sea: [890, 356, 150, 100, 44], deep: [890, 536, 150, 92, 52], under: [350, 528, 190, 88, 46]
+    };
+    const label = (k, x, y) => { const w = P[k].label.length * 10.4 + 24; return `<g><rect x="${x - w / 2}" y="${y - 15}" width="${w}" height="28" rx="14" fill="#fff" stroke="${line}" stroke-width="2.5"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="19" font-weight="700" font-family="Fredoka, sans-serif" fill="${line}">${P[k].label}</text></g>`; };
+    const bigTree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-7 0 L-5 -36 H5 L7 0 Z" fill="#92400e" stroke="${line}" stroke-width="3"/><g fill="${c || '#22c55e'}" stroke="${line}" stroke-width="3"><circle cx="-18" cy="-48" r="21"/><circle cx="18" cy="-48" r="21"/><circle cy="-68" r="23"/></g><circle cy="-50" r="18" fill="${c || '#22c55e'}"/></g>`;
+    const house = (x, y, c, r) => `<g transform="translate(${x} ${y})"><rect x="-17" y="-26" width="34" height="28" fill="${c}" stroke="${line}" stroke-width="3"/><path d="M-23 -24 L0 -46 L23 -24 Z" fill="${r}" stroke="${line}" stroke-width="3" stroke-linejoin="round"/><rect x="-5" y="-14" width="10" height="16" fill="#7c2d12"/></g>`;
+    const ART = {
+      cloud: `<g transform="translate(520 92)">${cloudArt('#fff', 1.15)}<circle cx="-14" cy="0" r="4" fill="${line}"/><circle cx="14" cy="0" r="4" fill="${line}"/><path d="M-9 11 Q0 19 9 11" fill="none" stroke="${line}" stroke-width="3.5" stroke-linecap="round"/></g>`,
+      snow: `<path d="M106 172 L182 56 L256 160 L232 176 L212 150 L190 180 L164 152 L138 184 Z" fill="#fff" stroke="${line}" stroke-width="4" stroke-linejoin="round"/>`,
+      glacier: `<path d="M232 176 Q262 186 276 214 Q292 240 330 262 Q318 284 290 276 Q248 262 236 228 Q230 200 214 184 Z" fill="#bae6fd" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M240 196 l18 -4 M250 220 l22 -6 M268 246 l22 -10" stroke="#0ea5e9" stroke-width="4" stroke-linecap="round"/>`,
+      stream: `<path d="M312 272 Q360 268 400 286 T500 290" fill="none" stroke="${line}" stroke-width="25" stroke-linecap="round"/><path d="M312 272 Q360 268 400 286 T500 290" fill="none" stroke="#7dd3fc" stroke-width="18" stroke-linecap="round"/><path d="M345 270 q12 0 20 3 M400 285 q14 5 26 5 M452 290 h22" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>`,
+      town: `${house(612, 262, '#fecaca', '#dc2626')}${house(700, 262, '#fef08a', '#2563eb')}<g transform="translate(655 246)"><path d="M-22 -22 H6 Q24 -22 24 -2 V6 H6 V0 Q6 -4 0 -4 H-22 Z" fill="#cbd5e1" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M-10 -24 V-34 M-22 -36 H2" stroke="${line}" stroke-width="6" stroke-linecap="round"/><path class="drip" d="M15 14 C18 20 22 23 22 28 A7 7 0 0 1 8 28 C8 23 12 20 15 14 Z" fill="#38bdf8" stroke="${line}" stroke-width="2.5"/></g>`,
+      soil: `<path d="M72 330 Q84 300 138 300 T206 330 Q196 352 138 352 T72 330 Z" fill="#a16207" stroke="${line}" stroke-width="4"/><ellipse cx="140" cy="328" rx="40" ry="12" fill="#38bdf8" stroke="#075985" stroke-width="3"/><path d="M90 316 q-4 -14 -10 -18 M92 316 q2 -14 8 -18 M188 316 q-4 -14 -10 -18 M190 316 q2 -14 8 -18" stroke="#16a34a" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+      spring: `<path d="M108 428 Q108 392 134 394 Q142 372 164 382 Q190 376 194 400 Q214 408 208 428 Z" fill="#94a3b8" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M160 398 Q150 414 158 430 M168 398 Q184 410 182 430" stroke="#7dd3fc" stroke-width="8" fill="none" stroke-linecap="round"/><ellipse cx="166" cy="431" rx="42" ry="9" fill="#38bdf8" stroke="#075985" stroke-width="3"/>`,
+      animal: '<text x="318" y="382" text-anchor="middle" font-size="82">🐘</text>',
+      river: `<path d="M206 428 Q300 410 400 426 T592 424" fill="none" stroke="${line}" stroke-width="32" stroke-linecap="butt"/><path d="M200 430 Q300 410 400 426 T592 424" fill="none" stroke="#38bdf8" stroke-width="25" stroke-linecap="round"/><path d="M380 420 q12 0 20 4 M440 428 h24 M510 426 h22 M300 416 h18" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round" fill="none"/>`,
+      tree: `${bigTree(490, 388, 0.95, '#16a34a')}${bigTree(556, 388, 0.9, '#15803d')}${bigTree(523, 396, 1.1)}`,
+      falls: `<path d="M586 412 H640 Q654 414 654 430 V508 H586 Z" fill="#7dd3fc" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path class="pour" d="M598 418 V504 M612 416 V504 M626 416 V504 M641 420 V504" stroke="#fff" stroke-width="6" stroke-dasharray="22 12" stroke-linecap="round"/><g class="mist" fill="#fff" stroke="#94a3b8" stroke-width="2"><circle cx="588" cy="510" r="15"/><circle cx="612" cy="514" r="18"/><circle cx="640" cy="512" r="17"/><circle cx="660" cy="506" r="12"/></g>`,
+      sea: `${waves(822, 960, 340, '#e0f2fe', 5)}${waves(838, 960, 372, '#7dd3fc', 4)}<g transform="translate(934 318)"><path d="M-26 0 H28 L18 15 H-16 Z" fill="#dc2626" stroke="${line}" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 0 V-40 L26 -6 H0" fill="#fff" stroke="${line}" stroke-width="3.5" stroke-linejoin="round"/></g>`,
+      deep: '<text x="890" y="556" text-anchor="middle" font-size="58">🐙</text><text x="826" y="560" text-anchor="middle" font-size="28">🐟</text><text x="954" y="528" text-anchor="middle" font-size="28">🐠</text>',
+      under: `<g>${[0, 1, 2].map((r) => [0, 1, 2, 3, 4, 5].map((c) => `<circle cx="${276 + c * 30 + (r % 2) * 15 - 8}" cy="${502 + r * 26}" r="11" fill="${['#fde68a', '#fbbf24', '#fcd34d'][(r + c) % 3]}" stroke="#92400e" stroke-width="2.5"/>`).join('')).join('')}</g>`
+    };
+    const LABEL_AT = { cloud: [520, 146], snow: [118, 88], glacier: [330, 212], stream: [430, 318], town: [655, 292], soil: [138, 366], spring: [116, 452], animal: [318, 398], river: [420, 456], tree: [470, 400], falls: [596, 542], sea: [890, 402], deep: [890, 580], under: [350, 578] };
+    const JV = [0, 0, 1000, 600];
+    IMPL.journey = {
+      view: '0 0 1000 600',
+      need: (A) => ['1️⃣', '2️⃣', '3️⃣'].slice(0, A === 6 ? DATA.TRIPS6 : DATA.TRIPS4).map((e, i) => ({ key: 'trip' + (i + 1), emoji: e })),
+      tap: () => { const m = { '#me': '[data-act="next-trip"]' }; Object.keys(P).forEach((k) => { m['#n-' + k] = `[data-act="go-${k}"]`; }); return m; },
+      svg: () => `<defs>${grad('j-sky', '#38bdf8', '#e0f2fe')}${grad('j-sea', '#0ea5e9', '#0369a1')}${grad('j-deep', '#0369a1', '#0c1e4a')}${grad('j-soil', '#b45309', '#57290c')}</defs>
+        <rect width="1000" height="600" fill="url(#j-sky)"/><g transform="translate(906 78)">${sunArt(40)}</g>
+        <g class="drift"><g transform="translate(330 60)" opacity=".85">${cloudArt('#fff', 0.45)}</g><g transform="translate(740 124)" opacity=".85">${cloudArt('#fff', 0.4)}</g></g>
+        <path d="M740 262 H1000 V470 H700 Z" fill="url(#j-sea)"/><path d="M700 470 H1000 V600 H790 Z" fill="url(#j-deep)"/><path d="M790 600 Q850 586 890 592 T1000 582 V600 Z" fill="#fcd34d" opacity=".55"/>
+        <path d="M0 262 Q180 236 400 252 T756 262 Q800 300 772 348 Q742 390 800 440 L806 508 H0 Z" fill="#86efac" stroke="${line}" stroke-width="4"/>
+        <path d="M0 262 Q180 236 400 252 T756 262 L752 274 Q560 262 400 266 T0 276 Z" fill="#4ade80"/>
+        <path d="M0 440 H586 V508 H806 Q786 556 800 600 H0 Z" fill="url(#j-soil)" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M0 440 H586" stroke="#22c55e" stroke-width="10"/><path d="M656 508 Q700 500 806 504" stroke="${line}" stroke-width="32" fill="none"/><path d="M640 508 Q700 500 812 504" stroke="#38bdf8" stroke-width="24" fill="none"/>
+        <path d="M0 490 Q300 482 586 492 L700 524 H792 L796 584 Q400 576 0 580 Z" fill="#0ea5e9" opacity=".5"/>
+        <path d="M20 268 L120 150 L182 56 L262 168 L330 262 L372 270 L340 292 H40 Z" fill="#94a3b8" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path d="M182 56 L150 160 L110 270" stroke="#64748b" stroke-width="5" fill="none"/>
+        ${bigTree(52, 420, 0.7)}${bigTree(246, 330, 0.5)}<text x="716" y="348" font-size="34">🌴</text><text x="24" y="544" font-size="26">🪱</text>
+        ${['river', 'stream', 'falls', 'glacier', 'snow', 'cloud', 'town', 'soil', 'spring', 'tree', 'animal', 'sea', 'deep', 'under'].map((k) => { const s = SPOT[k]; return `<g class="node" id="n-${k}"><ellipse class="halo" cx="${s[0]}" cy="${s[1]}" rx="${s[2] / 2}" ry="${s[3] / 2}"/><g class="art">${ART[k]}</g><path class="mark" transform="translate(${s[0]} ${s[1] - s[3] / 2 + (k === 'cloud' ? 6 : 4)})" d="M-9 -30 H9 V-13 H20 L0 8 L-20 -13 H-9 Z"/></g>`; }).join('')}
+        <g id="routes" pointer-events="none"></g><g id="labels">${Object.keys(LABEL_AT).map((k) => label(k, LABEL_AT[k][0], LABEL_AT[k][1])).join('')}</g>${me()}<g id="fx"></g>`,
+      choices(L) {
+        const s = L.st, trip = s.trip, all = P[s.at].go;
+        // Places already seen on this trip drop out while two or more ways are left; the sea and the sky are always open.
+        const fresh = all.filter((g) => g[0] === 'sea' || g[0] === 'cloud' || !trip.includes(g[0]));
+        return fresh.length >= 2 || (fresh.length && trip.length > 10) ? fresh : all;
+      },
+      controls: () => rowOf(btn('go-cloud', '☁️', P.sea.go[0][1], { cls: 'white' }), btn('go-deep', '🐙', P.sea.go[1][1], { cls: 'white' })),
+      start(L) {
+        const s = L.st; s.at = 'sea'; s.trip = ['sea']; s.trips = []; s.routes = []; s.stay = {}; s.vb = JV.slice();
+        put(L, SPOT.sea[0], SPOT.sea[1] - 34, 0.72);
+        // Any other place says its name, so every picture can be heard.
+        L.svg.parentElement.addEventListener('click', (e) => {
+          if (e.defaultPrevented || !L.alive()) return;
+          const n = e.target.closest && e.target.closest('.node'); if (!n || L.isBusy()) return;
+          sfx('tap');
+          if (!L.guessed()) { say('Guess first! Tap a picture.'); return; }
+          const k = n.id.slice(2);
+          say(k === s.at ? `You are here now: ${P[k].name}.` : `That is ${P[k].name}. You cannot hop there from here. Tap a glowing place!`);
+        });
+      },
+      /* On a phone the map zooms in on the drop and the places it can go to. */
+      camera(L, places) {
+        const box = L.svg.getBoundingClientRect(), from = L.st.vb.slice(); let to = JV.slice();
+        if (box.width < 600 && places) {
+          const xs = places.map((k) => SPOT[k][0]), ys = places.map((k) => SPOT[k][1]);
+          let x0 = Math.min(...xs) - 105, x1 = Math.max(...xs) + 105, y0 = Math.min(...ys) - 85, y1 = Math.max(...ys) + 85;
+          const w = Math.min(1000, Math.max(460, x1 - x0, (y1 - y0) / 0.6)), h = w * 0.6;
+          const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+          to = [Math.max(0, Math.min(1000 - w, cx - w / 2)), Math.max(0, Math.min(600 - h, cy - h / 2)), w, h];
+        }
+        L.st.vb = to;
+        return tween(500, (t) => L.svg.setAttribute('viewBox', from.map((v, i) => lerp(v, to[i], t).toFixed(1)).join(' ')), E.inOut);
+      },
+      strip(L) {
+        const s = L.st, row = (tr, i, now) => `<tr><td><span class="dot" style="--c:${TRIP_C[i]}"></span>Trip ${i + 1}<span class="vh">: </span></td><td class="route">${tr.map((k) => `<span class="stop">${P[k].emoji}<span class="vh">${P[k].label}, </span></span>`).join(' <i aria-hidden="true">›</i> ')}${now ? '<i aria-hidden="true">›</i> <span class="stop">❓</span>' : ''}</td></tr>`;
+        let h = `<table>${s.trips.map((t, i) => row(t, i)).join('')}${s.over ? '' : row(s.trip, s.trips.length, true)}`;
+        if (L.age === 6) { const ks = Object.keys(s.stay); if (ks.length) h += `<tr><td>⏳ How long water stays</td><td class="stays">${ks.map((k) => `<span>${P[k].emoji} ${P[k].label}: ${s.stay[k]}<span class="vh">.</span></span>`).join(' ')}</td></tr>`; }
+        L.readout(h + '</table>');
+      },
+      ask(L, lead) {
+        const ch = IMPL.journey.choices(L);
+        const list = ch.map((g) => g[1]), spokenList = list.slice(0, -1).join(', or ') + (list.length > 1 ? ', or ' : '') + list[list.length - 1];
+        L.controls(rowOf(...ch.map((g) => btn('go-' + g[0], P[g[0]].emoji, g[1], { cls: 'white' }))));
+        L.cue(`${P[L.st.at].emoji} ${P[L.st.at].hello} Where next?`, false);
+        const text = `${lead ? lead + ' ' : ''}${P[L.st.at].hello} Where next? ${spokenList}?`;
+        $('#lab-cue').setAttribute('data-say', text);
+        return text;
+      },
+      wiggle: (L, k) => { const a = L.q('#n-' + k + ' .art'), s = SPOT[k]; tween(600, (t) => { const z = 1 + 0.14 * Math.sin(t * Math.PI); a.setAttribute('transform', `translate(${s[0]} ${s[1]}) scale(${z.toFixed(3)}) translate(${-s[0]} ${-s[1]})`); }).then(() => a.removeAttribute('transform')); },
+      async act(L, act) {
+        const I = IMPL.journey, s = L.st;
+        if (act === 'next-trip') {
+          s.over = false; s.trip = [s.at]; s.look = ''; look(L, 'water');
+          sfx('whoosh'); say(I.ask(L, 'Same drop, new trip! Find a different way this time.')); I.strip(L);
+          await I.camera(L, [s.at].concat(I.choices(L).map((g) => g[0]))); return;
+        }
+        const to = act.slice(3), hop = I.choices(L).find((g) => g[0] === to); if (!hop) return;
+        const ti = s.trips.length, from = s.at, mode = hop[2];
+        s.trip.push(to); s.at = to;
+        const hops = s.trip.length - 1, home = to === 'sea' || to === 'cloud', end = home && hops >= DATA.MIN_HOPS;
+        const same = end && s.trips.some((t) => t.join() === s.trip.join());
+        // One line for the whole move: the ride, the new place, and the next choices.
+        let text = hop[3];
+        const stay = L.age === 6 && P[to].stay ? `Water stays here ${P[to].stay}.` : '';
+        if (P[to].stay && L.age === 6) s.stay[to] = P[to].stay;
+        const total = I.need(L.age).length;
+        if (!end) text = I.ask(L, `${hop[3]} ${stay}`); else {
+          text += ` ${stay} You are back in the ${to === 'sea' ? 'sea' : 'sky'}! `;
+          text += same ? 'But that was the same way as before. Try again, and choose a different way!' : ti + 1 < total ? `That trip had ${hops} hops. Now try a different way!` : `That trip had ${hops} hops. Look at your trips. They are all different!`;
+        }
+        L.controls(''); L.cue(mode === 'vapour' ? '💨 Up you float! (Real vapour is invisible.)' : '💧 Off you go!', false); $('#lab-cue').setAttribute('data-say', text);
+        sfx({ vapour: 'whoosh', rain: 'splash', snow: 'sparkle', soak: 'pop', sink: 'pop', ice: 'boing', flow: 'splash' }[mode]);
+        say(text);
+        look(L, { vapour: 'vapour', snow: 'snow', ice: 'ice' }[mode] || 'water');
+        // the route draws itself behind the drop, each trip a little to one side
+        const a = [s.mx, s.my], b = [SPOT[to][0], SPOT[to][1] - (to === 'cloud' ? 0 : 14) + ti * 10], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+        const bend = (mode === 'vapour' || mode === 'rain' || mode === 'snow' ? 0.2 : 0.12) * len + 16 * ti, side = dx >= 0 ? 1 : -1;
+        const c = [(a[0] + b[0]) / 2 + (dy / len) * bend * side, (a[1] + b[1]) / 2 - (dx / len) * bend * side];
+        const q = (t) => [(1 - t) * (1 - t) * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]];
+        const r = L.q('#routes'); let g = r.querySelector(`[data-trip="${ti}"]`); if (!g) g = mk('g', { 'data-trip': ti }, r);
+        const pa = { fill: 'none', 'stroke-linecap': 'round' }, back = mk('path', Object.assign({ stroke: '#fff', 'stroke-width': 11 }, pa), g), front = mk('path', Object.assign({ stroke: TRIP_C[ti], 'stroke-width': 6, 'stroke-dasharray': mode === 'vapour' ? '2 11' : 'none' }, pa), g);
+        const pts = [], N = 26;
+        const f = mode === 'rain' || mode === 'snow' ? fallers(L, { n: 10, x0: Math.min(a[0], b[0]) - 50, x1: Math.max(a[0], b[0]) + 50, y0: Math.min(a[1], b[1] - 60), y1: b[1], snow: mode === 'snow', ms: 1500 }) : null;
+        const ok = await tween(to === 'falls' ? 1100 : 1500, (t) => {
+          while (pts.length <= t * N) { const p = q(pts.length / N); pts.push(p[0].toFixed(1) + ' ' + p[1].toFixed(1)); }
+          const d = 'M' + pts.join(' L'); back.setAttribute('d', d); front.setAttribute('d', d);
+          const p = q(t); put(L, p[0], p[1], 0.72, mode === 'flow' ? 10 * Math.sin(t * 12) : mode === 'vapour' ? 7 * Math.sin(t * 8) : 0);
+        }, E.inOut);
+        if (!ok) return;
+        if (f) f.then(() => {});
+        look(L, { snow: 'snow', glacier: 'ice' }[to] || 'water'); if (to === 'cloud') sfx('ding');
+        const tell = () => { if (stay) note(L, '⏳ ' + (to === 'glacier' ? '20 to 100 years here' : to === 'under' ? 'Weeks to 1000s of years' : P[to].stay), Math.max(190, Math.min(810, SPOT[to][0])), Math.max(45, SPOT[to][1] - 84), '#fef08a', 3600); };
+        I.wiggle(L, to);
+        burst(L, SPOT[to][0], SPOT[to][1], { cloud: ['☁️', '💧'], snow: ['❄️'], glacier: ['🧊', '❄️'], tree: ['🍃'], animal: ['💦', '❤️'], under: ['🟤', '💧'], falls: ['💦', '🌈'], deep: ['🫧'], town: ['💧', '✨'], soil: ['💧', '🌱'] }[to] || ['💦', '💧'], to === 'falls' ? 100 : 74);
+        if (!end) { I.ask(L, ''); $('#lab-cue').setAttribute('data-say', text); I.strip(L); await I.camera(L, [to].concat(I.choices(L).map((x) => x[0]))); if (L.alive()) tell(); return; }
+        await I.camera(L, null); if (!L.alive()) return; tell();
+        if (same) {
+          g.remove(); s.over = true; I.strip(L);
+          L.cue('🔀 That was the same way as before. Tap the drop and try a different way!', false);
+        } else {
+          s.trips.push(s.trip.slice()); s.over = true; sfx('fanfare'); g.setAttribute('opacity', '.85'); I.strip(L); L.tried('trip' + s.trips.length);
+          const left = total - s.trips.length;
+          L.cue(left ? `🎉 Trip ${s.trips.length} is done! Tap the drop to start a new trip.` : '🎉 All your trips are done! Look at the colours on the map.', false);
+          if (!left) { L.controls(''); return; }
+        }
+        L.controls(rowOf(btn('next-trip', '💧', 'Start a new trip', { cls: 'big sun' })));
+      },
+      notice(L) {
+        const n = new Set(L.st.trips.reduce((a, t) => a.concat(t), [])).size, t = L.st.trips.length;
+        return `You made ${t} trips and visited ${n} places. No two trips were the same!`;
+      }
+    };
+
+    function render() {
+      if (view === 'lab') renderLab(); else renderMenu();
+    }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>
