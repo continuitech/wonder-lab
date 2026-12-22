@@ -54,6 +54,7 @@
     .hero-grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
     @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.15fr 1fr; align-items: start; } .scene-col { position: sticky; top: 96px; } }
     .panel { padding: 18px; }
+    .hero-grid.panel { padding: 0; }   /* "panel" lets WL.sceneTap see the buttons beside the scene */
     .panel h3 { font-size: 26px; margin-bottom: 10px; }
     .story p { font-size: 22px; font-weight: 800; line-height: 1.45; margin: 0 0 8px; }
     .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
@@ -158,16 +159,22 @@
           <div><h2 data-say>${esc(h.name)}</h2>
             <div class="chips"><span class="chip" data-say>🕰️ ${esc(h.when)}</span><span class="chip" data-say>📍 ${esc(h.place)}</span></div></div>
         </div>
-        <div class="hero-grid">
+        <div class="hero-grid panel">
           <div class="scene-col"><div id="stage"></div></div>
           <div class="card panel" id="panel"></div>
         </div>`;
       buildScene();
+      // Tapping the object itself (the balls, the plane) does the same as the big button.
+      if (scene.objects) WL.sceneTap($('#stage'), { [scene.objects]: '#doIt' });
+      $('#stage').addEventListener('click', () => {
+        if (step === 'story') { sfx('tap'); say('Guess first! Tap the guess button.'); }
+        else if (step === 'guess' && guessUI && guessUI.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); }
+      });
       renderStep();
       window.scrollTo(0, 0);
     }
 
-    let scene = null;
+    let scene = null, ck = null;   // the scene on screen, and its WL.check once the reveal is up
     function buildScene() {
       const api = { sfx, say, wait, age: WL.age };
       scene = HERO_SCENES[current.id]($('#stage'), api);
@@ -238,21 +245,36 @@
         <div class="feedback" data-say id="fb">${right ? '🎉 You guessed it!' : '😮 Surprise! Scientists love surprises.'}</div>
         <div class="choices" style="margin-bottom:12px">${(order.length ? order : h.predict.choices.map((c, k) => k)).map((k) => { const c = h.predict.choices[k]; return `<button class="choice ${k === ans ? 'right' : ''} ${k === i ? 'picked' : ''}" disabled><span class="emo">${c[0]}</span><span class="lbl">${esc(c[1])}</span></button>`; }).join('')}</div>
         <p class="reveal" data-say id="rv">${esc(big ? h.reveal6 : h.reveal4)}</p>
-        ${ex ? WL.realCard(`Do the ${ex.title} experiment at home, with a grown-up!`, { emoji: ex.emoji, id: 'rv-real', link: ['../home-lab/index.html#' + ex.id, '🧪 Let\'s do it for real'] }) : ''}
-        <div class="actions">
+        <div id="check-host"></div>
+        <div id="rv-end"></div>
+        <div class="actions" id="rv-acts">
           <button class="btn white" id="replay"><span class="emo">🔁</span> Again</button>
-          ${next ? `<button class="btn white" id="next"><span class="emo">⏩</span> Next: ${esc(next.name)}</button>` : ''}
           <button class="btn white" id="road"><span class="emo">🗺️</span> ${next ? 'All heroes' : 'Back to the time machine'}</button>
         </div>`;
       sfx(right ? 'ding' : 'boing');
       $('#replay').onclick = () => { sfx('tap'); WL.stop(); buildScene(); step = 'guess'; renderStep(); };
-      if (next) $('#next').onclick = () => { sfx('tap'); location.hash = next.id; };
       $('#road').onclick = () => { sfx('tap'); location.hash = ''; };
-      // The sticker comes now, on this screen (never after a wait, when the child may have moved on).
-      // The explanation and the step off the screen are read once the pop-up closes.
-      const talk = () => { if (my === nav) WL.autoSay([$('#fb'), $('#rv'), $('#rv-real b'), $('#rv-real p')]); };
-      if (WL.has('hero:' + h.id)) talk();
-      else WL.award('hero:' + h.id, { emoji: h.emoji, name: h.name, onClose: talk });
+      askCheck(my, ex, next);
+      if (window.innerWidth < 900) $('#fb').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      WL.autoSay([$('#fb'), $('#rv')].concat(ck.seq()));
+    }
+
+    // One question on what the scene showed. A right answer gives the sticker, then the step off the screen.
+    function askCheck(my, ex, next) {
+      const h = current, q = WL.age() === 6 ? h.check6 : h.check4;
+      ck = WL.check($('#check-host'), Object.assign({}, q, {
+        onPass: () => { if (my === nav) WL.award('hero:' + h.id, { emoji: h.emoji, name: h.name, onClose: () => { if (my === nav) finish(ex, next); } }); }
+      }));
+      ck.again = () => askCheck(my, ex, next);
+    }
+    function finish(ex, next) {
+      $('#rv-end').innerHTML = ex ? WL.realCard(`Do the ${ex.title} experiment at home, with a grown-up!`, { emoji: ex.emoji, id: 'rv-real', link: ['../home-lab/index.html#' + ex.id, '🧪 Let\'s do it for real'] }) : '';
+      if (next && !$('#next')) {
+        $('#replay').insertAdjacentHTML('afterend', `<button class="btn white" id="next"><span class="emo">⏩</span> Next: ${esc(next.name)}</button>`);
+        $('#next').onclick = () => { sfx('tap'); location.hash = next.id; };
+      }
+      $('#rv-end').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      WL.autoSay([$('#rv-real b'), $('#rv-real p')]);
     }
 
     document.addEventListener('wl:age', () => {
@@ -261,6 +283,7 @@
       else if (step === 'reveal') {
         const el = $('#rv');
         if (el) { delete el.dataset.wrapped; el.textContent = WL.age() === 6 ? current.reveal6 : current.reveal4; }
+        if (ck && !ck.passed()) { WL.stop(); ck.again(); }   // the other age gets its own question
       }
     });
 

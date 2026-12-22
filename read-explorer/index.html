@@ -369,9 +369,8 @@
     document.addEventListener('wl:age', () => {
       blendAnimId++;
       if (view === 'lesson') {
-        const l = lessonById(lessonId);
-        if (l.words && wordIdx >= lessonWords(l).length) wordIdx = 0;
-        if (l.story && storyLineIdx >= storyLines(l).length) storyLineIdx = storyLines(l).length - 1;
+        // the other age has its own words and story lines: start this stage again so none is skipped
+        if (stage === 'blend' || stage === 'story') enterStage(stage);
       } else {
         track = ageTrack();
       }
@@ -606,6 +605,10 @@
       $('#btn-marks').onclick = () => { sfx('pop'); helperMarks = !helperMarks; renderLesson(); };
       $('#btn-guide').onclick = showParentGuide;
 
+      // Tap the picture itself: the two sound buttons, the ball and its track, the hidden picture (once every line is read), the picture word
+      WL.sceneTap($('.panel', app), {
+        '.fast-parts': '#btn-listen', '.arrow-rail': '#btn-slow', '.curtain-box': '#btn-next-line.sun:not(.locked)', '.hunt-pic': '#hunt-hear'
+      });
       if (stage === 'fast') bindFast(l);
       else if (stage === 'sounds') bindSounds(l);
       else if (stage === 'blend') bindBlend(l);
@@ -984,6 +987,7 @@
 
       const ask = WL.age() === 6 ? l.story.ask6 : l.story.ask4;
       const btns = $$('#comp-choices .choice');
+      storyCompSolved = false;   // drawn again (Helper Marks): the question is open again, so the child is never stuck
       const readQ = () => {
         const seq = [spokenQ(ask.q)];
         btns.forEach((b, i) => { if (i === btns.length - 1) seq.push('or'); seq.push(b.dataset.plain + '.'); });

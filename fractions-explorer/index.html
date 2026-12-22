@@ -64,7 +64,7 @@
     @keyframes knife { to { stroke-dashoffset: 0; } }
     .tint { transition: opacity .35s ease, fill .2s; }
     .tapme { cursor: pointer; }
-    .tapme:focus-visible { outline: none; }
+    .tapme:focus { outline: none; }
     .mood { animation: pop .35s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
     .hit { cursor: pointer; }
     .pc-lbl .sfrac, .pc-lbl .num { animation: pop .35s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: center; }
@@ -237,7 +237,7 @@
     function makeFood(g, name) {
       const F = foodBody(name), id = 'f' + (++UID);
       g.innerHTML = `<defs><clipPath id="${id}-s">${F.sil}</clipPath><g id="${id}-b">${F.body}</g><g id="${id}-sil">${F.sil}</g></defs>
-        <g class="whole"><use href="#${id}-b"/></g><g class="pieces"></g><g class="cuts" clip-path="url(#${id}-s)"></g><g class="hits"></g>`;
+        <use href="#${id}-sil" fill="rgba(0,0,0,0.001)"/><g class="whole"><use href="#${id}-b"/></g><g class="pieces"></g><g class="cuts" clip-path="url(#${id}-s)"></g><g class="hits"></g>`;
       const defs = $('defs', g), whole = $('.whole', g), piecesG = $('.pieces', g), cutsG = $('.cuts', g), hitsG = $('.hits', g);
       let cutN = 0, cur = null, slideK = 10;
       const pcs = () => $$('.pc', piecesG);
@@ -255,7 +255,7 @@
         box: F.box, cols: F.cols,
         cur: () => cur,
         pcs,
-        guides(list, onTap) {
+        guides(list) {
           cutsG.innerHTML = list.map((L) => `<line x1="${L.line[0]}" y1="${L.line[1]}" x2="${L.line[2]}" y2="${L.line[3]}" stroke="${L.colour}" stroke-width="6" stroke-dasharray="12 9" stroke-linecap="round"/>`).join('');
           hitsG.innerHTML = list.map((L) => {
             const v = L.line[0] === L.line[2];
@@ -264,7 +264,6 @@
             return `<g class="hit" data-k="${L.k}"><line x1="${h[0]}" y1="${h[1]}" x2="${h[2]}" y2="${h[3]}" stroke="rgba(0,0,0,0.001)" stroke-width="34"/>
               <circle cx="${bx}" cy="${by}" r="16" fill="${L.colour}" stroke="#0f172a" stroke-width="3"/><text x="${bx}" y="${by + 6}" text-anchor="middle" font-size="16">✂️</text></g>`;
           }).join('');
-          $$('.hit', hitsG).forEach((h) => { h.onclick = () => onTap(+h.dataset.k); });
         },
         clearGuides() { cutsG.innerHTML = ''; hitsG.innerHTML = ''; },
         async cut(c, o) {
@@ -409,6 +408,14 @@
       });
     }
 
+    // Tap the thing itself: each object in the scene and the button it stands for.
+    const TAP = {
+      '.hit[data-k="0"]': '#t-acts .snip[data-k="0"]', '.hit[data-k="1"]': '#t-acts .snip[data-k="1"]',   // scissors and cut lines
+      '#food-g': '#fold, #undo',                                                                            // the food: fold it, put it back
+      '.way-ic[data-w="0"]': '#t-acts [data-w="0"]', '.way-ic[data-w="1"]': '#t-acts [data-w="1"]', '.way-ic[data-w="2"]': '#t-acts [data-w="2"]',
+      '#pz-L': '#cmp', '#pz-R': '#cmp.both'                                                                 // two pizzas: compare them
+    };
+
     function startTest(L, run) {
       const host = $('#test-host'), A = WL.age();
       const steps = ACT[L.id](A);
@@ -446,6 +453,7 @@
         steps[idx](ctx);
         $('#t-stage').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
       }
+      WL.sceneTap($('#t-stage'), TAP);
       $('#t-hear').onclick = () => { sfx('tap'); say($('#t-cue').getAttribute('data-say') || ''); };
       host.scrollIntoView({ block: 'start', behavior: scrollWay() });
       runStep();
@@ -530,7 +538,7 @@
       const tried = new Set();
       const offer = () => {
         const ks = [0, 1].filter((k) => !tried.has(k));
-        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor('x', cs[k]) })), (k) => doCut(k));
+        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor('x', cs[k]) })));
         ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
       };
       let busy = false;
@@ -558,7 +566,7 @@
           }
           if (!ctx.alive()) return;
           if (tried.size < 2) {
-            ctx.acts('<button class="btn white"><span class="emo">✂️</span> Try the other scissors</button>', () => {
+            ctx.acts('<button class="btn white" id="undo"><span class="emo">✂️</span> Try the other scissors</button>', () => {
               F.reset(); setMood(0, ''); setMood(1, ''); ctx.note(''); busy = false; offer();
               ctx.cue('Now try the other scissors.');
             });
@@ -581,7 +589,7 @@
         const tried = new Set(); let busy = false;
         const offer = () => {
           const ks = [0, 1].filter((k) => !tried.has(k));
-          F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor(axis, cs[k]) })), (k) => doCut(k));
+          F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor(axis, cs[k]) })));
           ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
         };
         async function doCut(k) {
@@ -602,7 +610,7 @@
             const big = cut.pieces[0].size > cut.pieces[1].size ? 0 : 1;
             setMood(big, '😃'); setMood(1 - big, '😢');
             ctx.note('Not the same size. Let us put it back and try the other scissors.', 'hmm');
-            ctx.acts('<button class="btn white"><span class="emo">↩️</span> Put it back</button>', () => {
+            ctx.acts('<button class="btn white" id="undo"><span class="emo">↩️</span> Put it back</button>', () => {
               F.reset(); setMood(0, ''); setMood(1, ''); ctx.note(''); busy = false; offer();
               ctx.cue('Try the other scissors.');
             });
@@ -623,7 +631,7 @@
       const axes = WL.shuffle(['x', 'y']), done = new Set(); let busy = false;
       const offer = () => {
         const ks = [0, 1].filter((k) => !done.has(k));
-        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor(axes[k], 100) })), (k) => doCut(k));
+        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor(axes[k], 100) })));
         ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
       };
       async function doCut(k) {
@@ -682,9 +690,12 @@
           // the food group sits at (100,22): move the piece's centre onto the plate, half size
           F.place(j, `translate(${(x - 100 - c[0]).toFixed(1)}px,${(268 - 22 - c[1]).toFixed(1)}px) scale(.55)`, `${c[0].toFixed(1)}px ${c[1].toFixed(1)}px`);
           sfx('pop'); say('A quarter for ' + FRIENDS[i][1] + '!');
+          F.pcs()[j].onclick = null;
           if (given.size === 4) wait(900).then(() => { if (!ctx.alive()) return; ctx.note('Everyone has one quarter. 4 quarters make the whole pizza!', 'good'); ctx.done(); });
         };
       });
+      // tapping a piece of pizza gives it to the next friend
+      F.pcs().forEach((q) => { q.classList.add('tapme'); q.onclick = () => { const i = [0, 1, 2, 3].find((k) => !given.has(k)); if (i != null) $('#plate-' + i).onclick(); }; });
     }
     // Quarters, age 6: give Bear three quarters, then the last piece
     function quarterBear(ctx) {
@@ -724,7 +735,7 @@
         }
       };
       $('#plate-0').onclick = give;
-      F.pcs().forEach((p, i) => { p.classList.add('tapme'); p.onclick = () => { if (!on[i]) give(); }; });
+      F.pcs().forEach((p) => { p.classList.add('tapme'); p.onclick = give; });   // a piece on the plate counts as the plate
       ctx.cue('Give Bear three quarters of the pizza. Tap the plate, then tap Done.');
       show();
     }
@@ -743,10 +754,12 @@
     }
     function thirdWays(ctx) {
       const A = ctx.age;
-      ctx.stage(`<svg class="st" viewBox="0 0 400 320" role="img" aria-label="Pizza board">${BOARD}<g id="food-g" transform="translate(100,26)"></g>${friendSVG(80, 300, 0)}${friendSVG(200, 300, 1)}${friendSVG(320, 300, 2)}</svg>`);
+      ctx.stage(`<svg class="st" viewBox="0 0 400 320" role="img" aria-label="Pizza board">${BOARD}<g id="ways"></g><g id="food-g" transform="translate(100,26)"></g>${friendSVG(80, 300, 0)}${friendSVG(200, 300, 1)}${friendSVG(320, 300, 2)}</svg>`);
       const F = makeFood($('#food-g'), 'pizza');
       const tried = new Set(); let busy = false;
       const order = WL.shuffle([0, 1, 2]);
+      const spots = [[18, 30], [18, 128], [316, 79]];
+      $('#ways').innerHTML = order.map((w, i) => `<g class="way-ic" data-w="${w}"><svg x="${spots[i][0]}" y="${spots[i][1]}" width="66" height="66" viewBox="0 0 64 64">${wayIcon(WAYS[w].key).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg><text x="${spots[i][0] + 33}" y="${spots[i][1] + 84}" text-anchor="middle" font-size="18">✂️</text></g>`).join('');
       const offer = () => ctx.acts(order.map((w) => `<button class="btn white way ${tried.has(w) ? 'tried' : ''}" data-w="${w}" aria-label="${WAYS[w].name}">${wayIcon(WAYS[w].key)}<span style="font-size:17px">${WAYS[w].name}</span></button>`).join(''), (b) => doWay(+b.dataset.w));
       async function doWay(w) {
         if (busy || !ctx.alive()) return;
@@ -772,7 +785,7 @@
         if (tried.size < 3) { offer(); ctx.cue('Try another way to cut.', true); }
         else ctx.done();
       }
-      ctx.cue('Tap a way to cut the pizza for 3 friends. Try all 3 ways!');
+      ctx.cue('Tap a little pizza to cut that way for 3 friends. Try all 3 ways!');
       offer();
     }
     // Thirds: a long bar, two straight cuts, then share
@@ -783,7 +796,7 @@
       const cs = [73.3, 126.7], done = new Set(); let busy = false, cut3 = false, next = 0;
       const offer = () => {
         const ks = [0, 1].filter((k) => !done.has(k));
-        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor('x', cs[k]) })), (k) => doCut(k));
+        F.guides(ks.map((k) => ({ k, colour: LINE_COLS[k][0], line: lineFor('x', cs[k]) })));
         ctx.acts(snipButtons(ks), (b) => doCut(+b.dataset.k));
       };
       async function doCut(k) {
@@ -795,6 +808,7 @@
         if (!ctx.alive()) return;
         if (done.size < 2) { offer(); ctx.cue('Now the other scissors.', true); return; }
         cut3 = true;
+        F.pcs().forEach((q) => { q.classList.add('tapme'); q.onclick = () => { const i = [0, 1, 2].find((n) => !$('#plate-' + n).dataset.got); if (i != null) $('#plate-' + i).onclick(); }; });
         ctx.cue('3 pieces! Tap each friend to give them a piece.');
       }
       xs.forEach((x, i) => {
@@ -802,6 +816,7 @@
           if (!cut3 || next > 2 || $('#plate-' + i).dataset.got || !ctx.alive()) return;
           $('#plate-' + i).dataset.got = '1';
           const j = next++, c = F.cur().pieces[j].c;
+          F.pcs()[j].onclick = null;
           F.place(j, `translate(${(x - 100 - c[0]).toFixed(1)}px,${(258 - 26 - c[1]).toFixed(1)}px) scale(.72)`, `${c[0].toFixed(1)}px ${c[1].toFixed(1)}px`);
           sfx('pop'); say('A piece for ' + FRIENDS[i][1] + '!');
           if (next === 3) wait(800).then(() => {
@@ -868,8 +883,8 @@
         };
         const offer = () => {
           if (cutDone.L && cutDone.R) {
-            ctx.cue('Now compare one piece from each pizza.', true);
-            ctx.acts('<button class="btn sun big"><span class="emo">🔍</span> Compare a piece</button>', async () => {
+            ctx.cue('Now compare one piece from each. Tap a pizza!', true);
+            ctx.acts('<button class="btn sun big both" id="cmp"><span class="emo">🔍</span> Compare a piece</button>', async () => {
               ctx.acts('');
               await overlay(FL, FR, [0], nL, nR);
               if (!ctx.alive()) return;
@@ -923,7 +938,7 @@
         p.classList.add('tapme'); p.setAttribute('role', 'button'); p.setAttribute('aria-label', 'Quarter piece');
         p.onclick = (e) => { e.stopPropagation(); if (busy) return; if (sel.has(i)) { sel.delete(i); FR.mark(i, null); } else { sel.add(i); FR.mark(i, MARK_R); } sfx('pop'); update(); talk(sel.size + '/4'); };
       });
-      ctx.acts('<button class="btn sun big"><span class="emo">🔍</span> Compare</button>', async () => {
+      ctx.acts('<button class="btn sun big" id="cmp"><span class="emo">🔍</span> Compare</button>', async () => {
         if (busy || !ctx.alive()) return;
         if (!sel.size) { ctx.note('Tap some pieces on Bunny\'s pizza first.', 'hmm'); return; }
         busy = true;
@@ -939,7 +954,7 @@
           busy = false;
         }
       });
-      ctx.cue('Bear ate 1/2 of his pizza. Colour the same amount on Bunny\'s pizza. Tap pieces, then tap Compare.');
+      ctx.cue('Bear ate 1/2 of his pizza. Colour the same amount on Bunny\'s pizza. Tap pieces, then tap Bear\'s pizza to compare.');
     }
 
     // A fraction of a group: share fruit onto plates
@@ -974,6 +989,14 @@
             });
           }
         };
+        // a tap on the plate whose turn it is brings the next one over
+        $$('.plate', $('#t-stage')).forEach((p, j) => {
+          p.style.cursor = 'pointer';
+          p.onclick = () => {
+            const f = $('#bowl .fruit'); if (!f || !ctx.alive()) return;
+            if (turn % k === j) f.click(); else { sfx('tap'); say(FRIENDS[turn % k][1] + ' is next!'); }
+          };
+        });
         ctx.cue(`Share ${n} ${fname} onto ${k} plates. Tap a ${one}: one for each friend, again and again!`);
       };
     }
