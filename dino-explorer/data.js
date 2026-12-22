@@ -4,9 +4,60 @@ window.DINO_DATA = (function () {
   'use strict';
 
   const STICKERS = [
-    { id: 'feed', emoji: '🍽️', name: 'Dino Feeder', hint: 'Feed 3 dinosaurs the right food!' },
-    { id: 'dig', emoji: '⛏️', name: 'Fossil Hunter', hint: 'Brush away rock to uncover a fossil!' },
-    { id: 'evolve', emoji: '🧬', name: 'Dino Evolver', hint: 'Build a dino that survives the 66M asteroid!' },
+    // why: the explanation at the end of the activity. check: the one question
+    // before the sticker. real: the "Your turn, for real!" card after it.
+    {
+      id: 'feed', emoji: '🍽️', name: 'Dino Feeder', hint: 'Feed all 6 dinosaurs the right food!',
+      why4: 'You fed all 6 dinosaurs! Their mouths gave you the clue. Sharp teeth bite meat, and a beak snips plants.',
+      why6: 'You fed all 6! Mouths match meals: slicing teeth for meat, cone-shaped teeth for gripping fish, beaks and grinding teeth for plants. That is how scientists work out what a dinosaur ate.',
+      check4: {
+        q: 'How can you tell what a dinosaur ate?',
+        choices: [['🦷', 'Look at its mouth'], ['👣', 'Look at its feet'], ['🎨', 'Look at its colour']], answer: 0,
+        hint: 'Which part of the body does the eating?'
+      },
+      check6: {
+        q: 'Spinosaurus had cone-shaped teeth. What were they good for?',
+        choices: [['🐟', 'Gripping slippery fish'], ['🌿', 'Grinding up ferns'], ['🌰', 'Cracking hard nuts']], answer: 0,
+        hint: 'Remember where Spinosaurus went splashing for its dinner.'
+      },
+      real4: ['🪞', 'Look at your teeth in a mirror. Can you find a pointy one and a flat one?'],
+      real6: ['🪞', 'Look at your teeth in a mirror. Which ones bite, and which ones grind? What food is each one good for?']
+    },
+    {
+      id: 'dig', emoji: '⛏️', name: 'Fossil Hunter', hint: 'Dig up all 5 fossils!',
+      why4: 'You found all 5 fossils! Long, long ago, mud covered the bones. The mud turned into rock, with the bones safe inside.',
+      why6: 'You found all 5 fossils! Mud, sand or ash buried them. Over millions of years the layers were pressed into rock, and minerals hardened the bones. Now scientists brush the rock away.',
+      check4: {
+        q: 'Where were all the fossils hiding?',
+        choices: [['🪨', 'Inside the rock'], ['🌊', 'In the sea water'], ['❄️', 'Under the snow']], answer: 0,
+        hint: 'What did you brush away to find them?'
+      },
+      check6: {
+        q: 'How did the bones get inside the rock?',
+        choices: [['🟤', 'Mud buried them, then turned to rock'], ['⛏️', 'People long ago put them there'], ['🕳️', 'The dinosaurs dug into the rock']], answer: 0,
+        hint: 'The rock was not always hard. What was it like when it was soft?'
+      },
+      real4: ['🐚', 'Press a shell or a toy into play dough. Lift it out. You made a print, like a fossil!'],
+      real6: ['🐚', 'Press a shell and a leaf into play dough. Can someone at home work out what made each print?'],
+      home: ['../home-lab/index.html#fossil-prints', '🧪 Make fossil prints']
+    },
+    {
+      id: 'evolve', emoji: '🧬', name: 'Dino Evolver', hint: 'Find a dino that lives, and one that does not!',
+      why4: 'Big dinos got too hungry. Small dinos with cozy feathers and seed beaks could stay warm and find food.',
+      why6: 'It turned cold and food ran out. Small bodies needed less food, and feathers held in warmth. Scientists think beaks helped too, by cracking seeds buried in the soil.',
+      check4: {
+        q: 'Which dino lived through the asteroid?',
+        choices: [['🦎', 'A small one with feathers'], ['🦕', 'A giant one with a long neck'], ['🐊', 'A big one with scaly skin']], answer: 0,
+        hint: 'Who could stay warm, and did not need much food?'
+      },
+      check6: {
+        q: 'Why was it good to be small after the asteroid?',
+        choices: [['🍽️', 'Small bodies need less food'], ['🏃', 'Small animals outran the asteroid'], ['🌫️', 'Dust only fell on big animals']], answer: 0,
+        hint: 'The plants stopped growing. What ran out?'
+      },
+      real4: ['🐦', 'Curl up small, like a tiny dino in a cozy burrow. Now stretch up tall, like a giant Long-Neck!'],
+      real6: ['🐦', 'Find a bird outside or in a picture book. Does it have teeth or a beak? Count its toes!']
+    },
     { id: 'sort', emoji: '☄️', name: 'Asteroid Expert', hint: 'Think it through in a round of the 66M Survival Quiz!' },
     { id: 'track', emoji: '🐾', name: 'Track Detective', hint: 'Solve a round of Mystery Footprints!' }
   ];
@@ -173,13 +224,13 @@ window.DINO_DATA = (function () {
     4: {
       title: 'The Amazing 165-Million-Year Dino Story!',
       text: 'Dinosaurs started tiny on giant Pangaea, grew taller than houses, met a huge space asteroid, and their feathered cousins still fly outside your window today!',
-      geo: 'Tap one of the 4 big story buttons below, drag the glowing asteroid down from the sky, or tap the rocks underground to dig fossils!'
+      geo: 'Tap the dinosaurs, the volcano, the nest or the asteroid. Tap the big story buttons too, and dig for fossils in the rocks!'
     },
     6: {
       title: 'Evolution and Extinction of the Dinosaurs!',
       term: 'Mesozoic Era (252 to 66 MYA)',
       text: 'For about 165 million years across the Triassic, Jurassic, and Cretaceous periods, dinosaurs evolved into giants, armoured tanks, river swimmers, and feathered flyers until the 66 MYA Chicxulub asteroid reshaped life on Earth.',
-      geo: 'Watch each animated chapter, drag the asteroid or dinosaurs on stage, and excavate buried fossils in the underground rock strata!'
+      geo: 'Tap the dinosaurs or drag the asteroid to watch each chapter, and excavate the fossils buried in the rock strata!'
     }
   };
 

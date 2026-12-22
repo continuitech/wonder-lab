@@ -3,6 +3,8 @@
 (function () {
   'use strict';
 
+  // check4, check6: the one gentle question before the sticker, about what the
+  // chapter said. It never ranks faiths and never asks what the child believes.
   const FAITHS = [
     {
       id: 'bahai', emoji: '🌟', name: 'Baháʼí Faith', short: 'Baháʼí', colour: '#b45309',
@@ -13,6 +15,10 @@
       sticker: { id: 'bahai', emoji: '🌟', name: 'Unity Star' },
       home: { id: 'rainbow-glass', label: 'Make One Sunlight Into Many Colours!' },
       deed: ['🤝', 'Play with someone new today, or say something kind to a friend.'],
+      check4: { q: 'How many doors does a Baháʼí House of Worship have?', choices: [['🚪', 'Nine doors'], ['🏠', 'Two doors'], ['🔑', 'One door']], answer: 0,
+        hint: 'There are doors on every side, so friends can come in from every direction.' },
+      check6: { q: 'Baháʼís say science and religion are like what?', choices: [['🕊️', 'Two wings of one bird'], ['⛰️', 'Two tall mountains'], ['🌊', 'Two deep rivers']], answer: 0,
+        hint: 'It is something that needs both sides to work.' },
       age4: {
         title: 'One Big Loving Family',
         text: 'The Baháʼí Faith teaches that everyone on Earth belongs to one big family, like colourful flowers in one garden! Baháʼís believe God sent loving Teachers, like Moses, Jesus, Muhammad and the Buddha, to help everyone learn to be kind.',
@@ -33,6 +39,10 @@
       sticker: { id: 'hinduism', emoji: '🕉️', name: 'Diwali Light' },
       home: { id: 'bean-jar', label: 'Care for Living Plants (Bean Jar)!' },
       deed: ['🪴', 'Be gentle with living things today. Give a plant a drink of water!'],
+      check4: { q: 'What do Hindu families light at Diwali?', choices: [['🪔', 'Little clay lamps'], ['🔥', 'One big campfire'], ['🔦', 'Flashlights']], answer: 0,
+        hint: 'They are small, and they glow in a row.' },
+      check6: { q: 'What does Ahimsa mean?', choices: [['🌱', 'Gentle care for all living things'], ['🎶', 'Singing songs together'], ['📚', 'Reading a book each day']], answer: 0,
+        hint: 'It is about how to treat people, animals and trees.' },
       age4: {
         title: 'Bright Lamps and Kind Hearts',
         text: 'Hinduism is one of the oldest faiths in the world! It teaches people to be gentle to every person, animal and tree. At Diwali, families light little clay lamps to celebrate light winning over darkness!',
@@ -53,6 +63,10 @@
       sticker: { id: 'judaism', emoji: '✡️', name: 'Shabbat Peace' },
       home: { id: 'rainbow-glass', label: 'Explore Light and Colours!' },
       deed: ['🏠', 'Be a good neighbour: help someone at home today without being asked.'],
+      check4: { q: 'What do many Jewish families light for Shabbat?', choices: [['🕯️', 'Candles'], ['🏮', 'Paper lanterns'], ['🎆', 'Fireworks']], answer: 0,
+        hint: 'They glow softly at home on Friday evening.' },
+      check6: { q: 'What does Tikkun Olam mean?', choices: [['🌍', 'Repairing the world'], ['😌', 'Resting on Shabbat'], ['📜', 'Reading the Torah']], answer: 0,
+        hint: 'People do it through kindness and justice.' },
       age4: {
         title: 'Love Your Neighbour',
         text: 'Judaism teaches love of one caring God, telling the truth, and looking after our neighbours! On Friday evenings, many Jewish families light warm Shabbat candles, share sweet bread, and rest together in peace.',
@@ -73,6 +87,10 @@
       sticker: { id: 'zoroastrianism', emoji: '🔥', name: 'Good Deeds Flame' },
       home: { id: 'shadow-tracker', label: 'Watch the Sun Move Across the Sky!' },
       deed: ['✨', 'Do one good deed today, then tell a grown-up about it.'],
+      check4: { q: 'Good thoughts, good words, and good what?', choices: [['🤲', 'Good deeds'], ['🎵', 'Good songs'], ['🌙', 'Good dreams']], answer: 0,
+        hint: 'It is something you do to help.' },
+      check6: { q: 'Why do Zoroastrians keep a flame in a fire temple?', choices: [['✨', 'It is a sign of God\'s light'], ['🍲', 'It cooks the food'], ['🧣', 'It keeps the room warm']], answer: 0,
+        hint: 'The flame stands for something they love.' },
       age4: {
         title: 'Good Thoughts, Good Words, Good Deeds',
         text: 'Long ago in Persia, the land now called Iran, a teacher named Zoroaster taught people to choose what is good: good thoughts, good words and good deeds! Zoroastrians pray near a clean, bright flame, a sign of God\'s pure light.',
@@ -93,6 +111,10 @@
       sticker: { id: 'buddhism', emoji: '☸️', name: 'Lotus Peace' },
       home: { id: 'bug-hunt', label: 'Observe Tiny Creatures Gently!' },
       deed: ['🧘', 'Sit very still and take 5 slow, calm breaths. How do you feel now?'],
+      check4: { q: 'Which flower rises clean from muddy water?', choices: [['🪷', 'The lotus'], ['🌻', 'The sunflower'], ['🌹', 'The rose']], answer: 0,
+        hint: 'It grows in ponds, not in a garden bed.' },
+      check6: { q: 'What does Metta mean?', choices: [['💛', 'Loving-kindness'], ['🤫', 'Staying silent'], ['🥾', 'Going on a long walk']], answer: 0,
+        hint: 'It is something to feel for all living beings.' },
       age4: {
         title: 'A Calm and Gentle Heart',
         text: 'The Buddha taught people how to grow a calm, peaceful heart and be kind to every creature, even tiny ants! Like a clean lotus flower rising from muddy water, our hearts can stay bright and gentle.',
@@ -113,6 +135,10 @@
       sticker: { id: 'christianity', emoji: '✝️', name: 'Golden Rule Dove' },
       home: { id: 'rainbow-glass', label: 'See One Sunlight Become Many Colours!' },
       deed: ['🎁', 'Share something you like with someone today.'],
+      check4: { q: 'How did Jesus teach people to treat others?', choices: [['🤝', 'The way you want to be treated'], ['🧍', 'Be kind only to your friends'], ['⏳', 'Wait for them to be kind first']], answer: 0,
+        hint: 'Think of the Golden Rule.' },
+      check6: { q: 'Where do Christians read about the life of Jesus?', choices: [['📖', 'In the Gospels'], ['📜', 'In the Avesta'], ['🗺️', 'In an atlas']], answer: 0,
+        hint: 'You heard its name in this chapter, and it begins with G.' },
       age4: {
         title: 'Love One Another',
         text: 'Jesus taught people to love one another, forgive friends when mistakes happen, and share with anyone who is hungry or sad! He taught the famous Golden Rule: treat everyone the way you want to be treated.',
@@ -133,6 +159,10 @@
       sticker: { id: 'islam', emoji: '☪️', name: 'Crescent Peace' },
       home: { id: 'pinhole-viewer', label: 'Try Ibn al-Haytham\'s Light Viewer!' },
       deed: ['🕊️', 'Greet someone with a warm, kind hello, and help a friend today.'],
+      check4: { q: 'What do families share at Eid?', choices: [['🎁', 'Meals and gifts'], ['🥚', 'Painted eggs'], ['🎃', 'Carved pumpkins']], answer: 0,
+        hint: 'Eid is a happy time for eating together and giving.' },
+      check6: { q: 'What is Zakat?', choices: [['🤲', 'Giving to people in need'], ['✈️', 'Going on a long trip'], ['🌙', 'Watching the Moon']], answer: 0,
+        hint: 'It is a way to be generous.' },
       age4: {
         title: 'Peace and Sharing',
         text: 'Islam means giving your heart to God. It comes from the same family of Arabic words as Salám, which means peace! Muslims greet each other with "Peace be with you!" Prophet Muhammad taught people to thank God every day and care for their neighbours. At happy Eid celebrations, families share meals and gifts.',
@@ -153,6 +183,10 @@
       sticker: { id: 'sikhism', emoji: '🪯', name: 'Langar Friend' },
       home: { id: 'bean-jar', label: 'Grow and Share From One Garden!' },
       deed: ['🍽️', 'Help set the table, then share the meal together.'],
+      check4: { q: 'What do Sikhs share at a langar?', choices: [['🍲', 'A free meal'], ['🧸', 'Toys'], ['📚', 'Storybooks']], answer: 0,
+        hint: 'Everyone sits side by side to enjoy it.' },
+      check6: { q: 'What does Seva mean?', choices: [['🤝', 'Serving others'], ['🏛️', 'A place to pray'], ['📖', 'A holy book']], answer: 0,
+        hint: 'It is something you do, and you ask for nothing back.' },
       age4: {
         title: 'Everyone Eats Together',
         text: 'Guru Nanak taught that every boy, girl, grown-up and neighbour is equal! Every Sikh Gurdwara has a free kitchen called Langar, where anyone from anywhere can sit side by side and share a warm meal.',

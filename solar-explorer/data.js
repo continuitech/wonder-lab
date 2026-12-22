@@ -4,9 +4,61 @@ window.SOLAR_DATA = (function () {
   'use strict';
 
   const STICKERS = [
-    { id: 'jump', emoji: '🦘', name: 'Gravity Jumper', hint: 'Guess, then jump on all 4 worlds!' },
-    { id: 'rocket', emoji: '🚀', name: 'Rocket Builder', hint: 'Build a rocket that reaches orbit!' },
-    { id: 'moon', emoji: '🌗', name: 'Moon Watcher', hint: 'Visit all 4 Moon shapes yourself!' },
+    // why: the explanation at the end of the lab. check: the one question
+    // before the sticker. real: the "Your turn, for real!" card after it.
+    {
+      id: 'jump', emoji: '🦘', name: 'Gravity Jumper', hint: 'Guess, then jump on all 4 worlds!',
+      why4: 'The Moon is small, so it pulls on you gently. You jump highest there, and float down slowly! Giant Jupiter pulls hardest, so you barely hop.',
+      why6: 'Smaller worlds pull more gently. The Moon pulls with one-sixth of Earth\'s gravity, so the same jump goes 6 times higher and lasts 6 times longer. Jupiter pulls 2.5 times harder than Earth.',
+      check4: {
+        q: 'Where did you make the tiniest hop?',
+        choices: [['🟠', 'Jupiter'], ['🌕', 'The Moon'], ['🔴', 'Mars']], answer: 0,
+        hint: 'Which world pulled you down the hardest?'
+      },
+      check6: {
+        q: 'Why can you jump so high on the Moon?',
+        choices: [['🌕', 'It pulls on you more gently'], ['💨', 'The wind there lifts you up'], ['👟', 'Moon boots have springs in them']], answer: 0,
+        hint: 'Think about gravity. Is the Moon bigger or smaller than Earth?'
+      },
+      real4: ['🦘', 'Jump as high as you can, 5 times! On the Moon, every jump would go 6 times higher.'],
+      real6: ['🦘', 'Ask a grown-up to stick a note on the wall at the top of your best jump. On the Moon, the same jump would lift you 6 times higher!']
+    },
+    {
+      id: 'rocket', emoji: '🚀', name: 'Rocket Builder', hint: 'Test a rocket that flops, and one that flies!',
+      why4: 'A rocket needs a big push to go up, a pointy nose to slip through the air, and a heat shield to come home safely.',
+      why6: 'Strong engines push the rocket up. A pointy nose cuts through the air. A heat shield blocks the fiery heat of coming home.',
+      check4: {
+        q: 'What keeps the rocket safe when it comes home?',
+        choices: [['🛡️', 'The heat shield'], ['🎈', 'The party balloon'], ['📦', 'The flat box nose']], answer: 0,
+        hint: 'Rushing home through the air makes the rocket very, very hot.'
+      },
+      check6: {
+        q: 'Why is a pointy nose better than a flat box?',
+        choices: [['🔺', 'It slips through the air'], ['⚖️', 'It makes the rocket heavier'], ['🔥', 'It makes the engines hotter']], answer: 0,
+        hint: 'The flat nose pushed against something, like a wall. What was it?'
+      },
+      real4: ['🎈', 'Ask a grown-up to blow up a balloon, then let it go. Whoosh! Air rushing out the back pushes it forward, just like a rocket.'],
+      real6: ['🎯', 'Make a real straw rocket with a grown-up. Does a pointy paper nose fly farther than a flat one?'],
+      home: ['../home-lab/index.html#balloon-rocket', '🧪 Do it for real'],
+      home6: ['../home-lab/index.html#straw-rocket', '🧪 Do it for real']
+    },
+    {
+      id: 'moon', emoji: '🌗', name: 'Moon Watcher', hint: 'Visit all 4 Moon shapes yourself!',
+      why4: 'You found all 4 shapes! The Moon does not really change. The Sun always lights half of it. As the Moon goes around Earth, we see more or less of the bright half.',
+      why6: 'You found all 4 shapes! The Sun always lights half of the Moon. As the Moon orbits Earth, about once a month, we see different amounts of that sunlit half: new, crescent, full, and back again.',
+      check4: {
+        q: 'What makes the Moon shine?',
+        choices: [['☀️', 'Light from the Sun'], ['⭐', 'Light from the stars'], ['🔥', 'A fire on the Moon']], answer: 0,
+        hint: 'It is big and bright, and it lights up our day too.'
+      },
+      check6: {
+        q: 'How much of the Moon does the Sun light up?',
+        choices: [['🔦', 'Always half of it'], ['💡', 'Always all of it'], ['🕯️', 'Only a thin slice']], answer: 0,
+        hint: 'Shine a light on a ball. Can the light reach the back of it?'
+      },
+      real4: ['🌙', 'Tonight, look for the Moon with a grown-up. What shape is it? Draw it! If it is hiding, try the next night.'],
+      real6: ['🌙', 'Look for the Moon tonight and draw its shape. Look again in 3 nights. Did the bright part grow or shrink? If it is hiding, try the next night.']
+    },
     { id: 'temp', emoji: '🌡️', name: 'Planet Weather Pro', hint: 'Think it through in a round of the Temperature Quiz!' },
     { id: 'size', emoji: '📏', name: 'Space Size Expert', hint: 'Solve a round of Space Size Riddles!' }
   ];

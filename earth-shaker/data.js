@@ -4,9 +4,60 @@ window.EARTH_DATA = (function () {
   'use strict';
 
   const STICKERS = [
-    { id: 'house',   emoji: '🏗️', name: 'Quake Engineer',    desc4: 'Build a strong quake-ready house!',  desc6: 'Design an earthquake-safe building!' },
-    { id: 'volcano', emoji: '🌋', name: 'Volcano Scientist', desc4: 'Mix runny and thick lava!',          desc6: 'Compare shield and stratovolcanoes!' },
-    { id: 'layers',  emoji: '🌍', name: 'Earth Explorer',    desc4: 'Tap all 4 layers inside Earth!',     desc6: 'Explore crust, mantle and core!' },
+    // why: the explanation at the end of the lab. check: the one question
+    // before the sticker. real: the "Your turn, for real!" card after it.
+    {
+      id: 'house', emoji: '🏗️', name: 'Quake Engineer', desc4: 'Find a house that falls, and one that stands!', desc6: 'Test a house that falls and one that rides out the shaking!',
+      why4: 'Soft mud wobbles, and a heavy roof swings. A steady base, strong walls and a light roof help a house stand up.',
+      why6: 'A steady base, walls that are tied together and a light roof let a house sway without breaking.',
+      check4: {
+        q: 'Which roof is safer when the ground shakes?',
+        choices: [['🏠', 'A light metal roof'], ['🪨', 'A heavy stone roof'], ['🧱', 'A thick brick roof']], answer: 0,
+        hint: 'Something heavy up high swings and pulls the house over.'
+      },
+      check6: {
+        q: 'What helps walls ride out the shaking?',
+        choices: [['🔗', 'They are tied together and can sway'], ['🧱', 'Their bricks are loose'], ['🎨', 'They have thick paint']], answer: 0,
+        hint: 'The walls that broke came apart. What did the strong ones do?'
+      },
+      real4: ['🛡️', 'Practise with a grown-up: DROP to your knees, COVER under a strong table, and HOLD ON to a table leg!'],
+      real6: ['🛡️', 'Practise DROP, COVER and HOLD ON with a grown-up. Which table in your home is the strongest one to hide under?']
+    },
+    {
+      id: 'volcano', emoji: '🌋', name: 'Volcano Scientist', desc4: 'Test all 4 volcano mixes!', desc6: 'Test all 4 mixes of magma and gas!',
+      why4: 'Sticky magma traps the fizzy gas. The gas pushes and pushes until BOOM! Runny lava lets the gas out gently. It spreads into a wide, low hill.',
+      why6: 'Thick, sticky magma traps gas inside. Pressure builds until it blasts out. Runny lava lets gas escape easily, so it flows out more gently.',
+      check4: {
+        q: 'What shape does runny lava make?',
+        choices: [['⛰️', 'A wide, low hill'], ['🗼', 'A tall, steep cone'], ['🕳️', 'A deep, dark hole']], answer: 0,
+        hint: 'Runny lava spreads far before it stops.'
+      },
+      check6: {
+        q: 'Why does sticky magma make a bigger blast?',
+        choices: [['🔒', 'It traps the gas inside'], ['🏃', 'It flows away faster'], ['🫙', 'It has no gas in it']], answer: 0,
+        hint: 'What happens to the bubbles when they cannot get out?'
+      },
+      real4: ['🥤', 'Blow bubbles through a straw into a cup of water. Pop, pop! The bubbles get out easily, like gas in runny lava.'],
+      real6: ['🥤', 'Blow gently through a straw into water, then into thick yogurt. Which one holds the bubbles in, like sticky magma?'],
+      home: ['../home-lab/index.html#volcano', '🧪 Make a fizzing volcano']
+    },
+    {
+      id: 'layers', emoji: '🌍', name: 'Earth Explorer', desc4: 'Tap all 4 layers inside Earth!', desc6: 'Explore crust, mantle and core!',
+      why4: 'The deeper you go, the hotter it gets. The very centre is the hottest place of all, about as hot as the outside of the Sun!',
+      why6: 'Earth gets hotter the deeper you go. The inner core, right at the centre, is the hottest layer: roughly as hot as the surface of the Sun.',
+      check4: {
+        q: 'Which layer do we walk on?',
+        choices: [['🟢', 'The crust'], ['🟠', 'The mantle'], ['⚪', 'The inner core']], answer: 0,
+        hint: 'It is as thin as an apple skin.'
+      },
+      check6: {
+        q: 'The inner core is super hot. Why is it still solid?',
+        choices: [['🌍', 'The whole planet squeezes it'], ['❄️', 'It is colder than the mantle'], ['🌊', 'Sea water cools it down']], answer: 0,
+        hint: 'Think about all the weight pressing in from every side.'
+      },
+      real4: ['🍎', 'Ask a grown-up to cut an apple in half. The skin is thin like the crust, and the core is in the middle!'],
+      real6: ['🍎', 'Ask a grown-up to cut an apple in half. Which part is like the crust, the mantle and the core?']
+    },
     { id: 'zone',    emoji: '🔥', name: 'Quake Zone Pro',    desc4: 'Spot shaky edges and calm middles!', desc6: 'Sort plate edges and safe interiors!' },
     { id: 'puzzle',  emoji: '🧩', name: 'Pangaea Detective', desc4: 'Match the drifting continents!',     desc6: 'Solve Pangaea drift clues!' }
   ];
@@ -16,13 +67,13 @@ window.EARTH_DATA = (function () {
     place: '📍 Giant Earth Puzzle',
     4: {
       title: 'Earth\'s Giant Puzzle Pieces!',
-      text: 'All the land and oceans ride on giant rocky puzzle pieces! Tap a button below or drag the plates to move them!',
+      text: 'All the land and oceans ride on giant rocky puzzle pieces! Tap a picture or a button, or drag the plates to move them!',
       geo: 'Earth\'s rocky outer shell is cracked into giant plates that creep as slowly as your fingernails grow!'
     },
     6: {
       title: 'Plate Tectonics: Earth\'s Moving Crust!',
       term: 'Lithosphere',
-      text: 'Earth\'s outer shell is broken into huge tectonic plates resting on hot, slow-flowing mantle rock. Drag the plates or tap any button to test a boundary!',
+      text: 'Earth\'s outer shell is broken into huge tectonic plates resting on hot, slow-flowing mantle rock. Tap a picture or a button, or drag the plates, to test a boundary!',
       geo: 'Where two plates meet, they build towering mountains, spark earthquakes, feed volcanoes, or make brand-new ocean floor!'
     }
   };
