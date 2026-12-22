@@ -44,6 +44,8 @@ window.WAVES_DATA = (function () {
         ]
       },
       tryEmoji: '🥣',
+      check4: { q: 'How did the long string wiggle?', choices: [['🐢', 'Slowly'], ['🐇', 'Very fast'], ['🛑', 'Not at all']], answer: 0, hint: 'Tap both strings again and watch them wiggle.' },
+      check6: { q: 'What makes a note sound higher?', choices: [['⚡', 'Faster wiggles'], ['🐘', 'Bigger wiggles'], ['📏', 'A longer string']], answer: 0, hint: 'Tap both strings again. What is different about the wiggles?' },
       try4: 'Hum a deep bear note, then a high bird note with two fingers gently on your throat! Feel the wiggles change!',
       try6: 'Grown-up job: set out two glasses with different amounts of water. Tap each one gently with a wooden spoon. Which one rings higher?',
       home: { id: 'cup-phone', label: 'Try Cup Phone!' }
@@ -87,6 +89,8 @@ window.WAVES_DATA = (function () {
         ]
       },
       tryEmoji: '👏',
+      check4: { q: 'Which drum hit made the loud sound?', choices: [['💪', 'The big hit'], ['🤏', 'The gentle tap'], ['🤝', 'Both the same']], answer: 0, hint: 'Try both drum sounds again and listen.' },
+      check6: { q: 'What did the wave from the gentle tap look like?', choices: [['🐜', 'Short and small'], ['🦒', 'Tall and big'], ['➖', 'Flat, with no wave']], answer: 0, hint: 'Do the gentle tap again and look at the blue wave.' },
       try4: 'Clap once as softly as a mouse, then clap firmly once! Feel how much harder your hands push the air!',
       try6: 'Grown-up job: stretch plastic wrap tight over a bowl. Put a few grains of dry rice on top, then tap softly and then firmly. When do the grains jump higher? Rice stays on the drum, not in mouths!',
       home: { id: 'cup-phone', label: 'Try Cup Phone!' }
@@ -130,6 +134,8 @@ window.WAVES_DATA = (function () {
         ]
       },
       tryEmoji: '🖐️',
+      check4: { q: 'The light was high above the tree. What did the shadow look like?', choices: [['🤏', 'Short'], ['📏', 'Very long'], ['❌', 'There was no shadow']], answer: 0, hint: 'Put the light up high again and look at the ground.' },
+      check6: { q: 'Why does the tree make a shadow?', choices: [['✋', 'It blocks the light'], ['💧', 'The ground is wet'], ['🍃', 'Its leaves are dark']], answer: 0, hint: 'Light goes in straight lines. What is standing in its way?' },
       try4: 'In a dim room with a grown-up, shine a flashlight at your hand near a wall. Move your hand closer to the light to make a giant hand shadow!',
       try6: 'Check your shadow outside in the morning and again near lunchtime (never look at the Sun!). Measure how many footsteps long each shadow is!',
       home: { id: 'shadow-tracker', label: 'Try Shadow Tracker!' }
@@ -173,6 +179,8 @@ window.WAVES_DATA = (function () {
         ]
       },
       tryEmoji: '🪞',
+      check4: { q: 'How many mirrors did the light bounce off?', choices: [['2️⃣', 'Two'], ['1️⃣', 'One'], ['0️⃣', 'None']], answer: 0, hint: 'Follow the yellow line with your finger. Count every corner.' },
+      check6: { q: 'A wall was in the way. How could you still see the ship?', choices: [['🪞', 'Mirrors bounced the light'], ['🧱', 'Light went through the wall'], ['🌈', 'Light bent around the wall']], answer: 0, hint: 'Follow the yellow line from the ship. What is at each corner?' },
       try4: 'Hold a small unbreakable hand mirror with a grown-up and peek around the corner of a doorway without stepping out! Never point a mirror at the Sun.',
       try6: 'Stand beside a mirror with a friend or grown-up: move until you can see their eyes in the mirror. Can they see your eyes at the exact same moment? Yes, because light bounces both ways along the same path!',
       home: { id: 'mirror-peek', label: 'Try Mirror Peek at Home!' }
@@ -216,6 +224,8 @@ window.WAVES_DATA = (function () {
         ]
       },
       tryEmoji: '🌈',
+      check4: { q: 'What colour did red light and green light make?', choices: [['🟡', 'Yellow'], ['🟤', 'Brown'], ['🟣', 'Purple']], answer: 0, hint: 'Mix red and green again. Look where they overlap.' },
+      check6: { q: 'Red and green light were already mixed. Which light did you add to make white?', choices: [['🔵', 'Blue'], ['🟡', 'Yellow'], ['🟠', 'Orange']], answer: 0, hint: 'You had three lights. Which one was still waiting?' },
       try4: 'Look for a rainbow sparkle on a soap bubble or a sunny window prism with a grown-up: white sunlight hides every colour inside!',
       try6: 'Try splitting white sunlight through a clear glass of water onto white paper with a grown-up to prove white light really holds a rainbow inside! Never look at the Sun.',
       home: { id: 'rainbow-glass', label: 'Try Rainbow in a Glass!' }

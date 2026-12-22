@@ -44,6 +44,8 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '🫘',
+      check4: { q: 'Which way did the green shoot grow?', choices: [['⬆️', 'Up'], ['⬇️', 'Down'], ['➡️', 'Sideways']], answer: 0, hint: 'The shoot is looking for the Sun. Where is the Sun in the picture?' },
+      check6: { q: 'What woke up the sleeping seed?', choices: [['💧', 'Water and warmth'], ['🌙', 'A dark night'], ['💨', 'A strong wind']], answer: 0, hint: 'What did you add just before the root came out?' },
       try4: 'Look at a dry bean or apple seed with a grown-up. Can you spot the smooth coat that keeps the baby plant safe? Seeds are for looking, not for your mouth.',
       try6: 'Soak a dried bean in water overnight with a grown-up, then gently peek inside the softened coat to spot the tiny baby plant! Do not eat the bean.',
       home: { id: 'bean-jar', label: 'Try Bean in a Jar!' }
@@ -87,6 +89,8 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '🥬',
+      check4: { q: 'Which part of the tree drinks water from the ground?', choices: [['⬇️', 'The roots'], ['🍃', 'The leaves'], ['🌸', 'The flowers']], answer: 0, hint: 'Which part is down in the soil?' },
+      check6: { q: 'What does the baobab do with lots of water?', choices: [['🛢️', 'Stores it in its trunk'], ['🌧️', 'Drips it like rain'], ['🟤', 'Pours it back into the soil']], answer: 0, hint: 'The baobab is very, very wide. What could all that room be for?' },
       try4: 'Look closely at a leaf or piece of celery with a grown-up. Can you trace the little veins that carry water?',
       try6: 'Place a stalk of celery in a cup of water with food colouring with a grown-up and check after a few hours to see the dyed xylem tubes!',
       home: { id: 'walking-water', label: 'Try Walking Water!' }
@@ -130,6 +134,8 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '☀️',
+      check4: { q: 'What did the leaf do in the shade?', choices: [['😴', 'It rested and waited'], ['🍬', 'It made lots of food'], ['🌸', 'It grew a flower']], answer: 0, hint: 'The leaf kitchen needs sunlight. Was there sunlight in the shade?' },
+      check6: { q: 'The leaf made plant food. What else did it give off?', choices: [['💨', 'Oxygen'], ['🌫️', 'Smoke'], ['🧂', 'Salt']], answer: 0, hint: 'Turn on the sunlight again and look for the blue circle.' },
       try4: 'Take a deep breath near a leafy tree or houseplant! Thank the green leaves for helping make fresh air.',
       try6: 'Notice how houseplants lean their leaves toward a sunny window: plants turn their solar panels to catch the brightest light!',
       home: null
@@ -173,6 +179,8 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '🌼',
+      check4: { q: 'What did the bee carry to Flower 2?', choices: [['🟡', 'Yellow pollen'], ['💧', 'A drop of rain'], ['🍃', 'A green leaf']], answer: 0, hint: 'Look for the tiny dot that stuck to the bee.' },
+      check6: { q: 'Pollen reached Flower 2. What happened next?', choices: [['🍎', 'A fruit began to grow'], ['🌙', 'The flower closed up'], ['🍂', 'The petals fell off']], answer: 0, hint: 'Look beside Flower 2. What is new?' },
       try4: 'Next time you see flowers outside, stand quietly a few big steps away with a grown-up. Count how many bees or butterflies visit in one minute!',
       try6: 'With a grown-up, look closely at two different flowers that have no bees on them. Can you spot the powdery yellow anthers where pollen waits? Look, but never pick or taste.',
       home: { id: 'bug-hunt', label: 'Try Bug Hunt!' }
@@ -216,6 +224,8 @@ window.PLANT_DATA = (function () {
         ]
       },
       tryEmoji: '🍂',
+      check4: { q: 'What did the worms dig in the soil?', choices: [['🕳️', 'Tunnels'], ['💧', 'A pond'], ['⛰️', 'A hill']], answer: 0, hint: 'Look under the ground. What did the worms leave behind them?' },
+      check6: { q: 'How do worm tunnels help plants?', choices: [['🌧️', 'Rain and air reach the roots'], ['🧱', 'They make the soil hard'], ['🌰', 'They hide the seeds']], answer: 0, hint: 'Roots need to drink and breathe. How could that happen deep in the soil?' },
       try4: 'After a rain, look on a garden path with a grown-up to see if any wiggly earthworms came up for a peek. Be gentle and wash hands after touching dirt!',
       try6: 'Ask a grown-up to lift a damp fallen leaf with a stick. Look for pill bugs or worms at work, then put the leaf back gently and wash your hands!',
       home: { id: 'soil-wash', label: 'Try Soil Wash-Away!' }

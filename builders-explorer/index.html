@@ -63,6 +63,8 @@
     .vent-go { stroke-dasharray: 10 8; animation: airVent 1.1s linear infinite; }
     @keyframes swayNest { 0%,100%{transform:rotate(-5deg)} 50%{transform:rotate(5deg)} }
     .nest-sway { transform-box: fill-box; transform-origin: top center; animation: swayNest 2.4s ease-in-out infinite; }
+    /* A label inside an object that can be tapped keeps a dark edge, so the yellow edge does not blur it */
+    .scene-tap text[font-family] { paint-order: stroke; stroke: #0f172a; stroke-width: 4px; stroke-linejoin: round; }
     @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
     @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
   </style>
@@ -187,7 +189,7 @@
                 <div class="dash-title" data-say>${b.emoji} ${esc(b.name)}</div>
                 <div class="dash-card" style="--dc:#f59e0b;--dl:#fde68a" data-say="${esc(has ? 'What they build: ' + b.job : 'Guess and test in the lab to unlock!')}"><small>🏗️ Amazing Structure</small><strong>${esc(has ? b.job : '🔒 Guess & test in the lab!')}</strong></div>
                 <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="${esc(has ? 'Where in the world: ' + b.where : 'Finish the lab to unlock!')}"><small>🌍 Where in the World</small><strong>${esc(has ? b.where : '🔒 Finish the lab to unlock!')}</strong></div>
-                <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="${esc(has ? 'Secret trick: ' + b.secret : 'Try every button in the lab!')}"><small>💡 Engineering Trick</small><strong>${esc(has ? b.secret : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="${esc(has ? 'Secret trick: ' + b.secret : 'Try every test in the lab!')}"><small>💡 Engineering Trick</small><strong>${esc(has ? b.secret : '🔒 Try every test!')}</strong></div>
                 <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(has ? b.cool : 'Earn the sticker to reveal!')}"><small>🌟 Fun Fact</small><strong>${esc(has ? b.cool : '⭐ Earn sticker to reveal!')}</strong></div>
               </div>
             </div>
@@ -226,9 +228,11 @@
               <marker id="tm-ah-stale" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#fb7185"/></marker>
               <marker id="tm-ah-warm" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#fdba74"/></marker>
             </defs>
+            <!-- The Sun and the Moon: tap one to choose day or night; tmSky() dims the other -->
+            <text id="tm-sun" x="92" y="54" text-anchor="middle" font-size="40" style="transition:opacity .5s ease">☀️</text>
+            <text id="tm-moon" x="508" y="54" text-anchor="middle" font-size="40" style="transition:opacity .5s ease">🌙</text>
             <!-- Sunny day: the outer walls warm, air rises up the sides, fresh air sinks down the middle to the nest -->
             <g id="tm-day" opacity="0" style="transition:opacity .5s ease">
-              <text x="92" y="44" text-anchor="middle" font-size="30">☀️</text>
               <path d="M220,138 Q236,92 258,50" fill="none" stroke="#fdba74" stroke-width="5" stroke-dasharray="9 6" marker-end="url(#tm-ah-warm)"/>
               <path d="M344,138 Q328,92 306,50" fill="none" stroke="#fdba74" stroke-width="5" stroke-dasharray="9 6" marker-end="url(#tm-ah-warm)"/>
               <path d="M282,46 L282,158" fill="none" stroke="#38bdf8" stroke-width="6" marker-end="url(#tm-ah-fresh)"/>
@@ -237,7 +241,6 @@
             </g>
             <!-- Cool night: stale nest air rises up the middle, then leaks out through the porous walls -->
             <g id="tm-night" opacity="0" style="transition:opacity .5s ease">
-              <text x="92" y="44" text-anchor="middle" font-size="30">🌙</text>
               <path d="M282,160 L282,50" fill="none" stroke="#fb7185" stroke-width="6" marker-end="url(#tm-ah-stale)"/>
               <path d="M258,50 Q236,92 220,138" fill="none" stroke="#fb7185" stroke-width="4" stroke-dasharray="9 6"/>
               <path d="M306,50 Q328,92 344,138" fill="none" stroke="#fb7185" stroke-width="4" stroke-dasharray="9 6"/>
@@ -258,12 +261,15 @@
             <rect x="392" y="150" width="202" height="20" fill="#0369a1"/>
             <!-- Stick Dam -->
             <g id="bv-dam" opacity="0.18" style="transition:opacity .5s ease">
-              <polygon points="366,170 390,88 416,170" fill="#78350f" stroke="#fcd34d" stroke-width="3"/>
+              <polygon id="bv-dam-t" points="366,170 390,88 416,170" fill="#78350f" stroke="#fcd34d" stroke-width="3"/>
               <text x="488" y="124" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fde68a">🪵 Stick &amp; Mud Dam</text>
             </g>
+            <!-- Things to build with: a pile of sticks, and the place where the lodge will stand -->
+            <g id="bv-logs" stroke="#fcd34d" stroke-width="2.5"><rect x="452" y="184" width="84" height="13" rx="6" fill="#92400e"/><rect x="444" y="171" width="84" height="13" rx="6" fill="#78350f"/><rect x="460" y="158" width="66" height="13" rx="6" fill="#a16207"/></g>
+            <g id="bv-spot" style="transition:opacity .4s ease"><path d="M100,126 C110,40 240,40 250,126 Z" fill="none" stroke="#fde68a" stroke-width="3" stroke-dasharray="9 7"/><text x="175" y="112" text-anchor="middle" font-size="34">🦫</text></g>
             <!-- Cozy Lodge + Underwater Tunnel -->
             <g id="bv-lodge" opacity="0" style="transition:opacity .55s ease">
-              <path d="M100,126 C110,40 240,40 250,126 Z" fill="#92400e" stroke="#fde68a" stroke-width="3"/>
+              <path id="bv-lodge-t" d="M100,126 C110,40 240,40 250,126 Z" fill="#92400e" stroke="#fde68a" stroke-width="3"/>
               <ellipse cx="175" cy="90" rx="34" ry="13" fill="#fef3c7"/>
               <text x="175" y="98" text-anchor="middle" font-size="22">🦫</text>
               <path d="M175,103 L175,160 L256,160" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
@@ -278,12 +284,14 @@
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#0c4a6e" stroke="#facc15" stroke-width="2"/>
             <rect x="6" y="176" width="588" height="32" rx="14" fill="#0284c7"/>
             <!-- Slender Bending Branch -->
-            <path d="M18,54 Q180,32 346,72" fill="none" stroke="#78350f" stroke-width="10" stroke-linecap="round"/>
+            <path id="wv-branch" d="M18,54 Q180,32 346,72" fill="none" stroke="#78350f" stroke-width="10" stroke-linecap="round"/>
             <text class="pre-hide" x="108" y="42" text-anchor="middle" font-size="26">🐍</text>
             <text id="wv-snake" x="108" y="90" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="13.5" font-weight="700" fill="#fca5a5" opacity="0" style="transition:opacity .5s ease">Hard for snakes!</text>
+            <!-- Long green grass to weave with -->
+            <g id="wv-grass" fill="none" stroke-width="6" stroke-linecap="round"><path d="M500,184 Q498,158 484,138 M516,184 Q518,152 512,128 M532,184 Q536,158 552,140" stroke="#22c55e"/><path d="M508,184 Q504,164 498,146 M524,184 Q528,160 532,136" stroke="#86efac"/></g>
             <!-- Hanging Grass Nest -->
-            <g transform="translate(342, 72)">
-              <g id="wv-nest" opacity="0.2" style="transition:opacity .5s ease">
+            <g id="wv-nest-t" transform="translate(342, 72)">
+              <g id="wv-nest" opacity="0.4" style="transition:opacity .5s ease">
                 <ellipse cx="0" cy="46" rx="38" ry="44" fill="#eab308" stroke="#fef08a" stroke-width="3"/>
                 <path d="M-26,34 L26,54 M-26,54 L26,34 M-18,18 L20,72" stroke="#854d0e" stroke-width="3"/>
                 <rect x="-12" y="76" width="24" height="22" rx="6" fill="#a16207"/>
@@ -308,7 +316,10 @@
             <g id="sp-spiral" opacity="0" fill="none" stroke="#facc15" stroke-width="3" stroke-dasharray="6 4" style="transition:opacity .55s ease">
               <circle cx="300" cy="108" r="28"/><circle cx="300" cy="108" r="54"/><circle cx="300" cy="108" r="78"/>
             </g>
-            <text x="300" y="118" text-anchor="middle" font-size="30">🕷️</text>
+            <!-- Two balls of silk -->
+            <g id="sp-dry"><circle cx="102" cy="112" r="28" fill="#e2e8f0" stroke="#94a3b8" stroke-width="3"/><path d="M80,100 Q102,116 126,102 M76,116 Q102,132 129,116 M90,88 Q98,112 92,137 M112,87 Q106,112 114,137" fill="none" stroke="#94a3b8" stroke-width="2.5"/></g>
+            <g id="sp-sticky"><circle cx="500" cy="112" r="28" fill="#facc15" stroke="#b45309" stroke-width="3"/><path d="M478,100 Q500,116 524,102 M474,116 Q500,132 527,116 M488,88 Q496,112 490,137 M510,87 Q504,112 512,137" fill="none" stroke="#b45309" stroke-width="2.5"/></g>
+            <text id="sp-spider" x="300" y="118" text-anchor="middle" font-size="30">🕷️</text>
             <text class="pre-hide" x="102" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#e2e8f0">Dry Spokes</text>
             <text class="pre-hide" x="500" y="66" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Sticky Spiral</text>
           </svg>`;
@@ -326,11 +337,11 @@
             <circle cx="136" cy="76" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
             <circle cx="192" cy="76" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
             <circle cx="164" cy="126" r="28" fill="#fbbf24" stroke="#78350f" stroke-width="3"/>
-            <circle cx="164" cy="94" r="6" fill="#ef4444"/>
+            <circle class="pre-hide" cx="164" cy="94" r="6" fill="#ef4444"/>
             <text class="pre-hide" x="164" y="184" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fca5a5">Circles: Wasted Gaps!</text>
           </g>
           <!-- Hexagons with Zero Gaps (Right) -->
-          <g id="hc-hex" opacity="0.22" style="transition:opacity .45s ease">
+          <g id="hc-hex" opacity="0.45" style="transition:opacity .45s ease">
             <polygon points="${hex(384, 78, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
             <polygon points="${hex(430, 104, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
             <polygon points="${hex(384, 130, 30)}" fill="#f59e0b" stroke="#fef08a" stroke-width="3"/>
@@ -349,13 +360,15 @@
       return `<button class="btn pink" id="ba-1"><span class="emo">⭕</span> Try Round Circles</button><button class="btn sun" id="ba-2"><span class="emo">🍯</span> Lock Six-Sided Hexagons!</button>`;
     }
 
+    function tmSky(day) { const s = $('#tm-sun'), m = $('#tm-moon'); if (s) s.setAttribute('opacity', day ? '1' : '0.4'); if (m) m.setAttribute('opacity', day ? '0.4' : '1'); }
+
     function runBdStory(id) {
       story.cancel();
       const b = bdById(id);
       setStep(0, b);
       story.at(1600, () => {
         setStep(1, b);
-        if (id === 'termites') { const d = $('#tm-day'), n = $('#tm-night'); if (d) d.setAttribute('opacity', '1'); if (n) n.setAttribute('opacity', '0'); }
+        if (id === 'termites') { tmSky(true); const d = $('#tm-day'), n = $('#tm-night'); if (d) d.setAttribute('opacity', '1'); if (n) n.setAttribute('opacity', '0'); }
         if (id === 'beavers') { const d = $('#bv-dam'), w = $('#bv-water'); if (d) d.setAttribute('opacity', '1'); if (w) { w.setAttribute('y', '104'); w.setAttribute('height', '66'); } }
         if (id === 'weavers') { const n = $('#wv-nest'); if (n) n.setAttribute('opacity', '1'); }
         if (id === 'spiders') { const s = $('#sp-spokes'); if (s) s.setAttribute('opacity', '1'); }
@@ -363,8 +376,8 @@
       });
       story.at(3200, () => {
         setStep(2, b);
-        if (id === 'termites') { const d = $('#tm-day'), n = $('#tm-night'); if (d) d.setAttribute('opacity', '0'); if (n) n.setAttribute('opacity', '1'); }
-        if (id === 'beavers') { const l = $('#bv-lodge'); if (l) l.setAttribute('opacity', '1'); }
+        if (id === 'termites') { tmSky(false); const d = $('#tm-day'), n = $('#tm-night'); if (d) d.setAttribute('opacity', '0'); if (n) n.setAttribute('opacity', '1'); }
+        if (id === 'beavers') { const l = $('#bv-lodge'); if (l) l.setAttribute('opacity', '1'); const sp = $('#bv-spot'); if (sp) sp.setAttribute('opacity', '0'); }
         if (id === 'weavers') { const n = $('#wv-nest'), s = $('#wv-safe'), k = $('#wv-snake'); if (n) n.setAttribute('class', 'nest-sway'); if (s) s.setAttribute('opacity', '1'); if (k) k.setAttribute('opacity', '1'); }
         if (id === 'spiders') { const sp = $('#sp-spiral'); if (sp) sp.setAttribute('opacity', '1'); }
         if (id === 'honeycomb') { const h = $('#hc-hex'); if (h) h.setAttribute('opacity', '1'); }
@@ -389,28 +402,58 @@
       slot.innerHTML = WL.realCard(text, { emoji: b.tryEmoji, id: 'try-real', link: b.home ? ['../home-lab/index.html#' + b.home.id, '🧪 ' + b.home.label] : null });
     }
     function sayReal() { const card = $('#try-real'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
-    function refreshEarnSlot(b) {
-      const slot = $('#earn-slot'); if (!slot) return;
-      if (WL.has('builders:' + b.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(b.sticker.name)} sticker: earned!</span>`; showReal(b); return; }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => { const run = labRun; WL.award('builders:' + b.id, Object.assign({}, b.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(b); sayReal(); } } })); };
+    // The check question, then the sticker, then the real card: nothing before the right answer.
+    function renderCheck(b, run) {
+      const ck = WL.age() === 6 ? b.check6 : b.check4;
+      return WL.check($('#check-host'), {
+        q: ck.q, choices: ck.choices, answer: ck.answer, hint: ck.hint,
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('builders:' + b.id, Object.assign({}, b.sticker, { onClose: () => {
+            if (run !== labRun) return;
+            $('#earn-slot').innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(b.sticker.name)} sticker: earned!</span>`;
+            showReal(b); sayReal();
+          } }));
+        }
+      });
     }
     function explainLab(b, run) {
       if (run !== labRun || !labGuess) return;
       const line = labGuess.line(); labGuess.reveal();
       const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
       setCue(''); $('#lab-panel').classList.add('explained'); $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
-      const box = $('#explain'); box.hidden = false; refreshEarnSlot(b); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')]; if (WL.has('builders:' + b.id)) seq.push($('#try-real b'), $('#try-real p')); say(seq);
+      const box = $('#explain'); box.hidden = false; const ck = renderCheck(b, run); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+    }
+    /* Tap the thing itself (WL.sceneTap): which object in each scene presses which button.
+       1 or 2: that button. 0: the next sensible one (for a switch: the other way), marked data-next. */
+    const TAP = {
+      termites: { '#tm-sun': 1, '#tm-moon': 2 },
+      beavers: { '#bv-logs': 1, '#bv-dam-t': 1, '#bv-spot': 2, '#bv-lodge-t': 2 },
+      weavers: { '#wv-grass': 1, '#wv-nest-t': 1, '#wv-branch': 2 },
+      spiders: { '#sp-dry': 1, '#sp-sticky': 2, '#sp-spider': 0 },
+      honeycomb: { '#hc-circ': 1, '#hc-hex': 2 }
+    };
+    const markNext = (btn) => $$('#lab-btns .btn').forEach((x) => x.toggleAttribute('data-next', x === btn));
+    function wireSceneTaps(b) {
+      const to = ['#lab-btns [data-next]', '#ba-1', '#ba-2'], map = {};
+      Object.entries(TAP[b.id]).forEach(([sel, n]) => { map[sel] = to[n]; });
+      WL.sceneTap($('#lab-test .stage-box svg'), map);
     }
     function guardLabButtons(b) {
       const run = labRun, btns = $$('#lab-btns .btn');
+      let last = 0;
+      markNext(btns[0]);
       btns.forEach((btn) => {
         const act = btn.onclick; btn.classList.add('locked');
         btn.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (Date.now() - last < 900) return; // a double tap counts once, and each test gets its moment
+          last = Date.now();
           if (act) act.call(btn, e);
           if (!labTried.has(btn.id)) { labTried.add(btn.id); btn.classList.add('tried'); }
+          markNext(btns.find((x) => !labTried.has(x.id)) || btns.find((x) => x !== btn));
           if (!labExplained && labTried.size === btns.length) { labExplained = true; setCue('👀 What did you notice?'); WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(b, run)); }
         };
       });
@@ -438,27 +481,28 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
           </div>
         </section>`;
-      bindBack(); wireLabButtons(b); guardLabButtons(b);
+      bindBack(); wireLabButtons(b); guardLabButtons(b); wireSceneTaps(b);
       labGuess = WL.guess($('#guess-host'), {
         id: 'builders:' + b.id, q: b.predict.q, choices: b.predict.choices, answer: b.predict.answer,
-        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((btn) => btn.classList.remove('locked')); const cue = setCue('🔬 Now test it! Try every button.'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
+        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((btn) => btn.classList.remove('locked')); const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
       });
-      $('#btn-story').onclick = () => { sfx('tap'); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runBdStory(b.id); };
+      $('#btn-story').onclick = () => { sfx('tap'); markNext($('#lab-btns .btn')); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runBdStory(b.id); };
     }
 
     function wireLabButtons(b) {
       const b1 = $('#ba-1'), b2 = $('#ba-2');
       if (b.id === 'termites') {
-        b1.onclick = () => { story.cancel(); sfx('whoosh'); $('#tm-night').setAttribute('opacity', '0'); $('#tm-day').setAttribute('opacity', '1'); $('#tm-badge').textContent = '☀️ The Sun warms the outer walls. Fresh air sinks down the middle to the nest!'; say('Sunny day! The Sun warms the outer walls, so the air starts to move. Fresh air sinks down the middle to the termites\' home!'); };
-        b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#tm-day').setAttribute('opacity', '0'); $('#tm-night').setAttribute('opacity', '1'); $('#tm-badge').textContent = '🌙 At night the air turns around. Stale air rises and leaks out through tiny holes!'; say('Cool night! The air turns around. Old, stuffy air from the home rises up the middle and leaks out through tiny holes in the clay walls. The mound breathes!'); };
+        b1.onclick = () => { story.cancel(); sfx('whoosh'); tmSky(true); $('#tm-night').setAttribute('opacity', '0'); $('#tm-day').setAttribute('opacity', '1'); $('#tm-badge').textContent = '☀️ The Sun warms the outer walls. Fresh air sinks down the middle to the nest!'; say('Sunny day! The Sun warms the outer walls, so the air starts to move. Fresh air sinks down the middle to the termites\' home!'); };
+        b2.onclick = () => { story.cancel(); sfx('sparkle'); tmSky(false); $('#tm-day').setAttribute('opacity', '0'); $('#tm-night').setAttribute('opacity', '1'); $('#tm-badge').textContent = '🌙 At night the air turns around. Stale air rises and leaks out through tiny holes!'; say('Cool night! The air turns around. Old, stuffy air from the home rises up the middle and leaks out through tiny holes in the clay walls. The mound breathes!'); };
       } else if (b.id === 'beavers') {
         b1.onclick = () => { story.cancel(); sfx('splash'); $('#bv-dam').setAttribute('opacity', '1'); const w = $('#bv-water'); w.setAttribute('y', '104'); w.setAttribute('height', '66'); $('#bv-badge').textContent = '🪵 Sticks and mud dam the stream, filling a deep calm beaver pond!'; say('Splash! Stacking sticks and mud across the stream backs up water into a deep, calm beaver pond!'); };
-        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#bv-dam').setAttribute('opacity', '1'); const w = $('#bv-water'); w.setAttribute('y', '104'); w.setAttribute('height', '66'); $('#bv-lodge').setAttribute('opacity', '1'); $('#bv-badge').textContent = '🏠 Cozy dry dome lodge above water with secret underwater doors!'; say('Cozy and safe! The beavers build a dry lodge in the pond with secret underwater tunnels to keep predators out!'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#bv-dam').setAttribute('opacity', '1'); const w = $('#bv-water'); w.setAttribute('y', '104'); w.setAttribute('height', '66'); $('#bv-lodge').setAttribute('opacity', '1'); $('#bv-spot').setAttribute('opacity', '0'); $('#bv-badge').textContent = '🏠 Cozy dry dome lodge above water with secret underwater doors!'; say('Cozy and safe! The beavers build a dry lodge in the pond with secret underwater tunnels to keep predators out!'); };
       } else if (b.id === 'weavers') {
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#wv-nest').setAttribute('opacity', '1'); $('#wv-badge').textContent = '🌿 Over, under, knot! Green grass blades weave into a tight hanging basket!'; say('Over, under, knot! The weaverbird weaves long grass strips into a strong upside-down basket!'); };
         b2.onclick = () => { story.cancel(); sfx('fanfare'); const n = $('#wv-nest'); n.setAttribute('opacity', '1'); n.setAttribute('class', 'nest-sway'); $('#wv-safe').setAttribute('opacity', '1'); $('#wv-snake').setAttribute('opacity', '1'); $('#wv-badge').textContent = '🌬️ Swinging on a skinny twig tip helps keep snakes away and rain out!'; say('Swinging safely! Snakes find it hard to creep along the thin bouncy twig, and the bottom doorway keeps rain out!'); };
@@ -466,8 +510,8 @@
         b1.onclick = () => { story.cancel(); sfx('pop'); $('#sp-spokes').setAttribute('opacity', '1'); $('#sp-badge').textContent = '🕸️ First, tough DRY spokes build a strong frame the spider can walk on!'; say('First, the spider spins strong, dry spoke lines that it can walk on safely!'); };
         b2.onclick = () => { story.cancel(); sfx('sparkle'); $('#sp-spokes').setAttribute('opacity', '1'); $('#sp-spiral').setAttribute('opacity', '1'); $('#sp-badge').textContent = '✨ Next, stretchy STICKY spirals trap buzzing insects like a net!'; say('Next, the spider adds stretchy spiral silk dotted with tiny glue beads to catch flying insects!'); };
       } else {
-        b1.onclick = () => { story.cancel(); sfx('oops'); $('#hc-circ').setAttribute('opacity', '1'); $('#hc-hex').setAttribute('opacity', '0.22'); $('#hc-badge').textContent = '⭕ Round circle cups leave empty red gaps and waste precious wax!'; say('Look closely! Packing round circles leaves wasted empty gaps between every cup.'); };
-        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#hc-circ').setAttribute('opacity', '0.35'); $('#hc-hex').setAttribute('opacity', '1'); $('#hc-badge').textContent = '🍯 Six-sided hexagons share walls tightly with ZERO wasted gaps!'; say('Genius! Six-sided hexagons fit wall to wall with zero wasted space, holding the most honey using the least wax!'); };
+        b1.onclick = () => { story.cancel(); sfx('oops'); $('#hc-circ').setAttribute('opacity', '1'); $('#hc-hex').setAttribute('opacity', '0.45'); $('#hc-badge').textContent = '⭕ Round circle cups leave empty red gaps and waste precious wax!'; say('Look closely! Packing round circles leaves wasted empty gaps between every cup.'); };
+        b2.onclick = () => { story.cancel(); sfx('fanfare'); $('#hc-circ').setAttribute('opacity', '0.45'); $('#hc-hex').setAttribute('opacity', '1'); $('#hc-badge').textContent = '🍯 Six-sided hexagons share walls tightly with ZERO wasted gaps!'; say('Genius! Six-sided hexagons fit wall to wall with zero wasted space, holding the most honey using the least wax!'); };
       }
     }
 

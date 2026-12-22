@@ -44,6 +44,8 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       tryEmoji: '🧱',
+      check4: { q: 'On the cool night, what did the old, stuffy air do?', choices: [['💨', 'It leaked out'], ['🏠', 'It stayed inside'], ['💧', 'It turned into water']], answer: 0, hint: 'Tap the Moon again and follow the pink arrows.' },
+      check6: { q: 'Where do most of the termites live?', choices: [['⬇️', 'In a nest at the bottom'], ['⬆️', 'At the top of the tower'], ['🧱', 'On the outside walls']], answer: 0, hint: 'Look for the dark, round shape in the picture.' },
       try4: 'With a grown-up, spot a tall termite mound from a few big steps away. Never poke it or climb it! Or build your own mini clay tower with playdough!',
       try6: 'In the afternoon, gently touch a wall in the sun and a wall in the shade, with a grown-up. Which one feels warmer? Termite mound walls warm up by day and cool at night, and that makes the air inside move!',
       home: { id: 'bug-hunt', label: 'Try Bug Hunt!' }
@@ -87,6 +89,8 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       tryEmoji: '🪵',
+      check4: { q: 'What did the dam do to the creek?', choices: [['🌊', 'It made a deep pond'], ['🏜️', 'It dried up the creek'], ['💨', 'It made the water faster']], answer: 0, hint: 'Look at the water beside the dam. Did it go up or down?' },
+      check6: { q: 'The door is underwater. Where do the beavers rest?', choices: [['🏠', 'In a dry room above the water'], ['🌊', 'On the bottom of the pond'], ['🪵', 'On top of the dam']], answer: 0, hint: 'Look inside the lodge. Where is the beaver sitting?' },
       try4: 'In a bathtub or backyard water tray with a grown-up, try stacking cups or toy blocks to slow down gentle water!',
       try6: 'Next time you visit a creek or pond in Canada with a grown-up, look for chewed tree stumps or stacked sticks along the bank!',
       home: null
@@ -130,6 +134,8 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       tryEmoji: '🧺',
+      check4: { q: 'What did the weaverbird use to make its nest?', choices: [['🌿', 'Long green grass'], ['🪵', 'Sticks and mud'], ['🪶', 'Soft feathers']], answer: 0, hint: 'Over, under, knot! What was the bird weaving?' },
+      check6: { q: 'How does the nest stay on the thin branch?', choices: [['🪢', 'It is tied on with knots'], ['🟤', 'It is stuck on with mud'], ['🌳', 'It sits on top of the branch']], answer: 0, hint: 'What does the bird do with the long strips of grass?' },
       try4: 'Try weaving strips of colourful paper over, under, over, under with a grown-up to make a mini paper placemat just like a weaverbird!',
       try6: 'Grown-up job: cut 6 slots down a sheet of paper. Then weave paper strips over and under. Do they lock together without tape?',
       home: null
@@ -173,6 +179,8 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       tryEmoji: '🕸️',
+      check4: { q: 'What is the sticky silk for?', choices: [['🪰', 'To catch bugs'], ['🧣', 'To keep the spider warm'], ['💧', 'To hold rain water']], answer: 0, hint: 'Why would a spider want part of its web to be sticky?' },
+      check6: { q: 'Which part of the web did the spider build first?', choices: [['🚲', 'The dry spokes'], ['🌀', 'The sticky spiral'], ['🤝', 'Both at the same time']], answer: 0, hint: 'The spiral needs something to hold on to.' },
       try4: 'On a sunny morning walk with a grown-up, look carefully between bushes or fence posts to spot a glistening spider web without touching it!',
       try6: 'Draw a wheel of 8 straight spokes on paper, then draw a spiral connecting them: count how many tiny traps you made!',
       home: { id: 'bug-hunt', label: 'Try Bug Hunt!' }
@@ -216,6 +224,8 @@ window.BUILDERS_DATA = (function () {
         ]
       },
       tryEmoji: '🍯',
+      check4: { q: 'What did you see between the round cups?', choices: [['🕳️', 'An empty gap'], ['🐝', 'A baby bee'], ['🍯', 'Extra honey']], answer: 0, hint: 'Look for the red spot between the yellow circles.' },
+      check6: { q: 'Why is it good for bees to use less wax?', choices: [['🍯', 'Making wax uses up honey'], ['🌧️', 'Wax melts in the rain'], ['🎨', 'Wax is the wrong colour']], answer: 0, hint: 'Making wax takes a lot of energy. Where does a bee get its energy?' },
       try4: 'Turn some round cups upside down on a table so they touch. Can you see the empty gaps between the circles? Hexagons have zero gaps!',
       try6: 'Trace or draw a ring of 6-sided hexagons sharing sides on paper: notice how three walls always meet neatly at each corner!',
       home: { id: 'spaghetti-tower', label: 'Try Spaghetti Tower!' }

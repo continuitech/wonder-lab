@@ -66,6 +66,8 @@
     .g-ccw { transform-box: fill-box; transform-origin: center; animation: spinCCW 1.9s linear infinite; }
     .g-cw-fast { transform-box: fill-box; transform-origin: center; animation: spinCW 1.4s linear infinite; }
     .g-ccw-fast { transform-box: fill-box; transform-origin: center; animation: spinCCW 0.8s linear infinite; }
+    /* A label inside an object that can be tapped keeps a dark edge, so the yellow edge does not blur it */
+    .scene-tap text[font-family] { paint-order: stroke; stroke: #0f172a; stroke-width: 4px; stroke-linejoin: round; }
     @media (max-width: 680px) { .dash-split { grid-template-columns: 1fr; } .stage-box { padding: 6px; } .stage-bar { font-size: 17px; } }
     @media (max-width: 560px) { .panel { padding: 14px; } .big-copy { font-size: 19px; } }
   </style>
@@ -190,7 +192,7 @@
                 <div class="dash-title" data-say>${m.emoji} ${esc(m.name)}</div>
                 <div class="dash-card" style="--dc:#f59e0b;--dl:#fde68a" data-say="${esc(has ? 'What it does: ' + m.job : 'Guess and test in the lab to unlock!')}"><small>🔧 What It Does</small><strong>${esc(has ? m.job : '🔒 Guess & test in the lab!')}</strong></div>
                 <div class="dash-card" style="--dc:#38bdf8;--dl:#7dd3fc" data-say="${esc(has ? 'Where to spot it: ' + m.where : 'Finish the lab to unlock!')}"><small>👀 Where to Spot It</small><strong>${esc(has ? m.where : '🔒 Finish the lab to unlock!')}</strong></div>
-                <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="${esc(has ? 'Secret trick: ' + m.secret : 'Try every button in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? m.secret : '🔒 Try every test button!')}</strong></div>
+                <div class="dash-card" style="--dc:#34d399;--dl:#a7f3d0" data-say="${esc(has ? 'Secret trick: ' + m.secret : 'Try every test in the lab!')}"><small>💡 Secret Trick</small><strong>${esc(has ? m.secret : '🔒 Try every test!')}</strong></div>
                 <div class="dash-card" style="--dc:#c084fc;--dl:#e9d5ff" data-say="${esc(has ? m.cool : 'Earn the sticker to reveal!')}"><small>🌟 Fun Fact</small><strong>${esc(has ? m.cool : '⭐ Earn sticker to reveal!')}</strong></div>
               </div>
             </div>
@@ -227,8 +229,8 @@
               <rect x="92" y="118" width="420" height="16" rx="8" fill="#fb923c" stroke="#fed7aa" stroke-width="2.5"/>
               <circle cx="122" cy="96" r="24" fill="#64748b" stroke="#cbd5e1" stroke-width="3"/>
               <text x="122" y="102" text-anchor="middle" font-size="22">🪨</text>
-              <text x="274" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Near</text>
-              <text x="474" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Far End</text>
+              <g id="lv-near"><text x="274" y="92" text-anchor="middle" font-size="28">✋</text><text x="274" y="110" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Near</text></g>
+              <g id="lv-far"><text x="474" y="92" text-anchor="middle" font-size="28">✋</text><text x="474" y="110" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14" font-weight="700" fill="#fef08a">Far End</text></g>
             </g>
           </svg>`;
       }
@@ -251,6 +253,8 @@
               <polygon points="-24,-18 24,-18 18,22 -18,22" fill="#ef4444" stroke="#fecaca" stroke-width="2.5"/>
               <text y="8" text-anchor="middle" font-size="22">🪣</text>
             </g>
+            <!-- The spare wheel hangs on a hook until button 2 uses it -->
+            <g id="pu-spare"><line x1="140" y1="34" x2="140" y2="92" stroke="#e2e8f0" stroke-width="4"/><circle cx="140" cy="110" r="20" fill="#4ade80" stroke="#fff" stroke-width="3"/><circle cx="140" cy="110" r="6" fill="#0f172a"/></g>
             <text id="pu-hand" x="262" y="162" text-anchor="middle" font-size="22">✊</text>
             <text id="pu-pull" class="pre-hide" x="290" y="170" text-anchor="start" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#fef08a">⬇️ Pull Rope Down!</text>
             <text id="pu-effort-l" x="470" y="86" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="16" font-weight="700" fill="#fef08a"></text>
@@ -272,13 +276,13 @@
             <rect x="6" y="6" width="588" height="202" rx="20" fill="#1e1b4b" stroke="#c084fc" stroke-width="2"/>
             <!-- Big Gear Left -->
             <g transform="translate(226, 108)">
-              <g id="ge-big"><path d="${gearPath(62, 12)}" fill="#facc15" stroke="#fef9c3" stroke-width="2.5"/><circle r="18" fill="#1e1b4b" stroke="#fde047" stroke-width="3"/><line x1="0" y1="-44" x2="0" y2="-22" stroke="#78350f" stroke-width="5" stroke-linecap="round"/></g>
-              <text y="88" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Big Gear (12 teeth)</text>
+              <g id="ge-big-t"><g id="ge-big"><path d="${gearPath(62, 12)}" fill="#facc15" stroke="#fef9c3" stroke-width="2.5"/><circle r="18" fill="#1e1b4b" stroke="#fde047" stroke-width="3"/><line x1="0" y1="-44" x2="0" y2="-22" stroke="#78350f" stroke-width="5" stroke-linecap="round"/></g></g>
+              <text x="-26" y="88" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#fef08a">Big Gear (12 teeth)</text>
             </g>
             <!-- Small Gear Right -->
             <g transform="translate(342, 108)">
-              <g id="ge-sml"><path d="${gearPath(36, 7)}" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/><circle r="12" fill="#1e1b4b" stroke="#7dd3fc" stroke-width="3"/><line x1="0" y1="-26" x2="0" y2="-14" stroke="#0c4a6e" stroke-width="5" stroke-linecap="round"/></g>
-              <text y="88" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#7dd3fc">Small Gear (7 teeth)</text>
+              <g id="ge-sml-t"><g id="ge-sml"><path d="${gearPath(36, 7)}" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/><circle r="12" fill="#1e1b4b" stroke="#7dd3fc" stroke-width="3"/><line x1="0" y1="-26" x2="0" y2="-14" stroke="#0c4a6e" stroke-width="5" stroke-linecap="round"/></g></g>
+              <text x="30" y="88" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="14.5" font-weight="700" fill="#7dd3fc">Small Gear (7 teeth)</text>
             </g>
             <text id="ge-dir" class="pre-hide" x="488" y="106" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="15" font-weight="700" fill="#86efac">Opposite Ways!</text>
           </svg>`;
@@ -329,16 +333,18 @@
               <line x1="206" y1="73.5" x2="243" y2="95"/><line x1="194" y1="66.5" x2="157" y2="45"/>
             </g>
             <circle cx="200" cy="70" r="54" fill="none" stroke="#0f172a" stroke-width="13"/>
-            <circle cx="200" cy="70" r="54" fill="none" stroke="#facc15" stroke-width="7"/>
-            <circle cx="200" cy="70" r="7" fill="#92400e" stroke="#0f172a" stroke-width="3"/>
+            <circle id="wk-rim" cx="200" cy="70" r="54" fill="none" stroke="#facc15" stroke-width="7"/>
+            <!-- Grips: invisible tap spots around the rim, so a tap on the rim is never taken for the axle -->
+            ${[0, 45, 90, 135, 180, 225, 270, 315].map((d) => `<circle class="wk-grip" cx="${(200 + 54 * Math.cos(d * Math.PI / 180)).toFixed(1)}" cy="${(70 + 54 * Math.sin(d * Math.PI / 180)).toFixed(1)}" r="12" fill="transparent"/>`).join('')}
+            <circle id="wk-axle" cx="200" cy="70" r="9" fill="#92400e" stroke="#0f172a" stroke-width="3"/>
             <circle cx="200" cy="66" r="1.8" fill="#fff"/>
-            <circle cx="200" cy="16" r="9" fill="#ef4444" stroke="#0f172a" stroke-width="3"/>
+            <circle id="wk-knob" cx="200" cy="16" r="9" fill="#ef4444" stroke="#0f172a" stroke-width="3"/>
           </g>
           <path id="wk-trail" d="" fill="none" stroke="#16a34a" stroke-width="5" stroke-linecap="round" stroke-dasharray="7 7"/>
           <text id="wk-hand" x="200" y="16" text-anchor="middle" dominant-baseline="central" font-size="22" opacity="0">✊</text>
-          <text x="80" y="40" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="19" font-weight="700" fill="#0f172a" data-say>Big wheel</text>
+          <text id="wk-lbl-wheel" x="80" y="40" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="19" font-weight="700" fill="#0f172a" data-say>Big wheel</text>
           <line x1="112" y1="46" x2="142" y2="58" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
-          <text x="302" y="124" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="19" font-weight="700" fill="#0f172a" data-say>Thin axle</text>
+          <text id="wk-lbl-axle" x="302" y="124" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="19" font-weight="700" fill="#0f172a" data-say>Thin axle</text>
           <line x1="280" y1="110" x2="210" y2="75" stroke="#0f172a" stroke-width="3" stroke-linecap="round"/>
           <!-- Readout, shown after the guess -->
           <g class="pre-hide">
@@ -360,6 +366,7 @@
       if (!rope || !bk) return;
       const x = mode === 2 ? 202 : 218, pull = 44;
       if (w2) w2.setAttribute('opacity', mode === 2 ? '1' : '0');
+      const spare = $('#pu-spare'); if (spare) spare.setAttribute('opacity', mode === 2 ? '0' : '1');
       $('#pu-effort-l').textContent = 'Your pull';
       $('#pu-effort').textContent = mode === 2 ? '💪' : '💪💪';
       const draw = (p) => {
@@ -470,28 +477,58 @@
       slot.innerHTML = WL.realCard(text, { emoji: m.tryEmoji, id: 'try-real', link: m.home ? ['../home-lab/index.html#' + m.home.id, '🧪 ' + m.home.label] : null });
     }
     function sayReal() { const card = $('#try-real'); if (!card) return; card.scrollIntoView({ block: 'nearest', behavior: scrollWay() }); say([$('#try-real b'), $('#try-real p')]); }
-    function refreshEarnSlot(m) {
-      const slot = $('#earn-slot'); if (!slot) return;
-      if (WL.has('machines:' + m.id)) { slot.innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(m.sticker.name)} sticker: earned!</span>`; showReal(m); return; }
-      slot.innerHTML = `<button class="btn big sun" id="btn-earn"><span class="emo">⭐</span> Collect Sticker!</button>`;
-      $('#btn-earn').onclick = () => { const run = labRun; WL.award('machines:' + m.id, Object.assign({}, m.sticker, { onClose: () => { if (run === labRun) { refreshEarnSlot(m); sayReal(); } } })); };
+    // The check question, then the sticker, then the real card: nothing before the right answer.
+    function renderCheck(m, run) {
+      const ck = WL.age() === 6 ? m.check6 : m.check4;
+      return WL.check($('#check-host'), {
+        q: ck.q, choices: ck.choices, answer: ck.answer, hint: ck.hint,
+        onPass: () => {
+          if (run !== labRun) return;
+          story.cancel();
+          WL.award('machines:' + m.id, Object.assign({}, m.sticker, { onClose: () => {
+            if (run !== labRun) return;
+            $('#earn-slot').innerHTML = `<span class="earned-badge" data-say>⭐ ${esc(m.sticker.name)} sticker: earned!</span>`;
+            showReal(m); sayReal();
+          } }));
+        }
+      });
     }
     function explainLab(m, run) {
       if (run !== labRun || !labGuess) return;
       const line = labGuess.line(); labGuess.reveal();
       const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
       setCue(''); $('#lab-panel').classList.add('explained'); $('#guess-line').textContent = (labGuess.right() ? '🎉 ' : '😮 ') + line;
-      const box = $('#explain'); box.hidden = false; refreshEarnSlot(m); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
-      const seq = [$('#guess-line'), $('#lab-title'), $('#lab-copy')]; if (WL.has('machines:' + m.id)) seq.push($('#try-real b'), $('#try-real p')); say(seq);
+      const box = $('#explain'); box.hidden = false; const ck = renderCheck(m, run); sfx('ding'); box.scrollIntoView({ block: 'start', behavior: scrollWay() });
+      say([$('#guess-line'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+    }
+    /* Tap the thing itself (WL.sceneTap): which object in each scene presses which button.
+       1 or 2: that button. 0: the next sensible one (for a switch: the other way), marked data-next. */
+    const TAP = {
+      levers: { '#lv-near': 1, '#lv-far': 2 },
+      pulleys: { '#pu-hand': 1, '#pu-spare': 2, '#pu-w2': 2 },
+      gears: { '#ge-big-t': 1, '#ge-sml-t': 2 },
+      ramps: { '#rm-steep': 1, '#rm-gentle': 2, '#rm-box': 0 },
+      wheel: { '#wk-axle': 1, '#wk-lbl-axle': 1, '#wk-knob': 2, '#wk-rim': 2, '.wk-grip': 2, '#wk-lbl-wheel': 2 }
+    };
+    const markNext = (btn) => $$('#lab-btns .btn').forEach((x) => x.toggleAttribute('data-next', x === btn));
+    function wireSceneTaps(m) {
+      const to = ['#lab-btns [data-next]', '#ma-1', '#ma-2'], map = {};
+      Object.entries(TAP[m.id]).forEach(([sel, n]) => { map[sel] = to[n]; });
+      WL.sceneTap($('#lab-test .stage-box svg'), map);
     }
     function guardLabButtons(m) {
       const run = labRun, btns = $$('#lab-btns .btn');
-      btns.forEach((b) => {
-        const act = b.onclick; b.classList.add('locked');
-        b.onclick = (e) => {
+      let last = 0;
+      markNext(btns[0]);
+      btns.forEach((btn) => {
+        const act = btn.onclick; btn.classList.add('locked');
+        btn.onclick = (e) => {
           if (!labGuess || labGuess.picked() < 0) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
-          if (act) act.call(b, e);
-          if (!labTried.has(b.id)) { labTried.add(b.id); b.classList.add('tried'); }
+          if (Date.now() - last < 900) return; // a double tap counts once, and each test gets its moment
+          last = Date.now();
+          if (act) act.call(btn, e);
+          if (!labTried.has(btn.id)) { labTried.add(btn.id); btn.classList.add('tried'); }
+          markNext(btns.find((x) => !labTried.has(x.id)) || btns.find((x) => x !== btn));
           if (!labExplained && labTried.size === btns.length) { labExplained = true; setCue('👀 What did you notice?'); WL.wait(2200).then(() => WL.afterSpeech(9000)).then(() => explainLab(m, run)); }
         };
       });
@@ -519,17 +556,18 @@
             <h3 class="display" style="font-size:26px" id="lab-title" data-say>${esc(c.title)}</h3>
             <p class="big-copy" id="lab-copy" data-say>${esc(c.text)}</p>
             <div class="secret-box"><span style="font-size:32px" aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(c.fact)}</p></div>
+            <div id="check-host"></div>
             <div class="stage-actions" id="earn-slot"></div>
             <div id="real-slot"></div>
             <div class="stage-actions"><button class="btn white" id="btn-story"><span class="emo">📖</span> Watch the story</button></div>
           </div>
         </section>`;
-      bindBack(); wireLabButtons(m); guardLabButtons(m);
+      bindBack(); wireLabButtons(m); guardLabButtons(m); wireSceneTaps(m);
       labGuess = WL.guess($('#guess-host'), {
         id: 'machines:' + m.id, q: m.predict.q, choices: m.predict.choices, answer: m.predict.answer,
-        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Try every button.'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
+        onPick: () => { if (run !== labRun) return; $('#lab-panel').classList.remove('pre-guess'); $$('#lab-btns .btn').forEach((b) => b.classList.remove('locked')); const cue = setCue('🔬 Now test it! Tap the pictures or the buttons. Try them all!'); $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); say(cue); }
       });
-      $('#btn-story').onclick = () => { sfx('tap'); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runMcStory(m.id); };
+      $('#btn-story').onclick = () => { sfx('tap'); markNext($('#lab-btns .btn')); $('#step-banner').hidden = false; $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() }); runMcStory(m.id); };
     }
 
     function wireLabButtons(m) {

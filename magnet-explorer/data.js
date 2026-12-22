@@ -45,6 +45,8 @@ window.MAGNET_DATA = (function () {
         ]
       },
       tryEmoji: '🧲',
+      check4: { q: 'You put North next to South. What did the magnets do?', choices: [['🤝', 'They pulled together'], ['↔️', 'They pushed apart'], ['😴', 'They stayed still']], answer: 0, hint: 'Did those two ends go click, or did they go boing?' },
+      check6: { q: 'Two North ends push apart. How can you make the magnets pull together?', choices: [['🔄', 'Turn one magnet around'], ['💪', 'Push them harder'], ['🐢', 'Move them slowly']], answer: 0, hint: 'Matching ends always push. What could you change about one magnet?' },
       try4: 'With a grown-up, test a big fridge magnet on three things in the kitchen: a fridge door, a wooden spoon, and a plastic cup. Which one sticks?',
       try6: 'With a grown-up, hold two big fridge magnets back-to-back and slowly slide one sideways to feel spots where they pull and spots where they push! Never put magnets in your mouth.',
       home: null
@@ -88,6 +90,8 @@ window.MAGNET_DATA = (function () {
         ]
       },
       tryEmoji: '🧭',
+      check4: { q: 'Where did the red tip of the compass needle stop?', choices: [['⬆️', 'At the letter N'], ['⬇️', 'At the letter S'], ['🌀', 'It never stopped']], answer: 0, hint: 'Look at the compass. Which letter is next to the red tip?' },
+      check6: { q: 'What is a compass needle?', choices: [['🧲', 'A tiny magnet'], ['🔋', 'A tiny battery'], ['🪵', 'A tiny stick of wood']], answer: 0, hint: 'The needle feels the pull of our giant Earth. What kind of thing can feel that pull?' },
       try4: 'Ask a grown-up to show you a real compass or phone compass app: spin slowly in a circle and watch the North arrow stay pointing the same way!',
       try6: 'With a grown-up, find North outside with a compass. Then find where the Sun comes up (East) and goes down (West). Point that way, but never look right at the Sun!',
       home: null
@@ -131,6 +135,8 @@ window.MAGNET_DATA = (function () {
         ]
       },
       tryEmoji: '🔦',
+      check4: { q: 'What made the bulb light up?', choices: [['🔘', 'Closing the switch'], ['🚪', 'Opening the switch'], ['👆', 'Touching the bulb']], answer: 0, hint: 'Tap the switch again and watch the bulb.' },
+      check6: { q: 'What kind of path does electricity need to light the bulb?', choices: [['⭕', 'A full loop with no gaps'], ['➡️', 'One wire, straight to the bulb'], ['✂️', 'A loop with one small gap']], answer: 0, hint: 'Look at the wire when the bulb is bright. Follow it with your finger.' },
       try4: 'Click a safe battery flashlight ON and OFF with a grown-up! Remember: you are closing and opening a tiny bridge inside!',
       try6: 'With a grown-up, unscrew a battery flashlight cap to spot the metal spring that touches the bottom of the battery to complete the circuit! Never open plugged-in devices.',
       home: { id: 'static-balloon', label: 'Try Static Balloon!' }
@@ -174,6 +180,8 @@ window.MAGNET_DATA = (function () {
         ]
       },
       tryEmoji: '🔍',
+      check4: { q: 'What did you put in the gap to light the bulb?', choices: [['🥄', 'The metal spoon'], ['🧽', 'The rubber'], ['💨', 'Nothing at all']], answer: 0, hint: 'Test them both again and watch the bulb.' },
+      check6: { q: 'Rubber kept the bulb dark. Which of these would keep it dark too?', choices: [['🥤', 'A plastic straw'], ['🔑', 'A metal key'], ['🪙', 'A copper coin']], answer: 0, hint: 'Rubber blocks electricity. What did the metal spoon do?' },
       try4: 'Look with your eyes (hands off wall plugs!) at a lamp cord or toy charger with a grown-up: spot the smooth plastic insulator coat protecting the metal wire inside!',
       try6: 'Go on an eyes-only safety check with a grown-up: spot three places where rubber or plastic keeps electricity away from fingers, like a lamp cord, a plug, or a light switch!',
       home: null
@@ -217,6 +225,8 @@ window.MAGNET_DATA = (function () {
         ]
       },
       tryEmoji: '🏗️',
+      check4: { q: 'When did the steel stick to the crane?', choices: [['⚡', 'When the power was on'], ['💤', 'When the power was off'], ['🕒', 'All the time']], answer: 0, hint: 'Tap the switch again and watch the steel.' },
+      check6: { q: 'What turned the crane into a magnet?', choices: [['⚡', 'Electricity in the wire coil'], ['🔩', 'The heavy steel'], ['🏗️', 'The long yellow arm']], answer: 0, hint: 'What starts to flow when you flip the switch?' },
       try4: 'Pretend to be a scrapyard crane! Hold a toy car tight when a grown-up shouts "SWITCH ON!" and gently drop it onto a pillow when they shout "SWITCH OFF!"',
       try6: 'Think of 3 things at home that spin or move with electricity, like a fan or a washing machine. Most of them have an electric motor, and every motor has electromagnets inside!',
       home: null

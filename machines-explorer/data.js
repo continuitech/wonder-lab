@@ -17,6 +17,8 @@
       try4: 'Place a wooden spoon across a marker like a tiny seesaw. Push the far end to pop a soft pom-pom or paper ball up!',
       try6: 'With a grown-up, push a door open with one finger at the handle side. Then try with one finger in the middle. Which is easier? A door is a lever! Keep fingers away from the hinge side.',
       tryEmoji: '🚪',
+      check4: { q: 'You pushed close to the pivot. What did the rock do?', choices: [['🪨', 'It hardly moved'], ['⬆️', 'It lifted up high'], ['🛞', 'It rolled away']], answer: 0, hint: 'Think about that push. Was it easy, or was it hard?' },
+      check6: { q: 'The far end push lifted the rock easily. What did your hand have to do?', choices: [['📏', 'Move a longer way'], ['🤏', 'Move a shorter way'], ['💪', 'Push much harder']], answer: 0, hint: 'Look at the far end of the bar. How far did it travel when it went down?' },
       age4: {
         title: 'A Long Bar Makes You Stronger',
         text: 'A lever is a strong bar resting on a turning point called a pivot, just like a playground seesaw! When you push way out at the long end, even a small push can lift a super heavy rock on the short end!',
@@ -51,6 +53,8 @@
       try4: 'Drape a scarf or piece of string over a smooth doorknob with a grown-up, tie a light toy on one end, and pull down on the other end to watch it rise!',
       try6: 'Next time you see a flagpole or a crane, look up at the top for the grooved wheel guiding the rope or cable!',
       tryEmoji: '🪣',
+      check4: { q: 'You added a moving wheel. How did the pulling feel?', choices: [['😊', 'Easier'], ['😣', 'Harder'], ['😐', 'Just the same']], answer: 0, hint: 'Test both again and count the strong arms in the picture.' },
+      check6: { q: 'Why did the moving wheel make the bucket easier to lift?', choices: [['🪢', 'Two ropes shared the weight'], ['🪣', 'The bucket got emptier'], ['✂️', 'The rope got shorter']], answer: 0, hint: 'Look at the bucket on its moving wheel. What is holding it up on each side?' },
       age4: {
         title: 'Pull Down to Lift Up!',
         text: 'A pulley is a wheel with a groove that holds a rope. When you pull DOWN on the rope, the wheel spins and lifts a heavy bucket UP! Hang the bucket on a second wheel that rides up with it, and two ropes share the weight!',
@@ -85,6 +89,8 @@
       try4: 'With a grown-up, press two jar lids with bumpy edges together on a table. Hold the middle of one lid lightly. Slowly turn the other lid. Which way does your lid spin?',
       try6: 'Look closely at a bicycle chain and gear wheels with a grown-up (hands away from moving chains!). Count the teeth on a small gear and compare it with the big front ring!',
       tryEmoji: '🚲',
+      check4: { q: 'Which gear spins faster?', choices: [['🔵', 'The small gear'], ['🟡', 'The big gear'], ['🤝', 'Both the same']], answer: 0, hint: 'Watch the little line on each gear. Which line goes around more often?' },
+      check6: { q: 'The big gear turns once. What does the small gear do?', choices: [['🌀', 'It turns almost two times'], ['☝️', 'It turns just once'], ['🌓', 'It turns only half way']], answer: 0, hint: 'The big gear has 12 teeth and the small gear has 7. Which one runs out of teeth first?' },
       age4: {
         title: 'Teeth That Pass the Spin!',
         text: 'Gears are wheels with little teeth around the edge! When one gear spins, its teeth push the next gear and make it spin the opposite way. A big gear spinning a small gear makes the small one zip around super fast!',
@@ -119,6 +125,8 @@
       try4: 'Prop a book or flat board on a pillow and roll a toy car up it! Now make the ramp steeper. Which one is easier to push up?',
       try6: 'Build a gentle ramp and a steep ramp using a tray and books. Roll a toy car down both and measure how far it rolls across the floor!',
       tryEmoji: '🚗',
+      check4: { q: 'The gentle ramp was easier. How was it different from the steep ramp?', choices: [['📏', 'It was longer'], ['🗼', 'It was taller'], ['🧊', 'It was icy']], answer: 0, hint: 'Look at the two ramps. How much ground does each one cover?' },
+      check6: { q: 'Both ramps reach the same truck. What do you trade for the easier push?', choices: [['🛣️', 'You push a longer way'], ['🏔️', 'You lift the box higher'], ['🪶', 'You make the box lighter']], answer: 0, hint: 'Follow each ramp with your finger, from the bottom to the top.' },
       age4: {
         title: 'Gentle Slopes Make Climbing Easy!',
         text: 'Lifting a heavy box straight up is super hard! A ramp (an inclined plane) lets you roll the box up bit by bit. A long, gentle ramp takes a longer roll, yet every single push feels much easier!',
@@ -153,6 +161,8 @@
       try4: 'With a grown-up, turn a round door knob by holding the big knob. Then pinch only its thin neck, close to the door, and turn. Which is easier? Keep fingers away from the door edge.',
       try6: 'With a grown-up, hunt for wheels and axles at home: door knobs, tap handles, a bicycle pedal (hands away from the chain). Count how many you find! On a door knob, turn the big round part, then pinch its thin neck. Which is easier?',
       tryEmoji: '🚪',
+      check4: { q: 'You turned the big wheel. How far did your hand go?', choices: [['⭕', 'A long way round'], ['🔘', 'A short way round'], ['✋', 'It did not move']], answer: 0, hint: 'Turn the big wheel again and watch the hand.' },
+      check6: { q: 'Why was the thin axle so hard to turn?', choices: [['🤏', 'Your hand went only a short way'], ['🪣', 'The bucket got heavier'], ['🪢', 'The rope got longer']], answer: 0, hint: 'It was the same bucket both times. Turn both again and watch the hand.' },
       age4: {
         title: 'Big Wheel, Easy Turn',
         text: 'A wheel and axle is a big wheel on a thin rod. Turn the big wheel: your hand goes a long way round, and lifting feels easy!',
