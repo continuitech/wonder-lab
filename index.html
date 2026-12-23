@@ -322,6 +322,7 @@
       { id: 'brain', emoji: '🧠', name: 'Brain Spark' },
       { id: 'senses', emoji: '👁️', name: 'Super Senses' },
       { id: 'immune', emoji: '🛡️', name: 'Germ Fighter' },
+      { id: 'skin', emoji: '🖐️', name: 'Skin Shield' },
       { id: 'teeth', emoji: '🦷', name: 'Sparkle Smile' },
       { id: 'stomach', emoji: '🍎', name: 'Tummy Power' },
       { id: 'bones', emoji: '🦴', name: 'Muscle Flexer' }
@@ -557,7 +558,7 @@
         prog: () => `⭐ ${NATURE_STICKERS.filter((s) => WL.has('nature:' + s.id)).length} / ${NATURE_STICKERS.length} stickers` },
       { id: 'memory', title: 'Memory Games!', say: 'Memory Games! Flip matching pairs, copy musical lights, and guess what is hiding!', emoji: '🧠', deco: ['🃏', '🎵'], url: './memory-games/index.html', color: '#ec4899',
         prog: () => `⭐ ${MEMORY_STICKERS.filter((s) => WL.has('memory:' + s.id)).length} / ${MEMORY_STICKERS.length} stickers` },
-      { id: 'body', title: 'Body Heroes!', say: 'Body Heroes! Peek inside your heart, lungs, brain, eyes, teeth and muscles!', emoji: '🫀', deco: ['🫁', '🦷'], url: './body-explorer/index.html', color: '#e11d48',
+      { id: 'body', title: 'Body Heroes!', say: 'Body Heroes! Peek inside your heart, lungs, brain, eyes, skin, teeth and muscles!', emoji: '🫀', deco: ['🫁', '🦷'], url: './body-explorer/index.html', color: '#e11d48',
         prog: () => `⭐ ${BODY_STICKERS.filter((s) => WL.has('body:' + s.id)).length} / ${BODY_STICKERS.length} stickers` },
       { id: 'ocean', title: 'Ocean Deep!', say: 'Ocean Deep! Dive a yellow submarine from coral reefs to the Mariana Trench!', emoji: '🐙', deco: ['🐋', '🔦'], url: './ocean-explorer/index.html', color: '#0284c7',
         prog: () => `⭐ ${OCEAN_STICKERS.filter((s) => WL.has('ocean:' + s.id)).length} / ${OCEAN_STICKERS.length} stickers` },
