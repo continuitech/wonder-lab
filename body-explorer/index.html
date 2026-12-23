@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Body Heroes! | Wonder Lab</title>
-  <meta name="description" content="Explore 8 body heroes: Heart, Lungs, Brain, Eyes and Senses, Germ Fighters, Teeth, Stomach, and Bones and Muscles.">
+  <meta name="description" content="Explore 9 body heroes: Heart, Lungs, Brain, Eyes and Senses, Germ Fighters, Skin, Teeth, Stomach, and Bones and Muscles.">
   <meta name="theme-color" content="#e11d48">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -81,6 +81,33 @@
     #wbc-hero { transition: transform 1.0s ease; }
     #arm-forearm { transform-box: view-box; transform-origin: 215px 125px; transition: transform 0.75s cubic-bezier(.34,1.4,.64,1); }
     #biceps-m, #triceps-m { transform-box: fill-box; transform-origin: center; transition: transform 0.75s ease, fill 0.4s ease; }
+    /* Super Skin: the picture follows data-t (which test) and data-p (how far it is) on the svg */
+    #skin-svg .sk-off { opacity: 0; transition: opacity .5s ease; }
+    #skin-svg .sk-t { font-family: Fredoka, sans-serif; font-weight: 700; font-size: 14px; fill: #fff; text-anchor: middle; }
+    #skin-svg .sk-fill { fill: var(--sk); transition: fill .5s ease; }
+    #sk-cover { transform-box: view-box; transform-origin: 0 0; transition: opacity .6s ease, transform .8s ease; }
+    #skin-svg[data-t] #sk-cover { opacity: 0; transform: scale(2.2); }
+    #sk-cut { transform: scale(.55); transition: transform .9s ease; }
+    #skin-svg[data-t] #sk-cut { transform: scale(1); }
+    #sk-spot { transition: opacity .4s ease; }
+    .sk-hair { transition: transform .8s cubic-bezier(.34,1.4,.64,1); }
+    .sk-bump { transform: scaleY(0); transition: transform .8s ease; }
+    #skin-svg[data-t="cold"][data-p] .sk-hair { transform: rotate(-21deg); }
+    #skin-svg[data-t="cold"][data-p] .sk-bump { transform: scaleY(1); }
+    #skin-svg[data-t="cold"][data-p] .sk-pull, #skin-svg[data-t="zoom"] .sk-names, #skin-svg[data-t="cold"] .sk-cold,
+    #skin-svg[data-t="hot"][data-p="1"] .sk-heat, #skin-svg[data-t="hot"][data-p] .sk-flow, #skin-svg[data-t="hot"] .sk-warm,
+    #skin-svg[data-t="hot"][data-p="2"] .sk-vapour, #skin-svg[data-t="hot"][data-p="2"] .sk-happy,
+    #skin-svg[data-t="scrape"] .sk-wound, #skin-svg[data-t="scrape"][data-p="1"] .sk-blood, #skin-svg[data-t="scrape"][data-p="2"] .sk-blood,
+    #skin-svg[data-t="scrape"][data-p="2"] .sk-scab, #skin-svg[data-t="scrape"][data-p="3"] .sk-scab, #skin-svg[data-t="scrape"][data-p="3"] .sk-new,
+    #skin-svg[data-t="sun"][data-p="1"] .sk-rays, #skin-svg[data-t="sun"][data-p="2"] .sk-stop, #skin-svg[data-t="sun"][data-p="2"] .sk-melanin,
+    #skin-svg.did-scrape .sk-kneescab, #skin-svg.did-sun .sk-haton { opacity: 1; }
+    #skin-svg[data-t="cold"][data-p] .sk-rest, #skin-svg.did-scrape .sk-kneeraw, #skin-svg.did-sun .sk-hatoff { opacity: 0; }
+    .sk-rest, .sk-kneeraw, .sk-hatoff { transition: opacity .5s ease; }
+    .sk-drop { transform: translateY(12px) scale(.1); transition: transform 1s ease, opacity .5s ease; opacity: 0; transform-box: fill-box; transform-origin: center bottom; }
+    #skin-svg[data-t="hot"][data-p="1"] .sk-drop { transform: none; opacity: 1; }
+    #skin-svg[data-t="hot"][data-p="2"] .sk-drop { transform: scale(.35); opacity: 0; transition-duration: 1.3s; }
+    @keyframes skShiver { 0%,100% { transform: translateX(-1px); } 50% { transform: translateX(1px); } }
+    #skin-svg[data-t="cold"] #sk-coldkid { animation: skShiver .22s linear 8; }
     @media (max-width: 680px) {
       .dash-split { grid-template-columns: 1fr; }
       .stage-box { padding: 6px; }
@@ -138,6 +165,11 @@
         { k: '🛡️ Patrol Heroes', v: 'White blood cells guard 24/7', c: '#34d399', l: '#6ee7b7' },
         { k: '🏷️ Germ Taggers', v: 'Y-shaped antibodies spot germs', c: '#facc15', l: '#fef08a' },
         { k: '🧼 First Defence', v: '20 seconds of soap rinses germs away', c: '#38bdf8', l: '#7dd3fc' }
+      ],
+      skin: [
+        { k: '🏆 Biggest Organ', v: 'Skin wraps all around you', c: '#818cf8', l: '#c7d2fe' },
+        { k: '🥪 Three Layers', v: 'Top, middle and bottom', c: '#facc15', l: '#fef08a' },
+        { k: '🌈 Many Shades', v: 'Every shade is beautiful', c: '#34d399', l: '#6ee7b7' }
       ],
       teeth: [
         { k: '🛡️ Hardest Armour', v: 'Enamel is harder than bone!', c: '#38bdf8', l: '#7dd3fc' },
@@ -203,7 +235,7 @@
     function renderMenu() {
       const gotCount = ORGANS.filter((o) => WL.has('body:' + o.id)).length;
       const greet = WL.age() === 6
-        ? 'Welcome inside your amazing body! Pick any of the 8 body heroes, try the X-Ray Map, or play Body Detective!'
+        ? 'Welcome inside your amazing body! Pick any of the 9 body heroes, try the X-Ray Map, or play Body Detective!'
         : 'Welcome to Body Heroes! Tap a picture to peek inside your heart, lungs, eyes, teeth, tummy and more!';
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
@@ -257,7 +289,7 @@
         <section class="card panel">
           <div class="stage-box">
             <div class="dash-split">
-              <svg viewBox="0 0 326 300" style="width:100%;height:auto;display:block" role="img" aria-label="Interactive X-Ray map of 8 body heroes">
+              <svg viewBox="0 0 326 300" style="width:100%;height:auto;display:block" role="img" aria-label="Interactive X-Ray map of 9 body heroes">
                 <!-- Body Silhouette -->
                 <g fill="#1e293b" stroke="#38bdf8" stroke-width="3">
                   <circle cx="163" cy="54" r="30"/>
@@ -275,11 +307,11 @@
                   <circle class="map-halo" cx="0" cy="0" r="22" fill="none" stroke="#fde047" stroke-width="4"/>
                 </g>
 
-                <!-- 8 Clickable Organ Pins with large readable pills -->
+                <!-- 9 Clickable Organ Pins with large readable pills: 4 on the left, 5 on the right -->
                 ${ORGANS.map((item, idx) => {
                   const isLeft = idx < 4;
                   const bx = isLeft ? 4 : 230;
-                  const by = 20 + (idx % 4) * 68;
+                  const by = isLeft ? 20 + idx * 68 : 6 + (idx - 4) * 60;
                   const active = item.id === organId;
                   return `<g class="svg-pin" role="button" tabindex="0" data-pin="${item.id}" aria-label="Inspect ${esc(item.name)}">
                     <line x1="${isLeft ? 96 : 230}" y1="${by + 22}" x2="${item.pinX + 13}" y2="${item.pinY}" stroke="${active ? '#fde047' : '#64748b'}" stroke-width="2.5" stroke-dasharray="4 3"/>
@@ -315,7 +347,7 @@
       WL.autoSay($('#map-copy'));
     }
 
-    // ------------------------------------------------------------ SVG Cutaways (all 8 systems!)
+    // ------------------------------------------------------------ SVG Cutaways (all 9 systems!)
     function labStage(id) {
       if (id === 'heart') {
         return `<div class="stage-bar" id="heart-badge" style="border-color:#fb7185" data-say>❤️ 95 Beats/Min (Calm Kid Heartbeat)</div>
@@ -450,6 +482,7 @@
             </g>
           </svg>`;
       }
+      if (id === 'skin') return skinStage();
       if (id === 'teeth') {
         return `<div class="stage-bar" id="teeth-badge" style="border-color:#fda4af" data-say>✨ Strong white enamel! Test how a cavity starts, and what brushing does!</div>
           <svg viewBox="0 0 600 220" style="width:100%;height:auto;display:block">
@@ -540,12 +573,164 @@
         </svg>`;
     }
 
+    // Super Skin: four children in the park, and a magnifying glass that looks inside the skin
+    // of the one being tested. Phones get the glass under the park, so everything stays big.
+    const SKIN_TONES = { zoom: '#c98f63', hot: '#6f4327', cold: '#f2c6a0', scrape: '#c98f63', sun: '#9a6240' };
+    const SKIN_SPOT = { hot: [25, 154, 13], cold: [103, 157, 13], scrape: [214, 185, 14], sun: [257, 156, 13] };
+    const skinPhone = window.matchMedia('(max-width: 560px)');
+    function skinPlace() {
+      const s = $('#skin-svg');
+      if (!s) return;
+      s.setAttribute('viewBox', skinPhone.matches ? '0 0 340 484' : '0 0 600 236');
+      $('#sk-glass').setAttribute('transform', skinPhone.matches ? 'translate(150, 350) scale(1.12)' : 'translate(458, 112)');
+    }
+    if (skinPhone.addEventListener) skinPhone.addEventListener('change', skinPlace);
+
+    function skinStage() {
+      const six = WL.age() === 6;
+      const tag = (x, y, w, text) => `<rect x="${x - w / 2}" y="${y - 11}" width="${w}" height="22" rx="11" fill="#0f172a" stroke="#fff" stroke-width="1.5"/><text class="sk-t" x="${x}" y="${y + 5}">${text}</text>`;
+      const num = (x, y, n) => `<circle cx="${x}" cy="${y}" r="10" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/><text class="sk-t" x="${x}" y="${y + 5}" style="fill:#0f172a">${n}</text>`;
+      const face = (dark) => `<circle cx="-7" cy="112" r="2.4" fill="#1c1917"/><circle cx="7" cy="112" r="2.4" fill="#1c1917"/><path d="M-6,120 Q0,126 6,120" fill="none" stroke="${dark ? '#fff' : '#1c1917'}" stroke-width="2.4" stroke-linecap="round"/>`;
+      const line = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+      const shoe = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="4.5" fill="#f8fafc" stroke="#334155" stroke-width="1.5"/>`;
+      const drop = (x, y, k) => `<g transform="translate(${x}, ${y}) scale(${k})"><path class="sk-drop" d="M0,-9 C5,-2 7,2 7,5 A7,7 0 0 1 -7,5 C-7,2 -5,-2 0,-9 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/></g>`;
+      const hair = (x) => `<g transform="translate(${x}, -18)"><path class="sk-bump sk-fill" d="M-22,2 C-11,2 -11,-13 0,-13 C11,-13 11,2 22,2 Z"/><path class="sk-hair" d="M-2,6 L17,-46" fill="none" stroke="#3b2417" stroke-width="3" stroke-linecap="round"/></g>`;
+      const T = SKIN_TONES;
+      return `<div class="stage-bar" id="skin-badge" style="border-color:#818cf8" data-say>🔍 What can skin do? Tap the pictures!</div>
+        <svg id="skin-svg" viewBox="0 0 600 236" style="width:100%;height:auto;display:block;--sk:${T.zoom}" role="img" aria-label="Four children in a park, and a big magnifying glass">
+          <defs>
+            <clipPath id="sk-clip"><circle r="96"/></clipPath><clipPath id="sk-park"><rect x="4" y="4" width="332" height="228" rx="22"/></clipPath>
+            <linearGradient id="sk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient>
+          </defs>
+          <g clip-path="url(#sk-park)">
+            <rect x="4" y="4" width="332" height="228" fill="url(#sk-sky)"/>
+            <g fill="#fff" opacity=".9"><circle cx="150" cy="40" r="13"/><circle cx="168" cy="34" r="17"/><circle cx="187" cy="41" r="13"/><circle cx="276" cy="30" r="10"/><circle cx="291" cy="26" r="13"/><circle cx="305" cy="32" r="10"/></g>
+            <path d="M4,176 Q90,152 180,172 T336,166 L336,232 L4,232 Z" fill="#86efac"/>
+            <path d="M4,198 Q120,186 336,200 L336,232 L4,232 Z" fill="#4ade80"/>
+          </g>
+          <g id="sk-sun"><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<line x1="0" y1="-29" x2="0" y2="-35" transform="translate(46, 44) rotate(${a})"/>`).join('')}</g><circle cx="46" cy="44" r="23" fill="#fde047" stroke="#f59e0b" stroke-width="3"/></g>
+
+          <g id="sk-runner" transform="translate(50, 0)">
+            ${line('M-4,172 L-18,190 L-34,186', T.hot, 9)}${line('M4,172 L16,188 L12,208', T.hot, 9)}${shoe(-35, 188)}${shoe(15, 211)}
+            ${line('M-13,142 L-26,154 L-16,164', T.hot, 8)}${line('M13,142 L27,150 L31,138', T.hot, 8)}
+            <rect x="-14" y="133" width="28" height="34" rx="9" fill="#f97316"/><rect x="-14" y="160" width="28" height="16" rx="6" fill="#1d4ed8"/>
+            <circle cx="0" cy="92" r="17" fill="#1c1310"/><circle cx="-14" cy="98" r="9" fill="#1c1310"/><circle cx="14" cy="98" r="9" fill="#1c1310"/><circle cy="112" r="18" fill="${T.hot}"/><path d="M-17,106 Q0,90 17,106 Q8,99 0,99 Q-8,99 -17,106 Z" fill="#1c1310"/>${face(true)}
+            ${drop(-20, 102, .8)}${drop(21, 108, .8)}${drop(-9, 101, .55)}
+          </g>
+
+          <g id="sk-coldkid"><g transform="translate(128, 0)">
+            ${line('M-6,172 L-7,208', T.cold, 9)}${line('M6,172 L7,208', T.cold, 9)}${shoe(-9, 211)}${shoe(9, 211)}
+            <rect x="-14" y="133" width="28" height="36" rx="9" fill="#8b5cf6"/><rect x="-14" y="160" width="28" height="18" rx="6" fill="#334155"/>
+            <path d="M-19,112 Q-22,90 0,90 Q22,90 19,112 L20,130 L-20,130 Z" fill="#c2410c"/><circle cy="112" r="18" fill="${T.cold}"/><path d="M-18,109 Q-10,96 4,98 Q14,99 18,109 Q16,92 0,92 Q-16,92 -18,109 Z" fill="#c2410c"/>${face(false)}
+            ${line('M-13,142 L-25,158 L-12,165', T.cold, 8)}${line('M13,142 L25,158 L12,165', T.cold, 8)}
+          </g></g>
+          <g id="sk-ice" transform="translate(128, 158)"><path d="M-14,-8 L0,-15 L14,-8 L14,9 L0,16 L-14,9 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5" stroke-linejoin="round"/><path d="M-14,-8 L0,-1 L14,-8 M0,-1 L0,16" fill="none" stroke="#0284c7" stroke-width="1.8"/><path d="M-9,0 L-9,6" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+
+          <g id="sk-kneekid" transform="translate(204, 0)">
+            <rect x="-27" y="174" width="54" height="34" rx="8" fill="#92400e" stroke="#78350f" stroke-width="2"/><ellipse cy="175" rx="27" ry="7" fill="#d6a56c" stroke="#78350f" stroke-width="2"/>
+            <rect x="-14" y="133" width="28" height="42" rx="9" fill="#0d9488"/>
+            <path d="M-19,116 Q-24,90 0,89 Q24,90 19,116 Z" fill="#292524"/><circle cx="-20" cy="121" r="8" fill="#292524"/><circle cx="20" cy="121" r="8" fill="#292524"/><circle cy="112" r="18" fill="${T.scrape}"/><path d="M-18,109 Q-6,102 0,95 Q6,102 18,109 Q15,92 0,92 Q-15,92 -18,109 Z" fill="#292524"/>${face(false)}
+            ${line('M-13,142 L-24,156 L-15,170', T.scrape, 8)}${line('M13,142 L25,156 L17,168', T.scrape, 8)}
+            ${line('M-7,172 L-10,184 L-10,208', T.scrape, 11)}${line('M7,172 L10,184 L10,208', T.scrape, 11)}<path d="M-14,168 L14,168 L15,177 L-15,177 Z" fill="#facc15"/>${shoe(-12, 212)}${shoe(12, 212)}
+            <g id="sk-knee"><circle cx="10" cy="185" r="7.5" fill="${T.scrape}"/><g class="sk-kneeraw" fill="#f43f5e"><ellipse cx="10" cy="185" rx="5.5" ry="4"/></g><ellipse class="sk-off sk-kneescab" cx="10" cy="185" rx="6" ry="4.5" fill="#713f12" stroke="#451a03" stroke-width="1"/></g>
+          </g>
+
+          <g id="sk-sunkid" transform="translate(276, 0)">
+            ${line('M-6,172 L-7,208', T.sun, 9)}${line('M6,172 L7,208', T.sun, 9)}${shoe(-9, 211)}${shoe(9, 211)}
+            <path d="M-13,133 L13,133 L19,178 L-19,178 Z" fill="#ec4899" stroke="#ec4899" stroke-width="4" stroke-linejoin="round"/>
+            <circle cy="107" r="21" fill="#44281a"/><circle cy="112" r="18" fill="${T.sun}"/><path d="M-18,109 Q0,96 18,109 Q15,92 0,92 Q-15,92 -18,109 Z" fill="#44281a"/>${face(true)}
+            ${line('M13,142 L25,152', T.sun, 8)}${line('M-13,142 L-20,158 L-8,164', T.sun, 8)}
+            <g class="sk-hatoff"><ellipse cx="-4" cy="165" rx="19" ry="6" fill="#fde68a" stroke="#b45309" stroke-width="2"/><path d="M-14,163 Q-14,150 -4,150 Q6,150 6,163 Z" fill="#fde68a" stroke="#b45309" stroke-width="2"/></g>
+            <g class="sk-off sk-haton"><ellipse cy="98" rx="31" ry="8" fill="#fde68a" stroke="#b45309" stroke-width="2"/><path d="M-17,96 Q-17,75 0,75 Q17,75 17,96 Z" fill="#fde68a" stroke="#b45309" stroke-width="2"/><path d="M-17,94 Q0,100 17,94" fill="none" stroke="#ec4899" stroke-width="5"/><g fill="#fff" opacity=".85"><ellipse cx="-11" cy="118" rx="4" ry="2"/><ellipse cx="11" cy="118" rx="4" ry="2"/></g>${line('M17,145 L23,150', '#fff', 3)}</g>
+          </g>
+          <g id="sk-cream" clip-path="url(#sk-park)">
+            ${line('M340,150 L322,136', '#5b3620', 13)}<rect x="306" y="112" width="20" height="30" rx="5" fill="#fb923c" stroke="#9a3412" stroke-width="2" /><rect x="311" y="142" width="10" height="7" rx="2" fill="#fff" stroke="#9a3412" stroke-width="1.5"/><circle cx="316" cy="126" r="5" fill="#fde047"/>${line('M328,128 L322,130 M329,136 L323,137', '#5b3620', 6)}
+          </g>
+          <circle id="sk-spot" r="13" fill="none" stroke="#4f46e5" stroke-width="4" opacity="0" pointer-events="none"/>
+
+          <g id="sk-glass">
+            <g transform="rotate(45)"><rect x="98" y="-11" width="16" height="22" fill="#94a3b8"/><rect x="110" y="-14" width="46" height="28" rx="13" fill="#4f46e5" stroke="#c7d2fe" stroke-width="3"/></g>
+            <circle r="97" fill="#e0f2fe"/>
+            <g clip-path="url(#sk-clip)">
+              <g id="sk-cut">
+                <rect class="sk-off sk-warm" x="-180" y="-180" width="360" height="170" fill="#fef3c7"/><rect class="sk-off sk-cold" x="-180" y="-180" width="360" height="170" fill="#93c5fd"/>
+                <rect x="-180" y="62" width="360" height="120" fill="#fde68a"/>
+                <g fill="#fef9c3" stroke="#f59e0b" stroke-width="1.5">${[[-72, 76], [-48, 82], [-24, 76], [0, 83], [24, 76], [48, 82], [72, 75], [-12, 95], [14, 96], [-36, 96], [38, 96]].map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="11"/>`).join('')}</g>
+                <path d="M-180,-2 L180,-2 L180,62 Q90,70 60,62 T0,64 T-60,62 T-180,62 Z" fill="#fda4af"/>
+                <path d="M-100,58 Q-60,48 -30,57 T34,58 T100,52 M-46,56 Q-48,30 -72,20 M70,54 Q74,32 86,18" fill="none" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round" opacity=".8"/>
+                <path class="sk-off sk-heat" d="M-180,-2 L180,-2 L180,62 Q90,70 60,62 T0,64 T-60,62 T-180,62 Z" fill="#fb923c" fill-opacity=".6"/>
+                <path class="sk-fill" d="M-180,-18 L180,-18 L180,4 Q90,12 78,5 T54,5 T30,5 T6,5 T-18,5 T-42,5 T-66,5 T-90,5 L-180,5 Z" stroke="rgba(28,19,16,.35)" stroke-width="1.5"/>
+                <g fill="#3b2417" class="sk-off sk-melanin">${[-84, -70, -56, -8, 6, 18, 52, 64, 78].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? -1 : -6}" r="2.6"/>`).join('')}</g>
+                <path d="M34,-19 C37,-8 30,0 34,12 C37,20 32,24 34,30 M34,30 C22,28 20,40 30,42 C44,44 50,34 42,31 C32,28 22,46 34,50 C46,53 52,42 44,40" fill="none" stroke="#0369a1" stroke-width="6" stroke-linecap="round"/>
+                <path class="sk-off sk-flow" d="M34,-19 C37,-8 30,0 34,12 C37,20 32,24 34,30 M34,30 C22,28 20,40 30,42 C44,44 50,34 42,31 C32,28 22,46 34,50 C46,53 52,42 44,40" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+                <ellipse cx="34" cy="-18" rx="5" ry="2.5" fill="#1c1310"/>
+                ${hair(-76)}${hair(74)}
+                <path class="sk-rest" d="M-46,36 Q-20,28 4,7" fill="none" stroke="#be123c" stroke-width="4.5" stroke-linecap="round"/>
+                <path class="sk-off sk-pull" d="M-26,38 Q-10,28 4,7" fill="none" stroke="#be123c" stroke-width="9" stroke-linecap="round"/>
+                <g transform="translate(-28, -18)"><path class="sk-bump sk-fill" d="M-28,2 C-14,2 -14,-17 0,-17 C14,-17 14,2 28,2 Z"/><g class="sk-hair">
+                  <path d="M0,2 L-22,58" stroke="#e8836f" stroke-width="13" stroke-linecap="round"/><g fill="#facc15" stroke="#a16207" stroke-width="1.5"><circle cx="1" cy="27" r="6"/><circle cx="7" cy="33" r="5.5"/><circle cx="-2" cy="35" r="5.5"/></g>
+                  <path d="M-22,58 L19,-52" stroke="#3b2417" stroke-width="4" stroke-linecap="round"/><circle cx="-22" cy="58" r="5.5" fill="#3b2417"/></g></g>
+
+                <g>${drop(34, -29, 1.2)}${drop(12, -27, .9)}${drop(56, -27, .9)}</g>
+                <g class="sk-off sk-vapour" fill="none" stroke="#f97316" stroke-width="4" stroke-linecap="round"><path d="M12,-30 q-7,-8 0,-16 t0,-16 M6,-56 L12,-64 L18,-56"/><path d="M34,-34 q-7,-8 0,-16 t0,-16 M28,-62 L34,-70 L40,-62"/><path d="M56,-30 q-7,-8 0,-16 t0,-16 M50,-56 L56,-64 L62,-56"/></g>
+
+                <g class="sk-off sk-wound"><path d="M-16,-20 Q-9,8 3,10 Q15,8 22,-20 Z" fill="#fecdd3" stroke="#fb7185" stroke-width="1.5"/></g>
+                <path class="sk-off sk-blood" d="M-13,-14 Q-8,8 3,10 Q14,8 19,-14 Q3,-20 -13,-14 Z" fill="#e11d48"/>
+                <g class="sk-off sk-new"><path class="sk-fill" d="M-13,-10 Q-8,8 3,10 Q14,8 19,-10 Q3,-4 -13,-10 Z" stroke="#fff" stroke-width="2"/>${tag(3, 36, 76, 'New skin')}<path d="M3,24 L3,6" stroke="#fff" stroke-width="2.5"/></g>
+                <g class="sk-off sk-scab"><path d="M-20,-18 Q-12,-29 3,-28 Q18,-30 26,-18 Q16,-9 3,-9 Q-10,-9 -20,-18 Z" fill="#7c2d12" stroke="#431407" stroke-width="2"/><path d="M-8,-21 l5,3 M6,-22 l6,2" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>${tag(3, -48, 50, 'Scab')}</g>
+
+                <g class="sk-off sk-rays" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" fill="none">${[-60, -4, 52].map((x) => `<path d="M${x},-100 L${x},-24 M${x - 8},-33 L${x},-23 L${x + 8},-33"/>`).join('')}</g>
+                <g class="sk-off sk-stop"><path d="M-180,-22 L180,-22" stroke="#fff" stroke-width="9"/><path d="M-180,-27 L180,-27" stroke="#cbd5e1" stroke-width="1.5"/><g stroke="#f59e0b" stroke-width="5" stroke-linecap="round" fill="none">${[-60, -4, 52].map((x) => `<path d="M${x},-100 L${x},-42 M${x - 11},-34 L${x + 11},-34"/>`).join('')}</g>${tag(0, -20, 88, 'Sunscreen')}${six ? tag(0, 30, 70, 'Melanin') + '<path d="M0,18 L6,1" stroke="#fff" stroke-width="2.5"/>' : ''}</g>
+
+                <g class="sk-off sk-names"><path d="M34,-34 L34,-22" stroke="#0f172a" stroke-width="2.5"/>${tag(40, -46, 48, 'Pore')}${tag(-36, -58, 46, 'Hair')}${six ? tag(14, 63, 90, 'Sweat gland') + tag(-20, 34, 72, 'Oil gland') + num(-74, -7, 1) + num(-72, 30, 2) + num(-50, 66, 3) : ''}</g>
+                <g class="sk-off sk-pull">${six ? tag(26, 32, 62, 'Muscle') : ''}</g>
+              </g>
+              <g id="sk-cover"><circle r="98" class="sk-fill"/><g fill="none" stroke="rgba(28,19,16,.2)" stroke-width="3">${[18, 32, 46, 60, 74, 88].map((r) => `<path d="M${-r},70 L${-r},0 A${r},${r} 0 0 1 ${r},0 L${r},70"/>`).join('')}</g><circle r="30" fill="#fff" opacity=".9"/><text y="16" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="46" font-weight="700" fill="#4f46e5">?</text></g>
+            </g>
+            <circle r="97" fill="none" stroke="#c7d2fe" stroke-width="7"/><path d="M-72,-50 Q-58,-72 -34,-82" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+          </g>
+        </svg>`;
+    }
+
+    // One skin test: go through its phases, then call after(). A newer one stops an older one.
+    let skinRun = 0;
+    function skinPlay(kind, phases, after) {
+      const mine = ++skinRun, run = labRun, s = $('#skin-svg');
+      if (!s) return;
+      s.style.setProperty('--sk', SKIN_TONES[kind]);
+      s.removeAttribute('data-p');
+      if (kind === 'scrape' || kind === 'sun') s.classList.remove('did-' + kind);
+      s.setAttribute('data-t', kind);
+      const at = SKIN_SPOT[kind], spot = $('#sk-spot');
+      spot.setAttribute('opacity', at ? '1' : '0');
+      if (at) { spot.setAttribute('cx', at[0]); spot.setAttribute('cy', at[1]); spot.setAttribute('r', at[2]); }
+      let chain = Promise.resolve();
+      phases.forEach(([ms, text, sound], i) => {
+        chain = chain.then(() => WL.wait(ms)).then(() => {
+          if (mine !== skinRun || run !== labRun) return;
+          s.setAttribute('data-p', String(i + 1));
+          if ((kind === 'scrape' && i === 1) || (kind === 'sun' && i === 1)) s.classList.add('did-' + kind);
+          if (text) $('#skin-badge').textContent = text;
+          if (sound) sfx(sound);
+        });
+      });
+      chain.then(() => WL.wait(1300)).then(() => { if (mine === skinRun && run === labRun && after) after(); });
+    }
+    const SKIN_SHOW = {
+      zoom: [[100, '🔍 Zoom! A peek inside skin', 'sparkle']],
+      hot: [[400, '☀️ Phew, hot! Sweat comes out of the pores', 'pop'], [2000, '😌 The sweat dries, and heat goes away', 'whoosh']],
+      cold: [[600, '🧊 Brrr! Goosebumps! The tiny hairs stand up', 'boing']],
+      scrape: [[500, '🩸 Blood seals the scrape', 'pop'], [1500, '🩹 A scab forms: your own bandage', 'pop'], [1700, '🌱 Days later, the skin is healing under the scab', 'sparkle']],
+      sun: [[300, '☀️ The Sun\'s rays reach the skin', 'pop'], [1800, '👒 Hat on, sunscreen on: most rays are stopped', 'ding']]
+    };
+
     function labButtons(id) {
       if (id === 'heart') return `<button class="btn" id="act-1"><span class="emo">😴</span> Rest</button><button class="btn pink" id="act-2"><span class="emo">🏃</span> Run fast</button>`;
       if (id === 'lungs') return `<button class="btn" id="act-1"><span class="emo">🌬️</span> Breathe IN</button><button class="btn pink" id="act-2"><span class="emo">😮‍💨</span> Breathe OUT</button>`;
       if (id === 'brain') return `<button class="btn" id="act-1"><span class="emo">🧊</span> Touch Cold Ice</button><button class="btn hero" id="act-2"><span class="emo">⚽</span> Catch a Ball</button>`;
       if (id === 'senses') return `<button class="btn sun" id="act-1"><span class="emo">☀️</span> Bright Sun</button><button class="btn space" id="act-2"><span class="emo">🌙</span> Dark Room</button><button class="btn lab" id="act-3"><span class="emo">👂</span> Ring Bell</button>`;
       if (id === 'immune') return `<button class="btn dino" id="act-1"><span class="emo">🦠</span> Germs Sneak In</button><button class="btn lab" id="act-2"><span class="emo">🛡️</span> Send White Blood Cells</button><button class="btn" id="act-3"><span class="emo">🧼</span> Wash Hands!</button>`;
+      if (id === 'skin') return `<button class="btn space" id="act-1"><span class="emo">🔍</span> Zoom In</button><button class="btn sun" id="act-2"><span class="emo">☀️</span> Get Hot</button><button class="btn" id="act-3"><span class="emo">🧊</span> Touch Ice</button><button class="btn pink" id="act-4"><span class="emo">🦵</span> Scraped Knee</button><button class="btn lab" id="act-5"><span class="emo">🧴</span> Hat and Sunscreen</button>`;
       if (id === 'teeth') return `<button class="btn dino" id="act-1"><span class="emo">🍬</span> 1. Sugar + Plaque</button><button class="btn pink" id="act-2"><span class="emo">🕒</span> 2. Wait a While</button><button class="btn lab" id="act-3"><span class="emo">🪥</span> 3. Brush + Fluoride!</button>`;
       if (id === 'stomach') return `<button class="btn dino" id="act-1"><span class="emo">🍎</span> 1. Chew &amp; Swallow</button><button class="btn sun" id="act-2"><span class="emo">🥣</span> 2. Churn &amp; Absorb</button><button class="btn space" id="act-3"><span class="emo">💧</span> 3. Water &amp; Waste</button>`;
       return `<button class="btn pink" id="act-1"><span class="emo">💪</span> Flex Arm UP!</button><button class="btn" id="act-2"><span class="emo">🫱</span> Stretch Straight!</button>`;
@@ -555,8 +740,10 @@
       story.cancel();
       const org = organById(id);
       setStep(0, org);
+      if (id === 'skin') skinPlay('zoom', SKIN_SHOW.zoom);
       story.at(1600, () => {
         setStep(1, org);
+        if (id === 'skin') skinPlay('hot', SKIN_SHOW.hot.map(([ms, text, sound]) => [ms / 2, text, sound]));  // quicker, so it is done before step 3 even with the voice off
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.add('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Pulls DOWN (Air Rushes In!)'; }
         if (id === 'immune') { const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '1'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(390px, 102px)'; }
         if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '1'); const ca = $('#cavity-acid'); if (ca) ca.setAttribute('opacity', '1'); const ch = $('#cavity-hole'); if (ch) ch.setAttribute('opacity', '1'); const b = $('#teeth-badge'); if (b) b.textContent = '🧪 Bacteria eat sugar and make sour acid that can wear a cavity!'; }
@@ -564,6 +751,7 @@
       });
       story.at(3200, () => {
         setStep(2, org);
+        if (id === 'skin') skinPlay('scrape', SKIN_SHOW.scrape);
         if (id === 'lungs') { const s = $('#lungs-svg'); if (s) s.classList.remove('lungs-in'); const l = $('#diaphragm-lbl'); if (l) l.textContent = 'Diaphragm Relaxed UP (Air Flows Out)'; }
         if (id === 'immune') { const g = $('#germs-g'); if (g) g.style.opacity = '0'; const a = $('#antibodies-g'); if (a) a.setAttribute('opacity', '0'); const w = $('#wbc-hero'); if (w) w.style.transform = 'translate(300px, 102px)'; }
         if (id === 'teeth') { const p = $('#plaque-g'); if (p) p.setAttribute('opacity', '0'); const ca = $('#cavity-acid'); if (ca) ca.setAttribute('opacity', '0'); const dn = $('#dentist-note'); if (dn) dn.setAttribute('opacity', '1'); const fs = $('#fluoride-shield'); if (fs) fs.setAttribute('opacity', '1'); const b = $('#teeth-badge'); if (b) b.textContent = '✨ Plaque brushed away! A dentist fixes the little hole.'; }
@@ -663,12 +851,13 @@
       brain: { '#tap-ice': '#act-1', '#tap-ball': '#act-2' },
       senses: { '#eye-emo': '[data-light="on"]', '#eye-other': '[data-light="off"]', '#tap-bell': '#act-3' },
       immune: { '#germ-in': '#act-1', '#germs-g': '#act-1', '#wbc-hero': '#act-2', '#tap-soap': '#act-3' },
+      skin: { '#sk-glass': '#act-1', '#sk-sun': '#act-2', '#sk-runner': '#act-2', '#sk-ice': '#act-3', '#sk-coldkid': '#act-3', '#sk-kneekid': '#act-4', '#sk-sunkid': '#act-5', '#sk-cream': '#act-5' },
       teeth: { '#tap-candy': '#act-1', '#tap-clock': '#act-2', '#tap-brush': '#act-3' },
       stomach: { '#tap-mouth': '#act-1', '#tap-tummy': '#act-2', '#tap-small': '#act-2', '#tap-large': '#act-3' },
       bones: { '#biceps-m': '#act-1', '#triceps-m': '#act-2', '#arm-forearm': '[data-next]' }
     };
     const LAB_NEXT = { heart: ['act-2', 'act-1'], lungs: ['act-1', 'act-2'], bones: ['act-1', 'act-2'] };
-    const LAB_MS = { 'brain:act-1': 9000, 'brain:act-2': 9000, 'immune:act-2': 9000, 'teeth:act-3': 9000, 'stomach:act-1': 1500, 'stomach:act-2': 1500, 'stomach:act-3': 1500 };
+    const LAB_MS = { 'brain:act-1': 9000, 'brain:act-2': 9000, 'immune:act-2': 9000, 'teeth:act-3': 9000, 'skin:act-1': 9000, 'skin:act-2': 9000, 'skin:act-3': 9000, 'skin:act-4': 9000, 'skin:act-5': 9000, 'stomach:act-1': 1500, 'stomach:act-2': 1500, 'stomach:act-3': 1500 };
     let labBusy = false;
     let labDone = () => {};
     function setNext(list, id) {
@@ -743,6 +932,7 @@
           </div>
         </section>`;
       bindBack();
+      if (o.id === 'skin') skinPlace();
       wireLabButtons(o);
       guardLabButtons(o);
       WL.sceneTap($('#lab-test .stage-box svg'), LAB_TAP[o.id]);
@@ -803,6 +993,23 @@
           story.at(1500, () => { $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#wbc-hero').style.transform = 'translate(300px, 102px)'; $('#immune-badge').textContent = '⭐ Germs Cleared! Memory Shield Ready!'; sfx('fanfare'); say('Hooray! Your white blood cells cleared the germs and remembered them!'); labDone(); });
         };
         b3.onclick = () => { story.cancel(); sfx('splash'); $('#germs-g').style.opacity = '0'; $('#antibodies-g').setAttribute('opacity', '0'); $('#immune-badge').textContent = '🧼 Soap and Water Rinsed Germs Away First!'; say('Splash! Washing with soap for 20 seconds helps rinse germs away!'); };
+      } else if (id === 'skin') {
+        const six = WL.age() === 6;
+        const LINES = {
+          zoom: six ? 'Zoom! Skin has three layers. The sweat gland makes sweat. The oil gland makes oil that keeps skin and hair soft and helps keep water out.'
+            : 'Zoom! Skin has tiny holes called pores. It has tiny hairs too!',
+          hot: six ? 'Phew, hot! Sweat comes out of the pores. As it dries, it turns into vapour and carries heat away.'
+            : 'Phew, hot! Drops of sweat come out of the tiny pores. Then the sweat dries, and that cools you down.',
+          cold: six ? 'Brrr! A tiny muscle pulls each hair, so the hair stands up. That makes a goosebump!'
+            : 'Brrr! The tiny hairs stand up. Those little bumps are goosebumps!',
+          scrape: six ? 'Ouch! Blood seals the scrape and dries into a scab. New skin grows underneath. A grown-up cleans a scrape and covers it. No picking!'
+            : 'Ouch! A little blood seals the scrape. Then a scab forms. It is your body\'s own bandage, so do not pick it! A grown-up cleans a scrape and covers it.',
+          sun: six ? 'A hat makes shade, and a grown-up puts on sunscreen to stop most of the rays that can burn. Melanin in skin helps too, but every shade of skin needs sunscreen and a hat. And never look at the Sun!'
+            : 'Hat on! A grown-up rubs on sunscreen. They help block the Sun\'s rays. Every shade of skin needs them. And never look at the Sun!'
+        };
+        ['zoom', 'hot', 'cold', 'scrape', 'sun'].forEach((kind, i) => {
+          $('#act-' + (i + 1)).onclick = () => { story.cancel(); skinPlay(kind, SKIN_SHOW[kind], () => labDone()); say(LINES[kind]); };
+        });
       } else if (id === 'teeth') {
         b1.onclick = () => { story.cancel(); sfx('boing'); $('#plaque-g').setAttribute('opacity', '1'); $('#cavity-acid').setAttribute('opacity', '0'); $('#cavity-hole').setAttribute('opacity', '0'); $('#dentist-note').setAttribute('opacity', '0'); $('#fluoride-shield').setAttribute('opacity', '0'); $('#brush-g').setAttribute('opacity', '0'); $('#brush-g').classList.remove('brush-go'); $('#teeth-badge').textContent = '🍬 Sticky sugar plaque clings to teeth! Mouth bacteria love sugar.'; say('Sticky snack! Yellow plaque clings to the teeth where tiny mouth bacteria feast on leftover sugar.'); };
         b2.onclick = () => { story.cancel(); sfx('oops'); $('#plaque-g').setAttribute('opacity', '1'); $('#cavity-acid').setAttribute('opacity', '1'); $('#cavity-hole').setAttribute('opacity', '1'); $('#dentist-note').setAttribute('opacity', '0'); $('#fluoride-shield').setAttribute('opacity', '0'); $('#teeth-badge').textContent = '🧪 Bacteria make sour acid that softens enamel and starts a cavity!'; say('Uh-oh! Mouth bacteria turn sugar into sour acid. Repeated acid softens enamel and starts a tiny cavity hole!'); };
