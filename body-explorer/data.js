@@ -164,6 +164,38 @@
       }
     },
     {
+      id: 'skin', emoji: '🖐️', name: 'Super Skin', short: 'Skin', colour: '#4f46e5',
+      sticker: { id: 'skin', emoji: '🖐️', name: 'Skin Shield' },
+      pinX: 194, pinY: 98,
+      home: { id: 'glitter-germs', label: 'Glitter Germs: wash your skin shield!' },
+      predict: { q: 'You run and play in the hot sun, and you get sweaty. What is sweat for?', choices: [['🌬️', 'It cools you down'], ['🧽', 'It cleans off dirt'], ['🔥', 'It warms you up']], answer: 0 },
+      try4: 'Wet the back of one hand. Now blow on both hands. Which hand feels cooler?',
+      try6: 'Look at your fingertips with a magnifying glass, or press a clean finger on a mirror to make a print. Can you find a loop, a swirl or an arch? Do any two fingers match?',
+      tryEmoji: '🖐️',
+      check4: { q: 'A scab is on your knee. What is it for?', choices: [['🩹', 'It covers the scrape'], ['🤏', 'It is there to pick'], ['🧦', 'It keeps your knee warm']], answer: 0, hint: 'A scab is your body\'s own bandage. What does a bandage do?' },
+      check6: { q: 'How does sweat cool you down?', choices: [['💨', 'It dries and takes heat away'], ['🧊', 'It comes out icy cold'], ['🧱', 'It blocks the pores']], answer: 0, hint: 'Think about the drops on the skin. Where did they go, and what went with them?' },
+      age4: {
+        title: 'Your Skin Is a Super Shield',
+        text: 'Your skin wraps all around you. It keeps water out and helps keep germs out! When you are hot, sweat comes out of tiny holes called pores. The sweat dries, and that cools you down. A scab is your body\'s own bandage, so do not pick it!',
+        fact: 'Skin comes in many shades, and every shade is beautiful! Skin is also the biggest organ in your body. If a germ sneaks past it, your Germ Fighters are ready. You can meet them in the Germ Fighters lab!',
+        steps: [
+          'Step 1: Your skin wraps all around you, like a super shield.',
+          'Step 2: Hot day! Sweat comes out of tiny pores. It dries and cools you down.',
+          'Step 3: Got a scrape? A scab covers it like a bandage while your skin heals.'
+        ]
+      },
+      age6: {
+        title: 'Skin: Your Biggest Organ',
+        text: 'Skin is the biggest organ in your body: a waterproof wrapper that helps keep germs out. When sweat dries, we say it evaporates, and it carries heat away. Under a scab, new skin grows. A colour called melanin gives skin its shade and helps protect it from the Sun. Some people have more melanin and some have less, and every shade is beautiful!',
+        fact: 'Your skin keeps making new cells to replace the old ones, so its top layer is new about once a month! If germs get in through a scrape, white blood cells rush to help. Meet them in the Germ Fighters lab!',
+        steps: [
+          'Step 1: Your skin has three layers, with sweat glands, oil glands and hairs inside.',
+          'Step 2: Sweat comes out of your pores and evaporates, and that carries heat away.',
+          'Step 3: After a scrape, blood dries into a scab, and new skin grows underneath.'
+        ]
+      }
+    },
+    {
       id: 'teeth', emoji: '🦷', name: 'Teeth and Cavities', short: 'Teeth', colour: '#0d9488',
       sticker: { id: 'teeth', emoji: '🦷', name: 'Sparkle Smile' },
       pinX: 150, pinY: 66,
@@ -284,6 +316,10 @@
       q4: 'Which tiny heroes chase germs and gobble them up?',
       q6: 'Which team uses antibodies to tag germs?',
       hint: 'They fight germs, like a shield.' },
+    { target: 'skin', choices: ['skin', 'lungs', 'bones'],
+      q4: 'Which stretchy wrapper goes all around you and helps keep germs out?',
+      q6: 'Which organ is the biggest one, and has three layers and tiny pores?',
+      hint: 'Look at the back of your hand. What covers it?' },
     { target: 'teeth', choices: ['teeth', 'senses', 'heart'],
       q4: 'Which shiny white armour needs brushing morning and night?',
       q6: 'Where is enamel, the hardest stuff in your body?',
