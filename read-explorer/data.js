@@ -141,7 +141,7 @@ window.READ_DATA = (function () {
         { parts: ['sun', 'flower'], word: 'sunflower', emoji: '🌻', others: ['🌈', '🧁'] },
         { parts: ['rain', 'bow'], word: 'rainbow', emoji: '🌈', others: ['🌻', '⛄'] },
         { parts: ['pop', 'corn'], word: 'popcorn', emoji: '🍿', others: ['🧁', '🚀'] },
-        { slow: 'mmmooonnn', word: 'moon', emoji: '🌙', others: ['☀️', '⭐'] }
+        { parts: ['cup', 'cake'], word: 'cupcake', emoji: '🧁', others: ['🍿', '🌻'] }
       ],
       sounds: [
         S('m', 'hold', true, 'New sound! Lips shut, hum it, as in map. Hold it.'),
@@ -155,8 +155,8 @@ window.READ_DATA = (function () {
         { word: 'sun', emoji: '☀️', answer: 's' }
       ],
       tryEmoji: '✍️',
-      try4: 'With a grown-up, draw a big m and a big s in the air with your finger. Say each sound as you draw it!',
-      try6: 'Write m and s on paper. Find 2 things at home that start like map, and 2 that start like sun.'
+      try4: 'With a grown-up, draw your two new letters in the air with a finger, as big as you can. Say each sound as you draw it!',
+      try6: 'Write your two new letters on paper. Find 2 things at home that start like map, and 2 that start like sun.'
     },
     {
       id: 'f2', num: 2, track: 'first', lessons: [3, 6],
@@ -171,9 +171,9 @@ window.READ_DATA = (function () {
       coach: 'The line on top of ē means it says its name, as in eat. Plain a says the first sound in ant. Hold both.',
       fast: [
         { parts: ['pan', 'cake'], word: 'pancake', emoji: '🥞', others: ['🍪', '🧁'] },
-        { parts: ['snow', 'man'], word: 'snowman', emoji: '⛄', others: ['🐻‍❄️', '🦸'] },
-        { slow: 'sssēēēlll', word: 'seal', emoji: '🦭', others: ['🐟', '🐸'] },
-        { slow: 'fffiiishshsh', word: 'fish', emoji: '🐟', others: ['🦭', '🐸'] }
+        { parts: ['snow', 'man'], word: 'snowman', emoji: '⛄', others: ['🐻', '🦸'] },
+        { parts: ['butter', 'fly'], word: 'butterfly', emoji: '🦋', others: ['🧈', '🪰'] },
+        { parts: ['foot', 'ball'], word: 'football', emoji: '🏈', others: ['🦶', '🎈'] }
       ],
       sounds: [
         S('a', 'hold', true, 'New sound! As in ant and apple. Hold it.'),
@@ -190,7 +190,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '👂',
       try4: 'Play I Spy with a grown-up: I spy something that starts like ant! Take turns.',
-      try6: 'Draw an ant and an eagle. Write a under the ant and e with a line on top under the eagle.'
+      try6: 'Draw an ant and an eagle. Under each one, write the letter it starts with.'
     },
     {
       id: 'f3', num: 3, track: 'first', lessons: [7, 11],
@@ -202,10 +202,10 @@ window.READ_DATA = (function () {
       emoji: '🐏', colour: '#a855f7',
       sticker: { emoji: '🐏', name: 'Ram Reader', say: 'You finished Step 3: the first sounds in top and red!' },
       newSound: { sym: 't, r', plain: 't, r' },
-      coach: 'The first sound in top is quick: say it short, with no "uh" after it. Now your child reads first words: say the sounds as the ball moves, then say it fast. Small grey letters make no sound.',
+      coach: 'The first sound in top is quick: say it short, with no "uh" after it. Now your child reads first words: one sound for each stone, then say it fast. Small grey letters make no sound.',
       fast: [
-        { slow: 'sssuuunnn', word: 'sun', emoji: '☀️', others: ['🌙', '⭐'] },
-        { slow: 'fffēēēt', word: 'feet', emoji: '🦶', others: ['👋', '👃'] }
+        { parts: ['lady', 'bug'], word: 'ladybug', emoji: '🐞', others: ['👵', '🐜'] },
+        { parts: ['tooth', 'brush'], word: 'toothbrush', emoji: '🪥', others: ['🦷', '🖌️'] }
       ],
       sounds: [
         S('t', 'quick', true, 'New sound! Quick and short, as in top. No uh at the end.'),
@@ -216,9 +216,9 @@ window.READ_DATA = (function () {
       words: [
         W('rat', 'r~|a~|t!', '🐀'),
         W('ram', 'r~|a~|m~', '🐏'),
-        W('me', 'm~|ē~', '🙋'),
-        W('see', 's~|ē~|e.', '👀'),
-        W('eat', 'ē~|a.|t!', '😋')
+        W('meat', 'm~|ē~|a.|t!', '🥩'),
+        W('tea', 't!|ē~|a.', '🍵'),
+        W('seat', 's~|ē~|a.|t!', '🪑')
       ],
       checks: [
         { target: 'rat', emoji: '🐀', choices: ['rat', 'ram', 'mat'], hint: 'Rat ends with a quick sound, like the start of top.' },
@@ -226,7 +226,7 @@ window.READ_DATA = (function () {
         { target: 'eat', emoji: '😋', choices: ['ē(a)t', 'sat', 'am'], hint: 'Eat starts with the middle sound in feet.' }
       ],
       tryEmoji: '🐏',
-      try4: 'Be a ram! Stomp around the room and say the word ram slowly, then fast: rrr aaa mmm, ram!',
+      try4: 'Be a ram! Stomp around the room. Say the word ram slowly, one sound at a time, then say it fast!',
       try6: 'Write rat and ram on paper. Sound out each one to a grown-up, then say it fast.'
     },
     {
@@ -241,8 +241,8 @@ window.READ_DATA = (function () {
       newSound: { sym: 'd, i', plain: 'd, i' },
       coach: 'The first sound in dog is quick, with no "uh". The first story is here: read each word slowly with your child, then say the line the fast way.',
       fast: [
-        { slow: 'lllēēēfff', word: 'leaf', emoji: '🍃', others: ['🌸', '🍄'] },
-        { slow: 'mmmaaannn', word: 'man', emoji: '👨', others: ['👶', '🐒'] }
+        { parts: ['dragon', 'fly'], word: 'dragonfly', emoji: 'svg:dragonfly', others: ['🐉', '🐦'] },
+        { parts: ['gold', 'fish'], word: 'goldfish', emoji: '🐠', others: ['🪙', '🦈'] }
       ],
       sounds: [
         S('d', 'quick', true, 'New sound! Quick and short, as in dog.'),
@@ -251,15 +251,15 @@ window.READ_DATA = (function () {
         S('r', 'hold', false, 'Review: hold it, as in red.')
       ],
       words: [
-        W('sit', 's~|i~|t!', '🪑'),
         W('dad', 'd!|a~|d!', '👨'),
         W('seed', 's~|ē~|e.|d!', '🌱'),
+        W('sit', 's~|i~|t!', '🪑'),
         W('deer', 'd!|ē~|e.|r~', '🦌'),
         W('sad', 's~|a~|d!', '😢')
       ],
       story: {
         title: 'sit, dad!',
-        scene: { bg: 'park', items: [['👨', 250, 150, 58], ['🧒', 330, 156, 50], ['🦌', 500, 150, 60], ['🌳', 70, 140, 70]] },
+        bg: 'park',
         lines4: ['dad sat.', 'sē(e) mē sit, dad!'],
         lines6: ['dad sat.', 'sē(e) mē sit, dad!', 'sē(e)! dē(e)r!'],
         ask4: { q: 'Who sat?', choices: [['👨', 'dad'], ['🦌', 'a deer'], ['🐏', 'a ram']], answer: 0 },
@@ -271,7 +271,7 @@ window.READ_DATA = (function () {
         { target: 'seed', emoji: '🌱', choices: ['sē(e)d', 'dē(e)r', 'sē(e)'], hint: 'Seed ends like dog.' }
       ],
       tryEmoji: '🪑',
-      try4: 'Play a sit game with a grown-up! When they say "sit" slowly, sss iii t, you say it fast and sit down!',
+      try4: 'Play a sit game with a grown-up! They say sit very slowly. You say it fast, and sit down!',
       try6: 'Write the story on paper: dad sat. Draw your dad or a grown-up sitting, and read it to them.'
     },
     {
@@ -294,16 +294,17 @@ window.READ_DATA = (function () {
       words: [
         W('cat', 'c!|a~|t!', '🐱'),
         W('this', 'th~|i~|s~', '👇'),
+        W('cats', 'c!|a~|t!|s~', '🐱🐱'),
         W('that', 'th~|a~|t!', '👉'),
-        W('cats', 'c!|a~|t!|s~', '🐱')
+        W('mad', 'm~|a~|d!', '😠')
       ],
       story: {
         title: '[th]e cat',
-        scene: { bg: 'indoor', items: [['🐱', 200, 160, 64], ['🐀', 420, 166, 54], ['🪑', 430, 120, 40]] },
-        lines4: ['[th]e cat sat.', '[th]e rat sat.'],
-        lines6: ['[th]e cat sat.', '[th]e rat sat.', '[th]at cat did sit!', '[th]at rat did sit!'],
+        bg: 'indoor',
+        lines4: ['[th]e cat sat.', '[th]e rat sat.', '[th]e cat mē(e)ts [th]e rat.'],
+        lines6: ['[th]e cat sat.', '[th]e rat sat.', '[th]e cat mē(e)ts [th]e rat.', '[th]e rat mē(e)ts dad!'],
         ask4: { q: 'Who sat?', choices: [['🐱', 'the cat'], ['🐶', 'the dog'], ['🦆', 'the duck']], answer: 0 },
-        ask6: { q: 'Who sat with the cat?', choices: [['🐀', 'the rat'], ['🐶', 'the dog'], ['🐟', 'the fish']], answer: 0 }
+        ask6: { q: 'Who did the cat meet?', choices: [['🐀', 'the rat'], ['🐶', 'the dog'], ['🐟', 'the fish']], answer: 0 }
       },
       checks: [
         { target: 'cat', emoji: '🐱', choices: ['cat', 'sat', 'rat'], hint: 'Cat starts with a quick sound.' },
@@ -311,7 +312,7 @@ window.READ_DATA = (function () {
         { target: 'that', emoji: '👉', choices: ['[th]at', 'cat', '[th]is'], hint: 'That has the first sound in ant in the middle.' }
       ],
       tryEmoji: '🐱',
-      try4: 'Point at things and say "this" and "that" with a grown-up. Can you feel your tongue buzz on th?',
+      try4: 'Point at things and say "this" and "that" with a grown-up. Can you feel your tongue buzz?',
       try6: 'Write cat, this and that. Draw a cat next to the word cat, and read all three fast.'
     },
     {
@@ -340,7 +341,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: 'a soc(k) on a cat',
-        scene: { bg: 'park', items: [['🪨', 300, 178, 80], ['🐱', 300, 128, 60], ['🧦', 318, 84, 34]] },
+        bg: 'park',
         lines4: ['a cat sat on a roc(k).', 'a soc(k) sat on [th]e cat!', '[th]e cat ran.'],
         lines6: ['a cat sat on a roc(k).', 'a man ran at [th]e roc(k).', 'a soc(k) sat on [th]e cat!', '[th]e cat did not sē(e).', '[th]e cat ran and ran.'],
         ask4: { q: 'What sat on the cat?', choices: [['🧦', 'a sock'], ['🎩', 'a hat'], ['🐀', 'a rat']], answer: 0 },
@@ -353,7 +354,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🧦',
       try4: 'Put a sock on your hand and make a sock puppet with a grown-up. Make it say: a sock on a rock!',
-      try6: 'Write sock and rock. Make the k small and grey, like in the app. Read them to a grown-up.'
+      try6: 'Write sock and rock. Make the silent letter small and grey, like in the app. Read them to a grown-up.'
     },
     {
       id: 'f7', num: 7, track: 'first', lessons: [25, 28],
@@ -365,7 +366,7 @@ window.READ_DATA = (function () {
       emoji: '🦆', colour: '#eab308',
       sticker: { emoji: '🦆', name: 'Duck Reader', say: 'You finished Step 7: the first sounds in fan and up!' },
       newSound: { sym: 'f, u', plain: 'f, u' },
-      coach: 'Both new sounds can be held: fff with top teeth on your lip, and uuu as in up. Your child says each sound as the ball reaches it.',
+      coach: 'Both new sounds can be held: fff with top teeth on your lip, and uuu as in up. Your child says each sound as Sparky lands on its stone.',
       sounds: [
         S('f', 'hold', true, 'New sound! Top teeth on your lip, and blow, as in fan.'),
         S('u', 'hold', true, 'New sound! As in up and umbrella. Hold it.'),
@@ -381,7 +382,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e duc(k) in [th]e mud',
-        scene: { bg: 'lake', items: [['🦆', 320, 170, 64], ['🟤', 250, 196, 30], ['🟤', 390, 196, 30]] },
+        bg: 'lake',
         lines4: ['a duc(k) sat in [th]e sun.', '[th]e duc(k) ran in [th]e mud.', 'fun, fun, fun!'],
         lines6: ['a duc(k) sat in [th]e sun.', 'it ran in [th]e mud.', 'mud on its fē(e)t!', 'fun, fun, fun!'],
         ask4: { q: 'Where did the duck run?', choices: [['🟤', 'in the mud'], ['🌊', 'in the sea'], ['🌳', 'up a tree']], answer: 0 },
@@ -393,7 +394,7 @@ window.READ_DATA = (function () {
         { target: 'sun', emoji: '☀️', choices: ['sun', 'fun', 'sit'], hint: 'Sun starts like sock.' }
       ],
       tryEmoji: '🦆',
-      try4: 'Waddle like a duck! Then make a paper fan with a grown-up and fan your face: fff!',
+      try4: 'Waddle like a duck! Then make a paper fan with a grown-up and fan your face!',
       try6: 'Write sun, fun and run in a list. They rhyme! Can you add one more word that rhymes?'
     },
     {
@@ -415,14 +416,14 @@ window.READ_DATA = (function () {
       ],
       words: [
         W('swim', 's~|w~|i~|m~', '🏊'),
-        W('win', 'w~|i~|n~', '🏆'),
         W('lick', 'l~|i~|c!|k.', '👅'),
-        W('fill', 'f~|i~|ll~', '🫗'),
+        W('win', 'w~|i~|n~', '🏆'),
+        W('lock', 'l~|o~|c!|k.', '🔒'),
         W('wind', 'w~|i~|n~|d!', '🌬️')
       ],
       story: {
         title: 'sam and lil swim',
-        scene: { bg: 'sea', items: [['🏊', 220, 150, 56], ['🏊', 380, 156, 56], ['☀️', 520, 50, 48]] },
+        bg: 'sea',
         lines4: ['sam can swim.', 'sam will swim in [th]e sē(a).', 'sam swam fast!'],
         lines6: ['sam and lil can swim.', 'sam and lil swim in [th]e sē(a).', 'sam swam fast.', 'lil swam fast.', 'sam and lil did it!'],
         ask4: { q: 'Where will Sam swim?', choices: [['🌊', 'in the sea'], ['🛁', 'in the tub'], ['🟤', 'in the mud']], answer: 0 },
@@ -434,7 +435,7 @@ window.READ_DATA = (function () {
         { target: 'lick', emoji: '👅', choices: ['lic(k)', 'roc(k)', 'lit'], hint: 'Lick starts like leg.' }
       ],
       tryEmoji: '🏊',
-      try4: 'Pretend to swim across the room with a grown-up. Say swim slowly, sss www iii mmm, then fast!',
+      try4: 'Pretend to swim across the room with a grown-up. Say swim slowly, one sound at a time, then fast!',
       try6: 'Write sam can swim on paper and draw it. Read it in a whisper, then out loud.'
     },
     {
@@ -464,7 +465,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: 'I got a fi[sh]',
-        scene: { bg: 'indoor', items: [['🥣', 300, 170, 70], ['🐟', 300, 124, 44], ['🐶', 470, 170, 62], ['🧒', 140, 170, 62]] },
+        bg: 'indoor',
         lines4: ['I got a fi[sh].', '[th]e fi[sh] can swim in a di[sh].', 'swi[sh], swi[sh]!'],
         lines6: ['I got a fi[sh].', '[th]e fi[sh] can swim in a di[sh].', 'swi[sh], swi[sh]!', 'a dog sat at [th]e di[sh].', '[th]e dog can not swim. [th]e fi[sh] can!'],
         ask4: { q: 'Where can the fish swim?', choices: [['🥣', 'in a dish'], ['🌊', 'in the sea'], ['🛁', 'in a tub']], answer: 0 },
@@ -509,7 +510,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e snā(i)l in [th]e rā(i)n',
-        scene: { bg: 'rain', items: [['🐌', 220, 170, 56], ['🍃', 400, 182, 70], ['🐌', 400, 160, 40]] },
+        bg: 'rain',
         lines4: ['a snā(i)l sat on a gāt(e).', 'rā(i)n cām(e).', '[th]e snā(i)l said, "I can sā(i)l!"'],
         lines6: ['a snā(i)l sat on a gāt(e).', 'rā(i)n cām(e) and cām(e).', '[th]e snā(i)l said, "I will not wā(i)t."', 'it got on a lē(a)f.', '[th]e snā(i)l said, "I can sā(i)l!"'],
         ask4: { q: '[th]e snā(i)l said, "I can ..."', choices: [['⛵', 'sā(i)l'], ['🏊', 'swim'], ['🏃', 'run']], answer: 0 },
@@ -550,7 +551,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e hat on [th]e hill',
-        scene: { bg: 'hill', items: [['🎩', 360, 96, 58], ['🐱', 360, 74, 34], ['🌬️', 160, 70, 54]] },
+        bg: 'hill',
         lines4: ['a hat was on a hill.', 'a cat hid in [th]e hat.', '"I am a hat cat!" said [th]e cat.'],
         lines6: ['a hat was on a hill.', 'a cat hid in [th]e hat.', '[th]e wind cām(e) and got [th]e hat.', '[th]e hat and [th]e cat sā(i)l in [th]e wind!', '"I am a hat cat!" said [th]e cat.'],
         ask4: { q: 'a cat hid in [th]e ...', choices: [['🎩', 'hat'], ['🧦', 'soc(k)'], ['🪨', 'roc(k)']], answer: 0 },
@@ -591,7 +592,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: 'a cāk(e) at [th]e lāk(e)',
-        scene: { bg: 'lake', items: [['🧒', 160, 160, 60], ['🎂', 250, 176, 44], ['🦆', 420, 168, 56]] },
+        bg: 'lake',
         lines4: ['a kid had a cāk(e).', '[th]e kid sat at [th]e lāk(e).', 'a duc(k) āt(e) [th]e cāk(e)!'],
         lines6: ['a kid had a cāk(e) and milk.', '[th]e kid sat at [th]e lāk(e).', 'a duc(k) cām(e) on [th]e lāk(e).', '"cāk(e)! cāk(e)!" said [th]e duc(k).', '[th]e duc(k) āt(e) [th]e cāk(e) and ran!'],
         ask4: { q: 'a duc(k) āt(e) [th]e ...', choices: [['🎂', 'cāk(e)'], ['🥛', 'milk'], ['🐟', 'fi[sh]']], answer: 0 },
@@ -632,7 +633,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e gō(a)t in a cō(a)t',
-        scene: { bg: 'snow', items: [['🐐', 260, 160, 66], ['🧥', 262, 150, 30], ['🪨', 120, 186, 40], ['🏠', 500, 150, 70]] },
+        bg: 'snow',
         lines4: ['a gō(a)t had a cō(a)t.', '[th]e gō(a)t was cōld.', '[th]e gō(a)t ran hōm(e).'],
         lines6: ['a gō(a)t had a cō(a)t.', 'it was cōld on [th]e rō(a)d.', '[th]e gō(a)t sat on a stōn(e).', '"I am cōld!" said [th]e gō(a)t.', 'sō [th]e gō(a)t ran hōm(e) in its cō(a)t.'],
         ask4: { q: '[th]e gō(a)t ran ...', choices: [['🏠', 'hōm(e)'], ['🌊', 'in [th]e sē(a)'], ['🌧️', 'in [th]e rā(i)n']], answer: 0 },
@@ -667,13 +668,13 @@ window.READ_DATA = (function () {
       words: [
         W('van', 'v~|a~|n~', '🚐'),
         W('wave', 'w~|ā~|v~|e.', '👋'),
-        W('cave', 'c!|ā~|v~|e.', '🕳️'),
-        W('gave', 'g!|ā~|v~|e.', '🎁'),
-        W('stove', 's~|t!|ō~|v~|e.', '🍳')
+        W('cave', 'c!|ā~|v~|e.', 'svg:cave'),
+        W('stove', 's~|t!|ō~|v~|e.', '🍳'),
+        W('shave', 'sh~|ā~|v~|e.', '🪒')
       ],
       story: {
         title: '[th]e van of hats',
-        scene: { bg: 'town', items: [['🚐', 300, 170, 90], ['🎩', 230, 110, 34], ['🎩', 300, 100, 34], ['🎩', 370, 110, 34], ['👨', 440, 170, 56]] },
+        bg: 'town',
         lines4: ['a man had a van.', '[th]e van had a lot of hats.', '[th]e man gāv(e) mē a hat!'],
         lines6: ['a man had a van.', '[th]e van had a lot of hats.', '[th]e man said, "I hav(e) hats! I hav(e) a lot of hats!"', '[th]e man gāv(e) mē a hat.', 'I wāv(e) at [th]e man in [th]e van.'],
         ask4: { q: '[th]e van had a lot of ...', choices: [['🎩', 'hats'], ['🐱', 'cats'], ['🧦', 'soc(k)s']], answer: 0 },
@@ -714,7 +715,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e pig and [th]e pā(i)l',
-        scene: { bg: 'farm', items: [['🐷', 280, 176, 64], ['🪣', 380, 180, 40], ['🟤', 270, 204, 40], ['🟤', 330, 206, 32]] },
+        bg: 'farm',
         lines4: ['a pig had a pā(i)l.', '[th]e pig ran to [th]e pond.', 'splat! [th]e pig was in [th]e mud!'],
         lines6: ['a pig had a pā(i)l.', '[th]e pig ran to [th]e pond to fill [th]e pā(i)l.', '[th]e pig did a flip.', 'splat! [th]e pig was in [th]e mud!', '"I am a mud pig!" said [th]e pig.'],
         ask4: { q: '[th]e pig ran to [th]e ...', choices: [['🏞️', 'pond'], ['⛰️', 'hill'], ['🏠', 'hōm(e)']], answer: 0 },
@@ -755,7 +756,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: 'st[ar]s at [th]e f[ar]m',
-        scene: { bg: 'night', items: [['🚗', 160, 180, 60], ['🏚️', 470, 168, 70], ['👨', 300, 180, 50], ['🧒', 352, 184, 42]] },
+        bg: 'night',
         lines4: ['dad and I gō to [th]e f[ar]m in [th]e c[ar].', 'at [th]e f[ar]m, it got d[ar]k.', 'I can sē(e) a st[ar]!'],
         lines6: ['dad and I gō to [th]e f[ar]m in [th]e c[ar].', 'at [th]e f[ar]m, it got d[ar]k.', 'I can sē(e) a st[ar]!', 'dad said, "[th]at st[ar] is f[ar], f[ar] from us."', 'I can sē(e) a lot of st[ar]s!'],
         ask4: { q: 'I can sē(e) a ...', choices: [['⭐', 'st[ar]'], ['🦈', '[sh][ar]k'], ['🚗', 'c[ar]']], answer: 0 },
@@ -768,7 +769,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '⭐',
       try4: 'Tonight, look out of the window with a grown-up. Can you see a star? Say star slowly, then fast.',
-      try6: 'Draw a farm with a car and a star. Label each one. Underline the joined ar.'
+      try6: 'Draw a farm with a car and a star. Label each one. Underline the joined letters.'
     },
     {
       id: 'p8', num: 8, track: 'path', lessons: [50, 51],
@@ -796,7 +797,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e [ch]ic(k) and [th]e pē(a)[ch]',
-        scene: { bg: 'farm', items: [['🍑', 300, 180, 70], ['🐥', 300, 118, 50]] },
+        bg: 'farm',
         lines4: ['a [ch]ic(k) sat on a pē(a)[ch].', '"lun[ch]!" said [th]e [ch]ic(k).', '[ch]omp, [ch]omp!'],
         lines6: ['a [ch]ic(k) sat on a pē(a)[ch].', '"lun[ch]!" said [th]e [ch]ic(k).', '[ch]omp, [ch]omp, [ch]omp!', 'it āt(e) sō mu[ch] pē(a)[ch].', 'it got pē(a)[ch] on its [ch]in!'],
         ask4: { q: 'a [ch]ic(k) sat on a ...', choices: [['🍑', 'pē(a)[ch]'], ['🪨', 'roc(k)'], ['🎩', 'hat']], answer: 0 },
@@ -809,7 +810,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🥪',
       try4: 'At lunch today, say chomp, chomp with a grown-up. Touch your chin and say chin!',
-      try6: 'Write chin, chip and lunch. Underline the joined ch in each word.'
+      try6: 'Write chin, chip and lunch. Underline the joined letters in each word.'
     },
     {
       id: 'p9', num: 9, track: 'path', lessons: [52, 53],
@@ -837,9 +838,9 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e hen and ten eggs',
-        scene: { bg: 'farm', items: [['🪺', 300, 188, 70], ['🐔', 300, 140, 60], ['👧', 470, 172, 60]] },
+        bg: 'farm',
         lines4: ['a hen sat on a nest.', '[th]e nest had ten eggs.', 'a girl said, "let mē sē(e)!"'],
-        lines6: ['a red hen sat on a nest.', '[th]e nest had ten eggs in it.', 'a girl cām(e) to [th]e nest.', '"can I hav(e) an egg?" said [th]e girl.', '[th]e hen said, "nō! I must sit on [th]em!"'],
+        lines6: ['a hen sat on a nest.', '[th]e nest had ten eggs in it.', 'a girl cām(e) to [th]e nest.', '"can I hav(e) an egg?" said [th]e girl.', '[th]e hen said, "nō! I must sit on [th]em!"'],
         ask4: { q: '[th]e nest had ten ...', choices: [['🥚', 'eggs'], ['🐥', '[ch]ic(k)s'], ['🎩', 'hats']], answer: 0 },
         ask6: { q: 'a ... cām(e) to [th]e nest.', choices: [['👧', 'girl'], ['🐶', 'dog'], ['🐱', 'cat']], answer: 0 }
       },
@@ -850,7 +851,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🥚',
       try4: 'With a grown-up, count to ten on your fingers. Then flap your arms like a hen!',
-      try6: 'Write eat and egg. Put the line on top of the e in eat. Read both to a grown-up.'
+      try6: 'Write eat and egg. Put the line on top of the first letter in eat. Read both to a grown-up.'
     },
     {
       id: 'p10', num: 10, track: 'path', lessons: [54, 55],
@@ -878,7 +879,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e crab on [th]e bō(a)t',
-        scene: { bg: 'sea', items: [['⛵', 300, 150, 100], ['🦀', 360, 176, 34], ['🔔', 270, 92, 30], ['👨', 216, 148, 40]] },
+        bg: 'sea',
         lines4: ['a crab got on a bō(a)t.', '[th]e bō(a)t had a bell.', '[th]e crab hit [th]e bell!'],
         lines6: ['a crab got on a big bō(a)t.', '[th]e bō(a)t had a bell on top.', '"do not hit [th]e bell," said a man.', 'but [th]e crab hit [th]e bell!', '[th]e man and [th]e crab had a big grin.'],
         ask4: { q: '[th]e bō(a)t had a ...', choices: [['🔔', 'bell'], ['🐔', 'hen'], ['🎂', 'cāk(e)']], answer: 0 },
@@ -891,7 +892,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🦀',
       try4: 'Walk sideways like a crab with a grown-up! Say crab slowly, then fast.',
-      try6: 'Write bus, bed and bell. Then write pig and big. Read them fast: can you hear the b and the p?'
+      try6: 'Write bus, bed and bell. Then write pig and big. Read them fast. Can you hear which one is which?'
     },
     {
       id: 'p11', num: 11, track: 'path', lessons: [56, 57],
@@ -919,9 +920,9 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e k[ing] and [th]e r[ing]',
-        scene: { bg: 'lake', items: [['🤴', 200, 160, 64], ['💍', 340, 196, 28], ['🐸', 420, 186, 48]] },
+        bg: 'lake',
         lines4: ['a k[ing] had a r[ing].', '[th]e k[ing] sat on a sw[ing].', '[th]e k[ing] is s[ing][ing]!'],
-        lines6: ['a k[ing] had a big red r[ing].', '[th]e k[ing] was s[ing][ing] on a sw[ing].', 'his r[ing] fell in [th]e pond!', '"I can get it," said a frog.', '[th]e frog got [th]e r[ing]!'],
+        lines6: ['a k[ing] had a big r[ing].', '[th]e k[ing] was s[ing][ing] on a sw[ing].', 'his r[ing] fell in [th]e pond!', '"I can get it," said a frog.', '[th]e frog got [th]e r[ing]!'],
         ask4: { q: '[th]e k[ing] had a ...', choices: [['💍', 'r[ing]'], ['🎩', 'hat'], ['🔔', 'bell']], answer: 0 },
         ask6: { q: '[th]e ... got [th]e r[ing].', choices: [['🐸', 'frog'], ['🦆', 'duc(k)'], ['🐟', 'fi[sh]']], answer: 0 }
       },
@@ -960,9 +961,9 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e kīt(e)',
-        scene: { bg: 'hill', items: [['🪁', 440, 60, 60], ['🧒', 220, 130, 56], ['🚲', 140, 150, 50]] },
+        bg: 'hill',
         lines4: ['I rīd(e) a bīk(e) to [th]e p[ar]k.', 'I hav(e) a kīt(e) and a līn(e).', '[th]e wind lifts [th]e kīt(e) hī(gh)!'],
-        lines6: ['I rīd(e) a bīk(e) to [th]e p[ar]k.', 'I hav(e) a red kīt(e) on a līn(e).', '[th]e wind lifts [th]e kīt(e) up, up, up!', 'it gō(e)s sō hī(gh)!', 'I smīl(e) a big smīl(e).'],
+        lines6: ['I rīd(e) a bīk(e) to [th]e p[ar]k.', 'I hav(e) a kīt(e) on a līn(e).', '[th]e wind lifts [th]e kīt(e) up, up, up!', 'it gō(e)s sō hī(gh)!', 'I smīl(e) a big smīl(e).'],
         ask4: { q: '[th]e wind lifts [th]e ...', choices: [['🪁', 'kīt(e)'], ['🚲', 'bīk(e)'], ['🎩', 'hat']], answer: 0 },
         ask6: { q: 'I rīd(e) a bīk(e) to [th]e ...', choices: [['🛝', 'p[ar]k'], ['🚜', 'f[ar]m'], ['🏞️', 'lāk(e)']], answer: 0 }
       },
@@ -973,7 +974,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🪁',
       try4: 'Hold up five fingers with a grown-up and count them. Then smile a big smile!',
-      try6: 'Write kit and kite. Draw a line on top of the i in kite. Read both to a grown-up.'
+      try6: 'Write kit and kite. In kite, draw a line on top of the letter that says eye. Read both to a grown-up.'
     },
     {
       id: 'p13', num: 13, track: 'path', lessons: [60, 61],
@@ -1002,7 +1003,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: 'a cat and a yak',
-        scene: { bg: 'park', items: [['🐱', 220, 176, 56], ['🐃', 380, 170, 76], ['🧶', 300, 196, 34]] },
+        bg: 'park',
         lines4: ['a cat and a yak walk in [th]e y[ar]d.', '"do you līk(e) y[ar]n?" said [th]e cat.', '"yes! yum!" said [th]e yak.'],
         lines6: ['a cat and a yak walk in [th]e y[ar]d.', '[th]e cat and [th]e yak talk and talk.', '"do you līk(e) y[ar]n?" said [th]e cat.', '"yes," said [th]e yak. "y[ar]n is yum!"', '[th]e yak āt(e) [th]e y[ar]n!'],
         ask4: { q: 'a cat and a yak walk in [th]e ...', choices: [['🏡', 'y[ar]d'], ['🏞️', 'lāk(e)'], ['🚐', 'van']], answer: 0 },
@@ -1035,17 +1036,17 @@ window.READ_DATA = (function () {
         S('r', 'hold', false, 'Review: as in red.')
       ],
       words: [
-        W('her', 'h!|er~', '👧'),
         W('otter', 'o~|tt!|er~', '🦦'),
-        W('river', 'r~|i~|v~|er~', '🏞️'),
         W('hammer', 'h!|a~|mm~|er~', '🔨'),
-        W('letter', 'l~|e~|tt!|er~', '✉️')
+        W('letter', 'l~|e~|tt!|er~', '✉️'),
+        W('river', 'r~|i~|v~|er~', '🏞️'),
+        W('butter', 'b!|u~|tt!|er~', '🧈')
       ],
       story: {
         title: 'ott[er]s in [th]e riv[er]',
-        scene: { bg: 'river', items: [['🦦', 220, 168, 56], ['🦦', 330, 176, 48], ['🪵', 460, 182, 60], ['🌿', 80, 120, 48]] },
+        bg: 'river',
         lines4: ['an ott[er] swims in [th]e riv[er].', 'h[er] sist[er] swims aft[er] h[er].', '[th]e ott[er]s flip and spin!'],
-        lines6: ['an ott[er] swims in [th]e riv[er].', 'h[er] sist[er] swims aft[er] h[er].', '[th]e ott[er]s dīv(e) und[er] a log.', '[th]e ott[er]s flip and spin and pop up!', 'it is a fun summ[er] in [th]e riv[er].'],
+        lines6: ['an ott[er] swims in [th]e riv[er].', 'h[er] sist[er] swims aft[er] h[er].', '[th]e ott[er]s dīv(e) und[er] a log.', '[th]e ott[er]s flip and spin and pop up!', '[th]e sun is hot. it is a fun summ[er]!'],
         ask4: { q: '[th]e ott[er] swims in [th]e ...', choices: [['🏞️', 'riv[er]'], ['🛁', 'tub'], ['🥣', 'di[sh]']], answer: 0 },
         ask6: { q: '[th]e ott[er]s dīv(e) und[er] a ...', choices: [['🪵', 'log'], ['🪨', 'roc(k)'], ['⛵', 'bō(a)t']], answer: 0 }
       },
@@ -1056,7 +1057,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🦦',
       try4: 'Swim and flip like an otter with a grown-up! Then say otter slowly, then fast.',
-      try6: 'Write otter, river and letter. Draw a box around the joined er in each word.'
+      try6: 'Write otter, river and letter. Draw a box around the last two letters in each word.'
     },
     {
       id: 'p15', num: 15, track: 'path', lessons: [65, 66],
@@ -1068,7 +1069,7 @@ window.READ_DATA = (function () {
       emoji: '🌕', colour: '#4f46e5',
       sticker: { emoji: '🌕', name: 'Moon Reader', say: 'You finished Level 15: the ooh sound, as in moon!' },
       newSound: { sym: 'oo', plain: 'oo' },
-      coach: 'Two joined o letters say ooh, as in moon. Keep the lips round and hold it while the ball slides along the arrow.',
+      coach: 'Two joined o letters say ooh, as in moon. Keep the lips round and hold it while Sparky stands on the stone.',
       sounds: [
         S('oo', 'hold', true, 'New sound! Two joined letters say ooh, as in moon and spoon.'),
         S('ō', 'hold', false, 'Compare: one o with a line on top says oh, as in goat.'),
@@ -1084,7 +1085,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: 'off to [th]e m[oo]n',
-        scene: { bg: 'night', items: [['🏠', 160, 176, 80], ['🧹', 330, 110, 52], ['🐱', 330, 92, 40], ['🥄', 360, 120, 26]] },
+        bg: 'night',
         lines4: ['a cat sat on [th]e r[oo]f.', 'it got on a br[oo]m.', 'off to [th]e m[oo]n!'],
         lines6: ['a cat sat on [th]e r[oo]f at nī(gh)t.', '[th]e m[oo]n was big.', '[th]e cat got on a br[oo]m wi[th] a sp[oo]n.', 'off to [th]e m[oo]n!', '[th]e cat had m[oo]n f[oo]d at n[oo]n!'],
         ask4: { q: '[th]e cat got on a ...', choices: [['🧹', 'br[oo]m'], ['🚲', 'bīk(e)'], ['🚌', 'bus']], answer: 0 },
@@ -1125,7 +1126,7 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: 'jam in a j[ar]',
-        scene: { bg: 'indoor', items: [['🫙', 280, 160, 54], ['🍓', 330, 176, 36], ['👨', 440, 168, 60], ['🧒', 150, 170, 56]] },
+        bg: 'indoor',
         lines4: ['dad has a j[ar] of jam.', '"come and get some!" said dad.', 'I jump up and run!'],
         lines6: ['dad has a j[ar] of jam.', '"come and get some!" said dad.', 'I jump up and run to dad.', 'dad and I hav(e) jam on a bun.', 'yum! I get jam on mē!'],
         ask4: { q: 'dad has a j[ar] of ...', choices: [['🍓', 'jam'], ['🥛', 'milk'], ['🥜', 'nuts']], answer: 0 },
@@ -1166,9 +1167,9 @@ window.READ_DATA = (function () {
       ],
       story: {
         title: '[th]e [wh]īt(e) [wh]āl(e)',
-        scene: { bg: 'sea', items: [['🐳', 400, 160, 80], ['🚢', 150, 130, 70], ['👧', 170, 100, 30]] },
-        lines4: ['a big [wh]āl(e) swims in [th]e sē(a).', 'it is [wh]īt(e).', '[wh]en it dīv(e)s, its tā(i)l flips up!'],
-        lines6: ['a big [wh]āl(e) swims in [th]e sē(a).', 'it is a [wh]īt(e) [wh]āl(e).', 'on a [sh]ip, a girl spins [th]e [wh]ē(e)l.', '[wh]en [th]e [wh]āl(e) dīv(e)s, its tā(i)l flips up!', '[th]e girl [wh]isp[er]s, "sē(e) you, [wh]āl(e)!"'],
+        bg: 'sea',
+        lines4: ['a big [wh]īt(e) [wh]āl(e) swims in [th]e sē(a).', 'it swims up to a [sh]ip.', '[wh]en it dīv(e)s, its tā(i)l flips up!'],
+        lines6: ['a big [wh]īt(e) [wh]āl(e) swims in [th]e sē(a).', 'it swims up to a [sh]ip.', 'on a [sh]ip, a girl spins [th]e [wh]ē(e)l.', '[wh]en [th]e [wh]āl(e) dīv(e)s, its tā(i)l flips up!', '[th]e girl [wh]isp[er]s, "sē(e) you, [wh]āl(e)!"'],
         ask4: { q: '[th]e [wh]āl(e) is ...', choices: [['⚪', '[wh]īt(e)'], ['🔴', 'red'], ['🟢', 'grē(e)n']], answer: 0 },
         ask6: { q: 'a girl spins [th]e ...', choices: [['🛞', '[wh]ē(e)l'], ['🪢', 'rōp(e)'], ['🔔', 'bell']], answer: 0 }
       },
@@ -1179,7 +1180,7 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🤫',
       try4: 'Whisper a secret to a grown-up! Then find something white in your home.',
-      try6: 'Ask a grown-up for 3 question words that start with wh. Write one of them, and draw a whale.'
+      try6: 'Ask a grown-up for 3 question words that start like when. Write one of them, and draw a whale.'
     },
     {
       id: 'p18', num: 18, track: 'path', lessons: [71, 73],
@@ -1199,15 +1200,15 @@ window.READ_DATA = (function () {
         S('ī', 'hold', false, 'Compare: the same eye sound, as in kite.')
       ],
       words: [
-        W('my', 'm~|ȳ~', '🙋'),
         W('fly', 'f~|l~|ȳ~', '🪰'),
         W('sky', 's~|k!|ȳ~', '🌤️'),
+        W('my', 'm~|ȳ~', '🙋'),
         W('cry', 'c!|r~|ȳ~', '😢'),
         W('why', 'wh~|ȳ~', '❓')
       ],
       story: {
         title: 'look at [th]e skȳ',
-        scene: { bg: 'hill', items: [['🪁', 420, 54, 52], ['🐞', 300, 70, 30], ['🧒', 220, 130, 56], ['🚲', 120, 152, 48]] },
+        bg: 'hill',
         lines4: ['look up at [th]e skȳ!', 'a kīt(e) can flȳ.', 'can I flȳ? I will trȳ!'],
         lines6: ['look up at [th]e skȳ!', 'a bug can flȳ. a kīt(e) can flȳ.', '"can I flȳ?" I said. "I will trȳ!"', 'I flap mȳ [ar]ms, but I can not flȳ.', 'sō I rīd(e) mȳ bīk(e) fast, fast, fast!'],
         ask4: { q: 'a ... can flȳ.', choices: [['🪁', 'kīt(e)'], ['🐷', 'pig'], ['🐐', 'gō(a)t']], answer: 0 },
@@ -1220,9 +1221,256 @@ window.READ_DATA = (function () {
       ],
       tryEmoji: '🦋',
       try4: 'Look up at the sky with a grown-up. What can you see that can fly?',
-      try6: 'Write my, fly, sky and cry. Put a line on top of each y. Then write a sentence with two of them.'
+      try6: 'Write my, fly, sky and cry. Put a line on top of the last letter in each word. Then write a sentence with two of them.'
     }
   ];
+
+  // ============================================================ THE GAMES
+  /* RECORDED: the ids of the pure sounds a grown-up has recorded in ./sounds/<id>.mp3.
+     Empty for now. Add an id here (and the file to CORE_ASSETS in sw.js) and the app plays it
+     wherever a child asks for help with that sound; every other sound keeps its key word. */
+  const RECORDED = [];
+  // Which recording says each letter or joined group.
+  const SOUND_ID = {
+    'ē': 'ee', ee: 'ee', 'ā': 'ay', 'ō': 'oh', 'ī': 'eye', 'ȳ': 'eye', 'ū': 'yoo', th: 'th_this', k: 'c', ck: 'c',
+    m: 'm', s: 's', a: 'a', t: 't', r: 'r', d: 'd', i: 'i', c: 'c', o: 'o', n: 'n', f: 'f', u: 'u', l: 'l', w: 'w', g: 'g',
+    sh: 'sh', h: 'h', v: 'v', p: 'p', ar: 'ar', ch: 'ch', e: 'e', b: 'b', ing: 'ing', y: 'y', er: 'er', oo: 'oo', j: 'j',
+    wh: 'wh', qu: 'qu', x: 'x', z: 'z'
+  };
+
+  // A picture for every word a game can make or ask for ("svg:name" is drawn in index.html).
+  const PIC = {
+    rat: '🐀', ram: '🐏', mat: 'svg:mat', meat: '🥩', tea: '🍵', seat: '🪑', dad: 'svg:dad', seed: '🌱', sit: '🪑', deer: '🦌',
+    sad: '😢', mad: '😠', cat: '🐱', cats: '🐱🐱', sock: '🧦', rock: '🪨', dot: '🔵', can: '🥫', man: 'svg:man', fan: '🪭',
+    sun: '☀️', nut: '🥜', duck: '🦆', mud: 'svg:mud', run: '🏃', swim: '🏊', lick: '👅', win: '🏆', lock: '🔒', sick: '🤒',
+    wind: '🌬️', fish: '🐟', dish: '🥣', dig: '⛏️', dog: '🐶', mug: '☕', flag: '🚩', leg: '🦵', ship: '🚢', bed: '🛏️',
+    rain: '🌧️', sail: '⛵', nail: '💅', snail: '🐌', game: '🎲', name: '📛', hat: '🎩', hut: '🛖', cut: '✂️', hug: '🤗',
+    hill: '⛰️', hot: '🔥', hid: '🙈', bell: '🔔', cake: '🎂', lake: '🏞️', cane: '🦯', kid: 'svg:kid', milk: '🥛', skate: '⛸️',
+    goat: '🐐', coat: '🧥', toad: '🐸', road: '🛣️', home: '🏠', stone: '🪨', bone: '🦴', snake: '🐍', van: '🚐', wave: '👋',
+    cave: 'svg:cave', stove: '🍳', shave: '🪒', vest: '🦺', map: '🗺️', mop: 'svg:mop', cap: '🧢', pig: '🐷', rope: '🪢',
+    pail: '🪣', nap: '😴', pin: '📌', cup: '🥤', cart: '🛒', card: '🃏', dart: '🎯', car: '🚗', star: '⭐', shark: '🦈',
+    farm: '🚜', park: '🛝', jar: '🫙', chip: '🍟', chin: '🧔', chick: '🐥', peach: '🍑', lunch: '🥪', sheep: '🐑', cheese: '🧀',
+    hen: '🐔', ten: '🔟', pen: '🖊️', egg: '🥚', nest: '🪺', red: '🔴', net: '🥅', bat: '🦇', bug: '🐞', bag: '👜', bus: '🚌',
+    crab: '🦀', boat: '⛵', bird: '🐦', king: '🤴', ring: '💍', sing: '🎤', swing: 'svg:swing', fishing: '🎣', five: '5️⃣',
+    hive: '🐝', dive: '🤿', kite: '🪁', bike: '🚲', slide: '🛝', smile: '😊', nine: '9️⃣', yell: '📣', wet: '💦', yes: '✅',
+    yum: '😋', yarn: '🧶', yak: '🐃', no: '❌', otter: '🦦', hammer: '🔨', letter: '✉️', litter: '🗑️', butter: '🧈', river: '🏞️',
+    ladder: '🪜', moon: '🌕', boot: '🥾', hoot: '🦉', spoon: '🥄', broom: '🧹', roof: 'svg:roof', tooth: '🦷', jam: '🍓',
+    jet: '✈️', pot: '🍲', jump: '🦘', jug: '🫗', whale: '🐋', white: '⚪', wheel: '🛞', whisper: '🤫', web: '🕸️', black: '⚫',
+    fly: '🪰', sky: '🌤️', cry: '😢', eye: '👁️', cloud: '☁️', frog: '🐸', girl: 'svg:girl', tree: '🌳'
+  };
+  // Stepping stones: the two other pictures beside the right one. They share letters with the word on
+  // purpose, so looking at the first letter is not enough.
+  const LOOK = {
+    rat: 'ram,cat', ram: 'rat,rain', meat: 'mat,seat', tea: 'ten,seat', seat: 'sun,meat',
+    dad: 'dog,sad', seed: 'deer,sad', sit: 'cat,sick', deer: 'dad,seed', sad: 'sun,dad',
+    cat: 'can,rat', cats: 'cat,rat', mad: 'mat,sad', sock: 'rock,sun', rock: 'sock,rat', dot: 'dog,dad', can: 'cat,man', man: 'can,mat',
+    sun: 'sock,run', duck: 'dog,sock', nut: 'net,mud', fan: 'fish,can', mud: 'nut,mat', swim: 'swing,win', lick: 'lock,sick',
+    win: 'wind,swim', lock: 'lick,rock', wind: 'win,web', fish: 'dish,fan', dog: 'dot,dig', dish: 'fish,duck', mug: 'mud,bug', flag: 'fan,leg',
+    rain: 'ram,nail', snail: 'nail,snake', game: 'goat,name', sail: 'snail,sock', name: 'nut,game',
+    hat: 'cat,hot', hug: 'hut,mug', hill: 'hat,bell', hot: 'hat,dot', hid: 'hat,kid', cake: 'cat,lake', kid: 'king,hid', lake: 'leg,cake',
+    milk: 'man,duck', skate: 'snake,cake', goat: 'coat,game', home: 'hat,bone', coat: 'goat,cat', road: 'rat,toad', stone: 'star,bone',
+    van: 'fan,vest', wave: 'whale,cave', cave: 'cake,wave', stove: 'stone,star', shave: 'ship,wave',
+    pig: 'pin,dig', map: 'mop,cap', rope: 'road,rock', pail: 'pig,nail', nap: 'nut,map', car: 'cart,cat', star: 'stone,car', farm: 'fan,park',
+    shark: 'ship,park', park: 'pig,shark', chick: 'chin,duck', chip: 'ship,chin', lunch: 'lick,peach', peach: 'pig,meat', chin: 'chip,van',
+    hen: 'ten,hat', egg: 'leg,eye', nest: 'net,name', ten: 'hen,tea', red: 'bed,rat',
+    bus: 'bug,sun', bed: 'red,bell', crab: 'cat,car', bell: 'bed,hill', boat: 'bat,coat', king: 'kid,ring', ring: 'red,king', sing: 'swing,sun',
+    swing: 'sing,swim', fishing: 'fish,ring', kite: 'king,cake', bike: 'bug,kite', five: 'fish,hive', slide: 'sleep,smile', smile: 'slide,snail',
+    yes: 'yell,red', yum: 'yarn,mud', yarn: 'yak,farm', yell: 'yes,bell', yak: 'yarn,duck',
+    otter: 'octopus,letter', hammer: 'hat,ladder', letter: 'leg,litter', river: 'red,letter', butter: 'bug,letter',
+    moon: 'man,spoon', spoon: 'moon,stone', boot: 'boat,moon', broom: 'boot,moon', roof: 'red,moon',
+    jam: 'jet,ram', jet: 'jam,net', jar: 'jam,car', jump: 'jug,jet', jug: 'mug,jam', whale: 'wheel,snail', wheel: 'whale,seed',
+    white: 'black,kite', whisper: 'whale,otter', fly: 'frog,sky', sky: 'smile,fly', cry: 'crab,fly'
+  };
+  PIC.sleep = '😴'; PIC.octopus = '🐙';
+  // Words with no good picture: three birds each say a word, and the child picks the bird that said it.
+  const BIRDS = { this: 'that,sit', that: 'this,cat', when: 'ten,win', my: 'me,fly', why: 'way,my' };
+  // Real words the word machine can make that have no picture. Anything else goes poof.
+  const REAL = ('sat cad rot fun sum fin lit fit wit wig fig wish rut nut sane sake rake lane moat ' +
+    'came gave cop lap lop dark shin lip tin pet pen met men met bet but bet beg big rug rag rat rut wing kick live line dine hide well bet ' +
+    'dock nun rail yet rad ' +
+    'better bitter root moot boon jig pat pet ram rug bite bake kale bale while kit sly fry slot').split(' ');
+
+  /* PLAY, one entry a level:
+     mix     the word machine. reels: the letters on each wheel ("(e)" is silent, [..] joined); make: what is asked for.
+     cast    who is on stage in the story: "name picture place". Places: s sky, b back, f front, and 1 to 4 from the
+             left. "?" waits off stage. "#" shows the name on a tag to read.
+     do4, do6  one entry a story line: who to tap | what the scene then does.
+             a>b  a goes onto b (or to a place)   a@b  a goes beside b   a*jump  a moves (jump spin flip shake grow shrink)
+             +a  comes on   -a  goes off   a:x  a thinks x   %rain %dark %stars %ding  the whole stage
+     orders  robot orders: commands to read to a partner, who does them for real. */
+  const PLAY = {
+    f1: { bg: 'park', slow: ['mmmooonnn', 'sssuuunnn'] },
+    f2: { bg: 'farm', slow: ['sssēēēlll', 'fffiiishshsh'] },
+    f3: { bg: 'hill', slow: ['rrraaannn', 'fffēēēt'], mix: { reels: ['m,r', 'a', 'm,t'], make: ['rat', 'mat', 'ram'] } },
+    f4: {
+      slow: ['lllēēēfff', 'mmmaaannn'], mix: { reels: ['s,d,m', 'a', 't,d'], make: ['dad', 'mad', 'sad'] },
+      cast: 'tree 🌳 b1, dad svg:dad b2, me svg:kid b3, deer 🦌 b4, rat 🐀 f1, seat 🪑 f2, ram 🐏 f4',
+      do4: ['dad | dad>seat', 'me dad | me@dad me:😄'],
+      do6: ['dad | dad>seat', 'me dad | me@dad me:😄', 'deer | deer*jump deer:❗'],
+      orders: ['sit!', 'sē(e) mē!', 'rē(a)d!']
+    },
+    f5: {
+      mix: { reels: ['r,m,c', 'a', 'd,t'], make: ['cat', 'rat', 'mad'] },
+      cast: 'cat 🐈 b1, rat 🐀 b3, deer 🦌 b4, dad svg:dad f1, mat svg:mat f2, seat 🪑 f3, ram 🐏 f4',
+      do4: ['cat | cat>mat', 'rat | rat>seat', 'cat rat | cat@rat cat:💛 rat:💛'],
+      do6: ['cat | cat>mat', 'rat | rat>seat', 'cat rat | cat@rat cat:💛', 'rat dad | rat@dad dad:😮'],
+      orders: ['sit!', 'act mad!', 'act sad!']
+    },
+    f6: {
+      mix: { reels: ['d,r,s', 'o', 't,c(k)'], make: ['sock', 'rock', 'dot'] },
+      cast: 'cat 🐈 b1, rat 🐀 b3, man svg:man b4, can 🥫 f1, rock 🪨 f2, sock 🧦 f4',
+      do4: ['cat rock | cat>rock', 'sock cat | sock>cat', 'cat | sock>f4 cat>f3 cat>b2 cat:💨'],
+      do6: ['cat rock | cat>rock', 'man rock | man@rock', 'sock cat | sock>cat', 'cat | cat:❓', 'cat | sock>f4 cat>f3 cat>b1 cat:💨'],
+      orders: ['sit on a mat.', 'act mad at a soc(k)!', 'nod and nod!']
+    },
+    f7: {
+      mix: { reels: ['f,s,n,r', 'u', 't,n'], make: ['sun', 'nut', 'run'] },
+      cast: 'sun ☀️ s4, duck 🦆 b1, cat 🐈 b4, nut 🥜 f1, mud svg:mud f3, rock 🪨 f4',
+      do4: ['duck sun | duck>b2 sun*spin', 'duck mud | duck>mud mud*shake', 'duck | duck*spin duck:😄'],
+      do6: ['duck sun | duck>b2 sun*spin', 'mud | duck>mud mud*shake', 'mud | duck:🦶 duck*shake', 'duck | duck*spin duck:😄'],
+      orders: ['run, run, run!', 'sit and fan mē!', 'act as a mad duc(k)!']
+    },
+    f8: {
+      mix: { reels: ['s,l', 'i,o', 'c(k)'], make: ['lock', 'sick', 'lick'] },
+      cast: 'sam svg:sam b1 #, lil svg:lil b3 #, sun ☀️ s2, man svg:man b4, sea svg:sea f2, duck 🦆 s4',
+      do4: ['sam | sam*jump sam:🏊', 'sam sea | sam>sea sea*shake', 'sam | sam>f4 sam>f1 sam:💨'],
+      do6: ['sam lil | sam*jump lil*jump', 'sam lil sea | sam>f1 lil>f3 sea*shake', 'sam | sam>b2 sam>f1 sam:💨', 'lil | lil>f4 lil:💨', 'sam lil | sam:🏆 lil:🏆'],
+      orders: ['run fast!', 'swim on [th]e mat!', 'act as a fast wind!']
+    },
+    f9: {
+      mix: { reels: ['w,d,f', 'i', 'g,[sh]'], make: ['fish', 'dig', 'dish'] },
+      cast: 'me svg:kid b1, dog 🐶 b4, mug ☕ f1, dish 🥣 f3, fish 🐟 f2, flag 🚩 f4',
+      do4: ['fish | fish@me me:😄', 'fish dish | fish>dish fish*spin', 'fish | fish*flip fish:🫧'],
+      do6: ['fish | fish@me me:😄', 'fish dish | fish>dish fish*spin', 'fish | fish*flip fish:🫧', 'dog dish | dog@dish', 'dog fish | dog:🙅 fish*flip'],
+      orders: ['act as a fi[sh]!', 'dig in [th]e sand!', 'wi[sh] and nod!']
+    },
+    p1: {
+      mix: { reels: ['n,r,s', 'ā(i)', 'n,l'], make: ['rain', 'sail', 'nail'] },
+      cast: 'rain ☁️ s3, snail 🐌 b1, ram 🐏 f2, gate svg:gate b2, leaf 🍃 f3, man svg:man f1',
+      do4: ['snail gate | snail>gate', 'rain | %rain rain*shake', 'snail | snail>leaf leaf>f4 snail:⛵'],
+      do6: ['snail gate | snail>gate', 'rain | %rain rain*shake', 'snail | snail:😤 snail*shake', 'leaf | snail>leaf', 'snail | leaf>f4 snail:⛵'],
+      orders: ['wā(i)t. wā(i)t. run!', 'sā(i)l on [th]e mat!', 'act as a snā(i)l!']
+    },
+    p2: {
+      mix: { reels: ['r,c,h', 'a,u', 't'], make: ['hat', 'cut', 'hut'] },
+      cast: 'wind 🌬️ s1, hill svg:hill b3, duck 🦆 b1, hat 🎩 f1, cat 🐈 f2, rock 🪨 f4',
+      do4: ['hat hill | hat>hill', 'cat hat | cat>hat cat*shake', 'cat | cat*jump cat:🎩'],
+      do6: ['hat hill | hat>hill', 'cat hat | cat>hat cat*shake', 'wind hat | wind*shake hat>s2', 'hat cat | hat>s4 hat>s2', 'cat | cat*jump cat:🎩'],
+      orders: ['hug mē!', 'hit [th]e mat!', 'act as if it is hot!']
+    },
+    p3: {
+      mix: { reels: ['r,l,c', 'ā', 'n,k', '(e)'], make: ['cake', 'lake', 'cane'] },
+      cast: 'kid svg:kid b1, lake svg:pond b3, dog 🐶 b4, cake 🎂 f1, milk 🥛 f3, duck 🦆 f4',
+      do4: ['kid cake | cake@kid kid:😋', 'kid lake | kid@lake cake>f2', 'duck cake | duck@cake -cake duck:😋'],
+      do6: ['kid cake milk | cake>f2 kid:😋', 'kid lake | kid@lake', 'duck lake | duck>lake', 'duck | duck:🎂 duck*jump', 'duck cake | duck@cake -cake duck:😋 duck>f4'],
+      orders: ['māk(e) a hat!', 'skāt(e) on [th]e mat!', 'act as a duc(k) on a lāk(e)!']
+    },
+    p4: {
+      mix: { reels: ['t,c,g', 'ō(a)', 'd,t'], make: ['goat', 'toad', 'coat'] },
+      cast: 'goat 🐐 b1, home 🏠 b4, coat 🧥 f1, road svg:road f2, stone 🪨 f3, duck 🦆 f4',
+      do4: ['goat coat | coat@goat goat:😄', 'goat | goat*shake goat:🥶', 'goat home | goat@home coat@goat'],
+      do6: ['goat coat | coat@goat goat:😄', 'road | goat>road goat*shake', 'goat stone | goat>stone', 'goat | goat*shake goat:🥶', 'goat home | goat@home goat:☕ coat>f1'],
+      orders: ['gō hōm(e)!', 'gō and sit on [th]e mat!', 'act as a cōld gō(a)t!']
+    },
+    p5: {
+      mix: { reels: ['g,w,c', 'ā', 'm,v', '(e)'], make: ['wave', 'cave', 'game'] },
+      cast: 'man svg:man b1, van 🚐 b3, cat 🐈 b4, me svg:kid f1, hats 🎩🎩 f2, sock 🧦 f3, cake 🎂 f4, hat 🎩 s3?',
+      do4: ['man van | man@van', 'van hats | hats>van', 'man me | +hat hat>me me:😄'],
+      do6: ['man van | man@van', 'van hats | hats>van', 'man | man:🎩 man*jump', 'man me | +hat hat>me me:😄', 'me man | man>van me:👋 man:👋'],
+      orders: ['wāv(e) at mē!', 'act as a van!', 'gō in a cāv(e)!']
+    },
+    p6: {
+      mix: { reels: ['l,m,c', 'o,a', 'p'], make: ['map', 'cap', 'mop'] },
+      cast: 'pig 🐖 b1, pond svg:pond b3, cat 🐈 b4, pail 🪣 f1, mud svg:mud f2, map 🗺️ f4',
+      do4: ['pig pail | pail@pig', 'pig pond | pig@pond', 'pig mud | pig>mud mud*shake'],
+      do6: ['pig pail | pail@pig', 'pig pond pail | pig@pond pail>pond', 'pig | pig*flip', 'pig mud | pig>mud mud*shake', 'pig | pig*jump pig:🟤'],
+      orders: ['hop, hop, hop!', 'tap [th]e mat!', 'act as a pig in mud!']
+    },
+    p7: {
+      mix: { reels: ['d,c', '[ar]', 'd,t'], make: ['card', 'dart', 'cart'] }, bg: 'hill',
+      cast: 'star ⭐ s2?, farm svg:barn b3, cat 🐈 b4, dad svg:dad f1, me svg:kid f2, car 🚗 f3, pig 🐖 f4',
+      do4: ['farm car | dad>car car@farm me>b2', 'farm | %dark +star farm*shake', 'star | star*grow me:😮'],
+      do6: ['farm car | dad>car car@farm me>b2', 'farm | %dark +star farm*shake', 'star | star*grow me:😮', 'dad star | star*spin dad:⭐', 'star | %stars star*spin'],
+      orders: ['clap h[ar]d!', 'act as a [sh][ar]k!', 'p[ar]k a c[ar]!']
+    },
+    p8: {
+      mix: { reels: ['l,[ch],[sh]', 'i', 'n,p'], make: ['ship', 'chin', 'chip'] },
+      cast: 'chick 🐥 b1, hat 🎩 b3, dog 🐶 b4, peach 🍑 f2, rock 🪨 f3, fish 🐟 f4',
+      do4: ['chick peach | chick>peach', 'chick | chick*jump chick:🥪', 'peach | peach*shrink chick:😋'],
+      do6: ['chick peach | chick>peach', 'chick | chick*jump chick:🥪', 'chick | chick*shake chick:😋', 'peach | peach*shrink', 'chick | chick:🍑 chick*spin'],
+      orders: ['m[ar][ch] and [ch]omp!', 'tap a [ch]in!', 'act as a [ch]ic(k)!']
+    },
+    p9: {
+      mix: { reels: ['m,p,t,h', 'e', 't,n'], make: ['ten', 'pen', 'hen'] },
+      cast: 'hen 🐔 b1, cat 🐈 b3, girl svg:girl b4, nest 🪺 f2, dog 🐶 f3, hat 🎩 f1',
+      do4: ['hen nest | hen>nest', 'nest | nest*shake nest:🔟', 'girl | girl@nest girl:🥚'],
+      do6: ['hen nest | hen>nest', 'nest | nest*shake nest:🔟', 'girl nest | girl@nest', 'girl | girl:🥚 girl*jump', 'hen | hen:🙅 hen*shake'],
+      orders: ['get a hat!', 'step, step, step, sit!', 'act as a hen on a nest!']
+    },
+    p10: {
+      mix: { reels: ['r,b', 'u,e,a', 'g,t'], make: ['bug', 'bat', 'bag'] },
+      cast: 'man svg:man b1, hen 🐔 b4, crab 🦀 f1, bell 🔔 f2, boat ⛵ f3, fish 🐟 f4',
+      do4: ['crab boat | crab>boat', 'boat bell | bell>boat', 'crab bell | crab*jump bell*shake %ding'],
+      do6: ['crab boat | crab>boat', 'boat bell | bell>boat', 'man | man:🙅 man*shake', 'crab bell | crab*jump bell*shake %ding', 'man crab | man:😁 crab:😁'],
+      orders: ['bend and bob!', 'get in bed!', 'act as a crab!']
+    },
+    p11: {
+      mix: { reels: ['w,s,k,r', '[ing]'], make: ['king', 'ring', 'sing'] },
+      cast: 'king 🤴 b1, swing svg:swing b3, duck 🦆 b4, ring 💍 f1, pond svg:pond f2, frog 🐸 f4',
+      do4: ['king ring | ring>king', 'king swing | king>swing', 'king | king:🎵 king*shake'],
+      do6: ['king ring | ring>king', 'king swing | king>swing king:🎵', 'ring pond | ring>pond king:😮', 'frog | frog*jump frog:💪', 'frog ring | frog>pond ring>frog frog:😄'],
+      orders: ['s[ing] to mē!', 'gō hopp[ing]!', 'act as a k[ing]!']
+    },
+    p12: {
+      mix: { reels: ['f,h,d', 'ī', 'd,v', '(e)'], make: ['five', 'hive', 'dive'] },
+      cast: 'wind 🌬️ s1, me svg:kid b1, park 🛝 b3, bus 🚌 b4, bike 🚲 f1, kite 🪁 f3, dog 🐶 f4',
+      do4: ['bike park | me>bike bike@park', 'kite | kite>f2 me:😄', 'wind kite | wind*shake kite>s3'],
+      do6: ['bike park | me>bike bike@park', 'kite | kite>f2 me:😄', 'wind kite | wind*shake kite>s3', 'kite | kite>s4 kite*spin', 'me | me:😄 me*jump'],
+      orders: ['smīl(e) a big smīl(e)!', 'rīd(e) a bīk(e)!', 'hīd(e)! I will sē(e)k!']
+    },
+    p13: {
+      mix: { reels: ['w,b,y', 'e', 't,ll'], make: ['yell', 'wet', 'bell'] },
+      cast: 'cat 🐈 b1, yak 🐃 b3, man svg:man b4, yarn 🧶 f2, hen 🐔 f4',
+      do4: ['cat yak | cat>f1 yak>f3', 'cat | cat:🧶 cat*jump', 'yak | yak:😋 yak*jump'],
+      do6: ['cat yak | cat>f1 yak>f3', 'cat yak | cat:💬 yak:💬', 'cat | cat:🧶 cat*jump', 'yak | yak:😋 yak*jump', 'yak yarn | yak@yarn -yarn yak:😋'],
+      orders: ['yell yes!', 'walk and talk!', 'act as a big yak!']
+    },
+    p14: {
+      mix: { reels: ['b,l', 'i,u,e', 'tt', '[er]'], make: ['letter', 'butter', 'litter'] },
+      cast: 'sun ☀️ s4, sister 🦦 b1 #, frog 🐸 b3, duck 🦆 b4, otter 🦦 f1, log 🪵 f3',
+      do4: ['otter | otter>f2 otter:🫧', 'sister otter | sister>f1', 'otter sister | otter*flip sister*spin'],
+      do6: ['otter | otter>f2 otter:🫧', 'sister otter | sister>f1', 'otter log | otter@log sister@otter', 'otter sister | otter*flip sister*spin', 'sun | sun*spin'],
+      orders: ['run fast[er] and fast[er]!', 'act as an ott[er]!', 'get und[er] a bed!']
+    },
+    p15: {
+      mix: { reels: ['b,h,m', '[oo]', 't,n'], make: ['moon', 'boot', 'hoot'] },
+      cast: 'moon 🌕 s4, roof svg:roof b2, bus 🚌 b4, cat 🐈 f1, broom 🧹 f3, spoon 🥄 f4',
+      do4: ['cat roof | cat>roof', 'broom | cat>broom', 'moon | broom>s3 moon*grow'],
+      do6: ['cat roof | cat>roof', 'moon | moon*grow', 'cat broom spoon | cat>broom spoon>f2', 'moon | broom>s3 moon*shake', 'cat | cat:🥣 cat*jump'],
+      orders: ['h[oo]t at [th]e m[oo]n!', 'act as a r[oo]st[er]!', 'h[oo]p a big h[oo]p!']
+    },
+    p16: {
+      mix: { reels: ['p,j', 'o,a,e', 'm,t'], make: ['jet', 'jam', 'pot'] },
+      cast: 'dad svg:dad b1, me svg:kid b4, jam 🫙 f2, bun 🍞 f3, dog 🐶 f4, jet ✈️ s2',
+      do4: ['dad jam | jam@dad', 'dad | dad:👋 dad*jump', 'me | me*jump jam>f2 me@dad'],
+      do6: ['dad jam | jam@dad', 'dad | dad:👋 dad*jump', 'me dad | me*jump jam>f2 me@dad', 'jam bun | jam>bun', 'me | me:🍓 me*spin'],
+      orders: ['jump ten tīm(e)s!', 'act as a jet!', 'come and jump on [th]e mat!']
+    },
+    p17: {
+      mix: { reels: ['b,k,[wh]', 'ī,ā', 't,l', '(e)'], make: ['whale', 'kite', 'white'] },
+      cast: 'ship 🚢 b1, girl svg:girl b3, wheel 🛞 b4, crab 🦀 f1, whale 🐳 f3, fish 🐟 f4',
+      do4: ['whale | whale>f2 whale*shake', 'ship | whale@ship', 'whale | whale>f3 whale*flip'],
+      do6: ['whale | whale>f2 whale*shake', 'ship | whale@ship', 'girl wheel | whale>f2 girl@ship wheel*spin', 'whale | whale>f3 whale*flip', 'girl | girl:🤫 whale:💙'],
+      orders: ['[wh]isp[er] to mē!', 'spin līk(e) a [wh]ē(e)l!', 'act as a big [wh]āl(e)!']
+    },
+    p18: {
+      mix: { reels: ['c,s,f', 'k,r,l', 'ȳ'], make: ['fly', 'sky', 'cry'] },
+      cast: 'sky ☁️ s2, me svg:kid b2, pig 🐖 b4, bug 🐞 f1, kite 🪁 f3, bike 🚲 f4',
+      do4: ['sky | sky*shake me:👀', 'kite | kite>s3', 'me | me*jump me:🐦'],
+      do6: ['sky | sky*shake me:👀', 'bug kite | bug>s1 kite>s3', 'me | me*jump me:💭', 'me | me*shake me:💪', 'bike | me>bike bike>f2 me:💨'],
+      orders: ['flȳ līk(e) a bug!', 'look up at [th]e skȳ!', 'trȳ to hop ten tīm(e)s!']
+    }
+  };
 
   const TRACKS = [
     {
@@ -1254,5 +1502,5 @@ window.READ_DATA = (function () {
     };
   }
 
-  return { TRACKS, LESSONS, BASE, FUNNY, stripMarks, soundSay, startHint, knownAt, trackOf, SAYABLE };
+  return { TRACKS, LESSONS, BASE, FUNNY, stripMarks, soundSay, startHint, knownAt, trackOf, SAYABLE, PLAY, PIC, LOOK, BIRDS, REAL, RECORDED, SOUND_ID };
 })();
