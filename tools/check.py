@@ -27,7 +27,7 @@ def rel(p):
 
 
 def own_files():
-    skip = {".git", "node_modules", "worktrees"}
+    skip = {".git", "node_modules", "worktrees", "ConversationLogs"}
     for p in ROOT.rglob("*"):
         if p.is_file() and not (set(p.relative_to(ROOT).parts) & skip) and p.suffix in {".html", ".js", ".css", ".md", ".webmanifest", ".json", ".py"}:
             yield p

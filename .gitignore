@@ -8,3 +8,6 @@ __pycache__/
 
 # Temporary git worktrees made by Claude Code agents
 .claude/worktrees/
+
+# The owner's local task notes: never publish
+ConversationLogs/
