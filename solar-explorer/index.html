@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>Solar Zoom! | Wonder Lab</title>
-  <meta name="description" content="Explore orbiting planets, blast off rockets, test Moon gravity, spin Moon phases, and solve space quizzes!">
+  <meta name="description" content="Explore orbiting planets, blast off rockets, test Moon gravity, and solve space quizzes!">
   <meta name="theme-color" content="#4f46e5">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="../icon.svg">
@@ -195,28 +195,6 @@
     .part-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
     .part-btn.active { background: var(--sun); }
 
-    /* ---------- Lab 3: Moon Phases Dial ---------- */
-    .moon-sky {
-      background: radial-gradient(circle at 50% 45%, #1e1b4b 0%, #020617 100%);
-      border: 3px solid var(--line); border-radius: 24px; padding: 20px;
-      display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
-    }
-    #moon-phase-svg { width: 170px; height: 170px; }
-    .slider-row { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; }
-    input[type="range"].moon-slider {
-      flex: 1; -webkit-appearance: none; appearance: none; height: 16px; border-radius: 999px;
-      background: linear-gradient(90deg, #1e293b 0%, #94a3b8 50%, #fef08a 100%);
-      border: 2px solid var(--line); outline: none;
-    }
-    input[type="range"].moon-slider::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 34px; height: 34px; border-radius: 50%;
-      background: #fef08a; border: 4px solid var(--line); cursor: pointer;
-    }
-    input[type="range"].moon-slider::-moz-range-thumb {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: #fef08a; border: 4px solid var(--line); cursor: pointer;
-    }
-
     /* ---------- Lab 4 & 5: Quizzes & Size Lineup ---------- */
     .quiz-card {
       background: #fff; border: 3px solid var(--line); border-radius: 24px; padding: 20px;
@@ -280,14 +258,10 @@
     .round-end .big-copy { margin: 0; max-width: 680px; }
     #stage-guess { scroll-margin-top: 90px; }
     #stage-guess .guess-line { margin: 10px 0 0; }
-    #stage-guess:empty, #detective-real:empty, #jump-guess:empty, #moon-guess:empty { display: none; }
-    /* Before the Moon guess, the shape's words stay hidden: they would answer it */
-    #moon-panel.pre-guess #moon-phase-desc { visibility: hidden; }
-    .pill-btn[data-mval].locked { filter: grayscale(.7); opacity: .5; }
-    #moon-finish { max-width: 760px; margin: 0 auto; width: 100%; }
+    #stage-guess:empty, #detective-real:empty, #jump-guess:empty { display: none; }
     #size-riddle-opts .choice:disabled:not(.right) { opacity: .45; }
-    /* the world and Moon-shape buttons are the main actions here: 64 px targets */
-    #jump-world-chips .pill-btn, .pill-btn[data-mval] { min-height: 64px; }
+    /* the world buttons are the main actions here: 64 px targets */
+    #jump-world-chips .pill-btn { min-height: 64px; }
     /* The ground under the astronaut matches the world; Jupiter has none */
     .jump-arena.ground-moon { background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 70%, #9ca3af 72%, #6b7280 100%); }
     .jump-arena.ground-mars { background: linear-gradient(180deg, #431407 0%, #7c2d12 70%, #c2410c 72%, #9a3412 100%); }
@@ -356,7 +330,7 @@
     <section id="view-menu">
       <div class="intro-row">
         <div id="menu-sparky"></div>
-        <span class="star-count" id="solar-sticker-pill" aria-label="Solar Zoom stickers">🪐 <span id="solar-stk-count">0</span> / 5</span>
+        <span class="star-count" id="solar-sticker-pill" aria-label="Solar Zoom stickers">🪐 <span id="solar-stk-count">0</span> / <span id="solar-stk-all">4</span></span>
       </div>
 
       <div class="menu-grid" id="menu-grid"></div>
@@ -791,42 +765,6 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- VIEW 5: LAB 3 - MOON PHASES DIAL                                    -->
-    <!-- =================================================================== -->
-    <section id="view-moon" class="hidden" aria-label="Moon Phases Dial">
-      <div class="panel card" id="moon-panel">
-        <div id="moon-guess"></div>
-        <div class="moon-sky">
-          <svg id="moon-phase-svg" viewBox="0 0 160 160" aria-label="Moon phase illustration"></svg>
-          <h3 id="moon-phase-name" data-say style="font-size:28px;color:#fef08a">🌕 Full Moon (Day 15)</h3>
-          <p class="big-copy" id="moon-phase-desc" data-say style="color:#e0e7ff;max-width:640px"></p>
-          <div class="slider-row">
-            <span style="color:#fde68a;font-weight:800;font-size:18px">🌑 New</span>
-            <input id="moon-slider" type="range" min="0" max="100" value="50" aria-label="Moon Phase Slider" class="moon-slider">
-            <span style="color:#fde68a;font-weight:800;font-size:18px">🌑 Day 29</span>
-          </div>
-        </div>
-
-        <div class="pill-row" style="justify-content:center" role="group" aria-label="Jump to Moon Phase">
-          <button type="button" class="pill-btn" data-mval="0">🌑 New Moon</button>
-          <button type="button" class="pill-btn" data-mval="24">🌒 Growing Smile</button>
-          <button type="button" class="pill-btn active" data-mval="50">🌕 Full Moon</button>
-          <button type="button" class="pill-btn" data-mval="76">🌘 Shrinking Moon</button>
-        </div>
-        <p class="hint-copy" id="moon-count" data-say style="text-align:center">🌙 Moon shapes visited: 0 / 4</p>
-        <div class="lab-finish" id="moon-finish"></div>
-
-        <a class="home-link" href="../home-lab/index.html#moon-craters">
-          <span class="e" aria-hidden="true">🌕</span>
-          <div>
-            <b>Make real Moon Craters at home!</b>
-            <span>Try the Moon Craters experiment in Home Lab.</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <!-- =================================================================== -->
     <!-- VIEW 6: LAB 4 - HOT, JUST RIGHT, OR FREEZING QUIZ                   -->
     <!-- =================================================================== -->
     <section id="view-temp" class="hidden" aria-label="Hot, Just Right, or Freezing Quiz">
@@ -1040,23 +978,26 @@
       stage:  { title: '🚀 Space Mission Stage', emoji: '🚀', color: '#dc2626', desc: 'Blast off, land on Mars, and fly past Saturn!', say: 'Space Mission Stage! Blast off rockets and land on Mars!' },
       jump:   { title: '🦘 Gravity Jump Lab', emoji: '🦘', color: '#7c3aed', desc: 'Leap 6 times higher on the Moon!', say: 'Gravity Jump Lab! Test how high you can jump on different worlds!', sticker: 'jump' },
       rocket: { title: '🛠️ Rocket Builder', emoji: '🛠️', color: '#ea580c', desc: 'Pick nose cone, boosters and heat shield!', say: 'Rocket Builder! Build a space rocket and launch it to orbit!', sticker: 'rocket' },
-      moon:   { title: '🌗 Moon Phases Dial', emoji: '🌕', color: '#d97706', desc: 'Find all 4 Moon shapes!', say: 'Moon Phases Dial! Spin the Moon to see New Moon and Full Moon!', sticker: 'moon' },
       temp:   { title: '🌡️ Hot or Freezing?', emoji: '🌡️', color: '#0284c7', desc: 'Guess which planets are Hot, Just Right, or Cold!', say: 'Hot or Freezing Quiz! Guess the temperature of each world!', sticker: 'temp' },
       size:   { title: '📏 Space Size Riddles', emoji: '☀️', color: '#16a34a', desc: 'Compare giant Jupiter and the Sun!', say: 'Space Size Riddles! Compare giant worlds and solve space riddles!', sticker: 'size' }
     };
 
+    // Moon shapes, eclipses and tides live in their own world now
+    const MOON_DOOR = { url: '../moon-explorer/index.html', title: 'Moon Magic!', emoji: '🌙', color: '#4338ca', desc: 'Moon shapes, eclipses and tides!', say: 'Moon Magic! Make the Moon\'s shapes, find out why the Sun hides, turn the Moon red, and move the sea!' };
+
     let currentView = 'menu';
 
     function updateMenuStickers() {
-      const got = D.STICKERS.filter((s) => WL.has('solar:' + s.id)).length;
-      const c = $('#solar-stk-count');
-      if (c) c.textContent = String(got);
+      // a sticker marked "moved" counts only for a child who earned it here before
+      const mine = D.STICKERS.filter((s) => !s.moved || WL.has('solar:' + s.id));
+      $('#solar-stk-count').textContent = String(mine.filter((s) => WL.has('solar:' + s.id)).length);
+      $('#solar-stk-all').textContent = String(mine.length);
       renderMenuGrid();
     }
 
     function renderMenuSparky() {
       const msg = WL.age() === 6
-        ? 'Welcome to Solar Zoom! Pick a space station to explore all 8 planets, build a rocket, and collect all 5 astronaut stickers.'
+        ? 'Welcome to Solar Zoom! Pick a space station to explore all 8 planets, build a rocket, and collect all 4 astronaut stickers.'
         : 'Blast off! Welcome to Solar Zoom! Pick a big space picture to play!';
       $('#menu-sparky').innerHTML = WL.sparky(msg, 'solar-hi');
     }
@@ -1064,7 +1005,7 @@
     function renderMenuGrid() {
       const grid = $('#menu-grid');
       if (!grid) return;
-      grid.innerHTML = Object.entries(VIEWS).map(([id, v]) => {
+      const tiles = Object.entries(VIEWS).map(([id, v]) => {
         const done = v.sticker && WL.has('solar:' + v.sticker);
         return `<a class="tile" href="#${id}" data-open="${id}" style="--c:${v.color}">
           ${done ? '<span class="ribbon">⭐ Done!</span>' : ''}
@@ -1073,7 +1014,17 @@
           <div class="label"><h2>${esc(v.title.replace(/^[^\s]+\s/, ''))}</h2></div>
           <div class="sub">${esc(v.desc)}</div>
         </a>`;
-      }).join('');
+      });
+      tiles.splice(4, 0, `<a class="tile" href="${MOON_DOOR.url}" id="moon-door" style="--c:${MOON_DOOR.color}">
+          <span class="ribbon">NEW</span>
+          <button type="button" class="hear" id="moon-door-hear" aria-label="Hear ${esc(MOON_DOOR.title)}">🔊</button>
+          <div class="art"><span class="bob">${MOON_DOOR.emoji}</span></div>
+          <div class="label"><h2>${esc(MOON_DOOR.title)}</h2></div>
+          <div class="sub">${esc(MOON_DOOR.desc)}</div>
+        </a>`);
+      grid.innerHTML = tiles.join('');
+      $('#moon-door').addEventListener('click', () => sfx('whoosh'));
+      $('#moon-door-hear').onclick = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); say(MOON_DOOR.say); };
       $$('[data-hear-view]', grid).forEach((b) => {
         b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); sfx('tap'); say(VIEWS[b.dataset.hearView].say); };
       });
@@ -1125,10 +1076,6 @@
         } else if (currentView === 'rocket') {
           renderRocketBuilder();
           if (!opts.silent) WL.autoSay($('#rocket-intro'));
-        } else if (currentView === 'moon') {
-          updateMoonPhase($('#moon-slider').value, true);
-          if (!moonGuessed()) setupMoonGuess();
-          else if (!opts.silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
         } else if (currentView === 'temp') {
           if (tIdx >= tSet.length) startTempRound();
           renderTempSorter();
@@ -1152,7 +1099,6 @@
       else if (currentView === 'stage') say([$('#info-title'), $('#info-text'), $('#space-fact-text')]);
       else if (currentView === 'jump') say([$('#jump-world-title'), $('#jump-fact-text')]);
       else if (currentView === 'rocket') say([$('#rocket-intro'), $('#rocket-test-text')]);
-      else if (currentView === 'moon') { if (moonGuessed()) say([$('#moon-phase-name'), $('#moon-phase-desc')]); else moonGuess.hear(); }
       else if (currentView === 'temp') speakTempPrompt();
       else if (currentView === 'size') speakSizePrompt();
     };
@@ -1811,121 +1757,6 @@
     });
 
     // =========================================================================
-    // 8. LAB 3: MOON PHASES DIAL (SLIDER + BIG TAP BUTTONS)
-    // =========================================================================
-    // Guess first (does the Moon really change its shape?), then find all
-    // four shapes. A shape counts only when the child settles on it: lets go
-    // of the dial there, or taps a shape button. Sliding past shapes while
-    // dragging counts nothing, so one sweep of the dial is not a test.
-    // Opening the screen shows the Full Moon but visits nothing. After the
-    // fourth shape's own words are read, the guess is revealed, the reason
-    // is read, one question is asked, and the sticker and a card that sends the
-    // child to look at the real Moon follow.
-    const visitedMoon = new Set();
-    const MOON_SHAPES = { 0: 'new', 24: 'crescent', 50: 'full', 76: 'shrinking' };
-    let moonExplained = false, moonGuess = null, moonFinishing = false;
-
-    function moonGuessed() { return !!moonGuess && moonGuess.picked() >= 0; }
-    function setupMoonGuess() {
-      const age = WL.age();
-      $('#moon-panel').classList.add('pre-guess');
-      $$('[data-mval]').forEach((b) => b.classList.add('locked'));
-      moonGuess = WL.guess($('#moon-guess'), {
-        id: 'solar:moon',
-        q: 'Does the Moon really change its shape?',
-        choices: age === 4
-          ? [['🌗', 'No, it only looks different'], ['🌙', 'Yes, it grows and shrinks']]
-          : [['🌗', 'No, we see more or less of its sunny side'], ['🌙', 'Yes, it grows and shrinks']],
-        answer: 0,
-        onPick: () => {
-          $('#moon-panel').classList.remove('pre-guess');
-          $$('[data-mval]').forEach((b) => b.classList.remove('locked'));
-          setCopy($('#moon-count'), 'Now test it! Tap the Moon or the buttons. Find all 4 shapes.');
-          say($('#moon-count'));
-        }
-      });
-    }
-    function moonGuessFirst() {
-      sfx('boing'); WL.toast('Guess first!');
-      say('Guess first! Does the Moon really change its shape?');
-    }
-
-    let moonShown = 50;
-    function updateMoonPhase(val, silent, byChild) {
-      const v = Number(val), age = WL.age();
-      $('#moon-slider').value = String(v);
-      moonShown = v;
-      const day = Math.round((v / 100) * 29);
-      let name = '🌕 Full Moon', desc4 = 'The whole round face of the Moon glows brightly with reflected sunlight!', desc6 = 'The Moon is on the far side of Earth from the Sun, so its whole sunlit side faces us!';
-      let maskOffset = 150, phaseKey = 50;
-      if (v <= 10 || v >= 92) {
-        name = '🌑 New Moon'; maskOffset = 0; phaseKey = 0;
-        desc4 = 'The sunlit side faces away from us, so the Moon hides dark in the sky!';
-        desc6 = 'The Moon sits between Earth and the Sun, so its shadowed side faces Earth.';
-      } else if (v < 38) {
-        name = '🌒 Growing Crescent'; maskOffset = 52; phaseKey = 24;
-        desc4 = 'A glowing banana smile grows bigger each night as the Moon orbits Earth!';
-        desc6 = 'Sunlight lights up more of the Moon each night as it moves along its orbit.';
-      } else if (v <= 62) {
-        name = '🌕 Full Moon'; maskOffset = 150; phaseKey = 50;
-      } else {
-        name = '🌘 Shrinking Moon'; maskOffset = -55; phaseKey = 76;
-        desc4 = 'The glowing Moon slowly shrinks back into a thin crescent before starting over!';
-        desc6 = 'The sunlit part shrinks each night as the Moon finishes its 29.5-day cycle of phases.';
-      }
-      if (byChild && moonGuessed()) visitedMoon.add(MOON_SHAPES[phaseKey]);
-      $$('[data-mval]').forEach((b) => {
-        const seen = visitedMoon.has(MOON_SHAPES[b.dataset.mval]);
-        b.classList.toggle('active', Number(b.dataset.mval) === phaseKey);
-        b.toggleAttribute('data-next', Number(b.dataset.mval) === { 0: 24, 24: 50, 50: 76, 76: 0 }[phaseKey]);
-        b.classList.toggle('done', seen);
-        b.classList.toggle('moon-seen', seen);
-      });
-      setCopy($('#moon-count'), `🌙 Moon shapes visited: ${visitedMoon.size} / 4`);
-      setCopy($('#moon-phase-name'), `${name} (Day ${day})`);
-      setCopy($('#moon-phase-desc'), age === 4 ? desc4 : desc6);
-      $('#moon-phase-svg').innerHTML = `
-        <defs><clipPath id="mClip"><circle cx="80" cy="80" r="64"/></clipPath></defs>
-        <circle cx="80" cy="80" r="64" fill="#fef08a" stroke="#fde047" stroke-width="3"/>
-        <circle cx="58" cy="62" r="11" fill="#eab308" opacity="0.35"/>
-        <circle cx="102" cy="96" r="15" fill="#eab308" opacity="0.3"/>
-        <circle cx="96" cy="52" r="7" fill="#eab308" opacity="0.35"/>
-        <circle cx="${80 + maskOffset}" cy="80" r="65" fill="#0f172a" clip-path="url(#mClip)"/>`;
-      if (visitedMoon.size >= 4 && !moonExplained && !moonFinishing) {
-        // the fourth shape's own words first, then the reason and the sticker
-        moonFinishing = true;
-        say([$('#moon-phase-name'), $('#moon-phase-desc')]).then(() => {
-          moonFinishing = false;
-          if (currentView === 'moon') explainMoon();  // left meanwhile: coming back to the Moon finishes it
-        });
-      } else if (!silent) WL.autoSay([$('#moon-phase-name'), $('#moon-phase-desc')]);
-    }
-
-    function explainMoon() {
-      if (moonExplained) return;
-      moonExplained = true;
-      moonGuess.reveal();
-      finishLab('moon', { line: moonGuess.line() });
-    }
-    // Tap the Moon: some nights later, the next shape
-    WL.sceneTap($('.moon-sky'), { '#moon-phase-svg': '[data-mval][data-next]' });
-    // Dragging shows each shape but counts none; letting go counts the one he stopped on.
-    $('#moon-slider').oninput = (e) => {
-      if (!moonGuessed()) { e.target.value = String(moonShown); return; }
-      updateMoonPhase(e.target.value, true, false);
-    };
-    $('#moon-slider').onchange = (e) => {
-      if (!moonGuessed()) { e.target.value = String(moonShown); moonGuessFirst(); return; }
-      updateMoonPhase(e.target.value, false, true);
-    };
-    $$('[data-mval]').forEach((b) => {
-      b.onclick = () => {
-        if (!moonGuessed()) { moonGuessFirst(); return; }
-        sfx('pop'); updateMoonPhase(b.dataset.mval, false, true);
-      };
-    });
-
-    // =========================================================================
     // 9. LAB 4: HOT, JUST RIGHT, OR FREEZING QUIZ (WL.sayChoices + .choice GLOW)
     // =========================================================================
     // A round is all 7 worlds in a fresh order, with the three answers in a
@@ -2121,7 +1952,6 @@
       else if (currentView === 'orrery') { updatePlanetUI(); renderDetectivePanel(); }
       else if (currentView === 'stage') { updateStageCard(); renderDetectivePanel(); }
       else if (currentView === 'jump') { if (jumpGuess && jumpGuess.picked() < 0) jumpGuess = null; renderJumpLab(); renderDetectivePanel(); }
-      else if (currentView === 'moon') { if (!moonGuessed()) setupMoonGuess(); updateMoonPhase($('#moon-slider').value, true); }
       else if (currentView === 'temp') renderTempSorter();
       redrawFinishes();
     });
@@ -2137,6 +1967,7 @@
     positionOrreryPlanets();
     requestAnimationFrame(orbitTick);
     const initHash = (location.hash || '').slice(1);
+    if (initHash === 'moon') { location.replace(MOON_DOOR.url + '#lab-shapes'); return; }   // the dial's old address
     openView(VIEWS[initHash] ? initHash : 'menu', { fromHistory: true });
   })();
   </script>

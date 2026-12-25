@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moon Magic! | Wonder Lab</title>
+  <meta name="description" content="Move the Moon round Earth. Make its shapes, slide it in front of the Sun, turn it red in Earth's shadow, and watch the sea rise and fall on a beach.">
+  <meta name="theme-color" content="#312e81">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 88% 13%, rgba(254,249,195,.95) 0 58px, transparent 59px),
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,.75) 0 30px, transparent 31px),
+        linear-gradient(170deg, #a5b4fc 0%, #e0e7ff 48%, #fef3c7 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 900px) { .menu-grid { grid-template-columns: repeat(4, 1fr); } }
+    .tile-wrap { position: relative; display: flex; }
+    .tile-wrap .tile { flex: 1; }
+    .tile-wrap .hear {
+      position: absolute; top: 10px; right: 10px; z-index: 2; width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid var(--line); background: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--line); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .tile-wrap .hear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+    .tile .art { min-height: 168px; padding: 0; }
+    .tile .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .tile .label h2 { font-size: 25px; }
+    .tile .sub { font-size: 17px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .menu-foot { display: flex; justify-content: center; margin: 24px 0 6px; }
+    /* tonight's real Moon, worked out from the date */
+    .tonight { display: flex; align-items: center; gap: 16px; padding: 12px 16px; margin: 0 0 18px; background: linear-gradient(120deg, #1e1b4b, #3730a3); color: #fff; }
+    .tonight > svg { width: 104px; height: 104px; flex: none; }
+    .tonight div { flex: 1; min-width: 0; }
+    .tonight b { display: block; font-family: var(--font-display); font-size: 24px; font-weight: 600; color: #fef08a; }
+    .tonight p { margin: 4px 0 0; font-size: 20px; font-weight: 800; line-height: 1.32; }
+    .tonight .rw.on { color: var(--ink); }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box > span { font-size: 32px; line-height: 1; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .rule { display: flex; align-items: center; justify-content: center; gap: 12px; background: #fee2e2; border: 3px solid #b91c1c; border-radius: 18px; padding: 8px 16px; }
+    .rule > span { font-size: 30px; line-height: 1; }
+    .rule p { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; color: #7f1d1d; }
+    /* two pictures side by side: from space, and from the ground */
+    .duo { display: grid; grid-template-columns: 3fr 2fr; gap: 12px; width: 100%; max-width: calc(52vh * 2.53); margin: 0 auto; }
+    .pane { position: relative; border: 4px solid var(--line); border-radius: 24px; overflow: hidden; background: #0b1026; }
+    .pane > svg { display: block; width: 100%; height: 100%; }
+    .has-rule .duo { max-width: calc(46vh * 2.53); }
+    .pane .tag, .pane .name { position: absolute; font-family: var(--font-display); font-weight: 600; line-height: 1.15; cursor: pointer; }
+    .pane .tag { top: 8px; left: 8px; background: rgba(255,255,255,.9); color: var(--ink); border-radius: 999px; padding: 5px 12px; font-size: 16px; }
+    .pane .name { bottom: 10px; left: 50%; transform: translateX(-50%); background: #fef9c3; color: var(--ink); border: 3px solid var(--line); border-radius: 999px; padding: 6px 18px; font-size: 22px; white-space: nowrap; }
+    .pre-guess .pre-hide { visibility: hidden; }
+    .grab { touch-action: none; cursor: grab; }
+    .scene-tap .halo { opacity: 1; }
+    /* the edge must not draw a ring round the dark part of the Moon: only its bright part glows */
+    #skymoon.scene-tap, #moondisc.scene-tap { filter: none; }
+    #skymoon.scene-tap #glowmoon { filter: drop-shadow(0 0 7px #fde68a); }
+    #air:has(.scene-tap) #airring { filter: drop-shadow(0 0 5px #facc15); }
+    .halo { opacity: 0; }
+    .bobble { animation: bobble 2.6s ease-in-out infinite; }
+    @keyframes bobble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+    .drift { animation: drift 7s ease-in-out infinite; }
+    @keyframes drift { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
+    .stage-actions { display: flex; justify-content: center; }
+    .ctl { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .ctl .btn { min-height: 72px; }
+    .ctl .btn.big { min-height: 84px; }
+    .prog { display: flex; gap: 10px; justify-content: center; align-items: center; min-height: 44px; }
+    .prog span { font-size: 28px; width: 52px; height: 52px; border-radius: 50%; border: 3px dashed #94a3b8; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; }
+    .prog span i { font-style: normal; filter: grayscale(1); opacity: .4; display: inline-flex; }
+    .prog span.done { border: 3px solid var(--line); background: #bbf7d0; }
+    .prog span.done i { filter: none; opacity: 1; }
+    .prog span svg { width: 46px; height: 46px; display: block; }
+    /* how high each high tide was: one bar for each Moon */
+    .chart { display: flex; align-items: flex-end; gap: 12px; min-height: 148px; background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 8px 18px; cursor: pointer; }
+    .chart div { width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .chart b { font-family: var(--font-display); font-size: 19px; font-weight: 600; color: #1d4ed8; white-space: nowrap; }
+    .chart i { display: block; width: 44px; border: 3px solid var(--line); border-radius: 8px 8px 0 0; background: linear-gradient(#7dd3fc, #0284c7); }
+    .chart svg { width: 40px; height: 40px; display: block; }
+    .chart .wait i { height: 14px; border-style: dashed; border-color: #94a3b8; background: none; }
+    .chart .wait b { color: #94a3b8; }
+    .notice { margin: 0; text-align: center; font-size: 22px; font-weight: 800; line-height: 1.35; background: #e0e7ff; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; }
+    .lab-title { font-size: 28px; }
+    .end-row { display: flex; justify-content: center; }
+    @media (max-width: 700px) {
+      .duo { grid-template-columns: 1fr; max-width: 440px; gap: 10px; }
+      .pane.sky { width: 82%; justify-self: center; }
+    }
+    @media (max-width: 560px) {
+      .panel { padding: 12px; }
+      .big-copy { font-size: 19px; }
+      .notice { font-size: 19px; }
+      .lab-title { font-size: 24px; }
+      .rule p { font-size: 17px; }
+      .chart { gap: 6px; padding: 8px 10px; }
+      .pane .tag { font-size: 14px; padding: 4px 10px; }
+      .pane .name { font-size: 18px; padding: 4px 14px; }
+      .prog span { width: 46px; height: 46px; font-size: 25px; }
+      .prog span svg { width: 40px; height: 40px; }
+      .sub-nav h2 { min-width: 110px; font-size: 23px; }
+      .menu-grid { gap: 14px; }
+      .tile .art { min-height: 128px; }
+      .tile .label { padding: 10px 12px; }
+      .tile .label h2 { font-size: 20px; }
+      .tile .sub { font-size: 15px; padding: 0 12px 12px; }
+      .tonight { gap: 12px; padding: 12px; }
+      .tonight > svg { width: 76px; height: 76px; }
+      .tonight b { font-size: 20px; }
+      .tonight p { font-size: 17px; }
+      .ctl .btn { font-size: 19px; padding: 6px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const DATA = window.MOON_DATA;
+    const LABS = DATA.LABS, STOPS = DATA.STOPS;
+    const PREFIX = 'moon';
+    const WORLD = 'Moon Magic!';
+    const app = $('#app');
+
+    WL.mountTopbar({ title: WORLD, logo: '🌙', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    /* ------------------------------------------------------------ helpers */
+    const NS = 'http://www.w3.org/2000/svg';
+    let run = 0;                       // every screen change starts a new run; old animations stop
+    const rm = () => WL.reducedMotion();
+    const scrollWay = () => (rm() ? 'auto' : 'smooth');
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+    const rad = (d) => d * Math.PI / 180;
+    const mod = (d) => ((d % 360) + 360) % 360;
+    const f1 = (n) => (Math.abs(n) < 0.05 ? '0' : n.toFixed(1));
+    const E = { in: (t) => t * t, inOut: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2) };
+    function mk(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach((k) => e.setAttribute(k, attrs[k]));
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    /* tween(ms, fn): calls fn(0..1) each frame. With reduced motion it jumps to
+       the end (a still). Resolves true when it finished on the current screen. */
+    function tween(ms, fn, ease) {
+      const my = run;
+      return new Promise((resolve) => {
+        if (rm() || ms <= 0) { if (my === run) fn(1); resolve(my === run); return; }
+        const t0 = performance.now(), way = ease || E.inOut;
+        const step = (now) => {
+          if (my !== run) { resolve(false); return; }
+          const t = clamp((now - t0) / ms, 0, 1);
+          fn(way(t));
+          if (t < 1) requestAnimationFrame(step); else resolve(true);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    const pause = (ms) => new Promise((r) => setTimeout(r, rm() ? Math.min(ms, 120) : ms));
+
+    /* ------------------------------------------------------------ navigation */
+    let view = 'menu', labId = LABS[0].id;
+    const labById = (id) => LABS.find((l) => l.id === id) || LABS[0];
+    function navigate(v, id) {
+      WL.stop();
+      view = v; if (id) labId = id;
+      const hash = v === 'lab' ? '#lab-' + labId : '';
+      if (location.hash !== hash) history.pushState({ v, id: labId }, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h.startsWith('lab-') && LABS.some((l) => l.id === h.slice(4))) { view = 'lab'; labId = h.slice(4); }
+      else view = 'menu';
+    }
+    window.addEventListener('popstate', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    window.addEventListener('hashchange', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    document.addEventListener('wl:age', () => render());
+
+    /* ============================================================ the Moon, Earth and Sun
+       e is how far the Moon has gone round Earth, in degrees: 0 new (on the Sun's side),
+       90 first quarter, 180 full, 270 last quarter. We look down from above the South Pole,
+       because Zambia is south of the equator: the Moon goes round clockwise, and what we draw
+       on the ground matches what we draw in space. The Sun is always on the left, so
+       0 is left, 90 is up, 180 is right and 270 is down. */
+    const spot = (cx, cy, R, e) => [cx - R * Math.cos(rad(e)), cy - R * Math.sin(rad(e))];
+
+    /* The bright part of the Moon, as a path. Growing: bright on the left (south of the equator). */
+    function litPath(e, R) {
+      const c = Math.cos(rad(e)), outer = e <= 180 ? 0 : 1, inner = c > 0 ? 1 - outer : outer;
+      return `M0 ${-R}A${R} ${R} 0 0 ${outer} 0 ${R}A${(Math.abs(c) * R).toFixed(2)} ${R} 0 0 ${inner} 0 ${-R}Z`;
+    }
+    /* How the Moon leans in Zambia's sky. A thin Moon is seen low, near the hidden Sun, so its
+       bright side points down (a smile). Half and round Moons are seen high up. */
+    function lean(e) {
+      e = mod(e);
+      if (e <= 45) return -70;
+      if (e < 90) return lerp(-70, 0, smooth(45, 90, e));
+      if (e <= 270) return 0;
+      if (e < 315) return lerp(0, 70, smooth(270, 315, e));
+      return 70;
+    }
+    // The dark patches (seas of old lava), the way up we see them from south of the equator
+    const SEAS = [[0.25, 0.5, 0.3, 0.26], [-0.28, 0.44, 0.19, 0.18], [-0.48, 0.12, 0.22, 0.19], [-0.7, -0.12, 0.13, 0.18], [-0.5, -0.27, 0.09, 0.1], [-0.8, 0.3, 0.08, 0.1], [0.68, 0.16, 0.19, 0.4], [0.54, -0.4, 0.11, 0.11], [0.22, -0.34, 0.22, 0.16]];
+    const seas = (R, fill, op) => `<g fill="${fill}" opacity="${op}">${SEAS.map((s) => `<ellipse cx="${f1(s[0] * R)}" cy="${f1(s[1] * R)}" rx="${f1(s[2] * R)}" ry="${f1(s[3] * R)}"/>`).join('')}</g>`;
+    const tycho = (R, c) => `<g stroke="${c}" stroke-width="${f1(R * 0.025)}" opacity=".7" stroke-linecap="round"><circle cx="${f1(0.13 * R)}" cy="${f1(-0.68 * R)}" r="${f1(0.055 * R)}" fill="${c}"/><path fill="none" d="M${f1(0.13 * R)} ${f1(-0.6 * R)}L${f1(0.08 * R)} ${f1(-0.36 * R)}M${f1(0.2 * R)} ${f1(-0.64 * R)}L${f1(0.38 * R)} ${f1(-0.54 * R)}M${f1(0.06 * R)} ${f1(-0.64 * R)}L${f1(-0.16 * R)} ${f1(-0.5 * R)}"/></g>`;
+    /* A small picture of a Moon shape, for photos, tables and tonight's Moon. */
+    const miniMoon = (e, sky) => `<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="49" fill="${sky || '#1e1b4b'}"/><g transform="rotate(${f1(lean(e))})"><circle r="38" fill="#312e81" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 4"/><path d="${litPath(mod(e), 38)}" fill="#fef3c7"/></g></svg>`;
+
+    const LAND_S = "M-16 -47.4L-13.7 -47.8L-12.2 -47.3L-13.4 -45.9L-10.8 -44.7L-8.8 -43L-6.9 -40.9L-5.7 -40.7L-1.7 -41.4L2.3 -43.2L3.8 -44.8L5.7 -46.6L10.6 -47.1L9.9 -48.8L12.5 -48.4L6.8 -49.5L1.1 -50L-4.7 -49.8L-10.4 -48.9ZM17.5 -45.7L18.3 -44.4L14.8 -42.8L13.2 -43.2L13.2 -45.1ZM-48.9 -10.4L-47.1 -16.6L-44.5 -22.5L-44.7 -19.4L-43.2 -15.7L-42.8 -10.1L-40.8 -5.7L-39.3 -3.1L-37.7 0.7L-34 2.3L-30.6 3.5L-28.6 2L-28.1 3.5L-31.3 7.2L-36.3 7.7L-41.3 7.1L-44.6 7.1L-47 6.9L-47 12L-47 16.2L-48.9 10.4L-49.7 5.2L-50 -0L-49.7 -5.2ZM44.7 20.4L42.2 22.4L37.1 26L34.7 22.7L34.5 19.1L35.3 16.8L38.5 14L41 11L41.9 6.6L41.3 3.6L41 -0L42.6 -1.9L46.2 -3.4L47.4 3.3L47.9 7.6L47.7 11L46.5 15.1L44.3 17.9ZM23.6 33.8L19.7 34.1L20.4 31.4L21.9 26.6L23.1 27.6L22.2 30.5Z";
+    const ICE_S = "M-8 -15.1L-6.5 -16L-4.8 -16.8L-3.1 -17.3L-1.2 -17.7L0.6 -17.9L2.8 -18.2L5 -18.3L7.3 -18.1L9.2 -17.4L11.1 -16.5L12.9 -15.3L14.5 -14L16 -12.5L17.2 -10.8L18.3 -8.9L19.1 -7L19.7 -4.9L20.1 -2.8L20.2 -0.7L20 1.4L19.6 3.4L18.9 5.4L18.1 7.3L16.7 8.9L15.1 10.2L13.5 11.3L11.8 12.2L10 12.8L7.6 12.5L5.4 11.8L3.5 10.7L2 10.6L0.5 10.4L-0.6 11.2L-2 11.9L-3.5 12.5L-5.2 12.8L-6.8 12.2L-8.3 11.4L-9.7 10.4L-11.1 9.3L-12.3 8L-14.1 7.2L-15.8 6.1L-17.5 4.7L-19 3L-20.3 1.1L-21.1 -0.7L-13.8 -0.5L-12.5 -1.9L-11.1 -3L-9.6 -3.9L-10.1 -5.5L-10.3 -7.3L-10.2 -9.2L-11.2 -8.1L-12.1 -6.9L-12.8 -5.6L-13.4 -4.3L-13.8 -2.8L-14.1 -1.4L-14.2 0.1L-14.2 1.6L-14 3.1L-13.6 4.6L-13.1 6.1L-12.4 7.4L-11.6 8.7L-10.7 10L-9.6 11.1L-8.4 12.1L-7.1 13L-5.7 13.7L-4.3 14.3L-2.7 14.7L-1.2 15L0.4 15.1L2 15L3.6 14.8L5.2 14.4L6.7 13.8L8.1 13.1L9.5 12.2L10.8 11.1L12 10L13 8.7L13.9 7.3L14.6 5.8L15.2 4.2L15.6 2.6L15.9 1L16 -0.7L15.9 -2.4L15.6 -4.1L15.1 -5.8L14.5 -7.3L13.7 -8.9L12.7 -10.3L11.6 -11.6L10.3 -12.8L8.9 -13.9L7.4 -14.8L5.8 -15.6L4.2 -16.2L2.5 -16.6L0.7 -16.8L-1.1 -16.8L-2.9 -16.7L-4.6 -16.3L-6.4 -15.8Z";
+    const LAND_E = "M-19 -31.7L-13 -32.7L-8.3 -32.9L-8 -30.4L-2.3 -28.2L0 -30L5.2 -28.7L7.8 -28.8L9.2 -26.1L12 -21.8L14.5 -16.1L17.5 -13.6L23.7 -13.2L22.2 -7.5L17.5 -3.3L15 0.8L15.5 5.8L15.5 9.7L10.6 13.9L8.5 18.8L6.8 22L2.6 25L-1.4 25.6L-2.6 25L-4.3 20.8L-6.1 16.3L-8.5 11.3L-7.2 7L-8.6 1.8L-11 -3.4L-10.8 -6.9L-15.4 -8.8L-20.3 -7.5L-24.5 -6.9L-28.4 -9.8L-30.5 -13.5L-30.8 -15.3L-29.4 -20.4L-25.3 -25.9L-22.2 -29ZM22.2 7.3L22.9 10.8L19.2 18.2L17.6 18.6L17.8 14L18.3 10.6ZM-19 -31.8L-18.8 -36.2L-14.5 -36.7L-14.8 -39.4L-10.8 -40.8L-6.9 -42.3L-6.4 -43.7L-5 -42.8L-1.5 -42.6L0.4 -44.6L3 -44.9L1.1 -46.7L-2.2 -44.9L-4.4 -43.3L-7.1 -44.5L-5.5 -46L-2.8 -47.1L-0.6 -48.1L1.7 -48.3L3.9 -47.9L6.4 -47.5L8 -47.6L9.4 -47.7L10.5 -47.8L11.6 -47.9L13.1 -48L14.6 -47.8L21.3 -45.2L27 -42.1L32.2 -38.3L36.4 -34.3L40.1 -29.8L43.3 -25L46.2 -18.9L44.9 -18L42.7 -19.9L41.2 -15.5L40.8 -8.9L38.9 -14.1L36.5 -19.1L31.5 -23.4L25.8 -24.4L19 -27.7L22.8 -23L28.3 -21.6L26 -17.4L19.1 -14.1L13.6 -21L9.9 -26.4L9.8 -32.1L5.6 -32.8L3.9 -35.3L0.7 -33.5L-2 -34.7L-5.5 -37.7L-3.3 -34.7L-4.1 -33.4L-8.1 -37.1L-12.1 -35.8L-16.2 -32.6ZM-47.9 -5.3L-45.5 -1.4L-41.9 2.5L-42.4 9.5L-41.4 18.1L-41.2 24L-38.8 30.2L-38.2 31.9L-41.7 27.2L-44.6 22.2L-47 16.9L-48.6 11.4L-49.6 5.7L-50 -0.1L-49.3 -2.7Z";
+    const ICE_E = "M-16.9 46.7L-15.1 46.3L-12.8 46.1L-11.4 46L-10 45.8L-8.3 45.7L-6.6 45.6L-4.7 45.5L-2.7 45.4L-0.6 45.3L1.3 45.2L3.2 45L5.2 44.9L7.2 44.8L9.2 44.7L11 44.7L12.8 44.7L14.4 44.7L15.9 44.8L17.2 44.8L18.4 45L20 45.3L14 47.8L7.4 49.2L0.9 49.9L-0.2 49.8L-6.3 49.4L-11.7 48.4Z";
+
+    const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+    const starField = (n, w, h, k) => Array.from({ length: n }, (_, i) => `<circle cx="${(rnd(i + k) * w).toFixed(0)}" cy="${(rnd(i + k + 50) * h).toFixed(0)}" r="${(0.9 + rnd(i + k + 99) * 1.5).toFixed(1)}" fill="#fff" opacity="${(0.4 + rnd(i + k + 7) * 0.6).toFixed(2)}"/>`).join('');
+    const DEFS = `<defs>
+      <linearGradient id="g-space" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1e1b4b"/><stop offset="1" stop-color="#0b1026"/></linearGradient>
+      <radialGradient id="g-glow"><stop offset=".45" stop-color="#fde047" stop-opacity=".75"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient>
+      <radialGradient id="g-sun"><stop offset="0" stop-color="#fef9c3"/><stop offset=".6" stop-color="#fde047"/><stop offset="1" stop-color="#fbbf24"/></radialGradient>
+      <radialGradient id="g-sea" cx=".4" cy=".4"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0369a1"/></radialGradient>
+      <radialGradient id="g-moon" cx=".42" cy=".4"><stop offset="0" stop-color="#fffef2"/><stop offset=".75" stop-color="#fef3c7"/><stop offset="1" stop-color="#fde68a"/></radialGradient>
+      <linearGradient id="g-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#3730a3"/></linearGradient>
+    </defs>`;
+    const spaceBg = `<rect width="600" height="400" fill="url(#g-space)"/>${starField(48, 600, 400, 3)}`;
+    // The Sun peeks in from the left: 112 across the middle, its edge at x = 78
+    const sunBall = `<g id="sunball" transform="translate(-34 200)"><circle r="205" fill="url(#g-glow)"/><circle r="112" fill="url(#g-sun)" stroke="#d97706" stroke-width="3"/>
+      <g fill="#7c2d12"><ellipse cx="56" cy="-16" rx="6" ry="8"/><ellipse cx="91" cy="-16" rx="5" ry="8"/><circle cx="58" cy="-19" r="2.2" fill="#fff"/><circle cx="92.5" cy="-19" r="2" fill="#fff"/></g><path d="M58 12 Q74 28 90 12" fill="none" stroke="#7c2d12" stroke-width="4" stroke-linecap="round"/><ellipse cx="46" cy="6" rx="8" ry="5" fill="#fb923c" opacity=".7"/></g>`;
+    // Sunlight streams from left to right
+    const beams = (list) => `<g class="beams" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".8">${list.map(([x0, x1, y]) => `<path d="M${x0} ${y}H${x1}" stroke-dasharray="3 11"/><path d="M${x1 - 1} ${y - 7}l9 7l-9 7"/>`).join('')}</g>`;
+    /* Earth from above the South Pole (id "land" turns with the day). */
+    const earthTop = (r) => `<g transform="scale(${r / 50})"><circle r="50" fill="url(#g-sea)"/><g class="land"><path d="${LAND_S}" fill="#4ade80" stroke="#15803d" stroke-width=".8" stroke-linejoin="round"/><path d="${ICE_S}" fill="#fff" stroke="#bae6fd" stroke-width="1" stroke-linejoin="round"/><text y="7" text-anchor="middle" font-size="20">🐧</text></g></g>`;
+    /* Earth from the side, with Africa in front. */
+    const earthSide = (r) => `<g transform="scale(${r / 50})"><circle r="50" fill="url(#g-sea)"/><path d="${LAND_E}" fill="#4ade80" stroke="#15803d" stroke-width=".8" stroke-linejoin="round"/><path d="${ICE_E}" fill="#fff"/><path d="M0 -4.6L1.4 -1.4L4.9 -1.2L2.2 1L3.1 4.4L0 2.5L-3.1 4.4L-2.2 1L-4.9 -1.2L-1.4 -1.4Z" transform="translate(5.1 8.7) scale(1.25)" fill="#facc15" stroke="#7c2d12" stroke-width=".9"/></g>`;
+    const nightSide = (r, op) => `<path d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}Z" fill="#020617" opacity="${op || 0.6}"/>`;
+    /* The Moon in space: rock with craters. The half away from the Sun (the right) is dark. */
+    const moonBall = (r) => `<circle class="grab" r="${Math.max(r + 18, 42)}" fill="transparent"/><circle class="halo" r="${r + 8}" fill="none" stroke="#facc15" stroke-width="4"/><g class="rock"><circle r="${r}" fill="#e7e5e4"/><g fill="#a8a29e"><circle cx="${f1(-0.4 * r)}" cy="${f1(-0.35 * r)}" r="${f1(0.2 * r)}"/><circle cx="${f1(0.3 * r)}" cy="${f1(0.42 * r)}" r="${f1(0.24 * r)}"/><circle cx="${f1(0.42 * r)}" cy="${f1(-0.3 * r)}" r="${f1(0.14 * r)}"/><circle cx="${f1(-0.42 * r)}" cy="${f1(0.38 * r)}" r="${f1(0.13 * r)}"/></g></g><path class="shade" d="M0 ${-r}A${r} ${r} 0 0 1 0 ${r}Z" fill="#0b1026" opacity=".88"/><circle r="${r}" fill="none" stroke="#f8fafc" stroke-opacity=".8" stroke-width="2"/>`;
+    const sparkyAt = (x, y, s) => WL.SPARKY_SVG.replace('<svg ', `<svg x="${x}" y="${y}" width="${s}" height="${s}" `);
+    /* Sparky standing on Earth's edge, feet at distance r from the middle; turn him with standAt(). */
+    const stander = (r, s) => `<g id="stander">${sparkyAt(-s / 2, -r - s * 0.96, s)}</g>`;
+    const standAt = (e) => `rotate(${f1(e - 90)})`;
+
+    // The ground at night or by day: a hill, a baobab tree and a house
+    const BAOBAB = 'M-17 14C-13 -8 -16 -30 -17 -46C-24 -56 -38 -58 -46 -70C-36 -64 -26 -62 -18 -58C-20 -70 -26 -80 -24 -92C-18 -82 -12 -72 -9 -60C-6 -72 -4 -86 2 -98C4 -84 4 -72 4 -60C10 -70 18 -78 30 -84C24 -74 16 -64 13 -54C22 -58 34 -58 44 -64C36 -54 24 -50 16 -44C14 -28 12 -8 18 14Z';
+    const baobab = (x, y, s, trunk, leaf) => `<g class="baobab" transform="translate(${x} ${y}) scale(${s})"><path d="${BAOBAB}" fill="${trunk}"/><g fill="${leaf}"><ellipse cx="-47" cy="-73" rx="15" ry="8"/><ellipse cx="-25" cy="-96" rx="14" ry="8"/><ellipse cx="3" cy="-103" rx="15" ry="8"/><ellipse cx="32" cy="-88" rx="14" ry="8"/><ellipse cx="47" cy="-67" rx="13" ry="7"/></g></g>`;
+    const house = (x, y, wall, roof, win) => `<g id="house" transform="translate(${x} ${y})"><rect x="-34" y="-34" width="68" height="48" fill="${wall}"/><path d="M-45 -32L0 -66L45 -32Z" fill="${roof}"/><rect id="window" x="-24" y="-22" width="20" height="20" rx="2" fill="${win}"/><path d="M-14 -22V-2M-24 -12H-4" stroke="${roof}" stroke-width="2.5"/><rect id="door" x="6" y="-24" width="19" height="38" rx="2" fill="${roof}"/></g>`;
+    const HILL = 'M0 334Q110 300 230 320T400 308V400H0Z';
+
+    /* ------------------------------------------------------------ tonight's real Moon
+       How far round the real Moon is, worked out from the date alone (Meeus, Astronomical
+       Algorithms, chapter 48: right to about an hour). Nothing leaves the device. */
+    function moonAngle(ms) {
+      const T = (ms / 86400000 + 2440587.5 - 2451545) / 36525, s = (d) => Math.sin(rad(d));
+      const D = 297.8501921 + 445267.1114034 * T, M = 357.5291092 + 35999.0502909 * T, P = 134.9633964 + 477198.8675055 * T;
+      return mod(D + 6.289 * s(P) - 2.1 * s(M) + 1.274 * s(2 * D - P) + 0.658 * s(2 * D) + 0.214 * s(2 * P) + 0.11 * s(D));
+    }
+    function tonight() {
+      const d = new Date();
+      if (d.getHours() >= 5) d.setHours(19, 0, 0, 0);            // this evening (before 5 in the morning: right now)
+      const e = moonAngle(d.getTime()), row = DATA.TONIGHT.find((r) => e < r[0]);
+      const name = WL.age() === 6 ? row[2] : row[1];
+      const text = row[1] === 'hiding' ? (WL.age() === 6 ? 'It is a new Moon. ' : 'It is hiding! ') + row[3]
+        : (WL.age() === 6 ? `It is ${name}. ` : `It looks like this: ${name}. `) + row[3];
+      return { e, text };
+    }
+    const tonightCard = () => {
+      const t = tonight();
+      return `<div class="card tonight" id="tonight">${miniMoon(t.e, '#0b1026')}<div><b data-say id="ton-h">🔭 Tonight's real Moon</b><p data-say id="ton-p">${esc(t.text)}</p></div>
+        <button class="btn round white" id="ton-hear" aria-label="Hear about tonight's Moon"><span class="emo">🔊</span></button></div>`;
+    };
+    const wireTonight = () => { const b = $('#ton-hear'); if (b) b.onclick = () => { sfx('tap'); say([$('#ton-h'), $('#ton-p')]); }; };
+
+    /* ------------------------------------------------------------ menu */
+    const artBox = (inner) => `<svg viewBox="0 0 240 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${inner}</svg>`;
+    const ART = {
+      shapes: () => artBox(`${starField(16, 240, 100, 20)}${[[50, 60, 45, 24], [120, 78, 90, 28], [193, 104, 180, 30]].map(([x, y, e, r]) => `<g transform="translate(${x} ${y}) rotate(${lean(e)})"><circle r="${r}" fill="#312e81"/><path d="${litPath(e, r)}" fill="#fef3c7"/></g>`).join('')}`),
+      sun: () => artBox(`<g transform="translate(120 84)"><g class="rays" fill="#fb923c" stroke="#0f172a" stroke-width="3" stroke-linejoin="round">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => `<path transform="rotate(${a})" d="M-9 -48L0 -70L9 -48Z"/>`).join('')}</g><circle r="42" fill="#facc15" stroke="#0f172a" stroke-width="4"/><text y="19" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="56" font-weight="700" fill="#0f172a">?</text></g>`),
+      red: () => artBox(`${starField(18, 240, 168, 60)}<g transform="translate(120 84)"><circle r="50" fill="#dc2626"/>${seas(50, '#7f1d1d', 0.6)}<circle r="50" fill="none" stroke="#fca5a5" stroke-width="2.5"/></g>`),
+      tides: () => artBox(`<circle cx="52" cy="42" r="20" fill="#fef3c7"/><path d="M0 104Q30 92 60 104T120 104T180 104T240 104V168H0Z" fill="#0284c7"/><path d="M96 168Q170 132 240 100V168Z" fill="#fde68a" stroke="#0f172a" stroke-width="3"/><g transform="translate(176 112) rotate(-24)"><path d="M-34 0H34L24 18H-24Z" fill="#ef4444" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/><path d="M0 0V-44L26 -8H0" fill="#fff" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/></g>`)
+    };
+    function renderMenu() {
+      run++;
+      const got = LABS.filter((l) => WL.has(PREFIX + ':' + l.id)).length;
+      const greet = WL.age() === 6 ? DATA.greet6 : DATA.greet4;
+      const head = got === LABS.length
+        ? `🏆 You have all ${LABS.length} stickers! Try a lab again, or do one for real.`
+        : `Pick a lab! You have ${got} of ${LABS.length} stickers.`;
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="sec-h"><span class="emo">🔬</span><h2 data-say id="menu-h">${esc(head)}</h2></div>
+        <div class="menu-grid">
+          ${LABS.map((l) => {
+            const has = WL.has(PREFIX + ':' + l.id);
+            const sub = has ? '⭐ ' + (WL.age() === 6 ? l.age6.title : l.age4.title) : 'Guess and test!';
+            return `<div class="tile-wrap">
+              <button class="tile" data-lab="${l.id}" style="--c:${l.colour}">
+                ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+                <div class="art" style="background:linear-gradient(170deg, ${l.art[0]}, ${l.art[1]})">${ART[l.id]()}</div>
+                <div class="label"><h2>${esc(l.name)}</h2></div>
+                <div class="sub">${esc(sub)}</div>
+              </button>
+              <button class="hear" data-hear="${l.id}" aria-label="Hear ${esc(l.name)}">🔊</button>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="height:20px"></div>
+        ${tonightCard()}
+        <div class="menu-foot"><button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> For grown-ups</button></div>`;
+      wireTonight();
+      $$('[data-lab]').forEach((b) => { b.onclick = () => { sfx('whoosh'); navigate('lab', b.dataset.lab); }; });
+      $$('[data-hear]').forEach((b) => {
+        b.onclick = () => {
+          sfx('tap');
+          const l = labById(b.dataset.hear);
+          say(`${l.name}. ${WL.has(PREFIX + ':' + l.id) ? 'You have this sticker!' : 'Guess and test!'}`);
+        };
+      });
+      $('#grown').onclick = () => {
+        sfx('tap');
+        WL.overlay(`<div class="grown"><h2 class="display" style="font-size:26px;margin:0 60px 10px 0">🧑‍🔬 ${esc(WORLD)} for grown-ups</h2>
+          <ul>${DATA.grown.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`);
+      };
+      WL.autoSay([$('#hi'), $('#menu-h')]);
+    }
+
+    /* ------------------------------------------------------------ the lab loop
+       wonder (Sparky asks) > guess (WL.guess) > test (the child runs it) >
+       notice and explain (after "What happened?") > check question (WL.check) > sticker >
+       "Your turn, for real!" */
+    function renderLab() {
+      const lab = labById(labId), A = WL.age(), impl = IMPL[lab.id], myRun = ++run;
+      const copy = A === 6 ? lab.age6 : lab.age4;
+      let guessed = false, busy = false, offered = false, explained = false, passed = false, guess = null, pulledAt = 0;
+      const tried = new Set();
+      const need = impl.need(A);
+
+      app.innerHTML = `<div class="sub-nav">
+          <button class="btn white" id="btn-back"><span class="emo">⬅️</span> All labs</button>
+          <h2 data-say>${esc(lab.emoji + ' ' + lab.name)}</h2>
+        </div>
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test${lab.rule ? ' has-rule' : ''}" id="lab-test">
+            ${lab.rule ? `<div class="rule"><span aria-hidden="true">⚠️</span><p id="lab-rule" data-say>${esc(lab.rule)}</p></div>` : ''}
+            <div class="duo" id="duo">
+              <div class="pane space"><svg id="space" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(lab.name)}, seen from space">${DEFS}${impl.space(A)}</svg><div class="tag" id="tag-space" data-say>${impl.tags[0]}</div></div>
+              <div class="pane sky"><svg id="sky" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(lab.name)}, seen from the ground">${impl.sky(A)}</svg><div class="tag" id="tag-sky" data-say>${impl.tags[1]}</div><div class="name" id="sky-name" data-say hidden></div></div>
+            </div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="ctl" id="ctl"></div>
+            <div class="prog" id="prog" aria-hidden="true">${need.map((n) => `<span data-need="${n.key}"><i>${n.emoji}</i></span>`).join('')}</div>
+            <div class="stage-actions" id="notice-slot"></div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <p class="notice" id="notice" data-say></p>
+            <h3 class="display lab-title" id="lab-title" data-say>${esc(copy.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(copy.text)}</p>
+            <div class="secret-box"><span aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(copy.fact)}</p></div>
+            <div id="check-host"></div>
+            <div id="real-slot"></div>
+          </div>
+        </section>`;
+      $('#btn-back').onclick = () => { sfx('tap'); navigate('menu'); };
+
+      const duo = $('#duo'), space = $('#space');
+      const setBusy = (on) => { busy = on; $('#ctl').classList.toggle('busy', on); };
+      const setText = (el, text) => { if (el.textContent === text) return; delete el.dataset.wrapped; el.textContent = text; };
+      const L = {
+        lab, age: A, st: {}, acts: 0,
+        alive: () => myRun === run,
+        q: (sel) => duo.querySelector(sel),
+        qa: (sel) => Array.from(duo.querySelectorAll(sel)),
+        cue(text, speak) {
+          const c = $('#lab-cue'); if (!c) return;
+          delete c.dataset.wrapped; c.textContent = text || ''; c.hidden = !text;
+          if (speak !== false && text) say(c);
+        },
+        /* The words under the ground picture (a shape's name, or the time and the tide). */
+        name(text) { const n = $('#sky-name'); if (!n) return; n.hidden = !text; setText(n, text || ''); },
+        tag(which, text) { const t = $('#tag-' + which); if (!t) return; t.hidden = !text; setText(t, text); },
+        controls(html) { $('#ctl').innerHTML = html; paintTried(); if (!guessed) $$('#ctl .btn').forEach((b) => b.classList.add('locked')); },
+        icon(key, html) { const i = $(`#prog [data-need="${key}"] i`); if (i) i.innerHTML = html; },
+        tried(key) { if (tried.has(key)) return; tried.add(key); paintTried(); if (!busy) ready(); },
+        has: (key) => tried.has(key),
+        /* One thing at a time: runs a step of the test, unless one is still running. */
+        run(fn) {
+          if (!guessed) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+          if (busy) return;
+          L.acts++; setBusy(true);
+          Promise.resolve().then(fn).catch((err) => console.error(err)).then(() => { if (!L.alive()) return; setBusy(false); ready(); });
+        }
+      };
+      function paintTried() {
+        $$('#ctl [data-key]').forEach((b) => b.classList.toggle('tried', tried.has(b.dataset.key)));
+        $$('#prog [data-need]').forEach((s) => s.classList.toggle('done', tried.has(s.dataset.need)));
+      }
+      function ready() {
+        if (offered || !L.alive() || !need.every((n) => tried.has(n.key))) return;
+        offered = true;
+        $('#notice-slot').innerHTML = `<button class="btn big sun" id="btn-notice"><span class="emo">👀</span> What happened?</button>`;
+        $('#btn-notice').onclick = () => { sfx('pop'); explain(); };
+        $('#btn-notice').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        WL.afterSpeech(16000).then(() => { if (L.alive() && !explained) L.cue('🎉 You did every test! Tap What happened?'); });
+      }
+      function explain() {
+        if (explained) return;
+        explained = true;
+        $('#notice-slot').innerHTML = '';
+        L.cue('', false);
+        const line = guess.line(); guess.reveal();
+        const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+        $('#guess-line').textContent = (guess.right() ? '🎉 ' : '😮 ') + line;
+        $('#notice').textContent = impl.notice(L);
+        $('#lab-panel').classList.add('explained');
+        $('#explain').hidden = false;
+        const c = A === 6 ? lab.check6 : lab.check4;
+        const ck = WL.check($('#check-host'), { q: c.q, choices: c.choices, answer: c.answer, hint: c.hint, onPass: pass });
+        $('#explain').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        say([$('#guess-line'), $('#notice'), $('#lab-title'), $('#lab-copy')].concat(ck.seq()));
+      }
+      function pass() {
+        if (passed || !L.alive()) return;
+        passed = true;
+        WL.award(PREFIX + ':' + lab.id, { emoji: lab.sticker.emoji, name: lab.sticker.name, onClose: () => { if (L.alive()) showReal(); } });
+      }
+      function showReal() {
+        const slot = $('#real-slot'); if (!slot) return;
+        slot.innerHTML = WL.realCard(A === 6 ? lab.try6 : lab.try4, {
+          emoji: lab.tryEmoji, id: 'try-real',
+          link: lab.home ? ['../home-lab/index.html#' + lab.home.id, '🧪 ' + lab.home.label] : null
+        }) + (lab.id === 'shapes' ? tonightCard() : '') + `<div class="end-row"><button class="btn big white" id="btn-more"><span class="emo">🔬</span> Pick another lab</button></div>`;
+        wireTonight();
+        $('#btn-more').onclick = () => { sfx('tap'); navigate('menu'); };
+        $('#try-real').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        say([$('#try-real b'), $('#try-real p'), $('#real-slot #ton-h'), $('#real-slot #ton-p')]);
+      }
+
+      // The test controls wait for the guess.
+      $('#ctl').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (b) L.run(() => impl.act(L, b.dataset.act));
+      });
+
+      /* Pulling the Moon with a finger does what its button does, only by hand. Tapping always
+         works too. impl.pull: can(L), move(L, x, y) follows the finger, drop(L) lets go. */
+      function wirePull() {
+        const P = impl.pull;
+        let id = null, sx = 0, sy = 0, on = false;
+        const at = (e) => { const r = space.getBoundingClientRect(); return [(e.clientX - r.left) * 600 / r.width, (e.clientY - r.top) * 400 / r.height]; };
+        space.addEventListener('pointerdown', (e) => {
+          if (id !== null || !guessed || busy || !P.can(L)) return;
+          const g = L.q('#moon .rock').getBoundingClientRect();
+          if (Math.hypot(e.clientX - (g.left + g.right) / 2, e.clientY - (g.top + g.bottom) / 2) > Math.max(46, g.width / 2 + 16)) return;
+          id = e.pointerId; sx = e.clientX; sy = e.clientY; on = false;
+        });
+        space.addEventListener('touchmove', (e) => { if (id !== null && e.cancelable) e.preventDefault(); }, { passive: false });
+        space.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== id || !L.alive()) return;
+          if (!on) {
+            if (busy || Math.hypot(e.clientX - sx, e.clientY - sy) < 9) return;
+            on = true; setBusy(true); L.acts++; WL.stop();
+            try { space.setPointerCapture(id); } catch (err) {}
+          }
+          P.move(L, ...at(e));
+        });
+        const end = (e) => {
+          if (e.pointerId !== id) return;
+          id = null;
+          if (!on) return;
+          on = false; pulledAt = Date.now(); setBusy(false);
+          L.run(() => P.drop(L));
+        };
+        space.addEventListener('pointerup', end);
+        space.addEventListener('pointercancel', end);
+        // letting go is not a tap as well
+        duo.addEventListener('click', (e) => { if (Date.now() - pulledAt < 350) { pulledAt = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+      }
+
+      impl.start(L);
+      if (impl.pull) wirePull();
+      WL.sceneTap(duo, typeof impl.tap === 'function' ? impl.tap(A) : impl.tap);
+
+      const g = A === 6 ? lab.guess6 : lab.guess4;
+      guess = WL.guess($('#guess-host'), {
+        id: PREFIX + ':' + lab.id, q: g.q, choices: g.choices, answer: g.answer,
+        onPick: () => {
+          if (!L.alive()) return;
+          guessed = true;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#ctl .btn').forEach((b) => b.classList.remove('locked'));
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          L.cue('🔬 ' + (A === 6 ? lab.cue6 : lab.cue4), !lab.rule);
+          if (lab.rule) say([$('#lab-rule'), $('#lab-cue')]);
+        }
+      });
+    }
+
+    /* The next cue: shown at once, read when the voice is quiet, unless the child has moved on. */
+    function nextCue(L, text, ms) {
+      const n = L.acts;
+      L.cue(text, false);
+      WL.afterSpeech(ms || 16000).then(() => { if (L.alive() && L.acts === n) say($('#lab-cue')); });
+    }
+    const btn = (act, emoji, label, o) => `<button class="btn ${(o && o.cls) || 'big white'}" data-act="${act}"${o && o.key ? ` data-key="${o.key}"` : ''}><span class="emo" aria-hidden="true">${emoji}</span> ${esc(label)}</button>`;
+    const main = (act, emoji, label, o) => btn(act, emoji, label, Object.assign({ cls: 'big sun' }, o));
+
+    /* ============================================================ the labs */
+    const IMPL = {};
+
+    /* ---------------- shapes: pull the Moon round Earth, then photograph its shapes ---------------- */
+    const CX = 300, CY = 200, ORBIT = 140;
+    IMPL.shapes = {
+      tags: ['🚀 From space', '🏡 From Zambia'],
+      need: (A) => [{ key: 'round', emoji: '🔄' }, { key: 'p0', emoji: '📷' }, { key: 'p1', emoji: '📷' }].concat(A === 6 ? [{ key: 'p2', emoji: '📷' }, { key: 'shadow', emoji: '🌍' }] : []),
+      tap: { '#moon': '[data-act="move"]', '#skymoon': '[data-act="move"]', '#camera': '[data-act="photo"]', '#earth': '[data-act="shadow"]' },
+      space: (A) => `${spaceBg}${sunBall}${beams([[92, 170, 30], [92, 170, 370]])}
+        <g id="cone" opacity="0"><path d="M300 148L600 180V220L300 252Z" fill="#020617" opacity=".9"/><path d="M300 148L600 180M300 252L600 220" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="7 7"/></g>
+        <circle cx="${CX}" cy="${CY}" r="${ORBIT}" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
+        ${STOPS.map((s, i) => { const p = spot(CX, CY, ORBIT, s.e); return `<circle class="stop" data-i="${i}" cx="${f1(p[0])}" cy="${f1(p[1])}" r="7" fill="#312e81" stroke="#a5b4fc" stroke-width="3"/>`; }).join('')}
+        <path id="look" d="" stroke="#67e8f9" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round"/>
+        <g id="earth" transform="translate(${CX} ${CY})"><circle class="halo" r="59" fill="none" stroke="#facc15" stroke-width="4"/>${earthTop(52)}${nightSide(52, 0.55)}<circle r="52" fill="none" stroke="#bae6fd" stroke-width="2.5"/>${stander(52, 40)}</g>
+        <g id="moon">${moonBall(24)}</g>
+        ${A === 6 ? '<g id="cal" transform="translate(546 56)" data-say=""><rect x="-38" y="-38" width="76" height="76" rx="12" fill="#fff" stroke="#0f172a" stroke-width="4"/><path d="M-36 -14V-26A10 10 0 0 1 -26 -36H26A10 10 0 0 1 36 -26V-14Z" fill="#ef4444"/><text y="-19" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="17" font-weight="600" fill="#fff">DAY</text><text id="daynum" y="26" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="38" font-weight="700" fill="#0f172a">4</text></g>' : ''}`,
+      sky: () => `<defs>
+          <linearGradient id="g-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#f472b6" stop-opacity="0"/><stop offset=".62" stop-color="#fb7185" stop-opacity=".75"/><stop offset=".8" stop-color="#fdba74"/></linearGradient>
+          <linearGradient id="g-dawn" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#a78bfa" stop-opacity="0"/><stop offset=".6" stop-color="#f0abfc" stop-opacity=".7"/><stop offset=".8" stop-color="#fde68a"/></linearGradient>
+          <clipPath id="litclip"><path id="litclip-p" d=""/></clipPath></defs>
+        <rect width="400" height="400" fill="url(#g-night)"/>${starField(26, 400, 290, 11)}<g id="morestars">${starField(46, 400, 290, 140)}</g>
+        <rect id="dusk" width="400" height="400" fill="url(#g-dusk)" opacity="0"/><rect id="dawn" width="400" height="400" fill="url(#g-dawn)" opacity="0"/>
+        <g id="skymoon"><circle r="86" fill="transparent"/><circle id="darkmoon" r="77" fill="#1b2150"/><g id="glowmoon"><path id="lit" d="" fill="url(#g-moon)"/><g clip-path="url(#litclip)">${seas(78, '#d9c27e', 0.6)}${tycho(78, '#fffef2')}</g></g></g>
+        <path d="${HILL}" fill="#0f172a"/>${baobab(330, 328, 0.95, '#0b1020', '#0b1020')}${house(196, 316, '#1e293b', '#0b1020', '#fde68a')}
+        <g id="target" opacity="0" transform="translate(66 326) rotate(-6)"><rect x="-52" y="-58" width="104" height="116" rx="6" fill="#fff" stroke="#0f172a" stroke-width="3"/><rect x="-43" y="-49" width="86" height="82" fill="#1e1b4b"/><g id="target-m"></g><text y="51" text-anchor="middle" font-size="17">📷</text></g>
+        <g id="camera" opacity="0" transform="translate(338 344)"><rect x="-44" y="-26" width="88" height="60" rx="14" fill="#475569" stroke="#fff" stroke-width="4"/><path d="M-20 -26L-12 -40H12L20 -26Z" fill="#475569" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><circle cy="4" r="21" fill="#0f172a" stroke="#fff" stroke-width="4"/><circle cy="4" r="11" fill="#38bdf8"/><circle cx="-4" r="4" fill="#fff"/><circle cx="32" cy="-13" r="5" fill="#ef4444"/></g>
+        <rect id="flash" width="400" height="400" fill="#fff" opacity="0" pointer-events="none"/>`,
+      /* Where Sparky stands: at sunset for the growing Moon, at sunrise for the shrinking Moon,
+         under the Moon in between, and in the middle of the night when there is no Moon. */
+      stand: (e) => (e < 45 ? 180 - 2 * e : e < 90 ? 90 : e <= 270 ? e : e < 315 ? 270 : 270 - 2 * (e - 315)),
+      show(L, e0) {
+        const e = mod(e0), S = L.st, at = IMPL.shapes.stand(e), full = (1 - Math.cos(rad(e))) / 2;
+        S.e = e;
+        const m = spot(CX, CY, ORBIT, e), h = spot(CX, CY, 88, at), off = Math.min(e, 360 - e);
+        L.q('#moon').setAttribute('transform', `translate(${f1(m[0])} ${f1(m[1])})`);
+        L.q('#moon .rock').setAttribute('transform', `rotate(${f1(e)})`);
+        L.q('#stander').setAttribute('transform', standAt(at));
+        L.q('#earth .land').setAttribute('transform', standAt(at));
+        const dx = m[0] - h[0], dy = m[1] - h[1], len = Math.hypot(dx, dy) || 1;
+        L.q('#look').setAttribute('d', off < 28 || len < 34 ? '' : `M${f1(h[0])} ${f1(h[1])}L${f1(m[0] - dx / len * 30)} ${f1(m[1] - dy / len * 30)}`);
+        L.q('#skymoon').setAttribute('transform', `translate(200 138) rotate(${f1(lean(e))})`);
+        const p = litPath(e, 78);
+        L.q('#lit').setAttribute('d', p); L.q('#litclip-p').setAttribute('d', p);
+        L.q('#glowmoon').setAttribute('opacity', off < 4 ? '0' : '1');
+        L.q('#darkmoon').setAttribute('opacity', smooth(4, 24, off).toFixed(2));
+        L.q('#dusk').setAttribute('opacity', (e < 180 ? smooth(4, 26, e) * (1 - smooth(50, 140, e)) : 0).toFixed(2));
+        L.q('#dawn').setAttribute('opacity', (e > 180 ? smooth(4, 26, 360 - e) * (1 - smooth(50, 140, 360 - e)) : 0).toFixed(2));
+        L.q('#morestars').setAttribute('opacity', (1 - full).toFixed(2));
+        const s = STOPS[Math.round(e / 45) % 8];
+        L.name(L.age === 6 ? s.name6 : s.name4);
+        const d = L.q('#daynum'); if (d) { const n = String(Math.round(e / 360 * 29.5)); if (d.textContent !== n) { d.textContent = n; L.q('#cal').setAttribute('data-say', 'Day ' + n); } }
+      },
+      light(L, i) { L.st.seen.add(STOPS[i].id); const c = L.q(`.stop[data-i="${i}"]`); c.setAttribute('fill', '#facc15'); c.setAttribute('stroke', '#fef9c3'); },
+      start(L) {
+        L.st = { phase: 'round', i: 1, seen: new Set(), looked: new Set() };
+        IMPL.shapes.show(L, 45); IMPL.shapes.light(L, 1);
+        L.controls(main('move', '🌙', 'Move the Moon'));
+      },
+      pull: {
+        can: () => true,
+        move(L, x, y) {
+          const I = IMPL.shapes, S = L.st, e = mod(Math.atan2(CY - y, CX - x) * 180 / Math.PI), i = Math.round(e / 45) % 8;
+          I.show(L, e);
+          // a shape counts when the finger waits there a moment, so one quick spin is not a test
+          const near = Math.abs(mod(e - STOPS[i].e + 180) - 180) < 11, now = performance.now();
+          if (!near) { S.near = -1; return; }
+          if (S.near !== i) { S.near = i; S.nearAt = now; } else if (now - S.nearAt > 240 && !S.seen.has(STOPS[i].id)) { I.light(L, i); sfx('pop'); }
+        },
+        async drop(L) {
+          const I = IMPL.shapes, S = L.st, i = Math.round(S.e / 45) % 8, e0 = S.e, d = mod(STOPS[i].e - e0 + 180) - 180;
+          if (await tween(200, (t) => I.show(L, e0 + d * t))) I.arrive(L, i);
+        }
+      },
+      arrive(L, i) {
+        const I = IMPL.shapes, S = L.st, s = STOPS[i], A = L.age;
+        S.i = i; sfx('pop'); I.light(L, i);
+        if (S.phase === 'round') {
+          say(A === 6 ? s.say6 : s.say4);
+          if (S.seen.size === 8) { S.phase = 'hunt'; L.tried('round'); I.hunt(L); }
+        } else if (S.phase === 'shadow' && S.cone) I.shade(L);
+        else say(A === 6 ? s.name6 : s.name4);
+      },
+      /* Photo hunt: Sparky holds up a picture, and the child makes the same Moon. */
+      hunt(L) {
+        const S = L.st, A = L.age, one = (...a) => a[Math.floor(Math.random() * a.length)];
+        S.k = 0;
+        S.want = WL.shuffle(A === 6 ? [one('half1', 'half2'), one('gib1', 'gib2'), one('cres1', 'cres2')] : [one('half1', 'gib1'), one('full', 'cres1')]);
+        if (S.want[0] === STOPS[S.i].id) S.want.push(S.want.shift());
+        IMPL.shapes.ask(L);
+        L.q('#camera').setAttribute('opacity', '1');
+        L.controls(main('move', '🌙', 'Move the Moon') + btn('photo', '📷', 'Take the photo'));
+        nextCue(L, A === 6 ? '📷 Now be a photographer! Move the Moon until it looks just like Sparky\'s picture. Then tap the camera.' : '📷 Can you make this Moon? Tap the Moon until it looks like the picture. Then tap the camera!');
+      },
+      ask(L) {
+        const S = L.st, w = STOPS.find((s) => s.id === S.want[S.k]);
+        L.q('#target-m').innerHTML = `<g transform="translate(0 -8) rotate(${lean(w.e)})"><circle r="30" fill="#312e81"/><path d="${litPath(w.e, 30)}" fill="#fef3c7"/></g>`;
+        return tween(300, (t) => L.q('#target').setAttribute('opacity', t.toFixed(2)));
+      },
+      async photo(L) {
+        const I = IMPL.shapes, S = L.st, A = L.age, now = STOPS[S.i], w = STOPS.find((s) => s.id === S.want[S.k]);
+        sfx('tick');
+        const fl = L.q('#flash'); if (!rm()) { fl.setAttribute('opacity', '.9'); await tween(260, (t) => fl.setAttribute('opacity', (0.9 * (1 - t)).toFixed(2))); }
+        const twin = now.e + w.e === 360, hit = now.id === w.id || (A === 4 && twin);
+        if (!hit) {
+          const bright = (s) => (1 - Math.cos(rad(s.e))) / 2;
+          say(now.id === 'new' ? 'Click! But there is no Moon in this photo. Move the Moon and try again!'
+            : twin ? 'So close! It is the right shape, but the other side is bright. Move the Moon and try again!'
+              : bright(now) < bright(w) ? 'Click! This Moon is too thin. We need a rounder one. Move the Moon and try again!'
+                : 'Click! This Moon is too round. We need a thinner one. Move the Moon and try again!');
+          return;
+        }
+        sfx('ding');
+        const key = 'p' + S.k;
+        L.icon(key, miniMoon(now.e)); S.k++; L.tried(key);
+        if (S.k < S.want.length) {
+          say('Click! It matches!');
+          await tween(250, (t) => L.q('#target').setAttribute('opacity', (1 - t).toFixed(2)));
+          await I.ask(L);
+          nextCue(L, S.want.length - S.k === 1 ? '📷 One more! Make this Moon, then tap the camera.' : '📷 Now make this one!');
+          return;
+        }
+        say(A === 6 ? 'Click! That is all three. You are a Moon photographer!' : 'Click! It matches! You are a Moon photographer!');
+        tween(300, (t) => { L.q('#target').setAttribute('opacity', (1 - t).toFixed(2)); L.q('#camera').setAttribute('opacity', (1 - t).toFixed(2)); });
+        if (A === 6) {
+          S.phase = 'shadow';
+          L.controls(main('shadow', '🌍', 'Show Earth\'s shadow') + btn('move', '🌙', 'Move the Moon'));
+          nextCue(L, '🌍 One more test. Is it Earth\'s shadow that makes the shapes? Tap Earth to see its shadow!');
+        } else L.controls('');
+      },
+      /* Age 6: is it Earth's shadow? Look where the shadow points. */
+      shade(L) {
+        const S = L.st, s = STOPS[S.i];
+        if (s.id === 'full') { say('At full Moon, the Moon mostly goes just above or just below the shadow. When it goes right in, that is an eclipse! Move the Moon on and look again.'); return; }
+        S.looked.add(s.id);
+        if (S.looked.size >= 2) { say('Still not in the shadow! So Earth\'s shadow does not make these shapes.'); L.tried('shadow'); }
+        else { say('Look! Earth\'s shadow points away from the Sun. The Moon is not in it, but part of the Moon is still dark.'); nextCue(L, '🌙 Move the Moon and check another place!'); }
+      },
+      async act(L, act) {
+        const I = IMPL.shapes, S = L.st;
+        if (act === 'move') {
+          sfx('whoosh');
+          const i = (S.i + 1) % 8, e0 = S.e, d = mod(STOPS[i].e - e0);
+          if (await tween(850, (t) => I.show(L, e0 + d * t))) I.arrive(L, i);
+          return;
+        }
+        if (act === 'photo') return I.photo(L);
+        if (act === 'shadow') {
+          if (S.cone) { say('The shadow is still there. Now move the Moon!'); return; }
+          sfx('whoosh'); S.cone = true;
+          await tween(700, (t) => L.q('#cone').setAttribute('opacity', t.toFixed(2)));
+          I.shade(L);
+        }
+      },
+      notice: (L) => (L.age === 6 ? 'The Sun always lit one half of the Moon. As it went around Earth, we saw more, then less, of that bright half. Earth\'s shadow was nowhere near!' : 'The Moon went all the way around Earth. The Sun always lit one side. We saw more of the bright side, and then less!')
+    };
+
+    /* ---------------- sun: closer looks bigger, then the Moon slides in front ---------------- */
+    // How much of a disc of size a is hidden by one of size b, when their middles are d apart
+    function cover(d, a, b) {
+      d = Math.abs(d);
+      if (d >= a + b) return 0;
+      if (d <= b - a) return 1;
+      if (d <= a - b) return (b * b) / (a * a);
+      const p = Math.acos((d * d + a * a - b * b) / (2 * d * a)), q = Math.acos((d * d + b * b - a * a) / (2 * d * b));
+      return (a * a * (p - Math.sin(2 * p) / 2) + b * b * (q - Math.sin(2 * q) / 2)) / (Math.PI * a * a);
+    }
+    const SUNX = 236, SUNY = 138, SUNR = 60;
+    const NEARX = [112, 250, 330, 392], EARTHX = 522, OFFS = [-150, -78, -30, 0, 70, 176];
+    const BIRDS = [[62, 96, 296, 236], [104, 62, 330, 224], [346, 92, 356, 240]];
+    const bird = '<path d="M-15 0Q-8 -11 0 0Q8 -11 15 0" fill="none" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
+    const monthUp = (n) => 150 * Math.sin(rad(30.67 * n));     // how high the Moon passes, n months after an eclipse
+    IMPL.sun = {
+      tags: ['🚀 From space', '🏡 From Zambia'],
+      need: (A) => [{ key: 'near', emoji: '📏' }, { key: 'hide', emoji: '🌑' }, { key: 'safe', emoji: '🛡️' }].concat(A === 6 ? [{ key: 'months', emoji: '📅' }] : []),
+      tap: { '#moon': '[data-act="near"], [data-act="slide"], [data-act="month"]', '#moondisc': '[data-act="near"], [data-act="slide"]', '#it-card': '[data-act="card"]', '#it-shades': '[data-act="shades"]', '#it-glasses': '[data-act="glasses"]', '#months': '[data-act="month"]' },
+      space: () => `${spaceBg}${sunBall}
+        <g id="topview">${beams([[96, 176, 60], [96, 176, 200], [96, 176, 340]])}
+          <path id="track" d="M112 290H392" stroke="#a5b4fc" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
+          <path id="orbit" d="M450 52Q334 200 450 348" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round" opacity="0"/>
+          <path id="look" d="" fill="#67e8f9" opacity=".22"/>
+          <path id="cone" d="" fill="#020617" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5" opacity="0"/>
+          <g id="earth" transform="translate(${EARTHX} 200)">${earthTop(56)}${nightSide(56)}<circle r="56" fill="none" stroke="#bae6fd" stroke-width="2.5"/><ellipse id="spotdark" cx="-52" rx="7" ry="13" fill="#020617" opacity="0"/>${stander(56, 36)}</g></g>
+        <g id="sideview" opacity="0" style="display:none">${beams([[96, 176, 60], [96, 176, 340]])}
+          <g id="tilt"><ellipse rx="96" ry="13" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/></g>
+          <g id="back"></g><g transform="translate(480 200)">${earthSide(56)}${nightSide(56, 0.5)}<circle r="56" fill="none" stroke="#bae6fd" stroke-width="2.5"/><g id="hit" opacity="0"><circle cx="-53" r="9" fill="#020617"/><circle cx="-53" r="17" fill="none" stroke="#facc15" stroke-width="5"/></g></g><path id="cone2" d="" fill="#020617" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5" opacity="0"/><g id="front"></g></g>
+        <g id="moon">${moonBall(20)}</g>`,
+      sky: (A) => `<defs>
+          <linearGradient id="g-day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset=".8" stop-color="#bae6fd"/></linearGradient>
+          <linearGradient id="g-rim" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#fb923c" stop-opacity="0"/><stop offset=".8" stop-color="#fb923c"/></linearGradient>
+          <radialGradient id="g-corona"><stop offset=".36" stop-color="#fff"/><stop offset=".5" stop-color="#e0f2fe" stop-opacity=".55"/><stop offset="1" stop-color="#e0f2fe" stop-opacity="0"/></radialGradient></defs>
+        <rect width="400" height="400" fill="url(#g-day)"/><g class="drift" fill="#fff" opacity=".85"><ellipse cx="64" cy="222" rx="34" ry="12"/><ellipse cx="86" cy="212" rx="24" ry="14"/></g>
+        <rect id="dim" width="400" height="400" fill="#0b1026" opacity="0"/><g id="stars" opacity="0">${starField(40, 400, 290, 31)}</g><rect id="rim" width="400" height="400" fill="url(#g-rim)" opacity="0"/>
+        <circle id="sunglow" cx="${SUNX}" cy="${SUNY}" r="122" fill="url(#g-glow)"/>
+        <g id="corona" transform="translate(${SUNX} ${SUNY})" opacity="0"><circle r="166" fill="url(#g-corona)"/><g fill="#fff" opacity=".6" style="filter:blur(3px)">${[[20, 158], [68, 104], [112, 104], [160, 158], [200, 158], [248, 104], [292, 104], [340, 158]].map(([a, r]) => `<path transform="rotate(${a})" d="M0 -15L${r} 0L0 15Z" opacity=".55"/>`).join('')}</g></g>
+        <circle id="sundisc" cx="${SUNX}" cy="${SUNY}" r="${SUNR}" fill="url(#g-sun)"/>
+        <g id="moondisc" class="pre-hide"><circle id="disc" r="16" fill="#334155" stroke="#94a3b8" stroke-width="2"/></g>
+        <g id="diamond" opacity="0"><circle r="26" fill="url(#g-glow)"/><circle r="26" fill="#fff" opacity=".5"/><path d="M0 -44L6 -6L44 0L6 6L0 44L-6 6L-44 0L-6 -6Z" fill="#fff"/></g>
+        <g id="landg"><path d="${HILL}" fill="#65a30d"/>${baobab(330, 330, 1, '#854d0e', '#15803d')}</g>
+        <g id="birds">${BIRDS.map(() => `<g class="bird">${bird}</g>`).join('')}</g><g id="zzz" opacity="0" font-family="Fredoka, sans-serif" font-weight="700" fill="#fff"><text x="288" y="216" font-size="18">z</text><text x="300" y="202" font-size="23">z</text><text x="314" y="186" font-size="28">z</text></g>
+        ${sparkyAt(18, 262, 92)}
+        <g id="specs" opacity="0" transform="translate(64 297)"><path d="M-30 -8H30V10H8L0 3L-8 10H-30Z" fill="#fff" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><rect x="-24" y="-4" width="17" height="10" rx="2" fill="#0f172a"/><rect x="7" y="-4" width="17" height="10" rx="2" fill="#0f172a"/></g>
+        <g id="pic" opacity="0" transform="translate(176 250)"><path d="M-68 34L-44 16L-46 40Z" fill="#fff" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/><circle r="56" fill="#84cc16" stroke="#0f172a" stroke-width="4"/><path d="M-46 32A56 56 0 0 0 46 32Q0 8 -46 32Z" fill="#65a30d"/><path d="M-12 -24L6 20L26 16Z" fill="#fef9c3" opacity=".75"/><ellipse cx="16" cy="20" rx="31" ry="17" fill="#365314"/><g transform="translate(16 20) scale(1 .7)"><path d="${litPath(62, 15)}" transform="rotate(180)" fill="#fef08a"/></g><g transform="translate(-12 -25) rotate(-10)"><rect x="-26" y="-16" width="52" height="32" rx="3" fill="#fff" stroke="#0f172a" stroke-width="3.5"/><circle r="3.2" fill="#0f172a"/></g></g>
+        <g id="items" opacity="0" style="display:none"><rect x="104" y="312" width="288" height="82" rx="18" fill="#fff" fill-opacity=".94" stroke="#0f172a" stroke-width="3.5"/>
+          <g id="it-card" transform="translate(152 353)"><rect x="-38" y="-30" width="76" height="60" fill="transparent"/><rect x="-27" y="-19" width="54" height="38" rx="3" fill="#f1f5f9" stroke="#0f172a" stroke-width="3.5"/><circle r="3.6" fill="#0f172a"/></g>
+          <g id="it-shades" transform="translate(248 353)"><rect x="-44" y="-30" width="88" height="60" fill="transparent"/><path d="M-36 -10H36" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/><path d="M-34 -10H-5V2Q-7 15 -20 15Q-33 15 -34 2ZM5 -10H34V2Q33 15 20 15Q7 15 5 2Z" fill="#334155" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/><path d="M-28 -4L-22 -4M11 -4L17 -4" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/></g>
+          <g id="it-glasses" transform="translate(344 353)"><rect x="-44" y="-30" width="88" height="60" fill="transparent"/><path d="M-38 -14H38V13H10L0 4L-10 13H-38Z" fill="#fde047" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/><rect x="-31" y="-8" width="23" height="15" rx="2" fill="#0f172a"/><rect x="8" y="-8" width="23" height="15" rx="2" fill="#0f172a"/></g>
+          <g id="marks" font-size="26" text-anchor="middle"></g></g>
+        ${A === 6 ? `<g id="months" opacity="0" style="display:none"><rect width="400" height="400" fill="#e0e7ff"/><rect x="0" y="0" width="400" height="66" fill="#ef4444"/><text x="200" y="45" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="29" font-weight="600" fill="#fff">Moon calendar</text>${[1, 2, 3, 4, 5, 6].map((n) => { const x = 14 + ((n - 1) % 3) * 126, y = 82 + (n > 3 ? 156 : 0); return `<g class="mon" data-n="${n}" transform="translate(${x} ${y})"><rect width="120" height="146" rx="14" fill="#fff" stroke="#0f172a" stroke-width="3.5"/><text x="60" y="27" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="20" font-weight="600" fill="#0f172a">Month ${n}</text><g class="res" transform="translate(60 76)"></g></g>`; }).join('')}</g>` : ''}`,
+      show(L) {
+        const S = L.st, x = S.x, y = 200 - S.off * 0.6, r = 8190 / (EARTHX - x), f = cover(S.off, SUNR, r), dark = 0.1 * f + 0.9 * smooth(0.82, 1, f);
+        L.q('#moon').setAttribute('transform', `translate(${f1(x)} ${f1(y)})`);
+        L.q('#moondisc').setAttribute('transform', `translate(${f1(SUNX + S.off)} ${SUNY})`);
+        const disc = L.q('#disc'); disc.setAttribute('r', f1(r)); disc.setAttribute('fill', f > 0.98 ? '#020617' : '#334155'); disc.setAttribute('stroke-opacity', f > 0.9 ? '0' : '1');
+        [['#dim', 0.94 * dark], ['#stars', smooth(0.96, 1, f)], ['#rim', 0.75 * smooth(0.93, 1, f)], ['#sunglow', 1 - 0.9 * smooth(0.5, 1, f)], ['#corona', smooth(0.985, 1, f)], ['#zzz', smooth(0.97, 1, f)], ['#spotdark', smooth(0.9, 1, f)]].forEach(([k, v]) => L.q(k).setAttribute('opacity', v.toFixed(2)));
+        L.q('#landg').style.filter = dark > 0.02 ? `brightness(${(1 - 0.72 * dark).toFixed(2)})` : '';
+        const gem = f > 0.93 && f < 1 ? Math.sin(Math.PI * (f - 0.93) / 0.07) : 0, side = S.off < 0 ? 1 : -1;
+        L.q('#diamond').setAttribute('transform', `translate(${f1(SUNX + side * 57)} ${SUNY})`); L.q('#diamond').setAttribute('opacity', gem.toFixed(2));
+        const nest = smooth(0.86, 0.99, f);
+        L.qa('.bird').forEach((b, i) => { const p = BIRDS[i]; b.setAttribute('transform', `translate(${f1(lerp(p[0], p[2], nest))} ${f1(lerp(p[1], p[3], nest))}) scale(${(1 - 0.35 * nest).toFixed(2)})`); });
+        const cone = L.q('#cone');
+        if (S.mode === 'near') {
+          const w = (20 / (436 - x)) * 358;         // what the Moon would hide, seen from Sparky
+          L.q('#look').setAttribute('d', `M436 200L78 ${f1(y + (y - 200) / (436 - x) * (x - 78) - w)}V${f1(y + (y - 200) / (436 - x) * (x - 78) + w)}Z`);
+          cone.setAttribute('opacity', '0');
+        } else {
+          L.q('#look').setAttribute('d', '');
+          cone.setAttribute('d', `M${f1(x)} ${f1(y - 20)}L${f1(x + 78)} ${f1(y - 3)}V${f1(y + 3)}L${f1(x)} ${f1(y + 20)}Z`); cone.setAttribute('opacity', '.92');
+        }
+      },
+      start(L) {
+        L.st = { mode: 'near', x: NEARX[0], n: 0, off: OFFS[0], k: 0, total: false, safe: new Set() };
+        L.q('#stander').setAttribute('transform', standAt(0)); L.q('#earth .land').setAttribute('transform', standAt(0));
+        IMPL.sun.show(L);
+        L.controls(main('near', '🌙', 'Bring the Moon closer'));
+      },
+      pull: {
+        can: (L) => L.st.mode === 'near' || L.st.mode === 'slide',
+        move(L, x, y) {
+          const S = L.st;
+          if (S.mode === 'near') S.x = clamp(x, NEARX[0], NEARX[3]); else S.off = clamp((200 - y) / 0.6, -150, 176);
+          IMPL.sun.show(L);
+        },
+        async drop(L) {
+          const I = IMPL.sun, S = L.st, list = S.mode === 'near' ? NEARX : OFFS, v = S.mode === 'near' ? S.x : S.off;
+          let k = 0; list.forEach((o, i) => { if (Math.abs(o - v) < Math.abs(list[k] - v)) k = i; });
+          return S.mode === 'near' ? I.nearTo(L, k, 200) : I.slideTo(L, k, 200);
+        }
+      },
+      async nearTo(L, n, ms) {
+        const I = IMPL.sun, S = L.st, A = L.age, x0 = S.x; S.n = n;
+        if (!(await tween(ms, (t) => { S.x = lerp(x0, NEARX[n], t); I.show(L); }))) return;
+        sfx('pop');
+        if (n < 3) { say(['Far away, the Moon looks tiny.', 'Closer! Now the Moon looks a bit bigger.', 'Closer still, and it looks bigger again!'][n]); return; }
+        L.tried('near'); S.mode = 'slide';
+        say(A === 6 ? 'This is where the real Moon is: close to Earth. Now the small Moon looks just as big as the giant Sun!' : 'This is the real place for the Moon, close to Earth. Now it looks as big as the Sun!');
+        L.controls(main('slide', '🌙', 'Slide the Moon across'));
+        tween(500, (t) => { L.q('#track').setAttribute('opacity', (1 - t).toFixed(2)); L.q('#orbit').setAttribute('opacity', t.toFixed(2)); });
+        nextCue(L, A === 6 ? '🌙 Now slide the Moon along its path, right in front of the Sun!' : '🌙 Now tap the Moon to slide it in front of the Sun!');
+      },
+      async slideTo(L, k, ms) {
+        const I = IMPL.sun, S = L.st, A = L.age, o0 = S.off; S.k = k;
+        if (!(await tween(ms, (t) => { S.off = lerp(o0, OFFS[k], t); I.show(L); }))) return;
+        if (k === 3) {
+          S.total = true; sfx('sparkle');
+          say(A === 6 ? 'Total eclipse! It is dark in the middle of the day. That white glow is the corona, the Sun\'s outer air. And the birds have gone to bed!' : 'It is dark in the middle of the day! You can see stars. The birds think it is bedtime!');
+          return;
+        }
+        sfx('pop');
+        if (k < 3) { say(['The Moon is next to the Sun. Slide it across!', 'A bite! The Moon is starting to cover the Sun.', 'Nearly all covered! Only a thin bit of Sun is left.'][k]); return; }
+        if (!S.total) { say('You went right past! Slide the Moon back until the whole Sun is hidden.'); S.k = 2; return; }
+        if (k === 4) { say('Here comes the Sun again. Good morning, birds!'); return; }
+        L.tried('hide'); say('The Moon has slid past, and it is a sunny day again.');
+        I.safeStart(L);
+      },
+      safeStart(L) {
+        const I = IMPL.sun, S = L.st;
+        S.mode = 'safe';
+        const it = L.q('#items'); it.style.display = '';
+        tween(900, (t) => { S.off = lerp(OFFS[5], 52, t); I.show(L); it.setAttribute('opacity', t.toFixed(2)); });
+        L.controls([['card', '📄', 'Card with a tiny hole'], ['shades', '😎', 'Sunglasses'], ['glasses', '🥽', 'Real eclipse glasses']].map(([k, e, t]) => btn(k, e, t, { key: k, cls: 'white' })).join(''));
+        nextCue(L, '🛡️ Sparky wants to see the next eclipse. How can he stay safe? Find the 2 safe ways!');
+      },
+      mark(L, x, m) { const g = L.q('#marks'); if (g.querySelector(`[data-x="${x}"]`)) return; const t = mk('text', { x: x + 30, y: 334, 'data-x': x }, g); t.textContent = m; },
+      safe(L, act) {
+        const I = IMPL.sun, S = L.st;
+        L.q('#specs').setAttribute('opacity', act === 'glasses' ? '1' : '0'); L.q('#pic').setAttribute('opacity', act === 'card' ? '1' : '0');
+        L.tried(act);
+        if (act === 'shades') { sfx('oops'); I.mark(L, 248, '❌'); say('No! Sunglasses are not nearly strong enough. Never look at the Sun with sunglasses.'); return; }
+        sfx('ding'); S.safe.add(act); I.mark(L, act === 'card' ? 152 : 344, '✅');
+        say(act === 'card' ? 'Safe! Turn your back to the Sun. Light goes through the tiny hole and makes a little picture of the Sun on the ground. Look down at the picture, never up at the Sun.' : 'Safe, with a grown-up! Real eclipse glasses are much, much darker than sunglasses. A grown-up checks them first.');
+        if (S.safe.size < 2) return;
+        L.tried('safe');
+        if (L.age === 6 && S.mode === 'safe') { S.mode = 'found'; $('#ctl').insertAdjacentHTML('beforeend', main('go', '📅', 'One more test')); }
+      },
+      /* Age 6: why not every month? Look from the side: the Moon's path is tilted. */
+      monthStart(L) {
+        const S = L.st, side = L.q('#sideview'), cal = L.q('#months');
+        S.mode = 'months'; S.mon = 0;
+        L.controls(main('month', '📅', 'Next month'));
+        nextCue(L, '📅 The Moon goes past the Sun every month. So is there an eclipse every month? Tap Next month and watch the shadow!');
+        L.tag('space', '👀 From the side'); L.tag('sky', '');
+        side.style.display = ''; cal.style.display = '';
+        IMPL.sun.monthAt(L, 0, 0);
+        tween(700, (t) => { L.q('#topview').setAttribute('opacity', (1 - t).toFixed(2)); side.setAttribute('opacity', t.toFixed(2)); cal.setAttribute('opacity', t.toFixed(2)); });
+      },
+      /* turn: 0 to 360, once round Earth, on the way from month n to month n + 1 */
+      monthAt(L, n, turn) {
+        const h = lerp(monthUp(n), monthUp(n + 1), turn / 360), x = 480 - 92 * Math.cos(rad(turn)), y = 200 - h * Math.cos(rad(turn)), front = Math.sin(rad(turn)) >= 0;
+        const m = L.q('#moon'), home = L.q(front ? '#front' : '#back');
+        if (m.parentNode !== home) home.appendChild(m);
+        m.setAttribute('transform', `translate(${f1(x)} ${f1(y)}) scale(${(1 + 0.16 * Math.sin(rad(turn))).toFixed(3)})`);
+        L.q('#tilt').setAttribute('transform', `translate(480 200) rotate(${f1(Math.atan2(h, 92) * 180 / Math.PI)}) scale(${(Math.hypot(h, 92) / 92).toFixed(3)} 1)`);
+        const c = L.q('#cone2'), on = Math.cos(rad(turn)) > 0.985;
+        c.setAttribute('opacity', on ? '.92' : '0');
+        if (on) c.setAttribute('d', `M${f1(x)} ${f1(y - 20)}L${f1(x + (Math.abs(h) < 56 ? 42 : 150))} ${f1(y - 3)}V${f1(y + 3)}L${f1(x)} ${f1(y + 20)}Z`);
+      },
+      async month(L) {
+        const I = IMPL.sun, S = L.st, n = S.mon;
+        if (n >= 6) return;
+        sfx('whoosh'); L.q('#hit').setAttribute('opacity', '0');
+        if (!(await tween(1100, (t) => I.monthAt(L, n, 360 * t)))) return;
+        S.mon = n + 1;
+        const hit = S.mon === 6, res = L.q(`.mon[data-n="${S.mon}"] .res`);
+        res.innerHTML = hit ? `<circle r="33" fill="#fff" stroke="#facc15" stroke-width="4"/><circle r="22" fill="#020617"/><text y="60" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="700" fill="#b45309">Eclipse!</text>` : `<circle r="24" fill="#facc15" stroke="#d97706" stroke-width="3"/><text y="58" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="19" font-weight="600" fill="#475569">Missed</text>`;
+        L.q(`.mon[data-n="${S.mon}"] rect`).setAttribute('fill', hit ? '#fef08a' : '#f8fafc');
+        if (hit) { L.q('#hit').setAttribute('opacity', '1'); sfx('sparkle'); L.tried('months'); L.controls(''); }
+        else sfx('pop');
+        say(['Month 1. The shadow goes over the top of Earth. No eclipse!', 'Month 2. Missed again! The Moon\'s path is tilted.', 'Month 3. It misses by even more.', 'Month 4. Still too high.', 'Month 5. It is getting closer.', 'Month 6. The shadow lands on Earth. Eclipse!'][n]);
+      },
+      async act(L, act) {
+        const I = IMPL.sun, S = L.st;
+        if (act === 'near') { sfx('whoosh'); return I.nearTo(L, Math.min(3, S.n + 1), 900); }
+        if (act === 'slide') { sfx('whoosh'); return I.slideTo(L, Math.min(5, S.k + 1), 1100); }
+        if (act === 'month') return I.month(L);
+        if (act === 'go') { sfx('whoosh'); return I.monthStart(L); }
+        return I.safe(L, act);
+      },
+      notice: (L) => (L.age === 6 ? 'The Moon is small, but it is close, so it can hide the giant Sun. For five months its shadow missed Earth. In month 6 it landed, and we got an eclipse!' : 'The Moon is small, but it is close. When it slid in front, it hid the whole Sun, and the day went dark!')
+    };
+
+    /* ---------------- red: into Earth's shadow, and where the red light comes from ---------------- */
+    const EX = 230, PATH = 240, K = 78 / 18, SHADE = 186;       // K: ground picture units for one space unit
+    const INS = [-124, -50, -34, 0];
+    const person = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#020617"><circle cy="-43" r="9"/><path d="M-10 -30Q0 -36 10 -30L12 0H-12Z"/><path class="arm" d="M8 -27L22 -46" stroke="#020617" stroke-width="6" stroke-linecap="round"/><path d="M-6 0V12M6 0V12" stroke="#020617" stroke-width="6" stroke-linecap="round"/></g>`;
+    IMPL.red = {
+      tags: ['🚀 From space', '🏡 From Zambia'],
+      need: (A) => [{ key: 'in', emoji: '🔴' }, { key: 'air', emoji: '💨' }, { key: 'wake', emoji: '🏠' }].concat(A === 6 ? [{ key: 'box', emoji: '📦' }] : [], [{ key: 'out', emoji: '🌕' }]),
+      // Age 6: the ring is the air, the middle is Earth's shape. Age 4: anywhere on Earth is the air.
+      tap: (A) => Object.assign({ '#moon': '[data-act="in"], [data-act="out"]', '#skymoon': '[data-act="in"], [data-act="out"]', '#house': '[data-act="wake"]' }, A === 6 ? { '.airbit': '[data-act="air"]', '#shapes': '[data-act="box"], [data-act="ball"]' } : { '#air': '[data-act="air"]' }),
+      space: (A) => `<defs><linearGradient id="g-ray" gradientUnits="userSpaceOnUse" x1="90" y1="0" x2="470" y2="0"><stop offset=".25" stop-color="#fde68a"/><stop offset=".5" stop-color="#fb923c"/><stop offset=".72" stop-color="#ef4444"/></linearGradient></defs>
+        ${spaceBg}${sunBall}${beams([[96, 150, 50], [96, 150, 200], [96, 150, 350]])}
+        <g id="cone"><path d="M${EX} 140L600 166V234L${EX} 260Z" fill="#020617" opacity=".88"/><path d="M${EX} 140L600 166M${EX} 260L600 234" stroke="#94a3b8" stroke-width="2" stroke-dasharray="6 7"/></g>
+        <path d="M${f1(EX + PATH * Math.cos(rad(52)))} ${f1(200 - PATH * Math.sin(rad(52)))}A${PATH} ${PATH} 0 0 1 ${f1(EX + PATH * Math.cos(rad(52)))} ${f1(200 + PATH * Math.sin(rad(52)))}" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round"/>
+        <g id="rays" class="pre-hide" opacity="0" fill="none" stroke="url(#g-ray)" stroke-width="4.5" stroke-linecap="round">${[[-1, 134, 192], [-1, 129, 197], [1, 266, 208], [1, 271, 203]].map(([, y, to]) => `<path d="M92 ${y}H${EX}Q${EX + 70} ${y} 452 ${to}"/>`).join('')}</g>
+        ${A === 6 ? `<g id="blues" class="pre-hide" opacity="0" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round">${[[236, 124, -64], [262, 120, -42], [212, 122, -98], [236, 276, 64], [262, 280, 42], [212, 278, 98]].map(([x, y, a]) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M0 0q5 -6 10 0t10 0t10 0"/>`).join('')}</g>` : ''}
+        <g id="earth" transform="translate(${EX} 200)"><g id="shapes"><g id="ball">${earthTop(60)}${nightSide(60)}<circle r="60" fill="none" stroke="#bae6fd" stroke-width="2"/></g>
+          ${A === 6 ? `<g id="cube" opacity="0" style="display:none"><rect x="-58" y="-58" width="116" height="116" rx="7" fill="url(#g-sea)" stroke="#bae6fd" stroke-width="2.5"/><path d="M-42 -40Q-10 -54 8 -36T-8 -2T-44 -8ZM8 14Q40 4 46 26T18 48T2 28Z" fill="#4ade80" stroke="#15803d"/><path d="M0 -58H58V58H0Z" fill="#020617" opacity=".55"/></g>` : ''}</g>
+          <g id="air">${Array.from({ length: 10 }, (_, i) => { const p = spot(0, 0, 70, i * 36); return `<circle class="airbit" cx="${f1(p[0])}" cy="${f1(p[1])}" r="22" fill="transparent"/>`; }).join('')}<circle id="airring" r="67" fill="none" stroke="#7dd3fc" stroke-width="11" stroke-opacity=".62"/></g>${stander(60, 38)}</g>
+        <g id="moon">${moonBall(18)}<circle id="redball" r="18" fill="#dc2626" opacity="0"/></g>`,
+      sky: () => `<defs><clipPath id="disc78"><circle r="78"/></clipPath><radialGradient id="g-copper" cx=".5" cy=".5" r=".62"><stop offset="0" stop-color="#7f1d1d"/><stop offset=".62" stop-color="#b91c1c"/><stop offset="1" stop-color="#ea580c"/></radialGradient></defs>
+        <rect width="400" height="400" fill="url(#g-night)"/>${starField(24, 400, 290, 11)}<g id="morestars" opacity="0">${starField(60, 400, 290, 140)}</g>
+        <circle id="halo2" cx="200" cy="138" r="128" fill="url(#g-glow)" opacity=".3"/>
+        <g id="skymoon" transform="translate(200 138)"><circle r="86" fill="transparent"/><g clip-path="url(#disc78)"><circle r="78" fill="url(#g-moon)"/>${seas(78, '#d9c27e', 0.6)}${tycho(78, '#fffef2')}
+          <circle id="umbra" r="${SHADE}" fill="#0b0f22" opacity=".95"/><rect id="umbra2" x="-${SHADE}" y="-240" width="${SHADE * 2}" height="480" fill="#0b0f22" opacity="0"/>
+          <g id="copper" opacity="0"><circle r="78" fill="url(#g-copper)"/>${seas(78, '#450a0a', 0.5)}</g></g><circle r="78" fill="none" stroke="#64748b" stroke-opacity=".5" stroke-width="1.5"/></g>
+        <path d="${HILL}" fill="#0f172a"/>${baobab(338, 330, 0.95, '#0b1020', '#0b1020')}${house(84, 324, '#334155', '#0b1020', '#0b1020')}
+        <g id="people" opacity="0">${person(158, 336, 1.05)}${person(196, 342, 0.76)}${person(226, 344, 0.66)}</g>`,
+      show(L) {
+        const S = L.st, d = S.d, x = EX + Math.sqrt(PATH * PATH - d * d), f = cover(d * K, 78, SHADE), red = smooth(0.8, 1, f) * S.air * (1 - S.box);
+        L.q('#moon').setAttribute('transform', `translate(${f1(x)} ${f1(200 + d)})`);
+        L.q('#umbra').setAttribute('cx', f1(-d * K)); L.q('#umbra2').setAttribute('transform', `translate(${f1(-d * K)} 0)`);
+        L.q('#copper').setAttribute('opacity', (0.95 * red).toFixed(2)); L.q('#redball').setAttribute('opacity', (0.85 * red).toFixed(2));
+        L.q('#moon .shade').setAttribute('opacity', (0.88 + 0.1 * f).toFixed(2));
+        L.q('#moon .rock').setAttribute('opacity', (1 - 0.82 * smooth(0.4, 1, f) * (1 - red)).toFixed(2));
+        L.q('#rays').setAttribute('opacity', red.toFixed(2)); const b = L.q('#blues'); if (b) b.setAttribute('opacity', red.toFixed(2));
+        L.q('#airring').setAttribute('opacity', (S.air * (1 - S.box)).toFixed(2));
+        L.q('#morestars').setAttribute('opacity', smooth(0.5, 1, f).toFixed(2)); L.q('#halo2').setAttribute('opacity', (0.3 * (1 - f)).toFixed(2));
+        L.q('#umbra').setAttribute('opacity', (0.95 * (1 - S.box)).toFixed(2)); L.q('#umbra2').setAttribute('opacity', (0.95 * S.box).toFixed(2));
+        const cube = L.q('#cube'); if (cube) { cube.style.display = S.box > 0 ? '' : 'none'; cube.setAttribute('opacity', S.box.toFixed(2)); L.q('#ball').setAttribute('opacity', (1 - S.box).toFixed(2)); }
+      },
+      start(L) {
+        L.st = { d: INS[0], k: 0, air: 1, box: 0, phase: 'in' };
+        L.q('#stander').setAttribute('transform', standAt(180)); L.q('#earth .land').setAttribute('transform', standAt(180));
+        L.q('#moon .rock').setAttribute('transform', 'rotate(180)');
+        IMPL.red.show(L);
+        L.controls(main('in', '🌙', 'Slide the Moon'));
+      },
+      pull: {
+        can: (L) => L.st.phase === 'in',
+        move(L, x, y) { L.st.d = clamp(y - 200, INS[0], 0); IMPL.red.show(L); },
+        drop(L) { const S = L.st; let k = 0; INS.forEach((o, i) => { if (Math.abs(o - S.d) < Math.abs(INS[k] - S.d)) k = i; }); return IMPL.red.inTo(L, k, 220); }
+      },
+      async inTo(L, k, ms) {
+        const I = IMPL.red, S = L.st, A = L.age, d0 = S.d; S.k = k;
+        if (!(await tween(ms, (t) => { S.d = lerp(d0, INS[k], t); I.show(L); }))) return;
+        if (k === 0) { say('The full Moon is bright. Slide it into the shadow!'); return; }
+        if (k < 3) { sfx('pop'); say(k === 1 ? (A === 6 ? 'A bite! Look at the edge of the bite. It is round.' : 'Look, a bite! Earth\'s shadow is starting to cover the Moon.') : 'Nearly all of the Moon is in the shadow now.'); return; }
+        sfx('sparkle'); S.phase = 'red'; L.tried('in');
+        say(A === 6 ? 'All the way in! But the Moon is not black. It glows dark red, like copper.' : 'Wow! The Moon is all in the shadow, and it is dark red!');
+        I.tools(L);
+        nextCue(L, A === 6 ? '🔎 Where does the red light come from? Tap the blue air around Earth to take it away. Then try the other tests!' : '🔎 Tap the blue air around Earth to take it away. Then tap the house to wake the family!');
+      },
+      tools(L) {
+        const S = L.st, done = L.has('air') && L.has('wake') && (L.age !== 6 || L.has('box'));
+        const w = (key) => ({ key, cls: 'white' });
+        L.controls((S.air ? btn('air', '💨', 'Take the air away', w('air')) : main('air', '💨', 'Put the air back', { key: 'air' })) + btn('wake', '🏠', 'Wake the family', w('wake'))
+          + (L.age === 6 ? (S.box ? main('ball', '🌍', 'Make Earth a ball again') : btn('box', '📦', 'What if Earth was a box?', w('box'))) : '') + (done && S.air && !S.box ? main('out', '🌙', 'Slide the Moon out') : ''));
+        if (done && S.air && !S.box && !S.told) { S.told = true; nextCue(L, '🌙 Now tap the Moon to slide it out of the shadow!'); }
+      },
+      /* Back to a red Moon in the shadow, with a round Earth and its air. */
+      async home(L) {
+        const I = IMPL.red, S = L.st, a = S.air, b = S.box, d = S.d;
+        if (a === 1 && b === 0 && d === 0) return true;
+        return tween(600, (t) => { S.air = lerp(a, 1, t); S.box = lerp(b, 0, t); S.d = lerp(d, 0, t); I.show(L); });
+      },
+      async act(L, act) {
+        const I = IMPL.red, S = L.st, A = L.age;
+        if (act === 'in') { sfx('whoosh'); return I.inTo(L, Math.min(3, S.k + 1), 1000); }
+        if (act === 'air') {
+          sfx('whoosh');
+          if (S.air) {
+            if (!(await I.home(L))) return;
+            if (!(await tween(900, (t) => { S.air = 1 - t; I.show(L); }))) return;
+            say(A === 6 ? 'No air, no red light. The Moon is black! Now put the air back.' : 'No air! Now the Moon is black. Put the air back!');
+          } else {
+            if (!(await tween(900, (t) => { S.air = t; I.show(L); }))) return;
+            L.tried('air');
+            say(A === 6 ? 'Red again! Sunlight skims through the air. The blue light scatters away, and the red light bends around to the Moon.' : 'Red again! The air bends red light around to the Moon.');
+          }
+          I.tools(L); return;
+        }
+        if (act === 'wake') {
+          if (!(await I.home(L))) return;
+          sfx('ding'); L.q('#window').setAttribute('fill', '#fde68a'); L.q('#door').setAttribute('fill', '#fbbf24');
+          const p = L.q('#people');
+          if (p.getAttribute('opacity') !== '1') await tween(900, (t) => { p.setAttribute('opacity', smooth(0, 0.4, t).toFixed(2)); p.setAttribute('transform', `translate(${f1(-60 * (1 - t))} ${f1(rm() ? 0 : -5 * Math.abs(Math.sin(t * Math.PI * 4)))})`); });
+          p.setAttribute('opacity', '1'); L.tried('wake');
+          say('Everybody, come and look! The Moon is red! It is safe to look at the Moon with just your eyes.');
+          I.tools(L); return;
+        }
+        if (act === 'box') {
+          sfx('boing');
+          const d = S.d, a = S.air;
+          if (!(await tween(900, (t) => { S.d = lerp(d, -46, t); S.air = lerp(a, 1, t); I.show(L); }))) return;
+          if (!(await tween(600, (t) => { S.box = t; I.show(L); }))) return;
+          say('A box Earth would make a shadow with a straight edge. Look at the bite: it is flat! Now make Earth a ball again.');
+          I.tools(L); return;
+        }
+        if (act === 'ball') {
+          sfx('pop');
+          if (!(await tween(600, (t) => { S.box = 1 - t; I.show(L); }))) return;
+          L.tried('box');
+          say('A ball makes a round bite. That is what people really see, every time. So Earth must be a ball!');
+          await pause(1400);
+          if (!L.alive() || !(await I.home(L))) return;
+          I.tools(L); return;
+        }
+        if (act === 'out') {
+          sfx('whoosh'); L.controls('');
+          if (!(await tween(2200, (t) => { S.d = lerp(0, 124, t); I.show(L); }))) return;
+          sfx('ding'); S.phase = 'out'; L.tried('out');
+          say('Out it comes, bright and white again! A real one takes a few hours, from start to end.');
+        }
+      },
+      notice: (L) => (L.age === 6 ? 'In Earth\'s shadow the Moon turned dark red. With no air around Earth, it went black. So the red light comes through our air!' : 'The Moon slid into Earth\'s shadow and turned red. When we took the air away, it went black!')
+    };
+
+    /* ---------------- tides: the Moon pulls the sea, and Earth spins through it ---------------- */
+    const TR = 160, BOATX = 158, SAND = (x) => 372 - 0.4 * x;               // the slope of the beach
+    const HOUR = { 0: ['☀️', 'Noon'], 90: ['🌇', 'Sunset'], 180: ['🌌', 'Midnight'], 270: ['🌅', 'Sunrise'] };
+    // The pull at an angle from the Moon: 1 right under it and on the far side, less than 0 in between
+    const pullOf = (a) => (3 * Math.pow(Math.cos(rad(a)), 2) - 1) / 2;
+    // Water height on the beach pole, in metres: the Moon pulls about twice as hard as the Sun
+    const tide = (S) => 1.5 + S.amp * (2 * pullOf(S.b - S.m) + 0.92 * pullOf(S.b));
+    const LEVEL = (h) => 345 - 21.6 * h;
+    IMPL.tides = {
+      tags: ['🚀 From space', '🏖️ At the beach'],
+      need: (A) => [{ key: 'pull', emoji: '🌙' }, { key: 'day', emoji: '🌍' }, { key: 'boat', emoji: '⛵' }, { key: 'shells', emoji: '🐚' }].concat(A === 6 ? [{ key: 'line', emoji: '📏' }] : []),
+      tap: { '#moon': '[data-act="bring"], [data-act="moon"], [data-act="week"]', '#earth': '[data-act="spin"]', '#boat': '[data-act="boat"]', '#shells': '[data-act="shells"]' },
+      space: () => `${spaceBg}${sunBall}
+        <circle id="orbit" cx="${CX}" cy="${CY}" r="${TR}" fill="none" stroke="#a5b4fc" stroke-width="3" stroke-dasharray="1 10" stroke-linecap="round" opacity="0"/>
+        <path id="water" d="" fill="#38bdf8" fill-opacity=".85" stroke="#e0f2fe" stroke-width="3.5"/>
+        <g id="pullers" class="pre-hide" opacity="0" fill="none" stroke="#fef08a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M-8 -108l8 -8l8 8M-8 -122l8 -8l8 8"/></g>
+        <g id="earth" transform="translate(${CX} ${CY})"><circle r="70" fill="transparent"/><circle class="halo" r="62" fill="none" stroke="#facc15" stroke-width="4"/>${earthTop(58)}${nightSide(58, 0.55)}<circle r="58" fill="none" stroke="#fff" stroke-width="2"/>
+          <g id="flag"><path d="M0 -54V-112" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/><path d="M0 -54V-112" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M2 -112L34 -101L2 -89Z" fill="#ef4444" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/></g></g>
+        <g id="moon">${moonBall(22)}</g>`,
+      sky: (A) => `<defs><linearGradient id="g-day" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset=".8" stop-color="#e0f2fe"/></linearGradient>
+          <linearGradient id="g-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c3aed" stop-opacity=".55"/><stop offset=".55" stop-color="#fb7185" stop-opacity=".8"/><stop offset=".85" stop-color="#fdba74"/></linearGradient>
+          <linearGradient id="g-wave" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#075985"/></linearGradient></defs>
+        <rect width="400" height="400" fill="url(#g-day)"/><g id="noon"><circle cx="322" cy="62" r="60" fill="url(#g-glow)"/><circle cx="322" cy="62" r="27" fill="url(#g-sun)"/><g class="drift" fill="#fff"><ellipse cx="96" cy="96" rx="40" ry="14"/><ellipse cx="118" cy="84" rx="28" ry="17"/></g></g>
+        <rect id="dusk" width="400" height="400" fill="url(#g-dusk)" opacity="0"/><rect id="night" width="400" height="400" fill="url(#g-night)" opacity="0"/><g id="stars" opacity="0">${starField(40, 400, 240, 77)}</g>
+        <path d="M0 372L400 212V400H0Z" fill="#fde68a"/><path d="M0 372L400 212" stroke="#d97706" stroke-width="4"/><g fill="#eab308" opacity=".6">${Array.from({ length: 34 }, (_, i) => { const x = 20 + rnd(i + 5) * 370, y = SAND(x) + 12 + rnd(i + 60) * (380 - SAND(x)); return `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.4"/>`; }).join('')}</g>
+        <g id="castle" transform="translate(352 230)"><path d="M-26 0V-24H-18V-17H-9V-24H9V-17H18V-24H26V0Z" fill="#fbbf24" stroke="#92400e" stroke-width="3" stroke-linejoin="round"/><path d="M0 -24V-44" stroke="#92400e" stroke-width="3"/><path d="M1 -44L15 -38L1 -32Z" fill="#ec4899" stroke="#92400e" stroke-width="2"/><path d="M-5 0V-8A5 5 0 0 1 5 -8V0Z" fill="#92400e"/></g>
+        <g transform="translate(288 252) rotate(-20)"><text class="crab" text-anchor="middle" font-size="30" y="4">🦀</text></g>
+        <g id="shells"><rect x="68" y="300" width="80" height="60" fill="transparent"/>${[[90, -14], [112, 12], [134, -6]].map(([x, a]) => `<text class="shell" x="${x}" y="${f1(SAND(x) + 6)}" transform="rotate(${a} ${x} ${f1(SAND(x))})" text-anchor="middle" font-size="25">🐚</text>`).join('')}</g>
+        <path id="sea" d="" fill="url(#g-wave)" fill-opacity=".82"/><path id="foam" d="" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+        ${A === 6 ? `<g id="pole"><rect x="222" y="236" width="15" height="118" rx="4" fill="#fff" stroke="#0f172a" stroke-width="3"/>${[1, 2, 3, 4].map((m) => `<path d="M222 ${f1(LEVEL(m))}H237" stroke="#dc2626" stroke-width="4"/><text x="243" y="${f1(LEVEL(m) + 6)}" font-family="Fredoka, sans-serif" font-size="17" font-weight="700" fill="#0f172a" stroke="#fff" stroke-width="3.5" paint-order="stroke">${m} m</text>`).join('')}</g>` : ''}
+        <g id="boat"><g class="hull"><rect x="-46" y="-66" width="92" height="96" fill="transparent"/><path d="M0 -6V-62L34 -14H4" fill="#fff" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/><path d="M-4 -14V-50L-26 -14Z" fill="#fde047" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round"/><path d="M-42 -6H42L30 17H-30Z" fill="#ef4444" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/></g></g>`,
+      show(L) {
+        const S = L.st, h = tide(S), y = LEVEL(h), xs = (372 - y) / 0.4;
+        // from space: the sea round Earth, bulging under the Moon and on the far side
+        let w = '';
+        for (let a = 0; a < 360; a += 5) { const p = spot(CX, CY, 74 + S.amp * (17 * pullOf(a - S.m) + 7.8 * pullOf(a)), a); w += (a ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1]); }
+        L.q('#water').setAttribute('d', w + 'Z');
+        const m = S.out ? [lerp(540, spot(CX, CY, TR, S.m)[0], S.near), lerp(336, spot(CX, CY, TR, S.m)[1], S.near)] : spot(CX, CY, TR, S.m);
+        L.q('#moon').setAttribute('transform', `translate(${f1(m[0])} ${f1(m[1])})`); L.q('#moon .rock').setAttribute('transform', `rotate(${f1(S.m)})`);
+        L.q('#pullers').setAttribute('transform', `translate(${CX} ${CY}) ${standAt(S.m)}`); L.q('#pullers').setAttribute('opacity', S.amp.toFixed(2)); L.q('#orbit').setAttribute('opacity', S.amp.toFixed(2));
+        L.q('#flag').setAttribute('transform', standAt(S.b)); L.q('#earth .land').setAttribute('transform', standAt(S.b));
+        // on the beach
+        const c = Math.cos(rad(S.b)), night = smooth(0.05, 0.9, -c), dusk = 1 - Math.abs(c);
+        L.q('#sea').setAttribute('d', `M0 ${f1(y)}Q${f1(xs * 0.25)} ${f1(y - 5)} ${f1(xs * 0.5)} ${f1(y)}T${f1(xs)} ${f1(y)}L0 372Z`);
+        L.q('#foam').setAttribute('d', `M0 ${f1(y)}Q${f1(xs * 0.25)} ${f1(y - 5)} ${f1(xs * 0.5)} ${f1(y)}T${f1(xs)} ${f1(y)}`);
+        L.q('#night').setAttribute('opacity', (0.92 * night).toFixed(2)); L.q('#stars').setAttribute('opacity', night.toFixed(2)); L.q('#dusk').setAttribute('opacity', smooth(0.45, 1, dusk).toFixed(2)); L.q('#noon').setAttribute('opacity', smooth(0.1, 0.7, c).toFixed(2));
+        const bx = BOATX, rest = SAND(bx) - 14, by = Math.min(rest, y - 6), up = clamp((rest - by) / 10, 0, 1);
+        if (!S.sailed) L.q('#boat').setAttribute('transform', `translate(${bx} ${f1(by)}) rotate(${f1(-21.8 * (1 - up))})`);
+        L.q('#boat .hull').classList.toggle('bobble', up > 0.9 && !S.sailed);
+        const hour = HOUR[mod(Math.round(S.b / 90) * 90)], on = Math.abs(S.b - Math.round(S.b / 90) * 90) < 3;
+        L.name(!S.amp ? '' : !on ? '…' : `${hour[0]} ${hour[1]}${h > 2.9 ? ', high tide' : h < 1.6 ? ', low tide' : ''}`);
+      },
+      start(L) {
+        L.st = { m: 270, b: 0, amp: 0, out: true, near: 0, phase: 'bring', turns: 0, highs: 0, rows: [] };
+        IMPL.tides.show(L);
+        L.controls(main('bring', '🌙', 'Bring the Moon'));
+      },
+      pull: {
+        can: (L) => L.st.phase === 'pull',
+        move(L, x, y) { const S = L.st; S.m = mod(Math.atan2(CY - y, CX - x) * 180 / Math.PI); IMPL.tides.show(L); },
+        async drop(L) {
+          const I = IMPL.tides, S = L.st, m0 = S.m, to = Math.round(m0 / 45) * 45;
+          if (await tween(200, (t) => { S.m = lerp(m0, to, t); I.show(L); })) I.moonAt(L);
+        }
+      },
+      moonAt(L) {
+        const S = L.st, a = Math.abs(mod(S.b - S.m + 90) - 90);          // 0: the beach is in a bulge, 90: in between
+        S.m = mod(S.m);
+        if (a > 5 && Math.abs(a - 180) > 5) { sfx('pop'); say(a > 60 && a < 120 ? 'The bulge follows the Moon. The sea on your beach is low. Keep going!' : 'Here comes the deep water! Keep going.'); return; }
+        sfx('splash'); S.phase = 'day'; L.tried('pull');
+        say(L.age === 6 ? 'High tide! The bulge followed the Moon, all the way to your beach.' : 'High tide! The deep water came to your beach. The bulge follows the Moon!');
+        L.controls(main('spin', '🌍', 'Spin the Earth'));
+        nextCue(L, L.age === 6 ? '🌍 The Moon takes a whole month to go around. But Earth spins once every day! Tap Earth, and count the high tides in one day.' : '🌍 Earth spins around once every day. Tap Earth to spin it. Count the high tides!');
+      },
+      async spin(L) {
+        const I = IMPL.tides, S = L.st, b0 = S.b;
+        sfx('whoosh');
+        if (!(await tween(1400, (t) => { S.b = b0 + 90 * t; I.show(L); }))) return;
+        S.b = mod(S.b); I.show(L);
+        const high = tide(S) > 2.9, hour = HOUR[S.b][1];
+        sfx(high ? 'splash' : 'pop');
+        if (S.phase !== 'day') { say(high ? 'High tide! The water is deep.' : 'Low tide! The sand is dry.'); return; }
+        S.turns++; if (high) S.highs++;
+        say(S.turns === 4 ? 'Noon again, one whole day later. High tide! That makes two high tides in one day.' : `${hour}. ${high ? 'High tide! That is one.' : 'Low tide. The sea has gone down.'}`);
+        if (S.turns < 4) return;
+        L.tried('day'); S.phase = 'play';
+        L.controls(btn('spin', '🌍', 'Spin the Earth') + btn('boat', '⛵', 'Sail the boat', { key: 'boat' }) + btn('shells', '🐚', 'Pick up the shells', { key: 'shells' }));
+        nextCue(L, '⛵ Now you are in charge of the tide! Sail the boat, and pick up the 3 shells. Which one needs high tide?');
+      },
+      async boat(L) {
+        const S = L.st, b = L.q('#boat');
+        if (S.sailed) { say('The boat is already out at sea!'); return; }
+        if (tide(S) < 2.6) {
+          sfx('oops');
+          await tween(500, (t) => b.setAttribute('transform', `translate(${f1(BOATX + 5 * Math.sin(t * Math.PI * 6))} ${f1(SAND(BOATX) - 14)}) rotate(-21.8)`), (t) => t);
+          say('Stuck on the sand! The boat needs deep water. Tap Earth to spin it.'); return;
+        }
+        S.sailed = true; sfx('splash'); say('It floats! Off you go, little boat!');
+        const y = LEVEL(tide(S)) - 6;
+        await tween(1700, (t) => b.setAttribute('transform', `translate(${f1(BOATX - 250 * t)} ${f1(y + 4 * Math.sin(t * 14))}) rotate(${f1(3 * Math.sin(t * 12))})`), E.in);
+        b.setAttribute('opacity', '0'); b.style.display = 'none';
+        L.tried('boat'); IMPL.tides.after(L);
+      },
+      async shells(L) {
+        const S = L.st;
+        if (L.has('shells')) { say('You have all the shells!'); return; }
+        if (tide(S) > 0.5) { sfx('splash'); say('The shells are under the water. Wait for low tide! Tap Earth to spin it.'); return; }
+        const list = L.qa('.shell');
+        for (let i = 0; i < 3; i++) { sfx('pop'); if (!(await tween(320, (t) => { list[i].setAttribute('dy', f1(-60 * t)); list[i].setAttribute('opacity', (1 - t).toFixed(2)); }))) return; }
+        L.q('#shells').style.display = 'none';
+        say('One, two, three shells! At low tide the sand is dry.');
+        L.tried('shells'); IMPL.tides.after(L);
+      },
+      after(L) {
+        const S = L.st;
+        if (S.phase !== 'play' || !L.has('boat') || !L.has('shells')) return;
+        if (L.age !== 6) { L.controls(''); return; }
+        S.phase = 'line';
+        IMPL.tides.chart(L);
+        nextCue(L, '📏 Last test! We measure high tide on the pole. Then tap the Moon to jump one week later. Is high tide always the same?');
+        // spin on to high tide, right under the new Moon, and write it down
+        const b0 = S.b, d = mod(S.m - b0);
+        S.setup = tween(d ? 1200 : 1, (t) => { S.b = b0 + d * t; IMPL.tides.show(L); }).then((ok) => { if (ok) { S.b = mod(S.b); IMPL.tides.show(L); IMPL.tides.row(L); } });
+      },
+      /* Four Moons, four high tides: measured on the pole, drawn as bars. */
+      row(L) { const S = L.st; S.rows.push([S.m, tide(S)]); IMPL.tides.chart(L); },
+      chart(L) {
+        const S = L.st, name = { 0: 'New Moon', 90: 'Half Moon', 180: 'Full Moon', 270: 'Half Moon' }, half = (h) => Math.round(h * 2) / 2;
+        const words = (h) => (half(h) % 1 ? Math.floor(half(h)) + ' and a half' : half(h)) + ' metres';
+        const bars = [0, 90, 180, 270].map((m) => { const r = S.rows.find((x) => x[0] === m); return `<div${r ? '' : ' class="wait"'}><b>${r ? String(half(r[1])).replace('.5', '½') + ' m' : '?'}</b><i${r ? ` style="height:${(half(r[1]) * 15).toFixed(0)}px"` : ''}></i>${miniMoon(m)}</div>`; }).join('');
+        const told = S.rows.length ? 'High tide. ' + S.rows.map(([m, h]) => `${name[m]}: ${words(h)}.`).join(' ') : 'High tide';
+        L.controls((S.rows.length < 4 ? main('week', '🌙', 'One week later') : '') + `<div class="chart" id="chart" role="img" aria-label="${told}" data-say="${told}">${bars}</div>`);
+      },
+      async week(L) {
+        const I = IMPL.tides, S = L.st;
+        await S.setup;
+        if (S.rows.length >= 4) return;
+        const m0 = S.m;
+        sfx('whoosh');
+        if (!(await tween(1500, (t) => { S.m = m0 + 90 * t; S.b = S.m; I.show(L); }))) return;
+        S.m = mod(S.m); S.b = S.m; I.show(L); I.row(L); sfx('splash');
+        say(['', '', 'A half Moon. High tide is only 3 metres. The Sun and the Moon are pulling in different directions.', 'Full Moon! High tide is 4 and a half metres again. The Sun, Earth and the Moon are all in a line.', 'Another half Moon, and only 3 metres. See the pattern?'][S.rows.length]);
+        if (S.rows.length === 4) L.tried('line');
+      },
+      async act(L, act) {
+        const I = IMPL.tides, S = L.st;
+        if (act === 'bring') {
+          sfx('whoosh');
+          if (!(await tween(1500, (t) => { S.near = t; S.amp = smooth(0.35, 1, t); I.show(L); }))) return;
+          S.out = false; S.amp = 1; S.phase = 'pull'; I.show(L); sfx('splash');
+          say(L.age === 6 ? 'Look! The sea bulges on two sides: under the Moon, and on the far side too.' : 'Look! The Moon pulls the sea, and the sea bulges!');
+          L.controls(main('moon', '🌙', 'Move the Moon'));
+          nextCue(L, L.age === 6 ? '🚩 The red flag is your beach. Tap the Moon, or pull it, until the bulge reaches the flag!' : '🚩 The red flag is your beach. Tap the Moon to bring the deep water to the flag!');
+          return;
+        }
+        if (act === 'moon') {
+          sfx('whoosh'); const m0 = S.m;
+          if (await tween(900, (t) => { S.m = m0 + 45 * t; I.show(L); })) I.moonAt(L);
+          return;
+        }
+        if (act === 'spin') return I.spin(L);
+        if (act === 'boat') return I.boat(L);
+        if (act === 'shells') return I.shells(L);
+        if (act === 'week') return I.week(L);
+      },
+      notice: (L) => (L.age === 6 ? 'Your beach had two high tides in one day. And the highest ones came with a new Moon and a full Moon, when the Sun, the Moon and Earth were in a line!' : 'The Moon made the sea bulge. Earth spun your beach through the deep water, and the sea came up two times in one day!')
+    };
+
+    /* ------------------------------------------------------------ go */
+    function render() { if (view === 'lab') renderLab(); else renderMenu(); }
+    syncFromHash();
+    render();
+  })();
+  </script>
+</body>
+</html>

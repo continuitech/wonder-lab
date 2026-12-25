@@ -42,23 +42,8 @@ window.SOLAR_DATA = (function () {
       home: ['../home-lab/index.html#balloon-rocket', '🧪 Do it for real'],
       home6: ['../home-lab/index.html#straw-rocket', '🧪 Do it for real']
     },
-    {
-      id: 'moon', emoji: '🌗', name: 'Moon Watcher', hint: 'Visit all 4 Moon shapes yourself!',
-      why4: 'You found all 4 shapes! The Moon does not really change. The Sun always lights half of it. As the Moon goes around Earth, we see more or less of the bright half.',
-      why6: 'You found all 4 shapes! The Sun always lights half of the Moon. As the Moon orbits Earth, about once a month, we see different amounts of that sunlit half: new, crescent, full, and back again.',
-      check4: {
-        q: 'What makes the Moon shine?',
-        choices: [['☀️', 'Light from the Sun'], ['⭐', 'Light from the stars'], ['🔥', 'A fire on the Moon']], answer: 0,
-        hint: 'It is big and bright, and it lights up our day too.'
-      },
-      check6: {
-        q: 'How much of the Moon does the Sun light up?',
-        choices: [['🔦', 'Always half of it'], ['💡', 'Always all of it'], ['🕯️', 'Only a thin slice']], answer: 0,
-        hint: 'Shine a light on a ball. Can the light reach the back of it?'
-      },
-      real4: ['🌙', 'Tonight, look for the Moon with a grown-up. What shape is it? Draw it! If it is hiding, try the next night.'],
-      real6: ['🌙', 'Look for the Moon tonight and draw its shape. Look again in 3 nights. Did the bright part grow or shrink? If it is hiding, try the next night.']
-    },
+    // moved: Moon shapes are in Moon Magic now. Kept for children who earned this one here.
+    { id: 'moon', emoji: '🌗', name: 'Moon Watcher', moved: true },
     { id: 'temp', emoji: '🌡️', name: 'Planet Weather Pro', hint: 'Think it through in a round of the Temperature Quiz!' },
     { id: 'size', emoji: '📏', name: 'Space Size Expert', hint: 'Solve a round of Space Size Riddles!' }
   ];
