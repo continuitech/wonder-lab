@@ -1,10 +1,16 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (since 25 Dec 2026, 14:33). Live: `b9a92c5`, cache `wonder-lab-v55-2026-12-25`: Moon Magic, a new world (`moon-explorer/`), described below. All 28 live pages load clean at tablet and phone sizes, and all four Moon Magic labs were played through on the live site. Not pushed: baton notes only.
+**Baton:** Claude Code (since 25 Dec 2026, 14:33). Live: `acebfde`, cache `wonder-lab-v56-2026-12-25`: the Scientist Journal. All 28 live pages load clean at tablet and phone sizes, and the journal was played through on the live site. Committed, not pushed: cache v57, described next.
 
 **Next step:** nothing is half done. Waiting on the owner: how the boys get on with the new Reading Path on the tablet, his choice of voice, and his recordings of the letter sounds (then build them into Reading Path: see `RECORDED` in `read-explorer/data.js`). Next build when he asks: Reading Path level 19, for book lessons 74 and 75 (long u, qu, x, z, ordinary print). The owner's open items are in `ConversationLogs/tasks/TASKS_WonderLab.md` in this folder: local only, ignored by git, never commit it.
 
-**Scientist Journal (25 Dec, owner's go; committed, NOT pushed, cache v56):** `shared/journal.js`, used by Home Lab and the hub.
+**Owner's requests, 25 Dec (cache v57, NOT pushed):**
+- **Listen first (every world):** while Sparky is reading, the buttons that move an activity on are dimmed and wait for him. Answers, Back, Home, sound, age and "hear it again" never wait, and pulling the Moon with a finger does not wait either. With the sound off nothing waits; a stuck voice lets go by itself. The switch is in the grown-up corner, on by default (`settings.waitVoice`). The list of buttons is `LISTEN` in `shared/wonder.js`; a new kind of step button needs `data-listen`.
+- **Build-a-Volcano:** a cutaway volcano shows the magma and the gas bubbles inside. Picture cards replace the text buttons (runny or sticky, a little gas or lots of gas), and the same pictures are used in the guess and in the four "mixes tested". Each mix has its own eruption. Fixed: sticky magma with little gas now makes a lava dome (it used to say lava fountains).
+- **Water Cycle (Weather Makers):** one loop in four steps, following one drop: warm the sea, cool it up high, make it rain, run to the sea. Steps go in order, the arrows stay, and the drop goes round once more at the end. The opening line no longer gives the answer away.
+- **Moon Shapes:** at full Moon a small side view, and Sparky, explain why it is usually not an eclipse (the tilted path misses Earth's shadow), for both ages.
+
+**Scientist Journal (25 Dec, live, cache v56):** `shared/journal.js`, used by Home Lab and the hub.
 - After "Find out why", a yellow card offers "Photo or drawing". The gold sticker comes first if it is still waiting. The page keeps the picture, the date, the age badge, the guess and what the child saw. No sticker for it, on purpose: the page is the reward.
 - Also opened from the Home Lab list ("My journal"), from an experiment already done for real ("Add to my journal"), and from the top of the sticker book.
 - **Photo:** the app's own camera screen, rear camera. If the camera is refused, missing, stops or never starts, it offers the device's camera or picture chooser. Photos are redrawn before saving, which drops location data.

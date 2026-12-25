@@ -579,10 +579,41 @@
     .hotspot-pin.scene-tap { filter: none; }
     .hotspot-pin.scene-tap circle[r="11"] { filter: drop-shadow(0 0 4px #facc15) drop-shadow(0 0 2px #facc15); }
     #volc-stage { position: relative; }
-    .volc-jar { position: absolute; top: 8px; z-index: 22; width: 68px; height: 68px; border-radius: 18px; background: rgba(255,255,255,.88); border: 3px solid #0f172a; display: flex; align-items: center; justify-content: center; font-size: 42px; line-height: 1; cursor: pointer; }
+    .volc-jar { position: absolute; top: 8px; z-index: 22; width: 88px; height: 68px; border-radius: 18px; background: rgba(255,255,255,.92); border: 3px solid #0f172a; display: flex; align-items: center; justify-content: center; padding: 4px; cursor: pointer; }
+    .volc-jar svg { width: 100%; height: 100%; pointer-events: none; }
+    #volc-stage { height: 330px; background: #7dd3fc; }
+    #volc-cone { width: 100%; height: 100%; display: block; overflow: visible; }
+    .volc-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+    .volc-foot .geo-box { flex: 1 1 320px; }
+    .volc-foot .btn { align-self: center !important; }
+    .volc-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .volc-card { border: 4px solid var(--line); border-radius: 22px; background: #fff; box-shadow: 0 6px 0 var(--line); padding: 8px 10px; cursor: pointer; font-size: 21px; font-weight: 600; line-height: 1.15; text-align: center; min-height: 128px; position: relative; }
+    .volc-card svg { display: block; width: 100%; max-width: 150px; height: 84px; margin: 0 auto 4px; }
+    .volc-card small { display: block; font-family: var(--font-body); font-size: 16px; font-weight: 800; color: var(--ink-soft); margin-top: 3px; }
+    .volc-card:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
+    .volc-card.active { background: var(--sun); }
+    .volc-card.active small { color: var(--ink); }
+    .volc-card.active::after { content: '\2713'; position: absolute; top: -12px; right: -8px; width: 34px; height: 34px; border-radius: 50%; background: #22c55e; color: #fff; border: 3px solid var(--line); font-size: 20px; line-height: 28px; }
+    .volc-card.locked { filter: grayscale(.7); opacity: .5; }
+    .mix-pic { display: flex; gap: 4px; justify-content: center; }
+    .mix-pic svg { width: 74px; height: 48px; }
+    .volc-tests { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .volc-tests span.vt { border: 3px dashed #94a3b8; border-radius: 14px; padding: 3px; opacity: .55; position: relative; }
+    .volc-tests .vt.on { border: 3px solid var(--line); background: #dcfce7; opacity: 1; }
+    .volc-tests .vt.on::after { content: '\2713'; position: absolute; top: -9px; right: -6px; width: 24px; height: 24px; border-radius: 50%; background: #22c55e; color: #fff; font-weight: 900; font-size: 16px; line-height: 24px; text-align: center; }
+    .volc-tests .mix-pic { gap: 1px; } .volc-tests .mix-pic svg { width: 48%; height: 34px; }
+    #volc-cone .out { opacity: 0; }
+    #volc-cone.done-now .out { opacity: 1; transition: opacity .5s; }
+    #volc-cone .gas { transition: transform .9s ease-in, opacity .9s; }
+    #volc-cone.rising .gas { transform: translateY(-34px); }
+    #volc-cone.rising.runny .gas { transform: translateY(-120px); opacity: 0; }
+    #volc-cone.squeeze .chamber { animation: volcSwell .3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+    #volc-cone.blown .gas { opacity: 0; }
+    @keyframes volcSwell { from { transform: scale(1); } to { transform: scale(1.09); } }
+    @media (max-width: 760px) { .volc-split > :last-child { order: -1; } }
+    @media (max-width: 560px) { .volc-card { min-height: 112px; } .volc-card svg { height: 62px; } #volc-stage { height: 270px; } .volc-jar { width: 74px; height: 64px; } .volc-card { font-size: 18px; } .volc-card small { font-size: 14px; } }
     #volc-magma-jar { left: 8px; }
     #volc-gas-jar { right: 8px; }
-    [data-vmagma].pill-btn, [data-vgas].pill-btn { min-height: 64px; }
     .pill-btn.locked { filter: grayscale(.7); opacity: .5; }
     .lab-count { text-align: center; }
     .lab-finish { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 90px; }
@@ -704,14 +735,24 @@
     // Lab states
     const houseState = { base: 'mud', walls: 'bricks', roof: 'heavy' };
     let houseShakeTimer = null;
-    const volcState = { magma: 'runny', gas: 'gentle', tested: new Set(), guess: -1, explained: false, finishing: false };
+    const volcState = { magma: 'runny', gas: 'gentle', tested: new Set(), shown: '', guess: -1, explained: false, finishing: false };   // shown: the mix whose eruption is on screen
     // The four mixes, in the order of the guess choices (the biggest blast is the last)
     const VOLC_MIXES = [
-      ['runny', 'gentle', '💧', 'Runny lava, gentle gas'],
-      ['runny', 'fizzy', '💧', 'Runny lava, fizzy gas'],
-      ['thick', 'gentle', '🍯', 'Sticky magma, gentle gas'],
-      ['thick', 'fizzy', '🍯', 'Sticky magma, fizzy gas']
+      ['runny', 'gentle', '💧🫧', 'Runny magma, a little gas'],
+      ['runny', 'fizzy', '💧🫧🫧🫧', 'Runny magma, lots of gas'],
+      ['thick', 'gentle', '🍯🫧', 'Sticky magma, a little gas'],
+      ['thick', 'fizzy', '🍯🫧🫧🫧', 'Sticky magma, lots of gas']
     ];
+    // The same pictures everywhere: runny magma is bright and spreads far down a slope, sticky
+    // magma is dark and stays in a lump. Gas is bubbles: a few small ones, or lots of big ones.
+    const MAGMA_C = { runny: ['#fb923c', '#fde047'], thick: ['#b91c1c', '#f97316'] };
+    const bubble = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" fill-opacity=".88" stroke="#0f172a" stroke-width="2"/>`;
+    const GAS_DOTS = { gentle: [[34, 52, 4], [62, 40, 4], [82, 58, 4]], fizzy: [[28, 34, 7], [46, 50, 9], [66, 33, 8], [88, 42, 9], [30, 60, 8], [66, 60, 9], [92, 62, 6], [48, 28, 5]] };
+    const magmaPic = (m) => `<svg viewBox="0 0 120 76" aria-hidden="true"><path d="M6 24 L114 62 V72 H6 Z" fill="#78716c" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>${m === 'runny'
+      ? `<path d="M8 16 Q20 14 34 25 L92 46 Q112 50 114 61 L100 58 L8 26 Z" fill="${MAGMA_C.runny[0]}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><path d="M20 21 L46 31 M60 36 L84 45" stroke="${MAGMA_C.runny[1]}" stroke-width="4" stroke-linecap="round"/><path d="M58 18 L88 29 M88 29 l-9 2 M88 29 l-6 -7" stroke="#0f172a" stroke-width="4" stroke-linecap="round" fill="none"/>`
+      : `<path d="M8 25 Q4 3 28 4 Q54 3 58 24 Q62 40 50 40 Z" fill="${MAGMA_C.thick[0]}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><path d="M18 15 Q30 9 44 16" stroke="${MAGMA_C.thick[1]}" stroke-width="5" stroke-linecap="round" fill="none"/>`}</svg>`;
+    const gasPic = (g, m) => `<svg viewBox="0 0 120 76" aria-hidden="true"><path d="M12 20 Q60 10 108 20 V62 Q108 72 96 72 H24 Q12 72 12 62 Z" fill="${MAGMA_C[m || 'runny'][0]}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>${GAS_DOTS[g].map((d) => bubble(d[0], d[1], d[2])).join('')}</svg>`;
+    const mixPic = (m, g) => `<span class="mix-pic">${magmaPic(m)}${gasPic(g, m)}</span>`;
     const VOLC_ANSWER = 3;
     const layersState = { guess: -1, explained: false, finishing: false };
     const LAYER_GUESS = { q: 'Where is Earth hottest?', choices: [['⛰️', 'The crust, on top'], ['🟠', 'The mantle, in the middle'], ['⚪', 'The centre, deep inside']], answer: 2 };
@@ -2534,50 +2575,69 @@
       const guessed = volcState.guess >= 0;
       // Left while the last mix was being read: the finish is waiting here
       if (volcState.tested.size >= 4 && !volcState.finishing && !volcState.explained) { volcState.explained = true; labFinish.volcano = 'check'; }
-      const conePts = isThick ? '44,175 106,36 134,36 196,175' : '12,175 96,92 144,92 228,175';
-      const craterY = isThick ? 36 : 92;
+      const mg = volcState.magma, gs = volcState.gas, C = MAGMA_C[mg];
+      // The cutaway: a wide low hill for runny magma, a tall steep cone for sticky magma.
+      const top = isThick ? 92 : 156;
+      const cone = isThick ? 'M92 232 L176 92 H224 L308 232 Z' : 'M8 232 Q110 208 172 156 H228 Q290 208 392 232 Z';
+      const gas = gs === 'fizzy'
+        ? [[150, 270, 9], [172, 288, 11], [196, 268, 10], [222, 286, 12], [248, 270, 10], [262, 290, 7], [136, 288, 7], [198, 296, 8], [200, 236, 8], [196, 208, 7]]
+        : [[158, 280, 5], [204, 290, 5], [246, 276, 5]];
+      const OUT = {
+        'runny-gentle': `<path d="M176 156 Q110 206 30 230 M224 156 Q290 206 370 230" fill="none" stroke="${C[0]}" stroke-width="15" stroke-linecap="round"/><path d="M176 158 Q110 208 36 230 M224 158 Q290 208 364 230" fill="none" stroke="${C[1]}" stroke-width="5" stroke-linecap="round"/>`,
+        'runny-fizzy': `<path d="M200 156 Q196 84 158 128 M200 156 Q204 84 242 128 M200 156 V58 M200 156 Q186 60 134 146 M200 156 Q214 60 266 146" fill="none" stroke="${C[0]}" stroke-width="9" stroke-linecap="round"/><path d="M200 154 V64 M200 154 Q198 92 162 128 M200 154 Q202 92 238 128" fill="none" stroke="${C[1]}" stroke-width="4" stroke-linecap="round"/><path d="M180 158 Q140 194 84 214 M220 158 Q260 194 316 214" fill="none" stroke="${C[0]}" stroke-width="12" stroke-linecap="round"/>`,
+        'thick-gentle': `<path d="M164 98 Q160 62 200 58 Q240 62 236 98 Q240 122 226 124 Q216 104 200 106 Q184 104 174 124 Q160 122 164 98 Z" fill="${C[0]}" stroke="#0f172a" stroke-width="3.5"/><path d="M180 82 Q198 68 220 80" fill="none" stroke="${C[1]}" stroke-width="6" stroke-linecap="round"/>`,
+        'thick-fizzy': `<g stroke="#0f172a" stroke-width="3.5" fill="#64748b"><path d="M184 92 Q178 66 168 50 H232 Q222 66 216 92 Z"/><circle cx="152" cy="36" r="25"/><circle cx="248" cy="36" r="25"/><circle cx="178" cy="22" r="27"/><circle cx="222" cy="22" r="27"/></g><path d="M192 92 L188 46 M208 92 L212 46 M200 92 V34" stroke="${C[1]}" stroke-width="6" stroke-linecap="round"/><g fill="${C[0]}" stroke="#0f172a" stroke-width="3"><path d="M122 92 l14 -6 8 12 -12 9 Z M264 84 l15 2 1 14 -15 3 Z M142 136 l11 -5 6 9 -9 7 Z M252 134 l12 1 1 10 -12 2 Z"/></g>`
+      };
 
       app.innerHTML = `
         ${subNavHtml('🌋 Build-a-Volcano Lab', got ? '<span class="badge-chip">⭐ Volcano Scientist!</span>' : '')}
         <section class="card panel">
           <p class="big-copy" id="volc-prompt" data-say>${esc(age === 4
-            ? 'Mix runny or sticky magma and gentle or fizzy gas, then tap the volcano! Try all 4 mixes!'
-            : 'Test how magma thickness and trapped gas change eruptions from gentle shield flows to tall explosive stratovolcanoes! Try all 4 combinations!')}</p>
+            ? 'Magma is hot, melted rock. Pick runny or sticky magma. Pick a little gas or lots of gas. Then tap the volcano!'
+            : 'Magma is melted rock with gas trapped inside. Choose how sticky the magma is and how much gas it holds, then tap the volcano. Try all 4 mixes!')}</p>
           <div id="volc-guess">${guessed ? `
             <p class="hint-copy" id="volc-guess-pick" data-say>Your guess: ${esc(VOLC_MIXES[volcState.guess][3])}</p>` : ''}
           </div>
           <div class="lab-finish" id="volcano-finish"></div>
 
-          <div class="split-2">
+          <div class="split-2 volc-split">
             <div class="sub-card" style="justify-content:space-between">
               <div class="lab-stage volc-bg" id="volc-stage">
-                <div class="volc-jar" id="volc-magma-jar" role="button" aria-label="Change the magma">${isThick ? '🍯' : '💧'}</div>
-                <div class="volc-jar" id="volc-gas-jar" role="button" aria-label="Change the gas">${isFizzy ? '💥' : '🌬️'}</div>
-                <svg id="volc-cone" viewBox="0 0 240 175" style="width:240px;height:175px;overflow:visible">
-                  <polygon points="${conePts}" fill="${isThick ? '#57534e' : '#78350f'}" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/>
-                  <ellipse cx="120" cy="${craterY}" rx="${isThick ? 16 : 24}" ry="6" fill="#facc15" stroke="#dc2626" stroke-width="2"/>
+                <svg id="volc-cone" class="${mg}${volcState.shown === mg + '-' + gs ? ' done-now' + (isThick && isFizzy ? ' blown' : '') : ''}" viewBox="0 0 400 320" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Inside the volcano: ${isThick ? 'sticky' : 'runny'} magma with ${isFizzy ? 'lots of' : 'a little'} gas">
+                  <rect x="-200" width="800" height="320" fill="#7dd3fc"/><rect x="-200" y="230" width="800" height="90" fill="#a16207"/><path d="M-200 231 H600" stroke="#4d7c0f" stroke-width="8"/>
+                  <g class="out">${gs === 'fizzy' ? OUT[mg + '-fizzy'] : ''}</g>
+                  <path d="${cone}" fill="${isThick ? '#78716c' : '#92400e'}" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+                  <path d="M188 ${top + 2} H212 L216 256 H184 Z" fill="${C[0]}" stroke="#0f172a" stroke-width="3"/>
+                  <g class="chamber"><ellipse cx="200" cy="281" rx="96" ry="31" fill="${C[0]}" stroke="#0f172a" stroke-width="4"/><path d="M128 272 Q160 258 194 262" fill="none" stroke="${C[1]}" stroke-width="6" stroke-linecap="round" opacity=".8"/></g>
+                  <path d="M190 ${top + 4} H210 L213 262 H187 Z" fill="${C[0]}"/>
+                  <g class="gas">${gas.map((b) => bubble(b[0], b[1], b[2])).join('')}</g>
+                  <g class="out">${gs === 'gentle' ? OUT[mg + '-gentle'] : ''}</g>
                 </svg>
-                <div id="lab-volc-emitter" style="position:absolute;left:50%;top:${isThick ? '34%' : '54%'};width:0;height:0;z-index:20"></div>
+                <div class="volc-jar" id="volc-magma-jar" role="button" aria-label="Change the magma">${magmaPic(mg)}</div>
+                <div class="volc-jar" id="volc-gas-jar" role="button" aria-label="Change the gas">${gasPic(gs, mg)}</div>
+                <div id="lab-volc-emitter" style="position:absolute;left:50%;top:${isThick ? '29%' : '49%'};width:0;height:0;z-index:20"></div>
               </div>
               <button class="btn big sun ${guessed ? '' : 'locked'}" id="btn-volc-erupt"><span class="emo">🌋</span> Erupt Volcano!</button>
-              <div class="result-box" id="volc-result" data-say>${volcState.tested.size >= 4 ? 'You tested all 4 mixes!' : `Tap the jars to change the mix, then tap the volcano! (${volcState.tested.size} / 4 mixes tested)`}</div>
+              <div class="result-box" id="volc-result" data-say>${volcState.tested.size >= 4 ? 'You tested all 4 mixes!' : `Pick your magma and your gas, then tap the volcano! (${volcState.tested.size} / 4 mixes tested)`}</div>
+              <div class="volc-tests" id="volc-tests" role="img" aria-label="${volcState.tested.size} of 4 mixes tested">${VOLC_MIXES.map((m) => `<span class="vt ${volcState.tested.has(m[0] + '-' + m[1]) ? 'on' : ''}" data-mix="${m[0]}-${m[1]}">${mixPic(m[0], m[1])}</span>`).join('')}</div>
             </div>
 
             <div class="sub-card">
               <div>
-                <h3 style="font-size:21px;margin-bottom:8px" data-say>1. Magma Type</h3>
-                <div class="pill-row">
-                  <button type="button" class="pill-btn ${!isThick ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vmagma="runny">💧 Runny Lava (Hawaii)</button>
-                  <button type="button" class="pill-btn ${isThick ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vmagma="thick">🍯 Thick Sticky Magma (Mt. St. Helens)</button>
+                <h3 style="font-size:23px;margin-bottom:10px" data-say>1. Pick the magma</h3>
+                <div class="volc-pick">
+                  ${[['runny', 'Runny', age === 4 ? 'It slides far!' : 'Flows far, like in Hawaii'], ['thick', 'Sticky', age === 4 ? 'It stays in a lump!' : 'Piles up, like Mount St. Helens']].map((m) => `<button type="button" class="volc-card ${mg === m[0] ? 'active' : ''} ${guessed ? '' : 'locked'}" aria-pressed="${mg === m[0]}" data-vmagma="${m[0]}">${magmaPic(m[0])}${m[1]}<small>${m[2]}</small></button>`).join('')}
                 </div>
               </div>
               <div>
-                <h3 style="font-size:21px;margin-bottom:8px" data-say>2. Trapped Gas</h3>
-                <div class="pill-row">
-                  <button type="button" class="pill-btn ${!isFizzy ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vgas="gentle">🌬️ Gentle Bubbles</button>
-                  <button type="button" class="pill-btn ${isFizzy ? 'active' : ''} ${guessed ? '' : 'locked'}" data-vgas="fizzy">💥 Super Fizzy Gas!</button>
+                <h3 style="font-size:23px;margin:6px 0 10px" data-say>2. Pick the gas</h3>
+                <div class="volc-pick">
+                  ${[['gentle', 'A little gas', age === 4 ? 'A few tiny bubbles' : 'A few bubbles, not much push'], ['fizzy', 'Lots of gas', age === 4 ? 'So many bubbles!' : 'Many bubbles, a big push']].map((g) => `<button type="button" class="volc-card ${gs === g[0] ? 'active' : ''} ${guessed ? '' : 'locked'}" aria-pressed="${gs === g[0]}" data-vgas="${g[0]}">${gasPic(g[0], mg)}${g[1]}<small>${g[2]}</small></button>`).join('')}
                 </div>
               </div>
+            </div>
+          </div>
+          <div class="volc-foot">
               <div class="geo-box">
                 <span style="font-size:24px">🔬</span>
                 <span data-say>${esc(isThick
@@ -2585,14 +2645,13 @@
                   : 'Wide Shield Volcano: runny lava spreads far into a gentle wide hill!')}</span>
               </div>
               <a class="btn lab" href="../home-lab/index.html#volcano" style="align-self:flex-start"><span class="emo">🧪</span> Make a Real Fizzing Volcano!</a>
-            </div>
           </div>
         </section>`;
 
       $('#btn-back-menu').onclick = goBackToMenu;
       const VOLC_Q = 'Which mix makes the biggest blast?';
-      $$('[data-vmagma]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } volcState.magma = b.dataset.vmagma; sfx('pop'); renderVolcano(); });
-      $$('[data-vgas]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } volcState.gas = b.dataset.vgas; sfx('pop'); renderVolcano(); });
+      $$('[data-vmagma]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } if (volcTimer) { clearTimeout(volcTimer); volcTimer = null; } volcState.magma = b.dataset.vmagma; volcState.shown = ''; sfx('pop'); renderVolcano(true); say(volcState.magma === 'thick' ? 'Sticky magma!' : 'Runny magma!'); });
+      $$('[data-vgas]', app).forEach((b) => b.onclick = () => { if (!guessed) { guessFirst(VOLC_Q); return; } if (volcTimer) { clearTimeout(volcTimer); volcTimer = null; } volcState.gas = b.dataset.vgas; volcState.shown = ''; sfx('pop'); renderVolcano(true); say(volcState.gas === 'fizzy' ? 'Lots of gas!' : 'A little gas!'); });
 
       WL.sceneTap($('#volc-stage'), {
         '#volc-cone': '#btn-volc-erupt',
@@ -2604,31 +2663,44 @@
       $('#btn-volc-erupt').onclick = () => {
         if (!guessed) { guessFirst(VOLC_Q); return; }
         const key = `${volcState.magma}-${volcState.gas}`;
-        volcState.tested.add(key);
+        volcState.tested.add(key); volcState.shown = key;
         const stage = $('#volc-stage'), emitter = $('#lab-volc-emitter'), res = $('#volc-result');
-        const bigBoom = isThick && isFizzy;
-        playGeoSfx(bigBoom ? 'volcano' : 'rift');
-        if (bigBoom) stage.classList.add('shaking');
-        const spread = bigBoom ? 150 : (isFizzy ? 115 : 70);
-        const height = bigBoom ? 85 : (isFizzy ? 62 : 34);
+        const bigBoom = isThick && isFizzy, dome = isThick && !isFizzy, pic = $('#volc-cone');
+        const vt = $(`#volc-tests [data-mix="${key}"]`); if (vt) vt.classList.add('on');
+        if (volcTimer) { clearTimeout(volcTimer); volcTimer = null; }
+        pic.classList.remove('done-now', 'blown', 'squeeze', 'rising'); void pic.getBoundingClientRect();
+        // Cause, then effect: runny magma lets the bubbles up and out. Sticky magma holds them in, and it swells.
+        pic.classList.add('rising');
+        if (bigBoom) { pic.classList.add('squeeze'); sfx('boing'); }
+        const spread = bigBoom ? 150 : (isFizzy ? 115 : 60);
+        const height = bigBoom ? 85 : (isFizzy ? 62 : 26);
         let ticks = 0;
         const burst = () => {
-          spawnLavaAndSmoke(emitter, spread, height);
+          if (!dome) spawnLavaAndSmoke(emitter, spread, height);
           ticks++;
           if (ticks < 4) volcTimer = setTimeout(burst, 280);
           else stage.classList.remove('shaking');
         };
-        burst();
+        volcTimer = setTimeout(() => {
+          pic.classList.remove('squeeze'); pic.classList.add('done-now');
+          if (bigBoom) { pic.classList.add('blown'); stage.classList.add('shaking'); }
+          if (dome) sfx('pop'); else playGeoSfx(bigBoom ? 'volcano' : 'rift');
+          burst();
+        }, WL.reducedMotion() ? 0 : (bigBoom ? 1500 : 800));
 
         let msg = '';
         if (bigBoom) {
           msg = age === 4
-            ? 'KABOOM! Thick sticky magma trapped the fizzy gas until it blasted high into the sky like Mount St. Helens!'
+            ? 'The bubbles were stuck! They pushed, and pushed, and KABOOM! A giant blast, high into the sky!'
             : 'Explosive Stratovolcano eruption! Thick viscous magma trapped pressurized gas until it violently blasted ash and lava!';
         } else if (!isThick && !isFizzy) {
           msg = age === 4
             ? 'Whoosh! Smooth runny lava oozed out gently like a glowing orange river in Hawaii!'
             : 'Effusive Shield Volcano flow! Runny basaltic lava let gas escape easily, creating wide glowing lava rivers like Hawaii and Iceland!';
+        } else if (dome) {
+          msg = age === 4
+            ? 'Ooze! The sticky magma came out slowly and piled up in a lump. Not much gas, so no big bang!'
+            : 'A lava dome! Sticky magma with little gas squeezes out slowly and piles up over the hole. Mount St. Helens has made domes like this too!';
         } else {
           msg = age === 4
             ? 'Pop, pop, fizz! Glowing lava fountains bubbled right out of the volcano top!'
@@ -2668,6 +2740,8 @@
             say([$('#volc-guess-pick'), $('#volc-result')]);
           }
         });
+        // the guess shows the same pictures as the choices below
+        $$('#volc-guess .choice', app).forEach((b) => { const m = VOLC_MIXES[+b.dataset.i]; $('.emo', b).innerHTML = mixPic(m[0], m[1]); });
         return;
       }
       if (!quiet) WL.autoSay($('#volc-prompt'));

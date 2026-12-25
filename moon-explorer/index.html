@@ -542,6 +542,9 @@
         <path id="look" d="" stroke="#67e8f9" stroke-width="3.5" stroke-dasharray="1 9" stroke-linecap="round"/>
         <g id="earth" transform="translate(${CX} ${CY})"><circle class="halo" r="59" fill="none" stroke="#facc15" stroke-width="4"/>${earthTop(52)}${nightSide(52, 0.55)}<circle r="52" fill="none" stroke="#bae6fd" stroke-width="2.5"/>${stander(52, 40)}</g>
         <g id="moon">${moonBall(24)}</g>
+        <g id="sideview" opacity="0"><rect x="404" y="312" width="190" height="82" rx="14" fill="#1e1b4b" stroke="#fde68a" stroke-width="3"/><text x="499" y="329" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="14" font-weight="600" fill="#fde68a">From the side</text>
+          <path d="M446 354 L588 363 V371 L446 380 Z" fill="#000" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4 4"/><path d="M412 356h13m-5 -4l5 4l-5 4M412 378h13m-5 -4l5 4l-5 4" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="446" cy="367" r="14" fill="#38bdf8"/><path d="M446 353 A14 14 0 0 1 446 381 Z" fill="#0c4a6e"/><path d="M446 367 L578 341" stroke="#a5b4fc" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/><circle cx="556" cy="345" r="8" fill="#334155"/><path d="M556 337 A8 8 0 0 0 556 353 Z" fill="#fef3c7"/></g>
         ${A === 6 ? '<g id="cal" transform="translate(546 56)" data-say=""><rect x="-38" y="-38" width="76" height="76" rx="12" fill="#fff" stroke="#0f172a" stroke-width="4"/><path d="M-36 -14V-26A10 10 0 0 1 -26 -36H26A10 10 0 0 1 36 -26V-14Z" fill="#ef4444"/><text y="-19" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="17" font-weight="600" fill="#fff">DAY</text><text id="daynum" y="26" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="38" font-weight="700" fill="#0f172a">4</text></g>' : ''}`,
       sky: () => `<defs>
           <linearGradient id="g-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset=".2" stop-color="#f472b6" stop-opacity="0"/><stop offset=".62" stop-color="#fb7185" stop-opacity=".75"/><stop offset=".8" stop-color="#fdba74"/></linearGradient>
@@ -575,6 +578,7 @@
         L.q('#dusk').setAttribute('opacity', (e < 180 ? smooth(4, 26, e) * (1 - smooth(50, 140, e)) : 0).toFixed(2));
         L.q('#dawn').setAttribute('opacity', (e > 180 ? smooth(4, 26, 360 - e) * (1 - smooth(50, 140, 360 - e)) : 0).toFixed(2));
         L.q('#morestars').setAttribute('opacity', (1 - full).toFixed(2));
+        L.q('#sideview').setAttribute('opacity', smooth(16, 6, Math.abs(e - 180)).toFixed(2));
         const s = STOPS[Math.round(e / 45) % 8];
         L.name(L.age === 6 ? s.name6 : s.name4);
         const d = L.q('#daynum'); if (d) { const n = String(Math.round(e / 360 * 29.5)); if (d.textContent !== n) { d.textContent = n; L.q('#cal').setAttribute('data-say', 'Day ' + n); } }

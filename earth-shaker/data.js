@@ -25,7 +25,7 @@ window.EARTH_DATA = (function () {
     },
     {
       id: 'volcano', emoji: '🌋', name: 'Volcano Scientist', desc4: 'Test all 4 volcano mixes!', desc6: 'Test all 4 mixes of magma and gas!',
-      why4: 'Sticky magma traps the fizzy gas. The gas pushes and pushes until BOOM! Runny lava lets the gas out gently. It spreads into a wide, low hill.',
+      why4: 'Sticky magma traps the gas bubbles. The gas pushes and pushes until BOOM! Runny lava lets the gas out gently. It spreads into a wide, low hill.',
       why6: 'Thick, sticky magma traps gas inside. Pressure builds until it blasts out. Runny lava lets gas escape easily, so it flows out more gently.',
       check4: {
         q: 'What shape does runny lava make?',

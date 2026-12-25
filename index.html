@@ -1139,6 +1139,7 @@
         <div class="row"><label for="g-rate">Speed</label><select id="g-rate">
           <option value="0.8">Slow</option><option value="0.92">Normal</option><option value="1.05">Quick</option></select></div>
         <div class="row"><label><input type="checkbox" id="g-auto"> Read each screen aloud automatically</label></div>
+        <div class="row"><label><input type="checkbox" id="g-wait"> Wait for Sparky to finish talking before the next step</label></div>
         <p style="margin:4px 0 0;font-size:14px;color:#475569">Tip: on a Windows computer, Microsoft Edge has the most natural voices. On an Android tablet or phone, the device chooses the voice: open Settings, then Accessibility (or System, then Languages), then Text-to-speech output. Make sure the engine is Speech Services by Google. Tap the gear beside it, then Install voice data, then English. Listen to each voice, pick the one you like and let it download, so it also works offline. Then reopen Wonder Lab and choose the same English here as the Narrator. On iPhone or iPad: Settings, Accessibility, Spoken Content, Voices, English.</p>
 
         <h3>⏰ Play time</h3>
@@ -1192,6 +1193,7 @@
       const rate = $('#g-rate', o.el); rate.value = st.rate <= 0.85 ? '0.8' : st.rate >= 1.0 ? '1.05' : '0.92';
       rate.onchange = () => { st.rate = parseFloat(rate.value); WL.save(); say('This is how fast I will read.'); };
       const auto = $('#g-auto', o.el); auto.checked = !!st.autoRead; auto.onchange = () => { st.autoRead = auto.checked; WL.save(); };
+      const wv = $('#g-wait', o.el); wv.checked = st.waitVoice !== false; wv.onchange = () => { st.waitVoice = wv.checked; WL.save(); };
       const playLine = () => {
         const p = WL.playInfo();
         $('#g-play', o.el).innerHTML = p.on

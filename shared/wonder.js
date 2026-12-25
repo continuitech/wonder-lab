@@ -11,7 +11,7 @@
     stickers: {},          // id -> { t: timestamp, gold: bool, e: emoji }
     guesses: {},           // id -> choice index (last guess)
     // breakMins: how long one play session may last (0 = no limit). restMins: how long the app then rests.
-    settings: { voice: '', rate: 0.92, autoRead: true, breakMins: 20, restMins: 30 }
+    settings: { voice: '', rate: 0.92, autoRead: true, waitVoice: true, breakMins: 20, restMins: 30 }
   };
 
   // ---------------------------------------------------------------- store
@@ -132,6 +132,7 @@
   let timers = [];
   let speaking = false;
   let pending = null;
+  let voiceBy = 0;            // the latest time the sentence being read could still be going on
 
   function scoreVoice(v) {
     const n = v.name || ''; const lang = (v.lang || '').replace('_', '-').toLowerCase();
@@ -316,7 +317,7 @@
       if (cur.text) chunks.push(cur);
     });
     if (!chunks.length) return Promise.resolve();
-    speaking = true;
+    speaking = true; voiceBy = Date.now() + 6000;
     let voice = null;
 
     return new Promise((resolve) => {
@@ -334,8 +335,11 @@
         if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
         u.rate = state.settings.rate || 0.92; u.pitch = 1;
         let bounds = 0;
+        const longest = 5000 + ch.text.length * 130 / (u.rate || 1);
+        voiceBy = Date.now() + longest;
         u.onstart = () => {
           if (myRun !== runId) return;
+          voiceBy = Date.now() + longest;
           setTalking(true);
           $$('.choice.reading').forEach((c) => c.classList.remove('reading'));
           const owner = ch.map.length ? ch.map[0].sp.closest('.choice') : null;
@@ -371,6 +375,24 @@
       });
     });
   }
+
+  /* Listen first: while Sparky is reading, the buttons that move an activity on wait for him.
+     That covers the main button of a screen (.btn.big), the test buttons of the labs and every
+     "next". Answers, Back, Home, sound, age and "hear it again" always work. With the sound off
+     nothing waits. If a voice gets stuck, voiceBy lets the child go on. A grown-up can turn this
+     off (settings.waitVoice). To add a button elsewhere, give it data-listen; to free one, data-nowait. */
+  const LISTEN = ['#app .btn.big', '#lab-btns .btn', '#ctl [data-act]', '#app [id$="-next"]', '#app #next', '#app #why', '#app .volc-card',
+    '#app .story-btn', '#app .mission-btn', '#app .act-btn', '[data-listen]'].map((x) => x + ':not([data-nowait]):not(.round):not([id*="back"])').join(', ');
+  const voiceBusy = () => state.sound && state.settings.waitVoice !== false && speaking && Date.now() < voiceBy;
+  document.addEventListener('click', (e) => {
+    if (!voiceBusy() || !e.target.closest || !e.target.closest(LISTEN)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    toast('👂 Listen first!', 1400);
+  }, true);
+  const listenCss = document.createElement('style');
+  listenCss.textContent = `body.wl-listen :is(${LISTEN}) { opacity: .5; transition: opacity .2s; }`;
+  document.head.appendChild(listenCss);
+  setInterval(() => { if (document.body) document.body.classList.toggle('wl-listen', voiceBusy()); }, 150);
 
   // Read intro/question elements, then each choice's .lbl span, saying "or" before the last one.
   function choiceSeq(introEls, choiceBtns) {
@@ -1068,7 +1090,7 @@
 
   window.WL = {
     state, save, $, $$, esc, wait, reducedMotion, shuffle,
-    age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking,
+    age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy,
     rankedVoices, refreshVoices,
     confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
     sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
