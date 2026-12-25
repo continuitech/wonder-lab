@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 25 Dec 2026). Live: `b9a92c5`, cache `wonder-lab-v55-2026-12-25`: Moon Magic, a new world (`moon-explorer/`), described below. All 28 live pages load clean at tablet and phone sizes, and all four Moon Magic labs were played through on the live site. Not pushed: this note only.
+**Baton:** Claude Code (since 25 Dec 2026, 14:33). Live: `b9a92c5`, cache `wonder-lab-v55-2026-12-25`: Moon Magic, a new world (`moon-explorer/`), described below. All 28 live pages load clean at tablet and phone sizes, and all four Moon Magic labs were played through on the live site. Not pushed: baton notes only.
 
 **Next step:** nothing is half done. Waiting on the owner: how the boys get on with the new Reading Path on the tablet, his choice of voice, and his recordings of the letter sounds (then build them into Reading Path: see `RECORDED` in `read-explorer/data.js`). Next build when he asks: Reading Path level 19, for book lessons 74 and 75 (long u, qu, x, z, ordinary print). The owner's open items are in `ConversationLogs/tasks/TASKS_WonderLab.md` in this folder: local only, ignored by git, never commit it.
 
