@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiny Parts! | Wonder Lab</title>
+  <meta name="description" content="Small parts join to make something new. Build molecules out of atoms, and science words out of word parts.">
+  <meta name="theme-color" content="#7c3aed">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 14% 12%, rgba(255,255,255,.88) 0 54px, transparent 55px),
+        radial-gradient(circle at 86% 18%, rgba(255,255,255,.72) 0 38px, transparent 39px),
+        linear-gradient(170deg, #ddd6fe 0%, #e0f2fe 52%, #fef9c3 100%);
+      background-attachment: fixed;
+    }
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+    .tile-wrap { position: relative; display: flex; }
+    .tile-wrap .tile { flex: 1; }
+    .tile-wrap .hear {
+      position: absolute; top: 10px; right: 10px; z-index: 2; width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid var(--line); background: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--line); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .tile-wrap .hear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+    .tile .art { font-size: 80px; min-height: 140px; }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 17px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .menu-foot { display: flex; justify-content: center; margin: 26px 0 6px; }
+    .panel { padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .big-copy { font-size: 21px; font-weight: 800; line-height: 1.42; margin: 0; }
+    .secret-box { background: #fef9c3; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; display: flex; gap: 12px; align-items: flex-start; }
+    .secret-box > span { font-size: 32px; line-height: 1; }
+    .secret-box p { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.38; }
+    .stage-wrap { border: 4px solid var(--line); border-radius: 24px; overflow: hidden; background: #e0f2fe; max-width: calc(54vh * var(--ratio, 2)); width: 100%; margin: 0 auto; }
+    .stage-wrap svg { display: block; width: 100%; height: auto; }
+    .stage-wrap.map { max-width: calc(66vh * 1.667); }
+    .node .halo { fill: #fef08a; fill-opacity: .55; stroke: #ca8a04; stroke-width: 5; opacity: 0; }
+    .node.scene-tap .halo { opacity: 1; }
+    .node .mark { fill: #facc15; stroke: #0f172a; stroke-width: 3.5; stroke-linejoin: round; opacity: 0; }
+    .node.scene-tap .mark { opacity: 1; }
+    .stage-actions { display: flex; justify-content: center; }
+    .atom.scene-tap, .part.scene-tap, .obj.scene-tap { filter: drop-shadow(0 0 7px #facc15) drop-shadow(0 0 3px #facc15); }
+    .ctl .word { flex-direction: column; gap: 0; min-width: 150px; line-height: 1.1; }
+    .ctl .word b { font-size: 28px; font-weight: 700; }
+    .ctl .word small { font-family: var(--font-body); font-size: 17px; font-weight: 800; }
+    .ctl .word.on { box-shadow: 0 6px 0 var(--line), 0 0 0 5px var(--sun); }
+    .ctl .ball { display: inline-block; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--line); flex: none; }
+    .scene-tap#me { filter: drop-shadow(0 0 6px #facc15) drop-shadow(0 0 3px #facc15); }
+    .eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 4.6s infinite; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    .sway { animation: sway 5s ease-in-out infinite; }
+    .drift { animation: sway 14s ease-in-out infinite; }
+    @keyframes sway { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(16px); } }
+    .pour { animation: pour 1.2s linear infinite; }
+    @keyframes pour { to { stroke-dashoffset: -34; } }
+    .mist { animation: mist 3.4s ease-in-out infinite; }
+    @keyframes mist { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+    .dot { display: inline-block; width: 20px; height: 20px; border-radius: 50%; background: var(--c); border: 3px solid var(--line); vertical-align: -4px; margin-right: 8px; }
+    .readout td.route { font-size: 28px; line-height: 1.3; }
+    .readout td.route i { font-style: normal; color: #64748b; padding: 0 5px; font-size: 22px; }
+    .readout .stop { white-space: nowrap; }
+    .readout td.stays span:not(.vh) { display: inline-block; background: #fef9c3; border-radius: 12px; padding: 4px 10px; margin: 3px 4px 3px 0; font-size: 18px; }
+    .tile .art svg { width: 100px; height: 100px; flex: none; filter: drop-shadow(0 5px 0 rgba(0,0,0,.18)); }
+    .tile .art .pic { margin-left: -6px; }
+    .ctl { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .ctl .row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; width: 100%; }
+    .ctl .btn { min-height: 72px; }
+    .ctl .btn.big { min-height: 84px; }
+    .ctl .btn.pick { box-shadow: 0 6px 0 var(--line), 0 0 0 5px var(--sun); }
+    .ctl .btn .ico { width: 40px; height: 40px; flex: none; }
+    .prog { display: flex; gap: 10px; justify-content: center; align-items: center; min-height: 44px; }
+    .prog span { font-size: 30px; width: 52px; height: 52px; border-radius: 50%; border: 3px dashed #94a3b8; display: inline-flex; align-items: center; justify-content: center; position: relative; }
+    .prog span i { font-style: normal; filter: grayscale(1); opacity: .4; }
+    .prog span.done { border: 3px solid var(--line); background: #bbf7d0; }
+    .prog span.done i { filter: none; opacity: 1; }
+    .readout { background: #fff; border: 3px solid var(--line); border-radius: 20px; padding: 10px 16px; }
+    .readout table { width: 100%; border-collapse: collapse; font-size: 20px; font-weight: 800; }
+    .readout td { padding: 6px 8px; border-bottom: 2px dashed #e2e8f0; }
+    .readout tr:last-child td { border-bottom: 0; }
+    .readout td.n { text-align: right; font-family: var(--font-display); color: #1d4ed8; }
+    .notice { margin: 0; text-align: center; font-size: 22px; font-weight: 800; line-height: 1.35; background: #e0f2fe; border: 3px solid var(--line); border-radius: 20px; padding: 12px 16px; }
+    .lab-title { font-size: 28px; }
+    .end-row { display: flex; justify-content: center; }
+    .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    @media (max-width: 560px) {
+      .panel { padding: 12px; }
+      .big-copy { font-size: 19px; }
+      .notice { font-size: 19px; }
+      .lab-title { font-size: 24px; }
+      .readout table { font-size: 17px; }
+      .prog span { width: 46px; height: 46px; font-size: 26px; }
+      .sub-nav h2 { min-width: 110px; font-size: 23px; }
+      .tile .art { font-size: 64px; min-height: 112px; }
+      .ctl .btn { font-size: 19px; padding: 6px 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const DATA = window.PARTS_DATA;
+    const LABS = DATA.LABS;
+    const PREFIX = 'parts';
+    const WORLD = 'Tiny Parts!';
+    const app = $('#app');
+
+    WL.mountTopbar({ title: WORLD, logo: '🧩', root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    /* ------------------------------------------------------------ helpers */
+    const NS = 'http://www.w3.org/2000/svg';
+    let run = 0;                       // every screen change starts a new run; old animations stop
+    const rm = () => WL.reducedMotion();
+    const scrollWay = () => (rm() ? 'auto' : 'smooth');
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const E = {
+      in: (t) => t * t,
+      out: (t) => 1 - (1 - t) * (1 - t),
+      inOut: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)
+    };
+    function mk(tag, attrs, parent) {
+      const e = document.createElementNS(NS, tag);
+      Object.keys(attrs || {}).forEach((k) => e.setAttribute(k, attrs[k]));
+      if (parent) parent.appendChild(e);
+      return e;
+    }
+    /* tween(ms, fn): calls fn(0..1) each frame. With reduced motion it jumps to
+       the end (a still). Resolves true when it finished on the current screen. */
+    function tween(ms, fn, ease) {
+      const my = run;
+      return new Promise((resolve) => {
+        if (rm() || ms <= 0) { if (my === run) fn(1); resolve(my === run); return; }
+        const t0 = performance.now();
+        const step = (now) => {
+          if (my !== run) { resolve(false); return; }
+          const t = Math.min(1, (now - t0) / ms);
+          fn(ease ? ease(t) : t);
+          if (t < 1) requestAnimationFrame(step); else resolve(true);
+        };
+        requestAnimationFrame(step);
+      });
+    }
+    const pause = (ms) => new Promise((r) => setTimeout(r, rm() ? Math.min(ms, 120) : ms));
+    const at = (g, x, y, extra) => g && g.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})${extra || ''}`);
+    function flash(svg, text, x, y, colour) {
+      const g = mk('g', { class: 'flash' }, svg);
+      const w = Math.max(120, text.length * 17 + 30);
+      mk('rect', { x: x - w / 2, y: y - 30, width: w, height: 52, rx: 24, fill: colour || '#facc15', stroke: '#0f172a', 'stroke-width': 4 }, g);
+      const t = mk('text', { x, y: y + 6, 'text-anchor': 'middle', 'font-family': 'Fredoka, sans-serif', 'font-size': 28, 'font-weight': 700, fill: '#0f172a' }, g);
+      t.textContent = text;
+      return g;
+    }
+    function clearFlash(svg) { svg.querySelectorAll('.flash').forEach((f) => f.remove()); }
+
+    /* ------------------------------------------------------------ navigation */
+    let view = 'menu', labId = LABS[0].id;
+    const labById = (id) => LABS.find((l) => l.id === id) || LABS[0];
+    function navigate(v, id) {
+      WL.stop();
+      view = v; if (id) labId = id;
+      const hash = v === 'lab' ? '#lab-' + labId : '';
+      if (location.hash !== hash) history.pushState({ v, id: labId }, '', location.pathname + hash);
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+    function syncFromHash() {
+      const h = (location.hash || '').replace(/^#/, '');
+      if (h.startsWith('lab-') && LABS.some((l) => l.id === h.slice(4))) { view = 'lab'; labId = h.slice(4); }
+      else view = 'menu';
+    }
+    window.addEventListener('popstate', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    window.addEventListener('hashchange', () => { WL.stop(); syncFromHash(); render(); window.scrollTo(0, 0); });
+    document.addEventListener('wl:age', () => render());
+
+    function backHeader(title) {
+      return `<div class="sub-nav">
+        <button class="btn white" id="btn-back"><span class="emo">⬅️</span> All labs</button>
+        <h2 data-say>${esc(title)}</h2>
+      </div>`;
+    }
+
+    /* ------------------------------------------------------------ menu */
+    function renderMenu() {
+      run++;
+      const got = LABS.filter((l) => WL.has(PREFIX + ':' + l.id)).length;
+      const greet = WL.age() === 6 ? DATA.greet6 : DATA.greet4;
+      const head = got === LABS.length
+        ? `🏆 You have all ${LABS.length} stickers! Try a lab again, or do one for real.`
+        : `Pick a lab! You have ${got} of ${LABS.length} stickers.`;
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(greet, 'hi')}</div>
+        <div class="sec-h"><span class="emo">🔬</span><h2 data-say id="menu-h">${esc(head)}</h2></div>
+        <div class="menu-grid">
+          ${LABS.map((l) => {
+            const has = WL.has(PREFIX + ':' + l.id);
+            const sub = has ? '⭐ ' + (WL.age() === 6 ? l.age6.title : l.age4.title) : 'Guess and test!';
+            return `<div class="tile-wrap">
+              <button class="tile" data-lab="${l.id}" style="--c:${l.colour}">
+                ${has ? '<span class="ribbon">⭐ Got it!</span>' : ''}
+                <div class="art" style="background:linear-gradient(170deg, ${l.art[0]}, ${l.art[1]})" aria-hidden="true"><span class="pic">${l.emoji}</span></div>
+                <div class="label"><h2>${esc(l.name)}</h2></div>
+                <div class="sub">${esc(sub)}</div>
+              </button>
+              <button class="hear" data-hear="${l.id}" aria-label="Hear ${esc(l.name)}">🔊</button>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="menu-foot"><button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> For grown-ups</button></div>`;
+      $$('[data-lab]').forEach((b) => { b.onclick = () => { sfx('whoosh'); navigate('lab', b.dataset.lab); }; });
+      $$('[data-hear]').forEach((b) => {
+        b.onclick = () => {
+          sfx('tap');
+          const l = labById(b.dataset.hear);
+          say(`${l.name}. ${WL.has(PREFIX + ':' + l.id) ? 'You have this sticker!' : 'Guess and test!'}`);
+        };
+      });
+      $('#grown').onclick = () => {
+        sfx('tap');
+        WL.overlay(`<div class="grown"><h2 class="display" style="font-size:26px;margin:0 60px 10px 0">🧑‍🔬 ${esc(WORLD)} for grown-ups</h2>
+          <ul>${DATA.grown.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`);
+      };
+      WL.autoSay([$('#hi'), $('#menu-h')]);
+    }
+
+    /* ------------------------------------------------------------ the lab loop
+       wonder (Sparky asks) > guess (WL.guess) > test (the child runs it) >
+       notice and explain (after "What happened?") > check question (WL.check) > sticker >
+       "Your turn, for real!" */
+    function renderLab() {
+      const lab = labById(labId), A = WL.age(), impl = IMPL[lab.id], myRun = ++run;
+      const copy = A === 6 ? lab.age6 : lab.age4;
+      let guessed = false, busy = false, offered = false, explained = false, passed = false, guess = null;
+      const tried = new Set();
+      const need = impl.need(A);
+
+      app.innerHTML = `${backHeader(lab.emoji + ' ' + lab.name)}
+        <section class="card panel lab-loop pre-guess" id="lab-panel">
+          <div id="guess-host"></div>
+          <div class="lab-test" id="lab-test">
+            <div class="stage-wrap${impl.view ? ' map' : ''}"><svg id="stage" viewBox="${impl.view || '0 0 800 400'}" role="img" aria-label="${esc(lab.name)}"></svg></div>
+            <p class="lab-cue" id="lab-cue" data-say>👆 Guess first! Tap a picture.</p>
+            <div class="ctl" id="ctl"></div>
+            <div class="prog" id="prog" aria-hidden="true">${need.map((n) => `<span data-need="${n.key}"><i>${n.emoji}</i></span>`).join('')}</div>
+            <div class="readout" id="readout" hidden></div>
+            <div class="stage-actions" id="notice-slot"></div>
+          </div>
+          <div class="explain-box" id="explain" hidden>
+            <p class="guess-line" id="guess-line" data-say></p>
+            <p class="notice" id="notice" data-say></p>
+            <h3 class="display lab-title" id="lab-title" data-say>${esc(copy.title)}</h3>
+            <p class="big-copy" id="lab-copy" data-say>${esc(copy.text)}</p>
+            <div class="secret-box"><span aria-hidden="true">💡</span><p id="lab-fact" data-say>${esc(copy.fact)}</p></div>
+            <div id="check-host"></div>
+            <div id="real-slot"></div>
+          </div>
+        </section>`;
+      $('#btn-back').onclick = () => { sfx('tap'); navigate('menu'); };
+
+      const L = {
+        lab, age: A, st: {}, svg: $('#stage'), acts: 0,
+        guessed: () => guessed,
+        alive: () => myRun === run,
+        q: (sel) => $('#stage').querySelector(sel),
+        cue(text, speak) {
+          const c = $('#lab-cue'); if (!c) return;
+          delete c.dataset.wrapped; c.setAttribute('data-say', ''); c.textContent = text || ''; c.hidden = !text;
+          if (speak !== false && text) say(c);
+        },
+        controls(html) { $('#ctl').innerHTML = html; paintTried(); if (!guessed) $$('#ctl .btn').forEach((b) => b.classList.add('locked')); },
+        readout(html) {
+          const box = $('#readout'); if (!box) return;
+          box.hidden = !html; box.innerHTML = html || '';
+          // a tap reads the table aloud, row by row
+          const rows = $$('tr', box).map((tr) => $$('td', tr).map((td) => td.textContent.trim()).filter(Boolean).join(': ')).filter(Boolean);
+          box.setAttribute('data-say', rows.length ? rows.join('. ') + '.' : '');
+        },
+        tried(key) { if (tried.has(key)) return; tried.add(key); paintTried(); if (!busy) ready(); },
+        has: (key) => tried.has(key),
+        isBusy: () => busy
+      };
+      function paintTried() {
+        $$('#ctl [data-key]').forEach((b) => b.classList.toggle('tried', tried.has(b.dataset.key)));
+        $$('#prog [data-need]').forEach((s) => s.classList.toggle('done', tried.has(s.dataset.need)));
+      }
+      function ready() {
+        if (offered || !L.alive() || !need.every((n) => tried.has(n.key))) return;
+        offered = true;
+        $('#notice-slot').innerHTML = `<button class="btn big sun" id="btn-notice"><span class="emo">👀</span> What happened?</button>`;
+        $('#btn-notice').onclick = () => { sfx('pop'); explain(); };
+        $('#btn-notice').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        WL.afterSpeech(8000).then(() => { if (L.alive() && !explained) L.cue('🎉 You did every test! Tap What happened?'); });
+      }
+      function explain() {
+        if (explained) return;
+        explained = true;
+        $('#notice-slot').innerHTML = '';
+        L.cue('', false);
+        const line = guess.line(); guess.reveal();
+        const bubble = $('#guess-host .bubble'); if (bubble) { delete bubble.dataset.wrapped; bubble.textContent = line; }
+        $('#guess-line').textContent = (guess.right() ? '🎉 ' : '😮 ') + line;
+        $('#notice').textContent = impl.notice(L);
+        $('#lab-panel').classList.add('explained');
+        $('#explain').hidden = false;
+        const c = A === 6 ? lab.check6 : lab.check4;
+        const ck = WL.check($('#check-host'), { q: c.q, choices: c.choices, answer: c.answer, hint: c.hint, onPass: pass });
+        $('#explain').scrollIntoView({ block: 'start', behavior: scrollWay() });
+        const seq = [$('#guess-line'), $('#notice'), $('#lab-title'), $('#lab-copy')];
+        say(seq.concat(ck.seq()));
+      }
+      function pass() {
+        if (passed || !L.alive()) return;
+        passed = true;
+        WL.award(PREFIX + ':' + lab.id, { emoji: lab.sticker.emoji, name: lab.sticker.name, onClose: () => { if (L.alive()) showReal(); } });
+      }
+      function showReal() {
+        const slot = $('#real-slot'); if (!slot) return;
+        slot.innerHTML = WL.realCard(A === 6 ? lab.try6 : lab.try4, {
+          emoji: lab.tryEmoji, id: 'try-real',
+          link: lab.home ? ['../home-lab/index.html#' + lab.home.id, '🧪 ' + lab.home.label] : null
+        }) + `<div class="end-row"><button class="btn big white" id="btn-more"><span class="emo">🔬</span> Pick another lab</button></div>`;
+        $('#btn-more').onclick = () => { sfx('tap'); navigate('menu'); };
+        $('#try-real').scrollIntoView({ block: 'nearest', behavior: scrollWay() });
+        say([$('#try-real b'), $('#try-real p')]);
+      }
+
+      // The test controls wait for the guess.
+      $('#ctl').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-act]');
+        if (!b) return;
+        if (!guessed) { sfx('tap'); say('Guess first! Tap a picture.'); return; }
+        if (busy) return;
+        L.acts++; busy = true; $('#ctl').classList.add('busy');
+        Promise.resolve(impl.act(L, b.dataset.act, b)).catch((err) => console.error(err)).then(() => {
+          if (!L.alive()) return;
+          busy = false; $('#ctl').classList.remove('busy');
+          ready();
+        });
+      });
+
+      L.svg.innerHTML = impl.svg(A);
+      L.controls(impl.controls(A));
+      if (impl.start) impl.start(L);
+      if (impl.tap) WL.sceneTap(L.svg, typeof impl.tap === 'function' ? impl.tap(A, L) : impl.tap);
+
+      const g = A === 6 ? lab.guess6 : lab.guess4;
+      guess = WL.guess($('#guess-host'), {
+        id: PREFIX + ':' + lab.id, q: g.q, choices: g.choices, answer: g.answer,
+        onPick: () => {
+          if (!L.alive()) return;
+          guessed = true;
+          $('#lab-panel').classList.remove('pre-guess');
+          $$('#ctl .btn').forEach((b) => b.classList.remove('locked'));
+          $('#lab-test').scrollIntoView({ block: 'start', behavior: scrollWay() });
+          L.cue('🔬 ' + (A === 6 ? lab.cue6 : lab.cue4));
+        }
+      });
+    }
+
+    /* ============================================================ the labs */
+    const IMPL = {};
+    const line = '#0f172a';
+    const FONT = 'font-family="Fredoka, sans-serif" font-weight="700"';
+    const btn = (act, emoji, label, o) => `<button class="btn ${(o && o.cls) || 'big white'}" data-act="${act}"${o && o.key ? ` data-key="${o.key}"` : ''}><span class="emo" aria-hidden="true">${emoji}</span> ${esc(label)}</button>`;
+    const rowOf = (...b) => `<div class="row">${b.join('')}</div>`;
+    /* The next cue, once the voice is quiet, unless the child has already moved on. */
+    function nextCue(L, text) {
+      const n = L.acts;
+      WL.afterSpeech(12000).then(() => { if (L.alive() && L.acts === n) L.cue(text); });
+    }
+    function burst(L, x, y, list) {
+      if (rm()) return;
+      const g = mk('g', { 'pointer-events': 'none' }, L.q('#fx')), bits = [];
+      for (let i = 0; i < 9; i++) { const t = mk('text', { 'text-anchor': 'middle', 'font-size': 26 }, g); t.textContent = list[i % list.length]; bits.push(t); }
+      tween(850, (t) => bits.forEach((b, i) => { const a = (i / 9) * Math.PI * 2; b.setAttribute('x', (x + Math.cos(a) * 130 * E.out(t)).toFixed(1)); b.setAttribute('y', (y + Math.sin(a) * 100 * E.out(t) + 24 * t * t).toFixed(1)); b.setAttribute('opacity', String(1 - t * t)); })).then(() => g.remove());
+    }
+
+    /* ---------------- molecule: put the atoms in the empty places ---------------- */
+    const ATOM = { H: ['Hydrogen', '#f8fafc', '#0f172a', 32, 'white'], O: ['Oxygen', '#ef4444', '#ffffff', 44, 'red'], C: ['Carbon', '#334155', '#ffffff', 42, 'black'] };
+    const ball = (k) => { const a = ATOM[k]; return `<circle r="${a[3]}" fill="${a[1]}" stroke="${line}" stroke-width="4"/><ellipse cx="${-a[3] * 0.34}" cy="${-a[3] * 0.42}" rx="${a[3] * 0.26}" ry="${a[3] * 0.16}" fill="#fff" opacity=".65"/><text y="11" text-anchor="middle" ${FONT} font-size="32" fill="${a[2]}">${k}</text>`; };
+    const BIN = { H: [90, 82], O: [90, 200], C: [90, 318] };
+    const MX = 400, MY = 200;
+    IMPL.molecule = {
+      list: (A) => DATA.MOLECULES.filter((m) => A === 6 || !m.six),
+      need: (A) => IMPL.molecule.list(A).map((m) => ({ key: m.key, emoji: m.emoji })),
+      tap: { '#bin-H': '[data-act="H"]', '#bin-O': '[data-act="O"]', '#bin-C': '[data-act="C"]', '#mol': '[data-act="next"]' },
+      svg: () => `<rect width="800" height="400" fill="#e0f2fe"/><rect x="16" y="16" width="148" height="368" rx="26" fill="#fff" stroke="${line}" stroke-width="4"/>
+        ${Object.keys(BIN).map((k) => `<g class="atom" id="bin-${k}" transform="translate(${BIN[k][0]} ${BIN[k][1]})">${ball(k)}</g>`).join('')}
+        <circle cx="${MX}" cy="${MY}" r="166" fill="#fff" stroke="#7dd3fc" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round"/>
+        <g id="mol" transform="translate(${MX} ${MY})"><circle r="150" fill="transparent"/><g id="bonds"></g><g id="slots"></g></g>
+        <g id="card" transform="translate(682 200)"><rect x="-92" y="-130" width="184" height="260" rx="24" fill="#fef9c3" stroke="${line}" stroke-width="4"/><text id="c-emo" y="-22" text-anchor="middle" font-size="88"></text><text id="c-name" y="42" text-anchor="middle" ${FONT} font-size="25" fill="${line}"></text><text id="c-form" y="96" text-anchor="middle" ${FONT} font-size="42" fill="#1d4ed8"></text></g><g id="fx"></g>`,
+      atoms: () => rowOf(...['H', 'O', 'C'].map((k) => `<button class="btn white" data-act="${k}"><span class="ball" style="background:${ATOM[k][1]}" aria-hidden="true"></span> ${ATOM[k][0]}</button>`)),
+      controls: () => IMPL.molecule.atoms(),
+      start(L) { L.st = { i: 0 }; IMPL.molecule.lay(L); },
+      lay(L) {
+        const S = L.st, m = IMPL.molecule.list(L.age)[S.i];
+        S.m = m; S.full = m.slots.map(() => false); S.done = false;
+        L.q('#bonds').innerHTML = '';
+        L.q('#slots').innerHTML = m.slots.map((s, i) => `<g data-slot="${i}" transform="translate(${s[1]} ${s[2]})"><circle r="${ATOM[s[0]][3]}" fill="${ATOM[s[0]][1]}" fill-opacity=".22" stroke="${line}" stroke-width="3.5" stroke-dasharray="7 7"/><text y="11" text-anchor="middle" ${FONT} font-size="30" fill="${line}" opacity=".55">${s[0]}</text></g>`).join('');
+        L.q('#c-emo').textContent = m.emoji; L.q('#c-form').textContent = '';
+        const n = L.q('#c-name'); n.textContent = m.name; n.setAttribute('font-size', m.name.length > 10 ? 22 : 27);
+      },
+      async act(L, act) {
+        const I = IMPL.molecule, S = L.st, m = S.m;
+        if (act === 'next') {
+          if (S.i + 1 >= I.list(L.age).length) return;
+          sfx('whoosh'); S.i++; I.lay(L); L.controls(I.atoms()); L.cue('⚛️ ' + S.m.ask); return;
+        }
+        if (S.done) return;
+        const i = m.slots.findIndex((s, n) => s[0] === act && !S.full[n]);
+        if (i < 0) {
+          sfx('boing');
+          const g = L.q('#bin-' + act), p = BIN[act];
+          say(m.slots.some((s) => s[0] === act) ? `We have enough ${ATOM[act][0].toLowerCase()}. Look for the empty places!` : `${ATOM[act][0]} does not fit in this one. Look at the picture!`);
+          await tween(420, (t) => at(g, p[0] + 9 * Math.sin(t * Math.PI * 4) * (1 - t), p[1])); return;
+        }
+        const s = m.slots[i], from = BIN[act], fly = mk('g', { class: 'atom' }, L.q('#fx'));
+        fly.innerHTML = ball(act); S.full[i] = true;
+        sfx('pop'); say(ATOM[act][0] + '!');
+        if (!(await tween(520, (t) => at(fly, lerp(from[0], MX + s[1], t), lerp(from[1], MY + s[2], t) - 60 * Math.sin(t * Math.PI)), E.inOut))) return;
+        fly.remove(); const g = L.q(`[data-slot="${i}"]`); g.innerHTML = ball(act);
+        if (!S.full.every(Boolean)) return;
+        // every place is full: the atoms hold on to each other
+        S.done = true; sfx('ding');
+        L.q('#bonds').innerHTML = m.bonds.map((b) => { const p = m.slots[b[0]], q = m.slots[b[1]], dx = q[1] - p[1], dy = q[2] - p[2], len = Math.hypot(dx, dy), nx = -dy / len * 9, ny = dx / len * 9;
+          return (b[2] === 2 ? [-1, 1] : [0]).map((k) => `<path d="M${p[1] + nx * k} ${p[2] + ny * k} L${q[1] + nx * k} ${q[2] + ny * k}" stroke="${line}" stroke-width="${b[2] === 2 ? 9 : 14}"/>`).join(''); }).join('');
+        L.q('#c-form').textContent = m.formula;
+        burst(L, MX, MY, [m.emoji, '✨']);
+        say(L.age === 6 ? m.say6 : m.say4);
+        await tween(620, (t) => at(L.q('#mol'), MX, MY, ` scale(${(1 + 0.16 * Math.sin(t * Math.PI)).toFixed(3)})`));
+        L.tried(m.key);
+        const more = I.list(L.age)[S.i + 1];
+        L.controls(more ? rowOf(btn('next', more.emoji, `Build ${more.name.toLowerCase()}`, { cls: 'big sun' })) : '');
+      },
+      notice: (L) => (L.age === 6 ? 'Three kinds of atom made four different molecules. Each team of atoms is something new!' : 'The atoms joined up. Each time, they made something new!')
+    };
+
+    /* ---------------- smell: peel, blow, cover ---------------- */
+    const orangeArt = `<g><path d="M-86 30 H86 Q78 78 0 78 T-86 30 Z" fill="#93c5fd" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><circle cy="-6" r="50" fill="#fb923c" stroke="${line}" stroke-width="4"/><g id="peel" opacity="0"><circle cy="-6" r="40" fill="#fdba74" stroke="#fff" stroke-width="5"/>${[0, 45, 90, 135].map((a) => `<path d="M0 -40 V40" transform="translate(0 -6) rotate(${a})" stroke="#fff" stroke-width="4"/>`).join('')}<path d="M-50 4 Q-92 -4 -84 34 M50 4 Q94 -8 88 32" fill="none" stroke="#ea580c" stroke-width="13" stroke-linecap="round"/></g><g id="stalk"><path d="M0 -56 V-66" stroke="#15803d" stroke-width="7" stroke-linecap="round"/><path d="M2 -62 Q26 -84 40 -62 Q20 -50 2 -62 Z" fill="#22c55e" stroke="${line}" stroke-width="3"/></g></g>`;
+    const NOSE = [628, 206];
+    IMPL.smell = {
+      need: () => [{ key: 'peel', emoji: '🍊' }, { key: 'wind', emoji: '🌬️' }, { key: 'lid', emoji: '🫙' }],
+      tap: { '#orange': '[data-act="peel"]', '#fan': '[data-act="wind"]', '#lid': '[data-act="lid"]' },
+      svg: () => `<rect width="800" height="400" fill="#fef3c7"/><rect y="318" width="800" height="82" fill="#d6a66a" stroke="${line}" stroke-width="4"/>
+        <g class="obj" id="fan" transform="translate(74 120)"><path d="M0 40 V92 M-32 94 H32" stroke="${line}" stroke-width="9" stroke-linecap="round"/><circle r="48" fill="#e0f2fe" stroke="${line}" stroke-width="4"/><g id="blades">${[0, 120, 240].map((a) => `<ellipse transform="rotate(${a})" cx="0" cy="-22" rx="12" ry="21" fill="#38bdf8" stroke="${line}" stroke-width="3"/>`).join('')}</g><circle r="8" fill="${line}"/></g>
+        <g class="obj" id="orange" transform="translate(236 244)">${orangeArt}</g>
+        <g id="friend" transform="translate(690 212)"><path d="M-62 190 Q-58 104 0 104 T62 190 Z" fill="#a78bfa" stroke="${line}" stroke-width="4"/><circle r="84" fill="#a16207" stroke="${line}" stroke-width="4"/><path d="M-80 -22 Q-70 -92 0 -92 T80 -22 Q40 -56 0 -52 T-80 -22 Z" fill="#1c1917" stroke="${line}" stroke-width="4"/><circle cx="-34" cy="-10" r="7" fill="${line}"/><circle cx="24" cy="-10" r="7" fill="${line}"/><path d="M-20 -4 Q-46 16 -22 24" fill="#8a5206" stroke="${line}" stroke-width="4" stroke-linecap="round"/><path id="smile" d="M-22 46 H20" fill="none" stroke="${line}" stroke-width="5" stroke-linecap="round"/></g>
+        <g class="obj" id="lid" transform="translate(410 292)"><path d="M-62 26 Q-62 -46 0 -46 T62 26 Z" fill="#bae6fd" fill-opacity=".75" stroke="${line}" stroke-width="4"/><circle cy="-56" r="10" fill="#0ea5e9" stroke="${line}" stroke-width="4"/></g>
+        <g id="dots" pointer-events="none"></g><g id="fx"></g>`,
+      controls: () => rowOf(btn('peel', '🍊', 'Peel the orange', { cls: 'big sun', key: 'peel' })),
+      start(L) { L.st = {}; },
+      /* The orange dots stand for molecules. mode: drift, wind or lid. */
+      dots(L, mode, ms) {
+        const host = L.q('#dots'); host.innerHTML = '';
+        const n = 22, bits = [];
+        for (let i = 0; i < n; i++) bits.push(mk('circle', { r: 7, fill: '#f97316', stroke: '#7c2d12', 'stroke-width': 2, opacity: 0 }, host));
+        const seed = (i, k) => ((Math.sin(i * 12.9 + k * 78.2) * 43758.5) % 1 + 1) % 1;
+        return tween(ms, (t) => bits.forEach((b, i) => {
+          let x, y;
+          const u = Math.max(0, Math.min(1, t * 1.5 - seed(i, 1) * 0.5)), jig = 9 * Math.sin(t * 26 + i * 2);
+          if (mode === 'lid') { x = 236 + (seed(i, 2) - 0.5) * 120 * Math.min(1, u * 3) + jig; y = 196 + (seed(i, 3) - 0.5) * 66 * Math.min(1, u * 3) + 7 * Math.cos(t * 23 + i); } else {
+            // about half drift to the friend; the others spread all round the room (with wind, most go across)
+            const hit = i % (mode === 'wind' ? 5 : 2) !== 1, tx = hit ? NOSE[0] : 90 + seed(i, 4) * 640, ty = hit ? NOSE[1] : 40 + seed(i, 5) * 220;
+            x = lerp(236, tx, u) + jig * (1 - u); y = lerp(210, ty, u) - Math.sin(u * Math.PI) * (seed(i, 6) - 0.2) * 110 * (mode === 'wind' ? 0.35 : 1);
+          }
+          b.setAttribute('cx', x.toFixed(1)); b.setAttribute('cy', y.toFixed(1)); b.setAttribute('opacity', u > 0 ? '1' : '0');
+        }));
+      },
+      async act(L, act) {
+        const I = IMPL.smell, S = L.st, six = L.age === 6, smile = (on) => L.q('#smile').setAttribute('d', on ? 'M-26 40 Q0 70 24 40' : 'M-22 46 H20');
+        const all = () => rowOf(btn('peel', '🍊', 'Peel the orange', { cls: 'big white', key: 'peel' }), btn('wind', '🌬️', 'Turn on the fan', { cls: 'big white', key: 'wind' }), btn('lid', '🫙', 'Put on the lid', { cls: 'big white', key: 'lid' }));
+        const lid = (on) => { const g = L.q('#lid'), a = on ? [410, 292] : [236, 212], b = on ? [236, 212] : [410, 292]; if (!!S.lid === on) return Promise.resolve(true); S.lid = on; return tween(500, (t) => at(g, lerp(a[0], b[0], t), lerp(a[1], b[1], t) - 70 * Math.sin(t * Math.PI), ` scale(${lerp(on ? 1 : 1.55, on ? 1.55 : 1, t).toFixed(3)})`), E.inOut); };
+        smile(false); L.q('#dots').innerHTML = '';
+        if (act === 'peel' || act === 'wind') {
+          if (!(await lid(false))) return;
+          L.q('#peel').setAttribute('opacity', '1'); L.q('#stalk').setAttribute('opacity', '0');
+          sfx(act === 'wind' ? 'whoosh' : 'pop');
+          say(act === 'wind' ? (six ? 'The breeze carries the molecules along. They get there much faster!' : 'Whoosh! The fan blows the tiny bits. They get there fast!') : (six ? 'The molecules drift off the orange and spread out, bumping this way and that.' : 'Look! Tiny bits float off the orange. They spread all around.'));
+          const spin = act === 'wind' ? tween(1500, (t) => L.q('#blades').setAttribute('transform', `rotate(${(t * 1440).toFixed(0)})`)) : null;
+          if (!(await I.dots(L, act === 'wind' ? 'wind' : 'drift', act === 'wind' ? 1500 : 4200))) return;
+          if (spin) await spin;
+          smile(true); sfx('ding'); burst(L, 680, 130, ['🍊', '😊']);
+          if (act === 'peel' && !S.told) { S.told = true; L.controls(all()); nextCue(L, '🔬 They can smell it! Now try the fan, and then the lid.'); }
+        } else {
+          L.q('#peel').setAttribute('opacity', '1'); L.q('#stalk').setAttribute('opacity', '0');
+          if (!(await lid(true))) return;
+          sfx('tap'); say(six ? 'The molecules bounce around, but they cannot get past the lid. No smell!' : 'The tiny bits are stuck inside. No smell!');
+          if (!(await I.dots(L, 'lid', 2600))) return;
+        }
+        L.tried(act);
+      },
+      notice: (L) => (L.age === 6 ? 'The molecules spread across the room by themselves. The breeze carried them faster, and the lid trapped them.' : 'Tiny bits went from the orange to the nose! The fan made them fast. The lid kept them in.')
+    };
+
+    /* ---------------- word parts: two jigsaw pieces that click together ---------------- */
+    const piece = (id, w, word, sub, fill, side) => `<g class="part" id="${id}"><path d="${side === 'l'
+      ? `M${-w / 2 + 16} -44 H${w / 2} V-14 A16 16 0 1 1 ${w / 2} 14 V44 H${-w / 2 + 16} Q${-w / 2} 44 ${-w / 2} 28 V-28 Q${-w / 2} -44 ${-w / 2 + 16} -44 Z`
+      : `M${-w / 2} -44 H${w / 2 - 16} Q${w / 2} -44 ${w / 2} -28 V28 Q${w / 2} 44 ${w / 2 - 16} 44 H${-w / 2} V14 A16 16 0 1 0 ${-w / 2} -14 Z`}" fill="${fill}" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><text x="${side === 'l' ? 4 : 8}" y="4" text-anchor="middle" ${FONT} font-size="42" fill="${line}">${word}</text><text x="${side === 'l' ? 4 : 8}" y="32" text-anchor="middle" ${FONT} font-size="22" fill="#334155">${sub}</text></g>`;
+    const wordBtn = (act, word, sub, on) => `<button class="btn white word${on ? ' on' : ''}" data-act="${act}" data-key="${act}"><b>${esc(word)}</b><small>${esc(sub)}</small></button>`;
+    /* Slides a left piece in until it clicks on to the right piece. */
+    async function click2(L, host, w1, w2, left, right) {
+      const g = L.q(host); g.innerHTML = right + left;
+      const a = g.children[1], b = g.children[0], x = 400 + (w1 - w2) / 2;
+      at(b, x + w2 / 2, 62);
+      const ok = await tween(560, (t) => at(a, lerp(-w1, x - w1 / 2, t), 62), E.out);
+      if (ok) sfx('ding');
+      return ok;
+    }
+
+    /* ---------------- number: uni, bi, tri (and octo) ---------------- */
+    const wheel = (x, y, r) => `<g class="wh" transform="translate(${x} ${y})"><circle r="${r}" fill="#e2e8f0" stroke="${line}" stroke-width="9"/>${[0, 60, 120].map((a) => `<path d="M0 ${-r + 4} V${r - 4}" transform="rotate(${a})" stroke="#64748b" stroke-width="3"/>`).join('')}<circle r="7" fill="${line}"/></g>`;
+    const CYCLES = {
+      uni: { sub: 'one', n: 1, word: 'unicycle', say: 'Uni means one. A unicycle has one wheel!', wheels: [[400, 316]], art: `<path d="M400 316 V204 M370 200 H430" stroke="#dc2626" stroke-width="11" stroke-linecap="round" fill="none"/><path d="M400 316 l26 18" stroke="${line}" stroke-width="7" stroke-linecap="round"/>` },
+      bi: { sub: 'two', n: 2, word: 'bicycle', say: 'Bi means two. A bicycle has two wheels!', wheels: [[300, 316], [500, 316]], art: '<path d="M300 316 L352 226 H458 L500 316 M352 226 L400 316 L458 226 M400 316 H300 M352 226 V204 M330 202 H374 M458 226 L450 190 H482" stroke="#2563eb" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+      tri: { sub: 'three', n: 3, word: 'tricycle', say: 'Tri means three. A tricycle has three wheels!', wheels: [[510, 316], [296, 330, 34], [370, 330, 34]], art: '<path d="M510 316 L484 206 M456 200 H506 M494 246 L352 262 L333 330 M296 330 H370 M352 262 V228 M326 226 H378" stroke="#16a34a" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' },
+      octo: { sub: 'eight', n: 8, six: true, word: 'octopus', say: 'Octo means eight, and pus means foot. Count them: an octopus has eight!', end: ['pus', 'foot'] }
+    };
+    const octoArt = `<path d="M330 262 Q322 158 400 158 T470 262 Z" fill="#f472b6" stroke="${line}" stroke-width="4"/><circle cx="378" cy="216" r="8" fill="${line}"/><circle cx="422" cy="216" r="8" fill="${line}"/><path d="M386 238 Q400 250 414 238" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round"/>`;
+    IMPL.number = {
+      parts: (A) => Object.keys(CYCLES).filter((k) => A === 6 || !CYCLES[k].six),
+      need: (A) => IMPL.number.parts(A).map((k) => ({ key: k, emoji: { uni: '1️⃣', bi: '2️⃣', tri: '3️⃣', octo: '🐙' }[k] })),
+      tap: (A) => { const m = {}; IMPL.number.parts(A).forEach((k) => { m['#n-' + k] = `[data-act="${k}"]`; }); return m; },
+      svg: (A) => `<rect width="800" height="400" fill="#dcfce7"/><rect y="368" width="800" height="32" fill="#86efac" stroke="${line}" stroke-width="4"/>
+        ${IMPL.number.parts(A).map((k, i) => `<g transform="translate(${i % 2 ? 712 : 88} ${i < 2 ? 178 : 292}) scale(.84)">${piece('n-' + k, 150, k, CYCLES[k].sub, ['#fde68a', '#bfdbfe', '#fecaca', '#fbcfe8'][i], 'l')}</g>`).join('')}
+        <g id="word" pointer-events="none"></g><g id="pic" pointer-events="none"></g><g id="fx"></g>`,
+      controls: (A) => rowOf(...IMPL.number.parts(A).map((k) => wordBtn(k, k, CYCLES[k].sub))),
+      start(L) { L.st = {}; L.q('#word').innerHTML = piece('w-end', 190, 'cycle', 'wheel', '#fff', 'r'); at(L.q('#w-end'), 400, 62); },
+      async act(L, k) {
+        const c = CYCLES[k], end = c.end || ['cycle', 'wheel'], colour = { uni: '#fde68a', bi: '#bfdbfe', tri: '#fecaca', octo: '#fbcfe8' }[k], pic = L.q('#pic');
+        pic.innerHTML = ''; sfx('whoosh'); say(c.say);
+        if (!(await click2(L, '#word', 150, 190, piece('w-a', 150, k, c.sub, colour, 'l'), piece('w-end', 190, end[0], end[1], '#fff', 'r')))) return;
+        pic.innerHTML = `<g>${c.n === 8 ? octoArt : c.art}</g><g id="things"></g>`;
+        // count them, one at a time
+        for (let i = 0; i < c.n; i++) {
+          if (!L.alive()) return;
+          const g = mk('g', {}, L.q('#things'));
+          if (c.n === 8) { const x = 338 + i * 18, tx = 262 + i * 40; g.innerHTML = `<path d="M${x} 258 Q${lerp(x, tx, 0.5)} 320 ${tx} 340" fill="none" stroke="${line}" stroke-width="20" stroke-linecap="round"/><path d="M${x} 256 Q${lerp(x, tx, 0.5)} 320 ${tx} 340" fill="none" stroke="#f472b6" stroke-width="13" stroke-linecap="round"/><text x="${tx}" y="366" text-anchor="middle" ${FONT} font-size="21">${i + 1}</text>`; } else {
+            const w = c.wheels[i]; g.innerHTML = wheel(w[0], w[1], w[2] || 46) + `<g transform="translate(${w[0]} ${w[1] - 2})"><circle r="19" fill="#facc15" stroke="${line}" stroke-width="3"/><text y="9" text-anchor="middle" ${FONT} font-size="26">${i + 1}</text></g>`; }
+          sfx('pop'); await pause(c.n === 8 ? 230 : 520);
+        }
+        L.tried(k);
+        if (L.st.told) return; L.st.told = true; nextCue(L, '🧩 Now swap the first part. Try them all!');
+      },
+      notice: (L) => (L.age === 6 ? 'The last part stayed the same, but the first part changed the number. Uni one, bi two, tri three, octo eight!' : 'Uni is one, bi is two, tri is three. The word tells you how many wheels!')
+    };
+
+    /* ---------------- tools: tele or micro, scope or phone ---------------- */
+    const WP = { tele: ['tele', 'far', '#bfdbfe', '🏔️'], micro: ['micro', 'small', '#fde68a', '🐜'], scope: ['scope', 'look', '#bbf7d0', '👀'], phone: ['phone', 'sound', '#fecaca', '👂'] };
+    const TOOLS = {
+      'tele-scope': { emoji: '🔭', see: '🪐', say: 'Tele, scope. Far, look! A telescope helps you look at things far away.' },
+      'micro-scope': { emoji: '🔬', see: '🦠', say: 'Micro, scope. Small, look! A microscope helps you look at tiny things.' },
+      'tele-phone': { emoji: '☎️', see: '👵', say: 'Tele, phone. Far, sound! A telephone brings a voice from far away.' },
+      'micro-phone': { emoji: '🎤', see: '🎶', say: 'Micro, phone. Small, sound! A microphone picks up sounds, and helps to make them louder.' }
+    };
+    IMPL.tools = {
+      need: () => Object.keys(TOOLS).map((k) => ({ key: k, emoji: TOOLS[k].emoji })),
+      tap: { '#t-tele': '[data-act="tele"]', '#t-micro': '[data-act="micro"]', '#t-scope': '[data-act="scope"]', '#t-phone': '[data-act="phone"]' },
+      svg: () => `<rect width="800" height="400" fill="#ede9fe"/><rect x="214" y="128" width="372" height="246" rx="30" fill="#fff" stroke="${line}" stroke-width="5"/><circle cx="240" cy="152" r="8" fill="#ef4444"/><circle cx="264" cy="152" r="8" fill="#facc15"/><circle cx="288" cy="152" r="8" fill="#22c55e"/>
+        ${[['tele', 108, 190, 'l'], ['micro', 108, 306, 'l'], ['scope', 692, 190, 'r'], ['phone', 692, 306, 'r']].map((p) => `<g transform="translate(${p[1]} ${p[2]}) scale(.94)">${piece('t-' + p[0], 168, WP[p[0]][0], WP[p[0]][1], WP[p[0]][2], p[3])}</g>`).join('')}
+        <g id="word" pointer-events="none"></g><g id="pic" pointer-events="none"><text x="400" y="290" text-anchor="middle" font-size="90" opacity=".35">❓</text></g><g id="fx"></g>`,
+      controls: () => IMPL.tools.ctl({}),
+      ctl: (S) => rowOf(...['tele', 'micro'].map((k) => wordBtn(k, WP[k][0], WP[k][3] + ' ' + WP[k][1], S.a === k)), ...['scope', 'phone'].map((k) => wordBtn(k, WP[k][0], WP[k][3] + ' ' + WP[k][1], S.b === k))),
+      start(L) { L.st = { a: '', b: '' }; },
+      async act(L, k) {
+        const S = L.st, first = k === 'tele' || k === 'micro', p = WP[k];
+        if (first) S.a = k; else S.b = k;
+        L.controls(IMPL.tools.ctl(S)); sfx('pop');
+        const pic = L.q('#pic');
+        if (!S.a || !S.b) {
+          say(`${p[0]} means ${p[1]}. Now pick a ${first ? 'last' : 'first'} part!`);
+          L.q('#word').innerHTML = piece('w-one', 168, p[0], p[1], p[2], first ? 'l' : 'r'); at(L.q('#w-one'), first ? 316 : 484, 62); return;
+        }
+        const key = S.a + '-' + S.b, T = TOOLS[key], A = WP[S.a], B = WP[S.b];
+        pic.innerHTML = ''; say(T.say);
+        if (!(await click2(L, '#word', 168, 168, piece('w-a', 168, A[0], A[1], A[2], 'l'), piece('w-b', 168, B[0], B[1], B[2], 'r')))) return;
+        pic.innerHTML = `<text id="tool" x="332" y="296" text-anchor="middle" font-size="110">${T.emoji}</text><path d="M404 256 h40 m-14 -13 l14 13 l-14 13" fill="none" stroke="#7c3aed" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><text x="508" y="${S.a === 'micro' ? 292 : 284}" text-anchor="middle" font-size="86">${T.see}</text><text x="400" y="354" text-anchor="middle" ${FONT} font-size="32" fill="${line}">${A[0]}${B[0]}</text>`;
+        burst(L, 400, 250, ['✨', T.emoji]);
+        await tween(500, (t) => pic.setAttribute('opacity', t.toFixed(2)));
+        L.tried(key);
+        if (S.told) return; S.told = true; nextCue(L, '🧩 Swap one part to make a new word. There are four!');
+      },
+      notice: (L) => (L.age === 6 ? 'Four parts made four words. Each time you swapped a part, the meaning changed!' : 'Far, small, look, sound. Four little parts made four big words!')
+    };
+
+    /* ---------------- dinos: stego, brachio, tyranno (and tri-cerat-ops) ---------------- */
+    const eye = (x, y) => `<circle cx="${x}" cy="${y}" r="9" fill="#fff" stroke="${line}" stroke-width="3"/><circle cx="${x + 2}" cy="${y}" r="4.5" fill="${line}"/>`;
+    const D_ART = {
+      stego: `<g stroke="${line}" stroke-width="4" stroke-linejoin="round"><g id="key">${[[-104, -34, 20], [-66, -66, 28], [-18, -82, 34], [34, -72, 30], [78, -42, 22]].map((p) => `<path d="M${p[0]} ${p[1] - p[2] * 1.5} L${p[0] + p[2]} ${p[1] - 6} L${p[0]} ${p[1] + 22} L${p[0] - p[2]} ${p[1] - 6} Z" fill="#fb923c"/>`).join('')}</g><path d="M-70 40 V96 H-40 V46 M44 46 V96 H74 V36" fill="#4d9a3a"/><path d="M-190 46 Q-140 20 -112 -14 Q-60 -62 0 -60 Q62 -58 96 -10 Q128 10 166 18 Q188 26 180 44 Q160 56 118 46 Q76 66 0 64 Q-70 64 -110 38 Q-140 46 -190 46 Z" fill="#65b84c"/><path d="M-176 40 l-18 -26 l28 14 M-156 32 l-10 -30 l26 20" fill="#fef3c7"/></g>${eye(154, 26)}`,
+      brachio: `<g stroke="${line}" stroke-width="4" stroke-linejoin="round"><path d="M-74 40 V98 H-46 V46" fill="#3b82b8"/><g id="key"><path d="M40 16 V98 H78 V10" fill="#fb923c"/><path d="M8 24 V98 H34 V24" fill="#fdba74"/></g><path d="M-196 74 Q-140 58 -108 16 Q-70 -28 0 -30 Q52 -34 80 -72 Q98 -112 106 -140 Q110 -162 138 -160 Q172 -156 172 -140 Q168 -126 136 -124 Q124 -60 98 -8 Q74 36 0 46 Q-70 54 -106 42 Q-146 76 -196 74 Z" fill="#60a5d8"/></g>${eye(134, -144)}`,
+      tyranno: `<g stroke="${line}" stroke-width="4" stroke-linejoin="round"><path d="M-22 34 L-46 72 L-22 98 H16 L-4 74 L26 40 Z" fill="#8a4b2a"/><path d="M-196 6 Q-120 -4 -70 -32 Q-20 -62 24 -78 Q34 -128 84 -134 Q150 -136 168 -106 Q172 -90 160 -84 L92 -78 Q104 -66 146 -66 Q142 -44 92 -44 Q80 6 40 40 Q-10 66 -50 36 Q-110 26 -196 6 Z" fill="#b4663a"/><path d="M62 -22 q22 8 26 22 M80 -4 l10 8" fill="none"/><path d="M100 -80 l8 14 l8 -15 l8 14 l8 -15 l8 13 l8 -14" fill="#fff"/><g id="key"><path d="M70 -132 L62 -174 L86 -156 L104 -182 L120 -157 L146 -172 L138 -132 Z" fill="#facc15"/></g></g>${eye(112, -110)}`,
+      tri: `<g stroke="${line}" stroke-width="4" stroke-linejoin="round"><path d="M-84 44 V98 H-52 V50 M26 50 V98 H58 V44" fill="#8b6bb5"/><path d="M-196 48 Q-146 26 -112 -14 Q-60 -48 10 -44 Q70 -40 76 20 Q60 64 0 62 Q-70 64 -112 38 Q-150 50 -196 48 Z" fill="#a78bda"/><path d="M66 -96 Q22 -64 34 0 Q44 34 82 32 Q112 -30 66 -96 Z" fill="#f9a8d4"/><path d="M62 -26 Q104 -40 140 -8 Q176 14 180 36 Q160 48 118 42 Q70 44 62 -26 Z" fill="#a78bda"/><g id="key"><path d="M92 -28 L142 -92 L116 -22 Z M76 -20 L108 -104 L100 -30 Z M154 4 L186 -34 L172 16 Z" fill="#fff7cc"/></g></g>${eye(116, -2)}`
+    };
+    const DINO = {
+      stego: { parts: [['stego', 'roof', '#fed7aa', 190], ['saurus', 'lizard', '#fff', 210]], emoji: '🏠', say4: 'Stego means roof. Stegosaurus, the roof lizard! Look at the big plates on its back.', say6: 'Stego means roof. Stegosaurus means roof lizard. The plates on its back looked like roof tiles.' },
+      brachio: { parts: [['brachio', 'arm', '#fed7aa', 220], ['saurus', 'lizard', '#fff', 210]], emoji: '💪', say4: 'Brachio means arm. Brachiosaurus, the arm lizard! Look at the long front legs.', say6: 'Brachio means arm. Brachiosaurus had front legs longer than its back legs, like long arms.' },
+      tyranno: { parts: [['tyranno', 'bossy king', '#fef08a', 230], ['saurus', 'lizard', '#fff', 210]], emoji: '👑', say4: 'Tyranno means a bossy king. Tyrannosaurus, the king lizard! We gave it a crown for fun.', say6: 'Tyranno means tyrant, a cruel king. Tyrannosaurus rex means tyrant lizard king! The crown is just for fun.' },
+      tri: { six: true, parts: [['tri', 'three', '#fecaca', 130], ['cerat', 'horn', '#fef9c3', 170], ['ops', 'face', '#fff', 140]], emoji: '3️⃣', say6: 'Tri means three, cerat means horn, and ops means face. Triceratops, the three horned face!' }
+    };
+    IMPL.dinos = {
+      list: (A) => Object.keys(DINO).filter((k) => A === 6 || !DINO[k].six),
+      need: (A) => IMPL.dinos.list(A).map((k) => ({ key: k, emoji: DINO[k].emoji })),
+      tap: (A) => { const m = {}; IMPL.dinos.list(A).forEach((k) => { m['#d-' + k] = `[data-act="${k}"]`; }); return m; },
+      svg: (A) => `<rect width="800" height="400" fill="#fef9c3"/><path d="M0 352 Q200 330 400 350 T800 346 V400 H0 Z" fill="#86efac" stroke="${line}" stroke-width="4"/>
+        ${IMPL.dinos.list(A).map((k, i) => `<g transform="translate(${i % 2 ? 716 : 84} ${i < 2 ? 170 : 282}) scale(.62)">${piece('d-' + k, DINO[k].parts[0][3], DINO[k].parts[0][0], DINO[k].parts[0][1], DINO[k].parts[0][2], 'l')}</g>`).join('')}
+        <g id="word" pointer-events="none"></g><g id="pic" pointer-events="none" transform="translate(400 262)"><text y="24" text-anchor="middle" font-size="96" opacity=".4">🥚</text></g><g id="fx"></g>`,
+      controls: (A) => rowOf(...IMPL.dinos.list(A).map((k) => wordBtn(k, DINO[k].parts[0][0], DINO[k].emoji + ' ' + DINO[k].parts[0][1]))),
+      start(L) { L.st = {}; L.q('#word').innerHTML = piece('w-end', 210, 'saurus', 'lizard', '#fff', 'r'); at(L.q('#w-end'), 400, 62); },
+      async act(L, k) {
+        const d = DINO[k], P = d.parts, pic = L.q('#pic'), w = L.q('#word');
+        pic.innerHTML = ''; sfx('whoosh'); say(L.age === 6 ? d.say6 : d.say4);
+        if (P.length === 2) { if (!(await click2(L, '#word', P[0][3], P[1][3], piece('w-a', P[0][3], P[0][0], P[0][1], P[0][2], 'l'), piece('w-b', P[1][3], P[1][0], P[1][1], P[1][2], 'r')))) return; } else {
+          // three parts: each one clicks on in turn
+          w.innerHTML = ''; const total = P.reduce((n, p) => n + p[3], 0); let x = 400 - total / 2;
+          const spots = P.map((p) => { const c = x + p[3] / 2; x += p[3]; return c; });
+          for (let i = P.length - 1; i >= 0; i--) {
+            const g = mk('g', {}, w); g.innerHTML = piece('w-' + i, P[i][3], P[i][0], P[i][1], P[i][2], i === P.length - 1 ? 'r' : 'l');
+            if (!(await tween(380, (t) => at(g, lerp(-160, spots[i], t), 62), E.out))) return; sfx('tap');
+          }
+          sfx('ding');
+        }
+        pic.innerHTML = D_ART[k];
+        if (!(await tween(500, (t) => { at(pic, 400, 276 + 20 * (1 - t), ' scale(.8)'); pic.setAttribute('opacity', t.toFixed(2)); }, E.out))) return;
+        const key = L.q('#key'); burst(L, 400, 230, [d.emoji, '✨']);
+        // the part in the name wiggles, so the word and the body match up
+        for (let i = 0; i < 2; i++) if (!(await tween(420, (t) => key.setAttribute('transform', `translate(0 ${(-9 * Math.sin(t * Math.PI)).toFixed(1)})`)))) return;
+        L.tried(k);
+        if (L.st.told) return; L.st.told = true; nextCue(L, '🦕 Try another word part. Who will it be?');
+      },
+      notice: (L) => (L.age === 6 ? 'Each name was a clue. Roof, arm, tyrant king, three horned face. Now you can decode dinosaur names!' : 'The first part told us about each dinosaur, and saurus means lizard!')
+    };
+
+    function render() { if (view === 'lab') renderLab(); else renderMenu(); }
+    syncFromHash(); render();
+  })();
+  </script>
+</body>
+</html>

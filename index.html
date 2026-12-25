@@ -537,6 +537,13 @@
       { id: 'melt-it', emoji: '🫠', name: 'Melt Detective' }
     ];
 
+    const PARTS_STICKERS = [
+      { id: 'molecule', emoji: '⚛️', name: 'Molecule Maker' },
+      { id: 'smell', emoji: '👃', name: 'Super Sniffer' },
+      { id: 'number', emoji: '🚲', name: 'Number Word Finder' },
+      { id: 'tools', emoji: '🔭', name: 'Word Inventor' },
+      { id: 'dinos', emoji: '🦕', name: 'Dino Name Decoder' }
+    ];
     const MIX_STICKERS = [
       { id: 'colours', emoji: '🎨', name: 'Colour Mixer' },
       { id: 'dissolve', emoji: '🥄', name: 'Dissolve Detective' },
@@ -565,6 +572,8 @@
         prog: () => `⭐ ${MELT_STICKERS.filter((s) => WL.has('melt:' + s.id)).length} / ${MELT_STICKERS.length} stickers` },
       { id: 'mix', title: 'Mix & Fizz!', say: 'Mix and Fizz! Mix paint colours, stir things into water, shake oil and water, make fizz, and turn cabbage juice into a colour changer!', emoji: '🫧', deco: ['🎨', '🟣'], url: './mix-explorer/index.html', color: '#c026d3', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${MIX_STICKERS.filter((s) => WL.has('mix:' + s.id)).length} / ${MIX_STICKERS.length} stickers` },
+      { id: 'parts', title: 'Tiny Parts!', say: 'Tiny Parts! Join atoms to build molecules, and join word parts to build science words and dinosaur names!', emoji: '🧩', deco: ['⚛️', '🔤'], url: './parts-explorer/index.html', color: '#7c3aed', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${PARTS_STICKERS.filter((s) => WL.has('parts:' + s.id)).length} / ${PARTS_STICKERS.length} stickers` },
       { id: 'machines', title: 'Simple Machines!', say: 'Simple Machines! Lift heavy boulders with levers, hoist buckets with pulleys, spin toothed gears, roll up gentle ramps, and wind a bucket up a well!', emoji: '⚙️', deco: ['⚖️', '🎡'], url: './machines-explorer/index.html', color: '#d97706', ribbon: 'NEW',
         prog: () => `⭐ ${MACHINES_STICKERS.filter((s) => WL.has('machines:' + s.id)).length} / ${MACHINES_STICKERS.length} stickers` },
       { id: 'plant', title: 'Plant Magic!', say: 'Plant Magic! Wake sleeping seeds, watch Zambian baobabs and Canadian maples drink, cook food with sunlight, help busy pollinators, and meet wiggly soil worms!', emoji: '🌱', deco: ['🌳', '🐝'], url: './plant-explorer/index.html', color: '#16a34a', ribbon: 'NEW',
@@ -725,7 +734,7 @@
       fractions: ['frac', FRAC_STICKERS], times: ['times', TIMES_STICKERS],
       forces: ['forces', FORCES_STICKERS], float: ['float', FLOAT_STICKERS], machines: ['machines', MACHINES_STICKERS],
       waves: ['waves', WAVES_STICKERS], magnet: ['magnet', MAGNET_STICKERS], echo: ['echo', ECHO_STICKERS],
-      melt: ['melt', MELT_STICKERS], mix: ['mix', MIX_STICKERS],
+      melt: ['melt', MELT_STICKERS], mix: ['mix', MIX_STICKERS], parts: ['parts', PARTS_STICKERS],
       body: ['body', BODY_STICKERS], plant: ['plant', PLANT_STICKERS], nature: ['nature', NATURE_STICKERS],
       builders: ['builders', BUILDERS_STICKERS], ocean: ['ocean', OCEAN_STICKERS], dino: ['dino', DINO_STICKERS],
       drop: ['drop', DROP_STICKERS], earth: ['earth', EARTH_STICKERS], weather: ['weather', WEATHER_STICKERS], moon: ['moon', MOON_STICKERS], solar: ['solar', SOLAR_STICKERS],
@@ -753,7 +762,7 @@
       { id: 'chemistry', name: 'Mix & Change', sub: 'Chemistry', emoji: '🧪', deco: ['🫧', '🧊'], color: '#9333ea', land: '#bef264',
         call: 'Mix and Change Island', science: 'chemistry',
         say: 'Mix and Change! Chemistry Island: melting, freezing, mixing and fizzing.',
-        worlds: ['melt', 'mix'] },
+        worlds: ['melt', 'mix', 'parts'] },
       { id: 'life', name: 'Living Things', sub: 'Biology', emoji: '🌱', deco: ['🦖', '🐙'], color: '#16a34a', land: '#86efac',
         call: 'Living Things Island', science: 'biology',
         say: 'Living Things! Biology Island: your body, plants, animal teams and animal builders, the deep ocean, and dinosaurs.',

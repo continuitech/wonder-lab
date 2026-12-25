@@ -23,6 +23,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **Tiny Parts! world (`parts-explorer/`)**: small parts join to make something new. Build molecules from atoms, how smells travel, number words (uni, bi, tri, octo), a word machine (tele, micro, scope, phone) and dinosaur names (25 Dec 2026, Claude Code)
 - [x] **6. Scientist Journal (`shared/journal.js`)**: after a Home Lab experiment, a photo or a drawing goes in "My Science Journal" with the guess and what the child saw; opened from the sticker book and Home Lab; on the device only; save a copy or delete behind the gate (25 Dec 2026, Claude Code)
 - [x] **Moon Magic! world (`moon-explorer/`)**: Moon shapes, solar eclipse, lunar eclipse and tides on one shared picture of the Sun, Earth and Moon, drawn for the southern sky, with tonight's real Moon worked out on the device. Replaces the Moon Phases Dial in Solar Zoom (25 Dec 2026, Claude Code)
 - [x] **18. Lifelike flock drawings polish (`nature-explorer/index.html`)** (pointed-wing dark starling silhouettes with zero glowing discs and subtle golden wing-edge rim in slow-mo, swept crescent peregrine falcon silhouette oriented along its stoop, authentic Canada geese with grey-brown bodies/wings, darker flight tips, white rump band, black neck/head, and white chin strap, and guaranteed vertical clearance so the fish and starling caption pills sit cleanly below the swimming/flying zone; `sw.js` `wonder-lab-v46-2026-12-22`) (22 Dec 2026, Antigravity)

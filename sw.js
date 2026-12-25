@@ -3,7 +3,7 @@
    Pages: network first (fresh when online, cached when offline).
    Everything else: cache first, refreshed in the background.
    Every path in CORE_ASSETS must exist, or install fails: tools/check.py checks this. */
-const CACHE_NAME = 'wonder-lab-v57-2026-12-25';
+const CACHE_NAME = 'wonder-lab-v58-2026-12-25';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -69,7 +69,9 @@ const CORE_ASSETS = [
   './drop-explorer/index.html',
   './drop-explorer/data.js',
   './moon-explorer/index.html',
-  './moon-explorer/data.js'
+  './moon-explorer/data.js',
+  './parts-explorer/index.html',
+  './parts-explorer/data.js'
 ];
 
 self.addEventListener('install', (e) => {
