@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 24 Dec 2026). Live: `1f11359`, cache `wonder-lab-v54-2026-12-24`. Newest addition: the "Super Skin" lab in `body-explorer/` (sweat, goosebumps, a scab, skin layers, sun safety; sticker `body:skin`, in the hub). All nine body labs and the hub test pass, and all 27 live pages load clean at tablet and phone sizes. Not pushed: notes only (this file, `.gitignore`, `tools/check.py`); no app file differs from the live site.
+**Baton:** Claude Code (since 25 Dec 2026). Building Moon Magic (`moon-explorer/`): Moon phases, solar eclipse, lunar eclipse and tides, on the Earth and Space island. It replaces the Moon Phases Dial in `solar-explorer/`. Antigravity: please leave `solar-explorer/`, `index.html` and `sw.js` alone until this lands. Live: `1f11359`, cache `wonder-lab-v54-2026-12-24`.
 
 **Next step:** nothing is half done. Waiting on the owner: how the boys get on with the new Reading Path on the tablet, his choice of voice, and his recordings of the letter sounds (then build them into Reading Path: see `RECORDED` in `read-explorer/data.js`). Next build when he asks: Reading Path level 19, for book lessons 74 and 75 (long u, qu, x, z, ordinary print). The owner's open items are in `ConversationLogs/tasks/TASKS_WonderLab.md` in this folder: local only, ignored by git, never commit it.
 
