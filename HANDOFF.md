@@ -11,7 +11,7 @@
 - **Drawing:** 8 colours, 2 pens, eraser, undo, two fingers at once. A drawing closed by accident is still there until the child leaves the page.
 - **Private:** IndexedDB `wonderLabJournal`, this browser only, never sent. Clearing browser data deletes it. Save a copy and Delete are behind the gate; "Delete every journal page" is in the grown-up corner. "Clear all stickers" leaves the journal alone.
 - Play time does not count while a page is being made.
-- **Tests:** ages 4 and 6, tablet and phone: photo, camera refused or dying, camera off afterwards, drawing, turning the screen, full device, reload, offline, save, delete; nothing sent. All 32 experiments and the hub replayed. Not tested: a real camera, a real tablet, a child, the real voice.
+- **Tests:** ages 4 and 6, tablet and phone: photo, camera refused or dying, camera off afterwards, drawing, turning the screen, full device, reload, offline, save, delete; nothing sent. The full regression of every world passes (214 jobs; one test had the old cache name written in it, fixed and rerun). Not tested: a real camera, a real tablet, a child, the real voice.
 
 **Moon Magic (25 Dec, owner's request):** four labs on the Earth and Space island. All share one picture of the Sun, Earth and Moon (left) and what a child sees from the ground (right), and the child moves the Moon.
 - **Moon Shapes** (`moon:shapes`): tap or pull the Moon around Earth and the shape changes as it goes, then a photo hunt (make the same Moon as Sparky's picture). Age 6 also tests whether Earth's shadow makes the shapes (it does not).
