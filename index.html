@@ -284,6 +284,12 @@
     .book .bk-isle { display: flex; align-items: center; gap: 10px; margin: 26px 0 4px; padding: 8px 14px; border: 3px solid var(--line); border-radius: 18px;
       background: var(--c); color: #fff; font-family: var(--font-display); font-size: 26px; font-weight: 600; text-shadow: 0 2px 0 rgba(15,23,42,.35); }
     .book .bk-isle .n { margin-left: auto; font-size: 20px; }
+    .book .bk-journal { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 84px; margin: 16px 0 0; padding: 8px 16px; border: 4px solid var(--line); border-radius: 22px;
+      background: #fef9c3; box-shadow: 0 6px 0 var(--line); font-size: 24px; font-weight: 600; text-align: left; cursor: pointer; }
+    .book .bk-journal:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
+    .book .bk-journal .pics { margin-left: auto; display: flex; gap: 6px; }
+    .book .bk-journal img { width: 72px; height: 54px; object-fit: cover; border: 3px solid var(--line); border-radius: 12px; background: #fff; }
+    @media (max-width: 560px) { .book .bk-journal { font-size: 20px; } .book .bk-journal img:nth-child(n+2) { display: none; } }
     .book h4 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 14px 0 8px; }
     .legacy { display: flex; gap: 12px; flex-wrap: wrap; }
     .legacy div { border: 3px solid var(--line); border-radius: 20px; padding: 8px 14px; font-weight: 800; font-size: 18px; background: #fff; }
@@ -293,6 +299,7 @@
   <main class="wrap hub" id="app"></main>
 
   <script src="./shared/wonder.js"></script>
+  <script src="./shared/journal.js"></script>
   <script src="./home-lab/experiments.js"></script>
   <script src="./science-heroes/heroes.js"></script>
   <script>
@@ -1096,6 +1103,7 @@
       const o = WL.overlay(`<div class="book">
         <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0" data-say>⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
+        <button class="bk-journal" id="bk-journal"><span aria-hidden="true">📓</span> <span>My Science Journal</span><span class="pics" id="bk-pics"></span></button>
         <h3 class="bk-isle" style="--c:var(--lab)" data-say="Home Lab. Gold stickers for real experiments.">🏡 Home Lab<span class="n">🧪 ${labGot} / ${X.length}</span></h3>
         <div class="sticker-grid">${X.map((x) => { const got = WL.has('lab:' + x.id); return `<div class="stk ${got ? 'got gold' : ''}" data-say="${esc(got ? x.title : 'Not yet! ' + x.title)}"><span>${x.emoji}</span></div>`; }).join('')}</div>
         <h3 class="bk-isle" style="--c:var(--hero)" data-say="Science Heroes">⏳ Science Heroes<span class="n">🦸 ${heroGot} / ${H.length}</span></h3>
@@ -1103,7 +1111,15 @@
         ${islands}
         ${WL.LEGACY.length ? `<h3>🌍 More explorer worlds</h3>
         <div class="legacy">${WL.LEGACY.map((l) => `<div>${l.emoji} ${esc(l.name)}: ⭐ ${WL.legacyCount(l.key)} / 5</div>`).join('')}</div>` : ''}
-      </div>`);
+      </div>`, { onClose: () => urls.forEach((u) => URL.revokeObjectURL(u)) });
+      // the newest journal pictures, drawn again after the journal closes (a page may have been deleted)
+      const urls = [];
+      const pics = () => WLJournal.list().then((pages) => {
+        const box = $('#bk-pics', o.el); if (!box || !box.isConnected) return;
+        box.innerHTML = pages.slice(0, 3).map((p) => { const u = URL.createObjectURL(p.thumb); urls.push(u); return `<img alt="" src="${u}">`; }).join('');
+      }).catch(() => {});
+      pics();
+      $('#bk-journal', o.el).onclick = () => { sfx('pop'); WLJournal.open(pics); };
       say($('h2', o.el));
       if (location.hash === '#stickers') history.replaceState(null, '', location.pathname);
     }
@@ -1115,7 +1131,7 @@
       const labDone = X.filter((x) => WL.has('lab:' + x.id)).map((x) => x.title);
       const o = WL.overlay(`<div class="grown">
         <h2 class="display" style="font-size:30px;margin:0 50px 6px 0">🧑‍🔬 Grown-up corner</h2>
-        <p style="margin:0">Wonder Lab is built for 4 and 6 year olds to use with you nearby. Everything is read aloud, there are no ads, no links out and no purchases, and progress stays on this device.</p>
+        <p style="margin:0">Wonder Lab is built for 4 and 6 year olds to use with you nearby. Everything is read aloud, there are no ads, no links out and no purchases, and progress and journal pages stay on this device.</p>
 
         <h3>🔊 Voice and sound</h3>
         <div class="row"><label for="g-voice">Narrator</label><select id="g-voice"><option value="">Best available</option></select>
@@ -1149,14 +1165,19 @@
         <h3>⭐ Progress</h3>
         <p style="margin:0">${WL.stickerTotal()} stickers. Home Lab experiments finished: ${labDone.length ? esc(labDone.join(', ')) : 'none yet'}.</p>
 
+        <h3>📓 Science journal</h3>
+        <p style="margin:0">After a Home Lab experiment the children can photograph or draw what happened. Pages are kept only in this browser on this device and are never uploaded, so clearing the browser's data removes them. To save a copy or delete one page, open it from the sticker book and tap Grown-ups.</p>
+        <div class="row" id="g-journal"></div>
+
         <h3>📲 Install on this device</h3>
         <div id="g-install">${isIOS ? '<p style="margin:0">On iPhone or iPad: tap the Share button in Safari, then <b>Add to Home Screen</b>.</p>' : '<p style="margin:0">In Chrome or Edge, use the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>'}</div>
 
         <h3>🔮 Coming next (ideas)</h3>
-        <p style="margin:0">Scientist Journal (draw or snap your experiments), self-hosted offline fonts, and a Reading Path level for ordinary print.</p>
+        <p style="margin:0">Self-hosted offline fonts, and a Reading Path level for ordinary print.</p>
 
         <h3>♻️ Start again</h3>
         <button class="btn white" id="g-reset" style="font-size:16px;min-height:44px">Clear all stickers on this device</button>
+        <p style="margin:6px 0 0;font-size:14px;color:#475569">This does not touch the science journal.</p>
       </div>`);
       const vs = $('#g-voice', o.el);
       const fill = () => {
@@ -1186,6 +1207,17 @@
         b.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; b.remove(); };
         $('#g-install', o.el).prepend(b);
       }
+      const journalLine = () => WLJournal.count().then((n) => {
+        const row = $('#g-journal', o.el);
+        row.innerHTML = `<span>${n} ${n === 1 ? 'page' : 'pages'} in the journal.</span>${n ? ' <button class="btn white" id="g-jclear" style="font-size:16px;min-height:44px">Delete every journal page</button>' : ''}`;
+        let sure = false;
+        const b = $('#g-jclear', row);
+        if (b) b.onclick = () => {
+          if (!sure) { sure = true; b.textContent = 'Tap again to delete every page'; return; }
+          WLJournal.clear().then(journalLine);
+        };
+      }).catch(() => {});
+      journalLine();
       let armed = false;
       $('#g-reset', o.el).onclick = (e) => {
         if (!armed) { armed = true; e.target.textContent = 'Tap again to clear everything'; return; }

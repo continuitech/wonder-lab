@@ -9,7 +9,6 @@ Most important first. One item per session where possible. Mark done items `[x]`
 ## Next
 
 - [ ] **14. More heroes and experiments, round 3.** Ideas: Marie Curie (glowing elements, explained without re-enacting), George Washington Carver (peanuts and soil), Ahmed Zewail (very fast cameras), Mae Jemison; experiments: homemade compass, oobleck (cornstarch slime), seed sprouting race, density rainbow in a glass. Suggested: Claude Code (facts and safety).
-- [ ] **6. Scientist Journal.** After "What happened?", let the child take a photo or draw their result; keep it on the device (IndexedDB) and show it in the sticker book. Never upload.
 - [ ] **9. Self-host the fonts** (Fredoka, Nunito; both OFL) so the very first visit works offline too.
 - [ ] **10. One service worker.** The three explorers still register their own `sw.js` in their folders. Once they are on the shared kit, remove those and let the root `sw.js` cover everything.
 
@@ -24,6 +23,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
+- [x] **6. Scientist Journal (`shared/journal.js`)**: after a Home Lab experiment, a photo or a drawing goes in "My Science Journal" with the guess and what the child saw; opened from the sticker book and Home Lab; on the device only; save a copy or delete behind the gate (25 Dec 2026, Claude Code)
 - [x] **Moon Magic! world (`moon-explorer/`)**: Moon shapes, solar eclipse, lunar eclipse and tides on one shared picture of the Sun, Earth and Moon, drawn for the southern sky, with tonight's real Moon worked out on the device. Replaces the Moon Phases Dial in Solar Zoom (25 Dec 2026, Claude Code)
 - [x] **18. Lifelike flock drawings polish (`nature-explorer/index.html`)** (pointed-wing dark starling silhouettes with zero glowing discs and subtle golden wing-edge rim in slow-mo, swept crescent peregrine falcon silhouette oriented along its stoop, authentic Canada geese with grey-brown bodies/wings, darker flight tips, white rump band, black neck/head, and white chin strap, and guaranteed vertical clearance so the fish and starling caption pills sit cleanly below the swimming/flying zone; `sw.js` `wonder-lab-v46-2026-12-22`) (22 Dec 2026, Antigravity)
 - [x] **Reading Path! world (`read-explorer/`)**: eight phonics levels of our own (long `ī`, long `ō`, `ch`, `oo`, `er`, `ing`, `wh`/`qu`, `ar`), held and quick sound cards, silent Sound It Out then Say It Fast, Helper Marks or Plain Print, decodable hidden-picture stories with an "I read it!" step, Word Detective, a grown-up check before each of the 8 reader stickers (`read:l40`..`read:l47`), writing cards and a Parent Guide (21 Dec 2026, Antigravity; reworked by Claude Code after review: safe spoken sounds, decodability against stated prerequisites, own level names)

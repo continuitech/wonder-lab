@@ -4,6 +4,15 @@
 
 **Next step:** nothing is half done. Waiting on the owner: how the boys get on with the new Reading Path on the tablet, his choice of voice, and his recordings of the letter sounds (then build them into Reading Path: see `RECORDED` in `read-explorer/data.js`). Next build when he asks: Reading Path level 19, for book lessons 74 and 75 (long u, qu, x, z, ordinary print). The owner's open items are in `ConversationLogs/tasks/TASKS_WonderLab.md` in this folder: local only, ignored by git, never commit it.
 
+**Scientist Journal (25 Dec, owner's go; committed, NOT pushed, cache v56):** `shared/journal.js`, used by Home Lab and the hub.
+- After "Find out why", a yellow card offers "Photo or drawing". The gold sticker comes first if it is still waiting. The page keeps the picture, the date, the age badge, the guess and what the child saw. No sticker for it, on purpose: the page is the reward.
+- Also opened from the Home Lab list ("My journal"), from an experiment already done for real ("Add to my journal"), and from the top of the sticker book.
+- **Photo:** the app's own camera screen, rear camera. If the camera is refused, missing, stops or never starts, it offers the device's camera or picture chooser. Photos are redrawn before saving, which drops location data.
+- **Drawing:** 8 colours, 2 pens, eraser, undo, two fingers at once. A drawing closed by accident is still there until the child leaves the page.
+- **Private:** IndexedDB `wonderLabJournal`, this browser only, never sent. Clearing browser data deletes it. Save a copy and Delete are behind the gate; "Delete every journal page" is in the grown-up corner. "Clear all stickers" leaves the journal alone.
+- Play time does not count while a page is being made.
+- **Tests:** ages 4 and 6, tablet and phone: photo, camera refused or dying, camera off afterwards, drawing, turning the screen, full device, reload, offline, save, delete; nothing sent. All 32 experiments and the hub replayed. Not tested: a real camera, a real tablet, a child, the real voice.
+
 **Moon Magic (25 Dec, owner's request):** four labs on the Earth and Space island. All share one picture of the Sun, Earth and Moon (left) and what a child sees from the ground (right), and the child moves the Moon.
 - **Moon Shapes** (`moon:shapes`): tap or pull the Moon around Earth and the shape changes as it goes, then a photo hunt (make the same Moon as Sparky's picture). Age 6 also tests whether Earth's shadow makes the shapes (it does not).
 - **Sun Hides** (`moon:sun`): bring the Moon closer until it looks as big as the Sun, slide it across (dark sky, corona, birds go to roost), find the 2 safe ways to watch. Age 6: six months from the side, five misses and one hit, because the path is tilted. The rule "Never look right at the Sun" is always on screen and read first.
