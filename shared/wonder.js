@@ -382,19 +382,24 @@
 
   /* Listen first: while Sparky is reading, the buttons that move an activity on wait for him.
      That covers the main button of a screen (.btn.big), the test buttons of the labs and every
-     "next". Answers, Back, Home, sound, age and "hear it again" always work. With the sound off
+     "next". In the summary at the end everything waits, the check question's answers too, and a
+     tap on another line does not cut him off. Everywhere else answers and "hear it again" always
+     work, and so do Back, Home, sound and age. With the sound off
      nothing waits. If a voice gets stuck, voiceBy lets the child go on. A grown-up can turn this
      off (settings.waitVoice). To add a button elsewhere, give it data-listen; to free one, data-nowait. */
   const LISTEN = ['#app .btn.big', '#lab-btns .btn', '#ctl [data-act]', '#app [id$="-next"]', '#app #next', '#app #why', '#app .volc-card',
     '#app .story-btn', '#app .mission-btn', '#app .act-btn', '[data-listen]'].map((x) => x + ':not([data-nowait]):not(.round):not([id*="back"])').join(', ');
+  // The summary: #explain (most labs), #check-host, .kit-check, .lab-finish (Earth Shaker), #r-out (Home Lab), Science Heroes, and the end of a quiz.
+  const SUMMARY = ['#explain', '#check-host', '.kit-check', '.lab-finish', '#r-out', '#rv-acts', '.quiz-end', '.round-end'];
+  const SUM_BTN = SUMMARY.map((x) => `${x} button, ${x} a`).join(', '), SUM_TEXT = SUMMARY.map((x) => x + ' [data-say]').join(', ') + ', #fb, #rv';
   const voiceBusy = () => state.sound && state.settings.waitVoice !== false && speaking && Date.now() < voiceBy;
   document.addEventListener('click', (e) => {
-    if (!voiceBusy() || !e.target.closest || !e.target.closest(LISTEN)) return;
+    if (!voiceBusy() || !e.target.closest || !e.target.closest(`${LISTEN}, ${SUM_BTN}, ${SUM_TEXT}`)) return;
     e.preventDefault(); e.stopImmediatePropagation();
     toast('👂 Listen first!', 1400);
   }, true);
   const listenCss = document.createElement('style');
-  listenCss.textContent = `body.wl-listen :is(${LISTEN}) { opacity: .5; transition: opacity .2s; }`;
+  listenCss.textContent = `body.wl-listen :is(${LISTEN}, ${SUM_BTN}) { opacity: .5; transition: opacity .2s; }`;
   document.head.appendChild(listenCss);
   setInterval(() => { if (document.body) document.body.classList.toggle('wl-listen', voiceBusy()); }, 150);
 
