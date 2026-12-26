@@ -582,11 +582,13 @@
     return `<div class="sparky">${SPARKY_SVG}<div class="bubble" id="${id || 'sparky-says'}" data-say>${esc(text)}</div></div>`;
   }
 
-  /* The two player icons: a Triceratops in shades (4) and a spiky T. rex in shades (6). Both look
-     tough on purpose: a 4 year old does not want to be the baby. WL.ageIcon(4) or WL.ageIcon(6) gives the picture, as tall as the text around it needs. */
+  /* The two player icons, our own characters: Star Flyer (4), a masked hero with a big cape collar and a
+     gold star, and Turbo Racer (6), in a racing helmet with a lightning fin. Both look tough on purpose:
+     a 4 year old does not want to be the baby. Original designs: this site is public, so never draw
+     characters from films, games or comics. */
   const AGE_ICON = {
-    4: `<path d="M33 2 L40 7 L48 4 L52 12 L61 12 L60 22 L65 29 L60 36 L61 46 L50 46 H16 L5 46 L6 36 L1 29 L6 22 L5 12 L14 12 L18 4 L26 7 Z" fill="#fb923c"/><path d="M33 9 C49 9 56 20 55 34 C54 42 50 45 46 47 H20 C16 45 12 42 11 34 C10 20 17 9 33 9 Z" fill="#0ea5e9"/><path d="M16 24 L12 3 L27 19 Z M50 24 L54 3 L39 19 Z" fill="#fff7ed" stroke-width="2.800"/><path d="M15 33 C15 25 22 21 33 21 S51 25 51 33 C51 40 54 44 52 51 C50 59 42 63 33 63 S16 59 14 51 C12 44 15 40 15 33 Z" fill="#22c55e"/><path d="M17 50 Q33 56 49 50 Q47 60 33 60 T17 50 Z" fill="#450a0a" stroke-width="2.400"/><path d="M20.500 51.300 L24 56 L27.500 52.600 L31 57 L33 53 L35 57 L38.500 52.600 L42 56 L45.500 51.300" fill="#fff" stroke-width="1.600"/><path d="M9 25 H57 L54 35 Q52 39 47 39 H42 Q37 39 35 32 H31 Q29 39 24 39 H19 Q14 39 12 35 Z" fill="#0f172a" stroke-width="2"/><path d="M16 30 l8 -1.400 M42 30 l8 -1.400" stroke="#7dd3fc" stroke-width="3.800"/><path d="M27.500 47 L33 34 L38.500 47 Z" fill="#fff7ed" stroke-width="2.800"/>`,
-    6: `<path d="M10 22 L4 9 L18 13 L20 1 L30 9 L36 0 L41 10 L52 2 L51 14 L62 11 L56 24 Z" fill="#fb923c"/><path d="M8 27 C8 14 19 9 33 9 S58 14 58 27 C58 33 61 37 61 45 C61 57 49 62 33 62 S5 57 5 45 C5 37 8 33 8 27 Z" fill="#ef4444"/><path d="M10 45 Q33 53 56 45 Q56 58 33 58 T10 45 Z" fill="#450a0a" stroke-width="2.6"/><path d="M13 46.500 L17 53 L21.500 48 L26 54.500 L30 49 L34 55 L38 49 L42 54.500 L46 48 L50 53 L53.500 46.500" fill="#fff" stroke-width="1.8"/><path d="M27 40.500 l2.500 1 M39 40.500 l-2.500 1" stroke-width="3.4"/><path d="M5 20 H61 L57 32 Q55 36 50 36 H44 Q38 36 36 28 H30 Q28 36 22 36 H16 Q11 36 9 32 Z" fill="#0f172a" stroke-width="2"/><path d="M13 25 l9 -1.500 M41 25 l9 -1.500" stroke="#fb923c" stroke-width="4"/>`
+    4: `<path d="M3 62 L6 30 L21 41 H45 L60 30 L63 62 Z" fill="#7c3aed"/><path d="M12 62 L17 44 H49 L54 62 Z" fill="#14b8a6"/><path d="M33 41 L36.500 48.500 L45 49.200 L38.600 54.600 L40.700 62 H25.300 L27.400 54.600 L21 49.200 L29.500 48.500 Z" fill="#facc15" stroke-width="2.800"/><path d="M16 21 C16 11 23 7 33 7 S50 11 50 21 C50 33 43 41 33 41 S16 33 16 21 Z" fill="#b97a45"/><path d="M13 21 L11 9 L21 8 L25 1 L33 6 L43 1 L46 8 L56 10 L52 21 Q43 13 33 14 T13 21 Z" fill="#3b1d0f"/><path d="M13 19 Q23 16 33 20 Q43 16 53 19 L50 28 Q42 32 36 26 H30 Q24 32 16 28 Z" fill="#0f766e" stroke-width="2.600"/><path d="M20 23.500 L28 24.500 Q24.500 28 20 23.500 Z M46 23.500 L38 24.500 Q41.500 28 46 23.500 Z" fill="#fff" stroke="#fff" stroke-width="1.600"/><path d="M26 33 Q34 38 41 31.500" stroke-width="3"/>`,
+    6: `<path d="M30 9 L4 7 L15 18 L2 22 L13 31 L2 38 L14 44 L6 54 L28 55 Z" fill="#fb923c" stroke-width="3"/><path d="M28 17 L14 15 L20 25 L12 32 L20 39 L16 47 L28 48 Z" fill="#fde047" stroke="none"/><path d="M38 8 C54 8 63 18 63 32 C63 45 57 56 46 59 H33 C24 56 18 46 18 33 C18 18 25 8 38 8 Z" fill="#84cc16"/><path d="M35 9 L41 1 L46 9 L45 21 H36 Z" fill="#7c3aed" stroke-width="2.800"/><path d="M22 24 Q42 16 62 25 L60 38 Q42 45 24 39 Z" fill="#22d3ee" stroke-width="3.200"/><path d="M28 35 L34 24 M37 33 L40 25.500" stroke="#fff" stroke-width="3.600"/><path d="M26 45 Q42 51 58 44 L52 55 Q48 58 45 59 H34 Q29 56 26 45 Z" fill="#7c3aed" stroke-width="2.800"/><path d="M38 52 H46" stroke="#fff" stroke-width="3"/>`
   };
   const ageIcon = (a) => `<svg class="age-ico" viewBox="0 0 66 64" aria-hidden="true" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">${AGE_ICON[a === 6 ? 6 : 4]}</svg>`;
 
@@ -600,8 +602,8 @@
       <div class="title"><span class="logo" aria-hidden="true">${o.logo || '🧪'}</span><h1 data-say>${esc(o.title)}</h1></div>
       <div class="tools">
         <div class="age-switch" role="group" aria-label="Who is playing">
-          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Triceratops, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
-          <button data-age="6" aria-pressed="${age() === 6}" aria-label="T. rex, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
+          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Star Flyer, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
+          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Turbo Racer, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
         </div>
         <button class="btn round white" id="wl-sound" aria-label="Sound on or off"><span class="emo">${state.sound ? '🔊' : '🔇'}</span></button>
         <button class="star-count" id="wl-stars" aria-label="My stickers">⭐ <span data-stars>${stickerTotal()}</span></button>
@@ -609,7 +611,7 @@
     document.body.prepend(bar);
     $$('.age-switch button', bar).forEach((b) => b.onclick = () => {
       sfx('pop'); setAge(+b.dataset.age);
-      say(+b.dataset.age === 6 ? 'T. rex mode!' : 'Triceratops mode!');
+      say(+b.dataset.age === 6 ? 'Turbo Racer mode!' : 'Star Flyer mode!');
     });
     $('#wl-sound', bar).onclick = () => {
       state.sound = !state.sound; save();

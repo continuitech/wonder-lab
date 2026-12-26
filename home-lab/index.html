@@ -211,7 +211,7 @@
       if (stage === 'intro') {
         body = `
           <p class="kidline" data-say id="k-line">${esc(x.kid)}</p>
-          <div class="job"><span class="emo">${WL.ageIcon ? WL.ageIcon(big ? 6 : 4) : (big ? '🦖' : '⭐')}</span><span data-say id="k-job">Your job: ${esc(big ? x.job6 : x.job4)}</span></div>
+          <div class="job"><span class="emo">${WL.ageIcon ? WL.ageIcon(big ? 6 : 4) : (big ? '🏁' : '⭐')}</span><span data-say id="k-job">Your job: ${esc(big ? x.job6 : x.job4)}</span></div>
           ${hasGold(x)
             ? `<p class="gold-note" data-say id="k-gold">⭐ You did this one for real! Do it again any time.</p>`
             : `<div class="gold-note"><span class="gold-wait" aria-hidden="true">${x.emoji}</span><span data-say id="k-gold">Do it for real with a grown-up to win the gold sticker!</span></div>`}
