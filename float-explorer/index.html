@@ -917,11 +917,11 @@
     };
 
     /* ---------------- sub: submarine dive ---------------- */
-    const SUB = { X: 330, SKY: 70, BOT: 322, K: 280, BAND: [200, 268] };
+    const SUB = { X: 330, SKY: 70, BOT: 322, K: 170, BAND: [200, 268] };
     const subTop = (fill) => 62 + 40 * fill;
     IMPL.sub = {
       need: (A) => [{ key: 'bottom', emoji: '🐙' }].concat(A === 6 ? [{ key: 'hover', emoji: '💎' }] : []).concat([{ key: 'top', emoji: '☀️' }]),
-      tap: { '#valve': '[data-act="water"]', '#airtank': '[data-act="air"]' },
+      tap: { '#valve': '[data-act="water"]', '#airtank': '[data-act="air"]', '#sub': '[data-act="hover"]' },
       svg: (A) => `<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient>
           <linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#fef9c3"/></linearGradient></defs>
         <rect width="800" height="${SUB.SKY}" fill="url(#skyg)"/>
@@ -950,7 +950,8 @@
           <rect id="tankw" x="-64" y="28" width="128" height="0" fill="#0284c7" clip-path="url(#tankclip)"/>
           <rect x="-64" y="6" width="128" height="22" rx="10" fill="none" stroke="#0f172a" stroke-width="3"/>
         </g>`,
-      controls: () => `<div class="row"><button class="btn big" data-act="water"><span class="emo">💧</span> Let water in</button><button class="btn big white" data-act="air"><span class="emo">💨</span> Blow air in</button></div>`,
+      // data-nowait: the submarine keeps moving while Sparky talks, so its controls must never wait for him
+      controls: () => `<div class="row"><button class="btn big" data-act="water" data-nowait><span class="emo">💧</span> Let water in</button><button class="btn big sun" data-act="hover" data-nowait><span class="emo">✋</span> Hover!</button><button class="btn big white" data-act="air" data-nowait><span class="emo">💨</span> Blow air in</button></div>`,
       start(L) { L.st.fill = 0; L.st.y = subTop(0); L.st.hoverT = 0; IMPL.sub.draw(L); },
       draw(L) {
         at(L.q('#sub'), SUB.X, L.st.y);
@@ -986,7 +987,7 @@
           L.tried('bottom'); sfx('ding');
           flash(L.svg, '🐙 Hello, octopus!', 520, 240, '#fbcfe8');
           setTimeout(() => { if (L.alive()) clearFlash(L.svg); }, 1800);
-          L.cue(A === 6 ? '💎 Now stop next to the treasure chest! Blow in some air, then make the tanks half full.' : '☀️ Now come back up to the top! Blow air into the tanks.');
+          L.cue(A === 6 ? '💎 Now stop next to the treasure chest! Blow in air to rise. Tap Hover between the yellow lines!' : '☀️ Now come back up to the top! Blow air into the tanks.');
           return;
         }
         if (A === 6 && stopped && L.has('bottom') && !L.has('hover')) {
@@ -996,7 +997,7 @@
             setTimeout(() => { if (L.alive()) clearFlash(L.svg); }, 1800);
             L.cue('☀️ Now come back up to the top!');
           } else if (L.st.fill === 0.5 && y < SUB.BOT - 1 && y > subTop(0.5) + 1) {
-            L.cue(y < SUB.BAND[0] ? 'It is hovering, but above the treasure. Let in a little water to go down.' : 'It is hovering, but below the treasure. Blow in a little air to go up.');
+            L.cue(y < SUB.BAND[0] ? 'You are hovering, but above the treasure. Let in some water, then tap Hover again.' : 'You are hovering, but below the treasure. Blow in some air, then tap Hover again.');
           }
         }
         const readyTop = L.has('bottom') && (A !== 6 || L.has('hover'));
@@ -1010,6 +1011,15 @@
         const before = L.st.fill;
         if (act === 'water') L.st.fill = Math.min(1, before + 0.25);
         if (act === 'air') L.st.fill = Math.max(0, before - 0.25);
+        if (act === 'hover') {
+          // tanks half full: not heavier and not lighter than the water, so it stays where it is
+          const y = L.st.y, deep = y >= SUB.BOT - 1, up = y <= subTop(0.5) + 1;
+          L.st.fill = 0.5; sfx('pop');
+          say(up ? 'Tanks half full. We are at the top. Let some water in to dive first!' : deep ? 'Tanks half full. We are resting on the bottom. Blow some air in to rise first!' : 'Tanks half full. Just right! We hover here, not up and not down.');
+          IMPL.sub.draw(L);
+          if (L.st.looping) return;      // the moving loop sees the half full tanks and stops by itself
+          IMPL.sub.missions(L, 0, true); return;
+        }
         if (L.st.fill === before) { sfx('tap'); say(before === 1 ? 'The tanks are full of water!' : 'The tanks are full of air!'); return; }
         IMPL.sub.draw(L);
         if (act === 'water') { sfx('splash'); bubbles(L, SUB.X - 10, L.st.y - 40, SUB.SKY, 5); say(L.st.fill > 0.5 ? 'Water in. Heavier! Down we go.' : (L.st.fill === 0.5 ? 'Tanks half full.' : 'Water in.')); }

@@ -300,6 +300,24 @@
     if ($('.overlay')) box.classList.add('low'); else { const bar = $('.topbar'); if (bar) box.style.top = Math.max(0, bar.getBoundingClientRect().bottom) + 8 + 'px'; }
     document.body.appendChild(box);
   }
+  /* The page follows the voice: what Sparky reads slides into view, and a question comes with all its
+     answers. It keeps still for a few seconds after somebody has scrolled by hand. */
+  let handAt = -1e9;
+  ['wheel', 'touchmove'].forEach((ev) => window.addEventListener(ev, () => { handAt = performance.now(); }, { passive: true }));
+  function follow(sp) {
+    if (!sp || !sp.isConnected || performance.now() - handAt < 4000) return false;
+    const bar = $('.topbar'), top = (sp.closest('.overlay') || !bar ? 0 : bar.getBoundingClientRect().bottom) + 8, low = window.innerHeight - 10;
+    const text = sp.closest('.choice, [data-say]') || sp, q = sp.closest('.kit-check, .guess-first, .check, .check-card');
+    const fits = (r) => r.height <= low - top, out = (r) => r.top < top - 2 || r.bottom > low + 2;
+    // the whole question with its answers, or if that is too tall, the part being read
+    const whole = q && q.getBoundingClientRect(), r = whole && fits(whole) ? whole : text.getBoundingClientRect();
+    if (!r.height || !out(r)) return false;
+    const by = !fits(r) || r.top < top ? r.top - top : r.bottom - low;
+    let box = sp.parentElement;
+    while (box && box !== document.body && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+    (box && box !== document.body ? box : window).scrollBy({ top: by, behavior: reducedMotion() ? 'auto' : 'smooth' });
+    return true;
+  }
   function setTalking(on) { $$('.sparky').forEach((s) => s.classList.toggle('talking', on)); }
 
   function stop() {
@@ -366,7 +384,8 @@
         u.onstart = () => {
           if (myRun !== runId) return;
           voiceBy = Date.now() + longest;
-          setTalking(true); showCaption(ch);
+          setTalking(true);
+          if (ch.own || !follow(ch.map[0] && ch.map[0].sp)) showCaption(ch); else hideCaption();
           $$('.choice.reading').forEach((c) => c.classList.remove('reading'));
           const owner = ch.map.length && ch.map[0].sp ? ch.map[0].sp.closest('.choice') : null;
           if (owner) owner.classList.add('reading');
@@ -421,7 +440,7 @@
     toast('👂 Listen first!', 1400);
   }, true);
   const listenCss = document.createElement('style');
-  listenCss.textContent = `body.wl-listen :is(${LISTEN}, ${SUM_BTN}) { opacity: .5; transition: opacity .2s; }`;
+  listenCss.textContent = `body.wl-listen :is(${LISTEN}, ${SUM_BTN}) { opacity: .5; transition: opacity .2s; }\n    body.wl-listen .choice:not(:disabled) { opacity: .8 !important; } body.wl-listen .choice.reading:not(:disabled) { opacity: 1 !important; }`;
   document.head.appendChild(listenCss);
   setInterval(() => { if (document.body) document.body.classList.toggle('wl-listen', voiceBusy()); }, 150);
 

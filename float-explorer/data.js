@@ -163,7 +163,7 @@
       cue6: 'Dive to the octopus. Then stop next to the treasure chest. Then come back up!',
       age4: {
         title: 'Water In to Dive, Air In to Rise',
-        text: 'To dive, the submarine lets water into its tanks and gets heavier. To come up, it blows air into the tanks and pushes the water out. Then it floats up!',
+        text: 'To dive, the submarine lets water into its tanks and gets heavier. To come up, it blows air into the tanks and pushes the water out. Then it floats up! With just the right mix, it hovers in the middle.',
         fact: 'Many fish have a little bag of air inside called a swim bladder. It helps them float at just the right depth.'
       },
       age6: {
