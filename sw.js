@@ -4,7 +4,7 @@
    the saved copy is used when offline, or when the network takes more than 3 seconds.
    Everything else (icons, fonts): cache first, refreshed in the background.
    Every path in CORE_ASSETS must exist, or install fails: tools/check.py checks this. */
-const CACHE_NAME = 'wonder-lab-v63-2026-12-26';
+const CACHE_NAME = 'wonder-lab-v64-2026-12-26';
 const CORE_ASSETS = [
   './',
   './index.html',

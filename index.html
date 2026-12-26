@@ -290,6 +290,9 @@
     .book .bk-journal .pics { margin-left: auto; display: flex; gap: 6px; }
     .book .bk-journal img { width: 72px; height: 54px; object-fit: cover; border: 3px solid var(--line); border-radius: 12px; background: #fff; }
     @media (max-width: 560px) { .book .bk-journal { font-size: 20px; } .book .bk-journal img:nth-child(n+2) { display: none; } }
+    .pl-row { align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+    .pl-now .age-ico { width: 60px; height: 58px; display: block; }
+    .pl-row input[type="text"] { font: inherit; padding: 8px 10px; width: 140px; border: 2px solid #94a3b8; border-radius: 10px; user-select: text; -webkit-user-select: text; }
     .book h4 { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin: 14px 0 8px; }
     .legacy { display: flex; gap: 12px; flex-wrap: wrap; }
     .legacy div { border: 3px solid var(--line); border-radius: 20px; padding: 8px 14px; font-weight: 800; font-size: 18px; background: #fff; }
@@ -1146,6 +1149,51 @@
       if (location.hash === '#stickers') history.replaceState(null, '', location.pathname);
     }
 
+    // ------------------------------------------------------------ player pictures (inside the grown-up corner)
+    function players(root) {
+      const box = $('#g-players', root), file = $('#g-pfile', root);
+      let who = 4;
+      const draw = () => {
+        box.innerHTML = [4, 6].map((a) => { const p = WL.player(a); return `<div class="row pl-row"><span class="pl-now">${WL.ageIcon(a)}</span><b>Age ${a}</b>
+          <button class="btn white" data-pick="${a}" style="font-size:16px;min-height:44px"><span class="emo">🖼️</span> Choose a picture</button>
+          ${p ? `<label>Sparky says <input type="text" data-name="${a}" maxlength="24" value="${esc(p.name || '')}" placeholder="a name"> mode!</label><button class="btn white" data-off="${a}" style="font-size:16px;min-height:44px">Use the drawn hero</button>` : ''}</div>`; }).join('');
+        $$('[data-pick]', box).forEach((b) => { b.onclick = () => { who = +b.dataset.pick; file.value = ''; file.click(); }; });
+        $$('[data-off]', box).forEach((b) => { b.onclick = () => { WL.setPlayer(+b.dataset.off, null); draw(); }; });
+        $$('[data-name]', box).forEach((n) => { n.onchange = () => { const a = +n.dataset.name; WL.setPlayer(a, { img: WL.player(a).img, name: n.value.trim() }); if (n.value.trim()) say(n.value.trim() + ' mode!'); }; });
+      };
+      file.onchange = () => {
+        const f = file.files[0]; if (!f) return;
+        const img = new Image(), u = URL.createObjectURL(f), a = who;
+        img.onload = () => frame(img, a, () => { URL.revokeObjectURL(u); draw(); });
+        img.onerror = () => { URL.revokeObjectURL(u); WL.toast('That picture did not open. Try another one.'); };
+        img.src = u;
+      };
+      draw();
+    }
+    // Drag and zoom until the face fills the square. Only the small square is kept.
+    function frame(img, age, done) {
+      const S = 300, w = img.naturalWidth, h = img.naturalHeight, base = S / Math.min(w, h);
+      let zoom = 1, cx = w / 2, cy = h > w ? h * 0.32 : h / 2;      // a tall picture usually has the face near the top
+      const o = WL.overlay(`<div class="grown" style="text-align:center"><h2 class="display" style="font-size:26px;margin:0 60px 6px">🖼️ Picture for age ${age}</h2>
+        <p style="margin:0 0 10px">Drag the picture and zoom in until the face fills the square.</p>
+        <canvas id="pl-c" width="${S}" height="${S}" style="width:min(300px,72vw);height:auto;border:4px solid #0f172a;border-radius:22%;touch-action:none;cursor:grab;background:#fff"></canvas>
+        <div class="row" style="justify-content:center"><label for="pl-z">Zoom</label><input type="range" id="pl-z" min="1" max="6" step="0.02" value="1" style="width:min(260px,60vw);height:44px"></div>
+        <button class="btn lab" id="pl-ok"><span class="emo">✔️</span> Use this picture</button></div>`, { onClose: done });
+      const c = $('#pl-c', o.el), g = c.getContext('2d');
+      const paint = (ctx, size) => { const half = S / (base * zoom) / 2; cx = Math.max(half, Math.min(w - half, cx)); cy = Math.max(half, Math.min(h - half, cy)); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, cx - half, cy - half, half * 2, half * 2, 0, 0, size, size); };
+      paint(g, S);
+      let last = null;
+      c.onpointerdown = (e) => { last = [e.clientX, e.clientY]; try { c.setPointerCapture(e.pointerId); } catch (er) {} };
+      c.onpointermove = (e) => { if (!last) return; const k = S / c.clientWidth / (base * zoom); cx -= (e.clientX - last[0]) * k; cy -= (e.clientY - last[1]) * k; last = [e.clientX, e.clientY]; paint(g, S); };
+      c.onpointerup = c.onpointercancel = () => { last = null; };
+      $('#pl-z', o.el).oninput = (e) => { zoom = +e.target.value; paint(g, S); };
+      $('#pl-ok', o.el).onclick = () => {
+        const t = document.createElement('canvas'); t.width = t.height = 160; paint(t.getContext('2d'), 160);
+        const old = WL.player(age); WL.setPlayer(age, { img: t.toDataURL('image/jpeg', 0.88), name: old ? old.name : '' });
+        sfx('ding'); o.close();
+      };
+    }
+
     // ------------------------------------------------------------ grown-up corner (behind the gate)
     function grownCorner() {
       const st = WL.state.settings;
@@ -1172,6 +1220,11 @@
           <option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">1 hour</option><option value="120">2 hours</option></select></div>
         <p style="margin:4px 0 0;font-size:14px;color:#475569">Two minutes before the end, Sparky says so. When the time is up he waits for a pause (never the middle of an activity), says goodbye, shows the stickers earned and gives one thing to do for real. Then the app rests. Only time with the app on screen counts, and doing a Home Lab experiment does not. On the rest screen, the Grown-ups link lets you add five minutes, start again, or open a real experiment.</p>
         <div class="row" id="g-play"></div>
+
+        <h3>🦸 Player pictures</h3>
+        <p style="margin:0 0 8px">Choose a picture from this device for each child: a favourite hero, a pet, or a photo. It is kept only in this browser on this device and is never uploaded, so choose it again on any other device.</p>
+        <div id="g-players"></div>
+        <input type="file" accept="image/*" id="g-pfile" hidden>
 
         <h3>🌱 How to get the most from it</h3>
         <ul>
@@ -1233,6 +1286,7 @@
         b.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; b.remove(); };
         $('#g-install', o.el).prepend(b);
       }
+      if (WL.setPlayer) players(o.el);
       const journalLine = () => WLJournal.count().then((n) => {
         const row = $('#g-journal', o.el);
         row.innerHTML = `<span>${n} ${n === 1 ? 'page' : 'pages'} in the journal.</span>${n ? ' <button class="btn white" id="g-jclear" style="font-size:16px;min-height:44px">Delete every journal page</button>' : ''}`;

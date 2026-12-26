@@ -101,6 +101,7 @@ img, svg { max-width: 100%; }
 }
 .age-switch button .emo { font-size: 26px; display: flex; }
 .age-ico { width: 1.2em; height: 1.2em; vertical-align: -.28em; flex: none; }
+img.age-ico { object-fit: cover; border-radius: 22%; max-width: none; }
 .age-switch .age-ico { width: 42px; height: 41px; }
 .age-switch button[aria-pressed="true"] { background: var(--sun); }
 

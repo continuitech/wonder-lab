@@ -590,7 +590,17 @@
     4: `<path d="M3 62 L6 30 L21 41 H45 L60 30 L63 62 Z" fill="#7c3aed"/><path d="M12 62 L17 44 H49 L54 62 Z" fill="#14b8a6"/><path d="M33 41 L36.500 48.500 L45 49.200 L38.600 54.600 L40.700 62 H25.300 L27.400 54.600 L21 49.200 L29.500 48.500 Z" fill="#facc15" stroke-width="2.800"/><path d="M16 21 C16 11 23 7 33 7 S50 11 50 21 C50 33 43 41 33 41 S16 33 16 21 Z" fill="#b97a45"/><path d="M13 21 L11 9 L21 8 L25 1 L33 6 L43 1 L46 8 L56 10 L52 21 Q43 13 33 14 T13 21 Z" fill="#3b1d0f"/><path d="M13 19 Q23 16 33 20 Q43 16 53 19 L50 28 Q42 32 36 26 H30 Q24 32 16 28 Z" fill="#0f766e" stroke-width="2.600"/><path d="M20 23.500 L28 24.500 Q24.500 28 20 23.500 Z M46 23.500 L38 24.500 Q41.500 28 46 23.500 Z" fill="#fff" stroke="#fff" stroke-width="1.600"/><path d="M26 33 Q34 38 41 31.500" stroke-width="3"/>`,
     6: `<path d="M30 9 L4 7 L15 18 L2 22 L13 31 L2 38 L14 44 L6 54 L28 55 Z" fill="#fb923c" stroke-width="3"/><path d="M28 17 L14 15 L20 25 L12 32 L20 39 L16 47 L28 48 Z" fill="#fde047" stroke="none"/><path d="M38 8 C54 8 63 18 63 32 C63 45 57 56 46 59 H33 C24 56 18 46 18 33 C18 18 25 8 38 8 Z" fill="#84cc16"/><path d="M35 9 L41 1 L46 9 L45 21 H36 Z" fill="#7c3aed" stroke-width="2.800"/><path d="M22 24 Q42 16 62 25 L60 38 Q42 45 24 39 Z" fill="#22d3ee" stroke-width="3.200"/><path d="M28 35 L34 24 M37 33 L40 25.500" stroke="#fff" stroke-width="3.600"/><path d="M26 45 Q42 51 58 44 L52 55 Q48 58 45 59 H34 Q29 56 26 45 Z" fill="#7c3aed" stroke-width="2.800"/><path d="M38 52 H46" stroke="#fff" stroke-width="3"/>`
   };
-  const ageIcon = (a) => `<svg class="age-ico" viewBox="0 0 66 64" aria-hidden="true" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">${AGE_ICON[a === 6 ? 6 : 4]}</svg>`;
+  /* A grown-up can choose a picture for each player instead (grown-up corner, "Player pictures"). It is kept
+     small in state.players on this device only, never uploaded, and never part of the app's own files:
+       state.players = { 4: { img: 'data:image/...', name: 'what Sparky calls him' } } */
+  const player = (a) => { const p = (state.players || {})[a === 6 ? 6 : 4]; return p && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.img || '') ? p : null; };
+  function setPlayer(a, p) {
+    const all = Object.assign({}, state.players); if (p) all[a] = p; else delete all[a];
+    state.players = all; save();
+    $$('.age-switch button').forEach((b) => { $('.emo', b).innerHTML = ageIcon(+b.dataset.age); });
+  }
+  const modeLine = (a) => { const p = player(a); return p ? (p.name ? p.name + ' mode!' : 'Ready to play!') : a === 6 ? 'Turbo Racer mode!' : 'Star Flyer mode!'; };
+  const ageIcon = (a) => player(a) ? `<img class="age-ico" alt="" src="${player(a).img}">` : `<svg class="age-ico" viewBox="0 0 66 64" aria-hidden="true" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">${AGE_ICON[a === 6 ? 6 : 4]}</svg>`;
 
   // ---------------------------------------------------------------- top bar
   /* mountTopbar({ title, logo, root:'../', hub:false, onStars }) */
@@ -602,8 +612,8 @@
       <div class="title"><span class="logo" aria-hidden="true">${o.logo || '🧪'}</span><h1 data-say>${esc(o.title)}</h1></div>
       <div class="tools">
         <div class="age-switch" role="group" aria-label="Who is playing">
-          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Star Flyer, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
-          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Turbo Racer, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
+          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Player, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
+          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Player, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
         </div>
         <button class="btn round white" id="wl-sound" aria-label="Sound on or off"><span class="emo">${state.sound ? '🔊' : '🔇'}</span></button>
         <button class="star-count" id="wl-stars" aria-label="My stickers">⭐ <span data-stars>${stickerTotal()}</span></button>
@@ -611,7 +621,7 @@
     document.body.prepend(bar);
     $$('.age-switch button', bar).forEach((b) => b.onclick = () => {
       sfx('pop'); setAge(+b.dataset.age);
-      say(+b.dataset.age === 6 ? 'Turbo Racer mode!' : 'Star Flyer mode!');
+      say(modeLine(+b.dataset.age));
     });
     $('#wl-sound', bar).onclick = () => {
       state.sound = !state.sound; save();
@@ -1140,7 +1150,7 @@
     age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy, captions: (on) => { capOn = !!on; if (!on) hideCaption(); },
     rankedVoices, refreshVoices,
     confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
-    sparky, SPARKY_SVG, ageIcon, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
+    sparky, SPARKY_SVG, ageIcon, player, setPlayer, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
     todayKey, mission, todaysMissionId, completeMission, afterSpeech, storyTimer,
     guess, check, sceneTap, realCard, realIdea, playPause, playInfo, playReset
   };
