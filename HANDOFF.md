@@ -1,10 +1,10 @@
 # Wonder Lab handoff
 
-**Baton:** Claude Code (since 25 Dec 2026, evening): building a molecules and word parts world. Live: `594d211`, cache `wonder-lab-v57-2026-12-25`: the Scientist Journal and the owner's four requests, described below. All 28 live pages load clean at tablet and phone sizes, and the voice rule was checked on the live site. Not pushed: this note only.
+**Baton:** nobody (released by Claude Code, 26 Dec 2026). Live: `16c4d54`, cache `wonder-lab-v58-2026-12-25`: Tiny Parts, a new world (`parts-explorer/`), described below. All 29 live pages load clean at tablet and phone sizes, and all five Tiny Parts labs were played through on the live site. Not pushed: this note only.
 
 **Next step:** nothing is half done. Waiting on the owner: how the voice wait and the journal's camera feel on the real tablet, how the boys get on with the new Reading Path on the tablet, his choice of voice, and his recordings of the letter sounds (then build them into Reading Path: see `RECORDED` in `read-explorer/data.js`). Next build when he asks: Reading Path level 19, for book lessons 74 and 75 (long u, qu, x, z, ordinary print). The owner's open items are in `ConversationLogs/tasks/TASKS_WonderLab.md` in this folder: local only, ignored by git, never commit it.
 
-**Tiny Parts! (25 Dec, owner's request; committed, NOT pushed, cache v58):** a new world (`parts-explorer/`) on the Mix and Change island. One idea: small parts join to make something new, atoms into molecules and word parts into words.
+**Tiny Parts! (25 Dec, owner's request; live, cache v58):** a new world (`parts-explorer/`) on the Mix and Change island. One idea: small parts join to make something new, atoms into molecules and word parts into words.
 - **Build a Molecule** (`parts:molecule`): water, oxygen, carbon dioxide, and methane at age 6. **Smelly Molecules** (`parts:smell`): peel an orange, then a fan, then a lid. **Number Words** (`parts:number`): uni, bi, tri with cycle, and octopus at age 6. **The Word Machine** (`parts:tools`): tele or micro with scope or phone, four real words. **Dinosaur Names** (`parts:dinos`): stego, brachio, tyranno, and tri-cerat-ops at age 6.
 - Every part has a picture and is read aloud, so a child who cannot read yet can play. `spoken()` in the kit has pronunciations for the parts.
 - Checked against published sources: the four dinosaur names, telescope, microscope, telephone, microphone, model colours, how smells spread. From general knowledge: octopus, rhinoceros, hippopotamus, the origin of "atom", the number of kinds of atom.
