@@ -546,7 +546,8 @@
     ];
     const MATHCARD_STICKERS = [
       { id: 'count', emoji: '🔢', name: 'Counting Cards' }, { id: 'add', emoji: '➕', name: 'Adding Cards' }, { id: 'take', emoji: '➖', name: 'Take Away Cards' },
-      { id: 'ten', emoji: '🔟', name: 'Make Ten Cards' }, { id: 'twenty', emoji: '🚀', name: 'Up to Twenty Cards' }, { id: 'times', emoji: '✖️', name: 'Times Cards' }
+      { id: 'ten', emoji: '🔟', name: 'Make Ten Cards' }, { id: 'twenty', emoji: '🚀', name: 'Up to Twenty Cards' }, { id: 'times', emoji: '✖️', name: 'Times Cards' },
+      { id: 'alltimes', emoji: '🏆', name: 'All Times Cards' }
     ];
     const WORDCARD_STICKERS = [
       { id: 'sounds', emoji: '👂', name: 'First Sound Cards' }, { id: 'short', emoji: '🐱', name: 'Short Word Cards' }, { id: 'blend', emoji: '🐸', name: 'Blend Word Cards' },
@@ -580,7 +581,7 @@
         prog: () => `⭐ ${MELT_STICKERS.filter((s) => WL.has('melt:' + s.id)).length} / ${MELT_STICKERS.length} stickers` },
       { id: 'mix', title: 'Mix & Fizz!', say: 'Mix and Fizz! Mix paint colours, stir things into water, shake oil and water, make fizz, and turn cabbage juice into a colour changer!', emoji: '🫧', deco: ['🎨', '🟣'], url: './mix-explorer/index.html', color: '#c026d3', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${MIX_STICKERS.filter((s) => WL.has('mix:' + s.id)).length} / ${MIX_STICKERS.length} stickers` },
-      { id: 'mathcards', title: 'Number Cards!', say: 'Number Cards! Flashcards for counting, adding, taking away and times tables. Start easy, and climb up six levels!', emoji: '🃏', deco: ['➕', '🔢'], url: './cards-explorer/index.html#math', color: '#0d9488', ribbon: 'NEW', fresh: true,
+      { id: 'mathcards', title: 'Number Cards!', say: 'Number Cards! Flashcards for counting, adding, taking away and every times table up to twelve. Start easy, and climb up seven levels!', emoji: '🃏', deco: ['➕', '🔢'], url: './cards-explorer/index.html#math', color: '#0d9488', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${MATHCARD_STICKERS.filter((s) => WL.has('mathcards:' + s.id)).length} / ${MATHCARD_STICKERS.length} stickers` },
       { id: 'wordcards', title: 'Word Cards!', say: 'Word Cards! Flashcards for first sounds, words and whole sentences. Start easy, and climb up six levels!', emoji: '🔤', deco: ['🐱', '📖'], url: './cards-explorer/index.html#words', color: '#be123c', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${WORDCARD_STICKERS.filter((s) => WL.has('wordcards:' + s.id)).length} / ${WORDCARD_STICKERS.length} stickers` },

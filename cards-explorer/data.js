@@ -29,6 +29,16 @@
     }
     return `<svg class="dots" viewBox="0 0 ${Math.min(g, per) * cell} ${Math.ceil(g / per) * cell}" aria-hidden="true">${h}</svg>`;
   }
+  // g rows of n dots, with a small gap after every 5, so big tables can still be counted
+  function rows(g, n) {
+    const at = (i) => 8 + i * 13 + Math.floor(i / 5) * 6; let h = '';
+    for (let r = 0; r < g; r++) for (let k = 0; k < n; k++) h += `<circle cx="${at(k)}" cy="${at(r)}" r="5.4" fill="${r % 2 ? '#f97316' : '#2563eb'}" stroke="${INK}" stroke-width="1.4"/>`;
+    return `<svg class="dots tall" viewBox="0 0 ${at(n - 1) + 8} ${at(g - 1) + 8}" aria-hidden="true">${h}</svg>`;
+  }
+  const TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+  const table = (n) => Array.from({ length: 12 }, (_, i) => i + 1).map((g) => ({ k: `${g}x${n}`, front: sum(`${g} × ${n}`), help: rows(g, n), say: `${g} times ${n}.`,
+    choices: near(g * n, mix([g * n + n, g * n - n].filter((x) => x > 0))), back: sum(`${g} × ${n} = ${g * n}`) + rows(g, n), yes: `Yes! ${g} times ${n} is ${g * n}.`,
+    clue: g > 2 ? `Start from one you know, like ${g > 10 ? 10 : g > 5 ? 5 : 2} times ${n} is ${(g > 10 ? 10 : g > 5 ? 5 : 2) * n}. Then add more ${n}s.` : `Count the rows. Each row has ${n}.` }));
   // three different answers, the right one first, all sensible and none below zero
   function near(ans, tries) {
     const out = [ans];
@@ -86,7 +96,10 @@
         [2, 5, 10].forEach((n) => { for (let g = 1; g <= 10; g++) out.push({ k: `${g}x${n}`, front: sum(`${g} × ${n}`), help: groups(g, n), say: `${g} times ${n}. That is ${many(g, 'group', 'groups')} of ${n}.`, choices: near(g * n, mix([g * n + n, g * n - n].filter((x) => x > 0))),
           back: sum(`${g} × ${n} = ${g * n}`) + groups(g, n), yes: `Yes! ${many(g, 'group', 'groups')} of ${n} ${g === 1 ? 'is' : 'make'} ${g * n}.`, clue: `Count up in ${n}s, one time for each group.` }); });
         return out;
-      } }
+      } },
+    /* All the tables: tables makes the page show a picker first. pool(7) is the 7 times table, pool() mixes them all. */
+    { id: 'alltimes', emoji: '🏆', name: 'All Times', sub: 'Every table, 2 to 12', colour: '#b45309', age: 6, tables: TABLES,
+      pool: (n) => (n ? table(n) : TABLES.reduce((a, t) => a.concat(table(t)), [])) }
   ];
 
   /* ------------------------------------------------------------ words */
@@ -149,6 +162,7 @@
       'Number Cards show dots first, so a child can count to check. From "Up to 20" the dots are behind a "Show me dots" button. Using it is a good strategy, not a mistake.',
       'In Word Cards, Sparky does not read the word aloud until the child has answered. In First Sounds, say the sound yourself, short and clean (the sound at the start of sun, not the letter name).',
       'A child who is starting to read belongs in First Sounds and Short Words. Reading Path teaches the sounds step by step; these cards are for practice.',
+      'All Times has every table from 2 to 12, up to 12 times. One table is 12 cards; a tick shows the tables that are finished. The sticker comes from the mixed round. Good order: 2, 10, 5, then 3, 4, 11, then 9, 6, 8, 7, 12.',
       'Paper cards work just as well. Open a level, tap Grown-ups at the bottom, and print them: cut on the lines and fold each card in the middle.'
     ]
   };

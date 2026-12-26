@@ -45,6 +45,14 @@
     .sum { font-family: var(--font-display); font-size: 74px; font-weight: 700; line-height: 1; }
     .sum i { font-style: normal; color: #dc2626; }
     .dots { display: block; width: auto; height: 104px; max-width: 100%; }
+    .dots.tall { height: 150px; }
+    .tables { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; max-width: 760px; width: 100%; margin: 6px auto; }
+    .tbl { position: relative; min-height: 104px; border: 4px solid var(--line); border-radius: 24px; background: #fff; box-shadow: 0 6px 0 var(--line); font-family: var(--font-display); font-size: 46px; font-weight: 700; cursor: pointer; padding: 0; }
+    .tbl small { font-size: 28px; margin-right: 3px; color: var(--ink-soft); }
+    .tbl:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--line); }
+    .tbl.done { background: #bbf7d0; }
+    .tbl.done::after { content: '\2713'; position: absolute; top: -10px; right: -8px; width: 32px; height: 32px; border-radius: 50%; background: #22c55e; color: #fff; border: 3px solid var(--line); font-size: 19px; line-height: 26px; }
+    @media (min-width: 1000px) { .menu-grid.n7 .tile-wrap:last-child { grid-column: 2; } }
     .things { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; max-width: 420px; font-size: 62px; line-height: 1.1; }
     .things.nbig { font-size: 50px; max-width: 350px; }
     .word { font-family: var(--font-body); font-size: 92px; font-weight: 800; line-height: 1.05; letter-spacing: 3px; }
@@ -75,7 +83,7 @@
       .panel { padding: 12px; }
       .flash { min-height: 190px; padding: 12px; }
       .sum { font-size: 50px; } .word { font-size: 66px; } .word.long { font-size: 29px; } .letter { font-size: 84px; } .pic { font-size: 62px; }
-      .dots { height: auto; width: 100%; max-height: 100px; } .things { font-size: 44px; } .things.nbig { font-size: 36px; }
+      .dots { height: auto; width: 100%; max-height: 100px; } .dots.tall { max-height: 150px; } .tables { grid-template-columns: repeat(3, 1fr); gap: 10px; } .tbl { min-height: 78px; font-size: 38px; } .things { font-size: 44px; } .things.nbig { font-size: 36px; }
       #ans { gap: 10px; } #ans .choice { min-height: 96px; padding: 6px; font-size: 16px; } #ans .num { font-size: 42px; } #ans .wd { font-size: 27px; letter-spacing: 0; } #ans .two { font-size: 27px; }
       .sub-nav h2 { min-width: 110px; font-size: 23px; } .msg { font-size: 19px; } .piles { font-size: 16px; gap: 8px; }
     }
@@ -92,7 +100,7 @@
     const { $, $$, esc, sfx, say } = WL;
     const DATA = window.CARDS_DATA, app = $('#app');
     const kind = () => (/^#words/.test(location.hash) ? 'words' : 'math');
-    let deckId = kind(), deck = DATA.DECKS[deckId], level = null, run = 0;
+    let deckId = kind(), deck = DATA.DECKS[deckId], level = null, table = '', run = 0;
     const bar = WL.mountTopbar({ title: deck.world, logo: deck.logo, root: '../' });
     WL.registerSW('../');
     WL.startBreakTimer('../');
@@ -100,7 +108,7 @@
     /* ------------------------------------------------------------ where are we: #math, #words, #math-add */
     function sync() {
       deckId = kind(); deck = DATA.DECKS[deckId];
-      const id = (location.hash.split('-')[1] || ''); level = deck.levels.find((l) => l.id === id) || null;
+      const id = (location.hash.split('-')[1] || ''); level = deck.levels.find((l) => l.id === id) || null; table = level && level.tables ? location.hash.split('-')[2] || '' : '';
       const h = $('h1', bar); delete h.dataset.wrapped; h.textContent = deck.world; $('.logo', bar).textContent = deck.logo;
       document.title = deck.world.replace('!', '') + ' | Wonder Lab';
       render();
@@ -108,7 +116,7 @@
     function navigate(hash) { WL.stop(); if (location.hash !== hash) history.pushState(null, '', location.pathname + hash); sync(); window.scrollTo(0, 0); }
     ['popstate', 'hashchange'].forEach((ev) => window.addEventListener(ev, () => { WL.stop(); sync(); }));
     document.addEventListener('wl:age', () => render());
-    function render() { run++; if (WL.captions) WL.captions(!(level && level.hush)); if (level) play(); else menu(); }
+    function render() { run++; if (WL.captions) WL.captions(!(level && level.hush)); if (level && level.tables && !table) pick(); else if (level) play(); else menu(); }
 
     /* ------------------------------------------------------------ the six levels */
     function menu() {
@@ -118,7 +126,7 @@
       const o = DATA.DECKS[deck.other];
       app.innerHTML = `
         <div class="intro-row">${WL.sparky(six ? deck.greet6 : deck.greet4, 'hi')}</div>
-        <div class="menu-grid">${L.map((l, i) => `<div class="tile-wrap">
+        <div class="menu-grid n${L.length}">${L.map((l, i) => `<div class="tile-wrap">
             <button class="tile" data-level="${l.id}" style="--c:${l.colour}">
               ${has(l) ? '<span class="ribbon">⭐ Got it!</span>' : l === start ? '<span class="ribbon start">👉 Start here</span>' : ''}
               <div class="art" aria-hidden="true" style="background:${l.colour}"><span class="picx">${l.emoji}</span><span class="lv">Level ${i + 1}</span></div>
@@ -133,6 +141,19 @@
       $('#grown').onclick = () => { sfx('tap'); grown(); };
       WL.autoSay($('#hi'));
     }
+    /* ------------------------------------------------------------ All Times: which table? */
+    const doneKey = () => deck.prefix + ':' + level.id + ':done';
+    function pick() {
+      const lv = level, n = deck.levels.indexOf(lv) + 1, done = (WL.state.cards || {})[doneKey()] || {};
+      app.innerHTML = `<div class="sub-nav"><button class="btn white" id="btn-back"><span class="emo">⬅️</span> All levels</button><h2 data-say>${esc(lv.emoji)} Level ${n}: ${esc(lv.name)}</h2></div>
+        <section class="card panel"><p class="msg" id="msg" data-say>Which times table do you want to play?</p>
+          <div class="tables">${lv.tables.map((t) => `<button class="tbl${done[t] ? ' done' : ''}" data-t="${t}" aria-label="${t} times table${done[t] ? ', finished' : ''}"><small>×</small>${t}</button>`).join('')}</div>
+          <div class="below"><button class="btn big sun" id="mix" data-nowait><span class="emo">🔀</span> Mix them all</button></div></section>`;
+      $('#btn-back').onclick = () => { sfx('tap'); navigate('#' + deckId); };
+      $$('.tbl').forEach((b) => { b.onclick = () => { sfx('pop'); navigate(`#${deckId}-${lv.id}-${b.dataset.t}`); }; });
+      $('#mix').onclick = () => { sfx('pop'); navigate(`#${deckId}-${lv.id}-mix`); };
+      WL.autoSay($('#msg'));
+    }
     function grown() {
       WL.overlay(`<div class="grown"><h2 class="display" style="font-size:26px;margin:0 60px 10px 0">🧑‍🔬 Flash cards for grown-ups</h2><ul>${DATA.grown.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`);
     }
@@ -146,17 +167,17 @@
        try; that card comes back once more before the end. The box (0 to 3) of each card is kept in
        WL.state.cards, so the cards that were hard come out first next time. */
     function play() {
-      const my = run, six = WL.age() === 6, lv = level, id = deck.prefix + ':' + lv.id, pool = lv.pool();
+      const my = run, six = WL.age() === 6, lv = level, id = deck.prefix + ':' + lv.id, T = +table || 0, pool = lv.pool(T);
       const boxes = (WL.state.cards || (WL.state.cards = {}))[id] || (WL.state.cards[id] = {});
-      const size = Math.min(pool.length, six ? DATA.ROUND6 : DATA.ROUND4);
+      const size = T && six ? pool.length : Math.min(pool.length, six ? DATA.ROUND6 : DATA.ROUND4);
       const queue = WL.shuffle(pool).sort((a, b) => (boxes[a.k] || 0) - (boxes[b.k] || 0)).slice(0, size);
       const round = WL.shuffle(queue).map((c) => ({ c, again: false }));
       let known = 0, at = 0;
       const n = deck.levels.indexOf(lv) + 1;
-      app.innerHTML = `<div class="sub-nav"><button class="btn white" id="btn-back"><span class="emo">⬅️</span> All levels</button><h2 data-say>${esc(lv.emoji)} Level ${n}: ${esc(lv.name)}</h2></div>
+      app.innerHTML = `<div class="sub-nav"><button class="btn white" id="btn-back"><span class="emo">⬅️</span> ${lv.tables ? 'All tables' : 'All levels'}</button><h2 data-say>${esc(lv.emoji)} ${T ? `${T} times table` : `Level ${n}: ${esc(lv.name)}`}</h2></div>
         <section class="card panel" id="panel"></section>
         <div class="menu-foot"><button class="btn white" id="pr" style="font-size:16px"><span class="emo">🧑‍🔬</span> Grown-ups: print these cards</button></div>`;
-      $('#btn-back').onclick = () => { sfx('tap'); navigate('#' + deckId); };
+      $('#btn-back').onclick = () => { sfx('tap'); navigate('#' + deckId + (lv.tables ? '-' + lv.id : '')); };
       $('#pr').onclick = async () => { sfx('tap'); WL.stop(); if (await WL.gate('To print these cards, type the answer:')) printCards(pool); };
       show();
 
@@ -168,7 +189,7 @@
           <div class="card-row"><div class="flash" id="card">${c.front}</div><button class="btn round white" id="hear" aria-label="Hear it again"><span class="emo">🔊</span></button></div>
           <p class="msg" id="msg" data-say>${esc(lv.hush ? 'Listen! Which word is it?' : c.say)}</p>
           <div class="choices" id="ans">${order.map((i) => `<button class="choice" data-i="${i}"${c.choices[i][1] ? ` aria-label="${esc(c.choices[i][1])}"` : ''}>${c.choices[i][0]}</button>`).join('')}</div>
-          <div class="below" id="below">${c.help ? `<button class="btn white" id="help"><span class="emo">🔵</span> Show me ${lv.id === 'times' ? 'the groups' : 'dots'}</button>` : ''}</div>`;
+          <div class="below" id="below">${c.help ? `<button class="btn white" id="help"><span class="emo">🔵</span> Show me ${lv.id === 'times' ? 'the groups' : lv.tables ? 'the rows' : 'dots'}</button>` : ''}</div>`;
         const names = order.map((i) => c.choices[i][1]).filter(Boolean), msg = $('#msg');
         // the little ones hear the answers too
         const ask = () => { const list = names.length && (!six || lv.age === 4) ? names.slice(0, -1).join(', ') + ', or ' + names[names.length - 1] + '?' : ''; return (lv.hush ? [c.say] : [msg]).concat(list ? [list] : []); };
@@ -192,14 +213,17 @@
       }
 
       function finish() {
-        const next = deck.levels[n], r = six ? deck.real6 : deck.real4, st = { emoji: lv.emoji, name: lv.name + ' Cards' };
-        $('#panel').innerHTML = `<div class="end quiz-end">${WL.sparky(`All done! You knew ${known} of ${size} cards the first time. ${known >= size - 1 && next ? 'You are ready for the next level!' : 'Every try helps your brain to remember.'}`, 'end-say')}
+        if (T) { const d = WL.state.cards[doneKey()] || (WL.state.cards[doneKey()] = {}); d[T] = 1; WL.save(); }
+        const next = lv.tables ? null : deck.levels[n], r = six ? deck.real6 : deck.real4, st = { emoji: lv.emoji, name: lv.name + ' Cards' };
+        $('#panel').innerHTML = `<div class="end quiz-end">${WL.sparky(`All done! You knew ${known} of ${size} cards the first time. ${known >= size - 1 && next ? 'You are ready for the next level!' : T && known >= size - 1 ? `You know your ${T} times table!` : 'Every try helps your brain to remember.'}`, 'end-say')}
           ${WL.realCard(r[1], { emoji: r[0], id: 'try-real' })}
-          <div class="below">${next && known >= size - 1 ? `<button class="btn big sun" id="up"><span class="emo">⬆️</span> Level ${n + 1}: ${esc(next.name)}</button><button class="btn white" id="more"><span class="emo">🔁</span> Play again</button>` : '<button class="btn big sun" id="more"><span class="emo">🔁</span> Play again</button>'}</div></div>`;
+          <div class="below">${next && known >= size - 1 ? `<button class="btn big sun" id="up"><span class="emo">⬆️</span> Level ${n + 1}: ${esc(next.name)}</button><button class="btn white" id="more"><span class="emo">🔁</span> Play again</button>` : '<button class="btn big sun" id="more"><span class="emo">🔁</span> Play again</button>'}${lv.tables ? '<button class="btn white" id="tabs"><span class="emo">🔢</span> Pick a table</button>' : ''}</div></div>`;
         const talk = () => { if (my === run) WL.autoSay([$('#end-say'), $('#try-real b'), $('#try-real p')]); };
         const up = $('#up'); if (up) up.onclick = () => { sfx('whoosh'); navigate(`#${deckId}-${next.id}`); };
+        const tabs = $('#tabs'); if (tabs) tabs.onclick = () => { sfx('tap'); navigate(`#${deckId}-${lv.id}`); };
         $('#more').onclick = () => { sfx('pop'); render(); window.scrollTo(0, 0); };
-        if (WL.has(id)) talk(); else WL.award(id, Object.assign(st, { onClose: talk }));
+        if (T) { sfx('fanfare'); WL.confetti(); talk(); }      // one table: a tick. The sticker is for the mixed round.
+        else if (WL.has(id)) talk(); else WL.award(id, Object.assign(st, { onClose: talk }));
       }
     }
     sync();

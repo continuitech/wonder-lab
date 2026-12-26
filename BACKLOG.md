@@ -23,7 +23,7 @@ Most important first. One item per session where possible. Mark done items `[x]`
 
 ## Done
 
-- [x] **Flash cards (`cards-explorer/`)**: Number Cards and Word Cards, six levels each, spaced practice, printable; **captions** for Sparky's words; **reliable updates** (26 Dec 2026, Claude Code)
+- [x] **Flash cards (`cards-explorer/`)**: Number Cards (seven levels, every times table from 2 to 12) and Word Cards (six levels), spaced practice, printable; **captions** for Sparky's words; **reliable updates** (26 Dec 2026, Claude Code)
 - [x] **Tiny Parts! world (`parts-explorer/`)**: small parts join to make something new. Build molecules from atoms, how smells travel, number words (uni, bi, tri, octo), a word machine (tele, micro, scope, phone) and dinosaur names (25 Dec 2026, Claude Code)
 - [x] **6. Scientist Journal (`shared/journal.js`)**: after a Home Lab experiment, a photo or a drawing goes in "My Science Journal" with the guess and what the child saw; opened from the sticker book and Home Lab; on the device only; save a copy or delete behind the gate (25 Dec 2026, Claude Code)
 - [x] **Moon Magic! world (`moon-explorer/`)**: Moon shapes, solar eclipse, lunar eclipse and tides on one shared picture of the Sun, Earth and Moon, drawn for the southern sky, with tonight's real Moon worked out on the device. Replaces the Moon Phases Dial in Solar Zoom (25 Dec 2026, Claude Code)
