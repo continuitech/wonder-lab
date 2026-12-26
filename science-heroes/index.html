@@ -270,7 +270,7 @@
     function finish(ex, next) {
       $('#rv-end').innerHTML = ex ? WL.realCard(`Do the ${ex.title} experiment at home, with a grown-up!`, { emoji: ex.emoji, id: 'rv-real', link: ['../home-lab/index.html#' + ex.id, '🧪 Let\'s do it for real'] }) : '';
       if (next && !$('#next')) {
-        $('#replay').insertAdjacentHTML('afterend', `<button class="btn white" id="next"><span class="emo">⏩</span> Next: ${esc(next.name)}</button>`);
+        $('#replay').insertAdjacentHTML('afterend', `<button class="btn big hero" id="next"><span class="emo">${next.emoji}</span> Next: ${esc(next.name)} <span class="emo" aria-hidden="true">▶️</span></button>`);
         $('#next').onclick = () => { sfx('tap'); location.hash = next.id; };
       }
       $('#rv-end').scrollIntoView({ behavior: 'smooth', block: 'nearest' });

@@ -239,7 +239,7 @@
     const running = () => { const r = run; return () => r === run; };
 
     // The place in each level and the levels waiting for a grown-up are kept on this device.
-    const KEY = 'wonderLabReading';
+    const KEY = WL.mine ? WL.mine('wonderLabReading') : 'wonderLabReading';
     let kept = { at: {}, gift: {} };
     try { kept = Object.assign(kept, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(kept)); } catch (e) {} };

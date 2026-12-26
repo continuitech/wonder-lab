@@ -192,7 +192,7 @@
     async function sayStep(t) { const t0 = Date.now(); await talk(t); const left = 420 - (Date.now() - t0); if (left > 0) await wait(left); }
 
     // ------------------------------------------------------------ the treehouse grid memory
-    const GRID_KEY = 'wonderLabTimesGrid';
+    const GRID_KEY = (WL.mine ? WL.mine('wonderLabTimesGrid') : 'wonderLabTimesGrid');
     function gridLoad() { try { const g = JSON.parse(localStorage.getItem(GRID_KEY) || '{}'); return g && g.lit ? g : { lit: {} }; } catch (e) { return { lit: {} }; } }
     function gridLight(a, b) { const g = gridLoad(); const fresh = !g.lit[a + 'x' + b]; g.lit[a + 'x' + b] = 1; g.lit[b + 'x' + a] = 1; try { localStorage.setItem(GRID_KEY, JSON.stringify(g)); } catch (e) {} return fresh; }
     const gridCount = () => Object.keys(gridLoad().lit).length;

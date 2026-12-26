@@ -414,6 +414,7 @@
     let owed = null;
     function payOut() { const f = owed; owed = null; if (f) f(); }
     window.addEventListener('pagehide', payOut);
+    document.addEventListener('wl:leaving', payOut);      // the other player's turn: the sticker still goes to the one who earned it
     function winGold(x, after) {
       const v = view, here = () => v === view && !!$('#r-real');
       const mission = WL.completeMission(x.id);
@@ -434,6 +435,7 @@
 
     function explain() {
       const x = cur, big = WL.age() === 6, h = heroOf(x.hero), v = view;
+      const i0 = X.indexOf(x), nx = X.slice(i0 + 1).concat(X.slice(0, i0)).find((e) => !hasGold(e));      // the next one not done yet
       $('#r-think-box').remove();
       $('#r-end').innerHTML = `
         <div class="why" data-say id="r-why">💡 ${esc(big ? x.why6 : x.why4)}</div>
@@ -444,8 +446,10 @@
         ${h ? `<a class="hero-link" href="../science-heroes/index.html#${h.id}"><span class="e">${h.emoji}</span><span><small style="font-weight:800">🦸 Meet the scientist!</small><b>${esc(h.name)}: ${esc(h.title)}</b></span></a>` : ''}
         <div class="actions">
           <button class="btn white" id="again"><span class="emo">🔁</span> Do it again</button>
-          <button class="btn lab" id="all"><span class="emo">🧪</span> All experiments</button>
+          <button class="btn white" id="all"><span class="emo">🧪</span> All experiments</button>
+          ${nx ? `<button class="btn big lab" id="x-next"><span class="emo">${nx.emoji}</span> Next: ${esc(nx.title)} <span class="emo" aria-hidden="true">▶️</span></button>` : ''}
         </div>`;
+      if (nx) $('#x-next').onclick = () => { sfx('whoosh'); location.hash = nx.id; };
       $('#r-journal').onclick = () => { sfx('pop'); journal(x); };
       $('#again').onclick = () => { sfx('tap'); seen = null; go('guess'); };
       $('#all').onclick = () => { sfx('tap'); location.hash = ''; };

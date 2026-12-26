@@ -2240,10 +2240,10 @@
       const grid = $('#feed-food-grid');
       WL.shuffle($$('[data-food]', grid)).forEach((x) => grid.appendChild(x));
     }
-    try { const sf = JSON.parse(localStorage.getItem('dinoRoarFed') || '[]'); if (Array.isArray(sf)) sf.forEach((x) => fedIds.add(x)); } catch (e) {}
+    try { const sf = JSON.parse(localStorage.getItem(WL.mine ? WL.mine('dinoRoarFed') : 'dinoRoarFed') || '[]'); if (Array.isArray(sf)) sf.forEach((x) => fedIds.add(x)); } catch (e) {}
 
     const allFed = () => D.FEED_DINOS.every((d) => fedIds.has(d.id));
-    function saveFed() { try { localStorage.setItem('dinoRoarFed', JSON.stringify(Array.from(fedIds))); } catch (e) {} }
+    function saveFed() { try { localStorage.setItem(WL.mine ? WL.mine('dinoRoarFed') : 'dinoRoarFed', JSON.stringify(Array.from(fedIds))); } catch (e) {} }
 
     function renderFeedLab() {
       const age = WL.age();
@@ -2323,7 +2323,7 @@
     const DIG_ASK_FOSSIL = 0.4, DIG_ASK_AT = 40, DIG_HINT = 'Tap the rock, or rub it like a brush. What is hiding inside?';
     const DIG_PIC = { luangwa_fossil: '🦴' };
     const digFound = new Set();
-    try { const df = JSON.parse(localStorage.getItem('dinoRoarDigFound') || '[]'); if (Array.isArray(df)) df.forEach((id) => digFound.add(id)); } catch (e) {}
+    try { const df = JSON.parse(localStorage.getItem(WL.mine ? WL.mine('dinoRoarDigFound') : 'dinoRoarDigFound') || '[]'); if (Array.isArray(df)) df.forEach((id) => digFound.add(id)); } catch (e) {}
 
     const allDug = () => D.DIG_SITES.every((s) => digFound.has(s.id));
     function renderDigUI() {
@@ -2454,7 +2454,7 @@
         digDrawing = false;
         const fresh = !digFound.has(site.id);
         digFound.add(site.id);
-        try { localStorage.setItem('dinoRoarDigFound', JSON.stringify(Array.from(digFound))); } catch (e) {}
+        try { localStorage.setItem(WL.mine ? WL.mine('dinoRoarDigFound') : 'dinoRoarDigFound', JSON.stringify(Array.from(digFound))); } catch (e) {}
         digCtx.clearRect(0, 0, canvas.width, canvas.height);
         $('#dig-percent-badge').textContent = '✨ 100% Uncovered!';
         setCopy($('#dig-complete-text'), `${digGuess.line()} You uncovered ${site.name}! ${WL.age() === 4 ? site.fact4 : site.fact6}`);

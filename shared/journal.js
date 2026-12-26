@@ -3,7 +3,7 @@
    IndexedDB on this device only: nothing here ever sends anything anywhere.
      WLJournal.record({ exp, title, emoji, guess, saw, onClose })   photo or drawing, then the page
      WLJournal.open()                                               the whole journal
-     WLJournal.list(), count(), clear()                             promises, for the hub
+     WLJournal.list(), mine(), count(), clear()                     promises, for the hub (mine: this player's pages)
    A page: { id, exp, title, emoji, kind: 'photo' | 'draw', img: Blob, thumb: Blob, t, age,
              guess: [emoji, label] or null, saw: [emoji, label] or null }
    Photos are drawn again on a canvas before saving, so location and camera details are dropped. */
@@ -36,6 +36,7 @@
     });
   }
   const list = () => run('readonly', (s) => s.getAll()).then((a) => a.sort((x, y) => y.t - x.t));
+  const mine = () => list().then((a) => a.filter((p) => (p.age === 6 ? 6 : 4) === WL.age()));
   const count = () => run('readonly', (s) => s.count());
   const remove = (id) => run('readwrite', (s) => s.delete(id));
   const clear = () => run('readwrite', (s) => s.clear());
@@ -387,7 +388,7 @@
   async function gallery(s) {
     const here = s.show('<h2 data-say id="wj-h">📓 My Science Journal</h2><div id="wj-list"></div>');
     let pages = null;
-    try { pages = await list(); } catch (e) {}
+    try { pages = await mine(); } catch (e) {}
     if (!here()) return;
     const box = $('#wj-list', s.el);
     if (!pages || !pages.length) {
@@ -403,5 +404,5 @@
   }
   function open(onClose) { gallery(sheet(onClose)); }
 
-  window.WLJournal = { record, open, list, count, clear, day };
+  window.WLJournal = { record, open, list, mine, count, clear, day };
 })();

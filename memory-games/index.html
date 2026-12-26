@@ -182,7 +182,7 @@
       medium: { label: 'Medium', emoji: '🦊', pairs: 8, echo: [3, 4, 5, 6, 7], pads: 4, flash: 520, gap: 220, tray: 6, choices: 4, mix: true },
       hard: { label: 'Hard', emoji: '🦁', pairs: 12, echo: [4, 5, 6, 7, 8, 9], pads: 6, flash: 430, gap: 180, tray: 9, choices: 5, mix: true }
     };
-    const LEVEL_KEY = 'wonderLabMemoryLevel';
+    const LEVEL_KEY = WL.mine ? WL.mine('wonderLabMemoryLevel') : 'wonderLabMemoryLevel';
     function levelId() {
       const saved = localStorage.getItem(LEVEL_KEY);
       if (saved && LEVELS[saved]) return saved;

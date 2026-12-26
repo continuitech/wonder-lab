@@ -14,6 +14,16 @@
     settings: { voice: '', rate: 0.92, autoRead: true, waitVoice: true, captions: true, breakMins: 20, restMins: 30 }
   };
 
+  /* Two players share the device, and each has an account of his own: state.profiles[4] and state.profiles[6]
+     hold what MINE lists. The player who is on has his copy in state.stickers, state.guesses and so on, so
+     the rest of the code never has to ask whose it is. OWN_KEYS are the few things some worlds keep under
+     their own localStorage name: WL.mine(name) gives the name for the player who is on.
+     Shared on purpose: the settings, and the play time (switching players must not win extra minutes). */
+  const MINE = ['stickers', 'guesses', 'mission', 'cards', 'worlds'];
+  const OWN_KEYS = ['dinoRoarFed', 'dinoRoarDigFound', 'wonderLabMemoryLevel', 'wonderLabTimesGrid', 'wonderLabReading'];
+  const pickMine = (from) => { const p = {}; MINE.forEach((k) => { if (from[k] !== undefined) p[k] = from[k]; }); return p; };
+  function wear(s, p) { MINE.forEach((k) => { delete s[k]; }); Object.assign(s, { stickers: {}, guesses: {} }, p || {}); }
+
   // ---------------------------------------------------------------- store
   function load() {
     let s = {};
@@ -45,10 +55,18 @@
         }
       });
     } catch (e) {}
+    // Before v67 both children shared one set of stickers and nobody knows who earned what: each keeps a copy.
+    if (!s.profiles) out.profiles = JSON.parse(JSON.stringify({ 4: pickMine(out), 6: pickMine(out) }));
+    wear(out, out.profiles[out.age === 6 ? 6 : 4]);
+    try {
+      OWN_KEYS.forEach((k) => { const v = localStorage.getItem(k); if (v != null) [4, 6].forEach((a) => { if (localStorage.getItem(k + ':' + a) == null) localStorage.setItem(k + ':' + a, v); }); });
+    } catch (e) {}
     return out;
   }
   const state = load();
+  const mine = (name) => name + ':' + (state.age === 6 ? 6 : 4);
   function save() {
+    state.profiles[state.age === 6 ? 6 : 4] = pickMine(state);
     try {
       localStorage.setItem(KEY, JSON.stringify(state));
       localStorage.setItem('wonderLabAge', String(state.age));
@@ -73,9 +91,22 @@
   // ---------------------------------------------------------------- age
   function age() { return state.age === 6 ? 6 : 4; }
   function setAge(a) {
-    state.age = a === 6 ? 6 : 4; save();
+    save();                                   // the player who leaves keeps his things
+    state.age = a === 6 ? 6 : 4;
+    wear(state, state.profiles[state.age]);
+    save(); refreshStars();
     $$('.age-switch button').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.age === state.age)));
     document.dispatchEvent(new CustomEvent('wl:age', { detail: state.age }));
+  }
+
+  // A clean start for one player (grown-up corner). The other one keeps everything.
+  function resetPlayer(a) {
+    a = a === 6 ? 6 : 4;
+    if (state.age === a) wear(state, {});
+    state.profiles[a] = { stickers: {}, guesses: {} };
+    save(); refreshStars();
+    // empty, not removed: a removed one would be filled again from the old shared copy
+    try { OWN_KEYS.forEach((k) => localStorage.setItem(k + ':' + a, '')); } catch (e) {}
   }
 
   // ---------------------------------------------------------------- sound effects (WebAudio, no files)
@@ -441,8 +472,8 @@
      work, and so do Back, Home, sound and age. With the sound off
      nothing waits. If a voice gets stuck, voiceBy lets the child go on. A grown-up can turn this
      off (settings.waitVoice). To add a button elsewhere, give it data-listen; to free one, data-nowait. */
-  const LISTEN = ['#app .btn.big', '#lab-btns .btn', '#ctl [data-act]', '#app [id$="-next"]', '#app #next', '#app #why', '#app .volc-card',
-    '#app .story-btn', '#app .mission-btn', '#app .act-btn', '[data-listen]'].map((x) => x + ':not([data-nowait]):not(.round):not([id*="back"])').join(', ');
+  const LISTEN = ['main .btn.big', '#lab-btns .btn', '#ctl [data-act]', 'main [id$="-next"]', 'main #next', 'main #why', 'main .volc-card',
+    'main .story-btn', 'main .mission-btn', 'main .act-btn', '[data-listen]'].map((x) => x + ':not([data-nowait]):not(.round):not([id*="back"])').join(', ');
   // The summary: #explain (most labs), #check-host, .kit-check, .lab-finish (Earth Shaker), #r-out (Home Lab), Science Heroes, and the end of a quiz.
   const SUMMARY = ['#explain', '#check-host', '.kit-check', '.lab-finish', '#r-out', '#rv-acts', '.quiz-end', '.round-end'];
   const SUM_BTN = SUMMARY.map((x) => `${x} button, ${x} a`).join(', '), SUM_TEXT = SUMMARY.map((x) => x + ' [data-say]').join(', ') + ', #fb, #rv';
@@ -561,7 +592,7 @@
     if (!fresh) {
       if (!had.e && info.emoji) { had.e = info.emoji; save(); }
       toast(`${info.emoji || '⭐'} You have this sticker already!`);
-      if (info.onClose) setTimeout(info.onClose, 0);
+      setTimeout(() => { if (info.onClose) info.onClose(); setTimeout(offerNext, 350); }, 0);
       return false;
     }
     state.stickers[id] = { t: Date.now(), gold: !!info.gold, e: info.emoji || '⭐' };
@@ -569,11 +600,11 @@
     sfx('fanfare'); confetti(info.gold ? ['⭐', '🏆', '✨', '🥇'] : null);
     const line = info.gold ? `Gold sticker! You did the ${info.name} for real!` : `You earned the ${info.name} sticker!`;
     const o = overlay(`<div class="sticker-pop">
-        <div class="big-sticker ${info.gold ? 'gold' : ''}">${info.emoji || '⭐'}</div>
+        <div class="big-sticker ${info.gold ? 'gold' : ''}">${info.emoji || '⭐'}<span class="won-by" aria-hidden="true">${ageIcon(age())}</span></div>
         <h2 class="display" style="font-size:32px;margin:16px 0 6px" id="stk-line">${esc(line)}</h2>
         <p style="font-size:20px;font-weight:800;margin:0 0 16px">⭐ <span data-stars>${stickerTotal()}</span> ${stickerTotal() === 1 ? 'sticker' : 'stickers'}</p>
         <button class="btn big lab" id="stk-ok"><span class="emo">👍</span> Yay!</button>
-      </div>`, { onClose: () => { if (info.onClose) info.onClose(); playBoundary(); } });
+      </div>`, { onClose: () => { if (info.onClose) info.onClose(); setTimeout(offerNext, 350); playBoundary(); } });
     $('#stk-ok', o.el).onclick = () => { sfx('tap'); o.close(); };
     say($('#stk-line', o.el));
     return true;
@@ -614,7 +645,9 @@
     return `<div class="sparky">${SPARKY_SVG}<div class="bubble" id="${id || 'sparky-says'}" data-say>${esc(text)}</div></div>`;
   }
 
-  /* The two player icons, our own characters: Star Flyer (4), a masked hero with a big cape collar and a
+  /* Sparky is the guide and the voice; a player's icon stands for the child himself, so it marks what is his:
+     his turn, his guess and his sticker.
+     The two player icons, our own characters: Star Flyer (4), a masked hero with a big cape collar and a
      gold star, and Turbo Racer (6), in a racing helmet with a lightning fin. Both look tough on purpose:
      a 4 year old does not want to be the baby. Original designs: this site is public, so never draw
      characters from films, games or comics. */
@@ -627,11 +660,27 @@
        state.players = { 4: { img: 'data:image/...', name: 'what Sparky calls him' } } */
   const player = (a) => { const p = (state.players || {})[a === 6 ? 6 : 4]; return p && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(p.img || '') ? p : null; };
   function setPlayer(a, p) {
-    const all = Object.assign({}, state.players); if (p) all[a] = p; else delete all[a];
+    const all = Object.assign({}, state.players); if (p && (p.img || p.name)) all[a] = p; else delete all[a];
     state.players = all; save();
-    $$('.age-switch button').forEach((b) => { $('.emo', b).innerHTML = ageIcon(+b.dataset.age); });
+    $$('.age-switch button').forEach((b) => { b.innerHTML = whoHtml(+b.dataset.age); });
   }
-  const modeLine = (a) => { const p = player(a); return p ? (p.name ? p.name + ' mode!' : 'Ready to play!') : a === 6 ? 'Turbo Racer mode!' : 'Star Flyer mode!'; };
+  const ownName = (a) => String(((state.players || {})[a === 6 ? 6 : 4] || {}).name || '').slice(0, 24);
+  // his own name, or the drawn hero's name; nothing when there is a picture but no name yet
+  const playerName = (a) => ownName(a) || (player(a) ? '' : a === 6 ? 'Turbo Racer' : 'Star Flyer');
+  const modeLine = (a) => (playerName(a) ? playerName(a) + ' mode!' : 'Ready to play!');
+  const whoHtml = (a) => `<span class="emo">${ageIcon(a)}</span>${ownName(a) ? `<span class="who">${esc(ownName(a))}</span>` : ''}<span class="who-n">${a}</span>`;
+  /* Tapping a player's picture: his turn. What the other one was doing is put away, his own things come
+     out, and the page starts again, so nothing half done can count for the wrong child. */
+  function switchPlayer(a) {
+    if (a === age()) { say(modeLine(a)); return; }
+    document.dispatchEvent(new CustomEvent('wl:leaving'));
+    stop();
+    save(); state.age = a; wear(state, state.profiles[a]); save();
+    const o = overlay(`<div class="switch-card">${ageIcon(a)}<h2 class="display" id="sw-h">${esc(playerName(a) ? playerName(a) + '\'s turn!' : 'Your turn!')}</h2><p>⭐ ${stickerTotal()}</p></div>`, { noClose: true });
+    o.el.parentElement.classList.add('switching');
+    say($('#sw-h', o.el));
+    Promise.all([wait(1300), afterSpeech(4000)]).then(() => location.reload());
+  }
   const ageIcon = (a) => player(a) ? `<img class="age-ico" alt="" src="${player(a).img}">` : `<svg class="age-ico" viewBox="0 0 66 64" aria-hidden="true" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">${AGE_ICON[a === 6 ? 6 : 4]}</svg>`;
 
   // ---------------------------------------------------------------- top bar
@@ -644,16 +693,15 @@
       <div class="title"><span class="logo" aria-hidden="true">${o.logo || '🧪'}</span><h1 data-say>${esc(o.title)}</h1></div>
       <div class="tools">
         <div class="age-switch" role="group" aria-label="Who is playing">
-          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Player, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
-          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Player, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
+          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Player, age 4">${whoHtml(4)}</button>
+          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Player, age 6">${whoHtml(6)}</button>
         </div>
         <button class="btn round white" id="wl-sound" aria-label="Sound on or off"><span class="emo">${state.sound ? '🔊' : '🔇'}</span></button>
         <button class="star-count" id="wl-stars" aria-label="My stickers">⭐ <span data-stars>${stickerTotal()}</span></button>
       </div>${state.settings.captions === false ? '' : `<div class="cap-strip" aria-hidden="true"><span class="cap-title">${o.logo || '🧪'} ${esc(o.title)}</span></div>`}`;
     document.body.prepend(bar);
     $$('.age-switch button', bar).forEach((b) => b.onclick = () => {
-      sfx('pop'); setAge(+b.dataset.age);
-      say(modeLine(+b.dataset.age));
+      sfx('pop'); switchPlayer(+b.dataset.age);
     });
     $('#wl-sound', bar).onclick = () => {
       state.sound = !state.sound; save();
@@ -957,6 +1005,7 @@
         sfx('pop');
         b.classList.add('picked');
         btns.forEach((x) => { x.disabled = true; });
+        $('.choices', box).insertAdjacentHTML('afterbegin', `<span class="my-guess" data-say="Your guess">${ageIcon(age())} Your guess:</span>`);
         box.classList.add('done');       // the question shrinks to one line, "Your guess: ...", so it is not in the way of the test
         if (o.id) { state.guesses[o.id] = picked; save(); }
         if (o.onPick) o.onPick(picked, picked === o.answer);
@@ -1099,6 +1148,52 @@
   }
   function realIdea() { const i = REAL_IDEAS[Math.floor(Math.random() * REAL_IDEAS.length)]; return { emoji: i[0], text: i[1] }; }
 
+  /* The way on. When an activity is done, one big button leads to the next one: the next lab of this world
+     that this player has no sticker for, and when the world is finished, the next world. Never by itself:
+     the child taps (rule 11). FLOW follows the islands: folder, title, picture, sticker prefix, then where the
+     labs are: a name in window.<X>_DATA, or a list of [id, title, picture, hash]. A new world goes in here.
+     Reading Path, the flash cards, Home Lab and Science Heroes have their own next step. */
+  const FLOW = [
+    ['memory-games', 'Memory Games', '🧠', 'memory', [['pairs-dino', 'Dino pairs', '🦖', '#pairs-pairs-dino'], ['pairs-ocean', 'Ocean pairs', '🐙', '#pairs-pairs-ocean'], ['pairs-body', 'Body pairs', '🫀', '#pairs-pairs-body'], ['echo', 'Colour Echo', '🎵', '#echo'], ['tray', 'What Is Missing?', '🔎', '#tray']]],
+    ['fractions-explorer', 'Fraction Kitchen', '🍕', 'frac', 'FRAC_DATA.LABS'], ['times-explorer', 'Times Table Treehouse', '🌳', 'times', 'TIMES_DATA.LABS'],
+    ['forces-explorer', 'Forces and Motion', '🚀', 'forces', 'FORCES_DATA.LABS'], ['float-explorer', 'Float or Sink', '🛟', 'float', 'FLOAT_DATA.LABS'],
+    ['machines-explorer', 'Simple Machines', '⚙️', 'machines', 'MACHINES_DATA.MACHINES'], ['waves-explorer', 'Sound and Light', '🎵', 'waves', 'WAVES_DATA.WAVES'],
+    ['magnet-explorer', 'Magnets and Circuits', '🧲', 'magnet', 'MAGNET_DATA.MAGNETS'], ['echo-explorer', 'Radar and Sonar', '📡', 'echo', 'ECHO_DATA.SCANNERS'],
+    ['melt-explorer', 'Hot, Cold and Melting', '🧊', 'melt', 'MELT_DATA.LABS'], ['mix-explorer', 'Mix and Fizz', '🫧', 'mix', 'MIX_DATA.LABS'], ['parts-explorer', 'Tiny Parts', '🧩', 'parts', 'PARTS_DATA.LABS'],
+    ['body-explorer', 'Body Heroes', '🫀', 'body', 'BODY_DATA.ORGANS'], ['plant-explorer', 'Plant Magic', '🌱', 'plant', 'PLANT_DATA.PLANTS'], ['nature-explorer', 'Nature\'s Teams', '🦢', 'nature', 'NATURE_DATA.PHENOMENA'],
+    ['builders-explorer', 'Animal Builders', '🐾', 'builders', 'BUILDERS_DATA.BUILDERS'], ['ocean-explorer', 'Ocean Deep', '🐙', 'ocean', 'OCEAN_DATA.ZONES'],
+    ['dino-explorer', 'Dino Roar', '🦖', 'dino', [['feed', 'Feed and Size Up', '🍖', '#feed'], ['dig', 'Fossil Dig Pit', '🦴', '#dig'], ['evolve', 'Evolve a Dino', '🪽', '#evolve'], ['sort', 'Survival Quiz', '☄️', '#sort'], ['track', 'Roar and Tracks', '🐾', '#track']]],
+    ['drop-explorer', 'Follow the Drop', '💧', 'drop', 'DROP_DATA.LABS'],
+    ['earth-shaker', 'Earth Shaker', '🌍', 'earth', [['house', 'Quake-Ready House', '🏠', '#house'], ['volcano', 'Build-a-Volcano', '🌋', '#volcano'], ['layers', 'Inside Earth', '🌍', '#layers'], ['zone', 'Shaky Places', '📍', '#zone'], ['puzzle', 'Moving Lands Puzzle', '🧩', '#puzzle']]],
+    ['weather-explorer', 'Weather Makers', '🌈', 'weather', 'WEATHER_DATA.STATIONS'], ['moon-explorer', 'Moon Magic', '🌙', 'moon', 'MOON_DATA.LABS'],
+    ['solar-explorer', 'Solar Zoom', '🪐', 'solar', [['jump', 'Gravity Jump', '🦘', '#jump'], ['rocket', 'Rocket Builder', '🛠️', '#rocket'], ['temp', 'Hot or Freezing?', '🌡️', '#temp'], ['size', 'Space Size Riddles', '📏', '#size']]],
+    ['town-explorer', 'How Towns Work', '🏗️', 'town', 'TOWN_DATA.SYSTEMS'], ['faiths-explorer', 'One World, Many Lights', '🕊️', 'faith', 'FAITHS_DATA.FAITHS', '#chapter-']
+  ];
+  function whatNext() {
+    const at = FLOW.findIndex((w) => location.pathname.includes('/' + w[0] + '/')), w = FLOW[at];
+    if (!w) return null;
+    const src = typeof w[4] === 'string' ? w[4].split('.').reduce((o, k) => (o || {})[k], window) || [] : null;
+    const labs = src ? src.map((l) => ({ id: l.id, title: l.short || l.name || l.title, emoji: l.emoji, hash: (w[5] || '#lab-') + l.id })) : w[4].map((l) => ({ id: l[0], title: l[1], emoji: l[2], hash: l[3] }));
+    const here = labs.findIndex((l) => l.hash === location.hash), turn = (list, i) => list.slice(i + 1).concat(list.slice(0, i + 1));
+    const lab = turn(labs, here).find((l) => !has(w[3] + ':' + l.id));
+    if (lab) return { title: lab.title, emoji: lab.emoji, hash: lab.hash };
+    if (labs.length && !(state.worlds || {})[w[0]]) { state.worlds = Object.assign({}, state.worlds, { [w[0]]: 1 }); save(); }
+    const to = turn(FLOW, at).find((x) => x !== w && !(state.worlds || {})[x[0]]);
+    return to ? { title: to[1] + '!', emoji: to[2], url: '../' + to[0] + '/index.html', done: w[1] } : { title: 'the map', emoji: '🗺️', url: '../index.html', done: w[1] };
+  }
+  function offerNext(end) {
+    const n = whatNext(), app = $('main'); if (!n || !app) return;      // main, not #app: Dino Roar and Solar Zoom name theirs differently
+    $$('.next-row').forEach((r) => r.remove());
+    const shown = (e) => e.getClientRects().length > 0, card = end || $$('.real-card', app).filter(shown).pop() || $$('.panel', app).filter(shown).pop();
+    if (!card) return;
+    const row = document.createElement('div'); row.className = 'next-row';
+    row.innerHTML = `${n.done ? `<p data-say>🏆 You finished ${esc(n.done)}!</p>` : ''}<button class="btn big sun" data-way-on><span class="emo">${n.emoji}</span> Next: ${esc(n.title)} <span class="emo" aria-hidden="true">▶️</span></button>`;
+    if (card.classList.contains('real-card')) card.insertAdjacentElement('afterend', row); else card.appendChild(row);
+    const more = $('#btn-more', app); if (more) { more.classList.remove('big', 'lab'); more.classList.add('white'); }      // one main button
+    $('button', row).onclick = () => { sfx('whoosh'); stop(); if (n.url) location.href = n.url; else { location.hash = n.hash; window.scrollTo(0, 0); } };
+    afterSpeech(30000).then(() => { if (row.isConnected && !speaking) autoSay(`${n.done ? `You finished ${n.done}! ` : ''}Next: ${n.title}`.replace(/([^.!?])$/, '$1!')); });
+  }
+
   /* What next? After each test the instruction names the next one and its button gets a ring, so a child
      never has to work out what is left. It works by itself for labs with #lab-btns; a page whose test
      buttons are in #ctl with data-key asks for it with <body data-guide>. A lab that gives its own
@@ -1116,6 +1211,7 @@
     if (b && !e.defaultPrevented) { b.classList.remove('next-up'); guide.go = Date.now() + 900; }
   });
   function guideTick() {
+    const end = $('main .quiz-end, main .round-end'); if (end && end.getClientRects().length && !$('.next-row', end)) offerNext(end);
     const cue = $('#lab-cue'), host = $('#lab-btns') || (document.body.hasAttribute('data-guide') ? $('#ctl') : null), done = $('#explain');
     if (!cue || !host || cue.hasAttribute('data-own') || (done && !done.hidden)) { guide.host = null; return; }
     const btns = $$('.btn', host).filter((b) => (b.id || b.dataset.key) && b.getClientRects().length), tried = btns.filter((b) => b.classList.contains('tried')).length;
@@ -1218,7 +1314,7 @@
     age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy, captions: (on) => { capOn = !!on; document.body.classList.toggle('nocaps', !on); if (!on) hideCaption(); },
     rankedVoices, refreshVoices,
     confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
-    sparky, SPARKY_SVG, ageIcon, player, setPlayer, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
+    sparky, SPARKY_SVG, ageIcon, player, setPlayer, playerName, resetPlayer, mine, whatNext, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
     todayKey, mission, todaysMissionId, completeMission, afterSpeech, storyTimer,
     guess, check, sceneTap, realCard, realIdea, playPause, playInfo, playReset
   };

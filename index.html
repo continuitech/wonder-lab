@@ -833,10 +833,11 @@
 
     function greeting() {
       const h = new Date().getHours();
+      const hi = (WL.playerName && WL.playerName(WL.age())) || 'scientist';
       const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
       return WL.age() === 6
-        ? `${part}, scientists! I'm Sparky. Which island shall we explore today?`
-        : `${part}! I'm Sparky. Pick an island!`;
+        ? `${part}, ${hi}! I'm Sparky. Which island shall we explore today?`
+        : `${part}, ${hi}! I'm Sparky. Pick an island!`;
     }
 
     // Today's Mission: one Home Lab experiment a day (see WL.mission in shared/wonder.js)
@@ -1126,7 +1127,7 @@
           <h4 data-say="${esc(w.title.replace(/&/g, 'and'))}">${w.emoji} ${esc(w.title)} (${gotIn(wid)} / ${allIn(wid)})</h4>
           ${grid(SETS[wid][0], listIn(wid))}`; }).join('')}`).join('');
       const o = WL.overlay(`<div class="book">
-        <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 My Sticker Book</h2>
+        <h2 class="display" style="font-size:32px;margin:0 50px 4px 0" data-say>📒 ${WL.playerName && WL.playerName(WL.age()) ? esc(WL.playerName(WL.age())) + "'s" : 'My'} Sticker Book</h2>
         <p style="font-size:20px;font-weight:800;margin:0" data-say>⭐ <span data-stars>${WL.stickerTotal()}</span> stickers so far!</p>
         <button class="bk-journal" id="bk-journal"><span aria-hidden="true">📓</span> <span>My Science Journal</span><span class="pics" id="bk-pics"></span></button>
         <h3 class="bk-isle" style="--c:var(--lab)" data-say="Home Lab. Gold stickers for real experiments.">🏡 Home Lab<span class="n">🧪 ${labGot} / ${X.length}</span></h3>
@@ -1139,7 +1140,7 @@
       </div>`, { onClose: () => urls.forEach((u) => URL.revokeObjectURL(u)) });
       // the newest journal pictures, drawn again after the journal closes (a page may have been deleted)
       const urls = [];
-      const pics = () => WLJournal.list().then((pages) => {
+      const pics = () => (WLJournal.mine || WLJournal.list)().then((pages) => {
         const box = $('#bk-pics', o.el); if (!box || !box.isConnected) return;
         box.innerHTML = pages.slice(0, 3).map((p) => { const u = URL.createObjectURL(p.thumb); urls.push(u); return `<img alt="" src="${u}">`; }).join('');
       }).catch(() => {});
@@ -1156,10 +1157,17 @@
       const draw = () => {
         box.innerHTML = [4, 6].map((a) => { const p = WL.player(a); return `<div class="row pl-row"><span class="pl-now">${WL.ageIcon(a)}</span><b>Age ${a}</b>
           <button class="btn white" data-pick="${a}" style="font-size:16px;min-height:44px"><span class="emo">🖼️</span> Choose a picture</button>
-          ${p ? `<label>Sparky says <input type="text" data-name="${a}" maxlength="24" value="${esc(p.name || '')}" placeholder="a name"> mode!</label><button class="btn white" data-off="${a}" style="font-size:16px;min-height:44px">Use the drawn hero</button>` : ''}</div>`; }).join('');
+          <label>Name <input type="text" data-name="${a}" maxlength="24" value="${esc(((WL.state.players || {})[a] || {}).name || '')}" placeholder="${a === 6 ? 'Turbo Racer' : 'Star Flyer'}"></label>
+          ${p ? `<button class="btn white" data-off="${a}" style="font-size:16px;min-height:44px">Use the drawn hero</button>` : ''}
+          <span class="pl-stars">⭐ ${Object.keys(((WL.state.profiles || {})[a] || {}).stickers || {}).length}</span>
+          <button class="btn white" data-fresh="${a}" style="font-size:16px;min-height:44px">Start ${esc(WL.playerName(a) || 'age ' + a)} again</button></div>`; }).join('');
+        $$('[data-fresh]', box).forEach((b) => { let sure = false; b.onclick = () => {
+          if (!sure) { sure = true; b.textContent = 'Tap again: his stickers and progress go'; return; }
+          WL.resetPlayer(+b.dataset.fresh); draw(); render();
+        }; });
         $$('[data-pick]', box).forEach((b) => { b.onclick = () => { who = +b.dataset.pick; file.value = ''; file.click(); }; });
-        $$('[data-off]', box).forEach((b) => { b.onclick = () => { WL.setPlayer(+b.dataset.off, null); draw(); }; });
-        $$('[data-name]', box).forEach((n) => { n.onchange = () => { const a = +n.dataset.name; WL.setPlayer(a, { img: WL.player(a).img, name: n.value.trim() }); if (n.value.trim()) say(n.value.trim() + ' mode!'); }; });
+        $$('[data-off]', box).forEach((b) => { b.onclick = () => { const a = +b.dataset.off, was = (WL.state.players || {})[a] || {}; WL.setPlayer(a, was.name ? { name: was.name } : null); draw(); }; });
+        $$('[data-name]', box).forEach((n) => { n.onchange = () => { const a = +n.dataset.name, was = WL.player(a); WL.setPlayer(a, { img: was ? was.img : '', name: n.value.trim() }); if (n.value.trim()) say(n.value.trim() + ' mode!'); }; });
       };
       file.onchange = () => {
         const f = file.files[0]; if (!f) return;
@@ -1189,7 +1197,7 @@
       $('#pl-z', o.el).oninput = (e) => { zoom = +e.target.value; paint(g, S); };
       $('#pl-ok', o.el).onclick = () => {
         const t = document.createElement('canvas'); t.width = t.height = 160; paint(t.getContext('2d'), 160);
-        const old = WL.player(age); WL.setPlayer(age, { img: t.toDataURL('image/jpeg', 0.88), name: old ? old.name : '' });
+        const old = (WL.state.players || {})[age] || {}; WL.setPlayer(age, { img: t.toDataURL('image/jpeg', 0.88), name: old.name || '' });
         sfx('ding'); o.close();
       };
     }
@@ -1221,7 +1229,8 @@
         <p style="margin:4px 0 0;font-size:14px;color:#475569">Two minutes before the end, Sparky says so. When the time is up he waits for a pause (never the middle of an activity), says goodbye, shows the stickers earned and gives one thing to do for real. Then the app rests. Only time with the app on screen counts, and doing a Home Lab experiment does not. On the rest screen, the Grown-ups link lets you add five minutes, start again, or open a real experiment.</p>
         <div class="row" id="g-play"></div>
 
-        <h3>🦸 Player pictures</h3>
+        <h3>🦸 The two players</h3>
+        <p style="margin:0 0 8px">Each child has his own account: stickers, guesses, reading place, flash cards, Today's Mission and journal. A child taps his own picture at the top to start his turn. Play time is shared, so switching does not win extra minutes.</p>
         <p style="margin:0 0 8px">Choose a picture from this device for each child: a favourite hero, a pet, or a photo. It is kept only in this browser on this device and is never uploaded, so choose it again on any other device.</p>
         <div id="g-players"></div>
         <input type="file" accept="image/*" id="g-pfile" hidden>
@@ -1231,7 +1240,7 @@
           <li><b>Play alongside when you can.</b> Young children learn most when a grown-up talks with them about what is on screen. Ask "What do you think will happen?" before the answer, and "What did you notice?" after it.</li>
           <li><b>Off the screen is the goal.</b> Every Science Hero ends with a Home Lab experiment to do for real. Treat the app as the starting pistol.</li>
           <li><b>Praise the guess, not the right answer.</b> Scientists are surprised all the time. The app celebrates wrong guesses too.</li>
-          <li><b>Pick the right age.</b> ${WL.ageIcon ? WL.ageIcon(4) : ''} 4 gives shorter stories and simpler reasons; ${WL.ageIcon ? WL.ageIcon(6) : ''} 6 gives the longer story, the "why" in more depth and a measuring challenge.</li>
+          <li><b>Play as the right child.</b> ${WL.ageIcon ? WL.ageIcon(4) : ''} 4 gives shorter stories and simpler reasons; ${WL.ageIcon ? WL.ageIcon(6) : ''} 6 gives the longer story, the "why" in more depth and a measuring challenge.</li>
           <li><b>Short sessions, at a calm time.</b> Ten to twenty minutes is plenty, and the play-time limit above keeps it so. Not in the hour before bed, and not as the way to settle an upset child.</li>
           <li><b>Two children, one tablet.</b> Let the older one read and explain while the younger one taps. Explaining to someone else is one of the best ways to learn.</li>
         </ul>
@@ -1239,7 +1248,7 @@
         <h3>🖨️ Printables</h3>
         <p style="margin:0"><a href="./home-lab/index.html#grownups">Home Lab grown-up guide and printable experiment sheets</a> (materials, steps, safety, a job for each age).</p>
 
-        <h3>⭐ Progress</h3>
+        <h3>⭐ Progress of the player who is on now</h3>
         <p style="margin:0">${WL.stickerTotal()} stickers. Home Lab experiments finished: ${labDone.length ? esc(labDone.join(', ')) : 'none yet'}.</p>
 
         <h3>📓 Science journal</h3>
@@ -1253,8 +1262,8 @@
         <p style="margin:0">Self-hosted offline fonts, and a Reading Path level for ordinary print.</p>
 
         <h3>♻️ Start again</h3>
-        <button class="btn white" id="g-reset" style="font-size:16px;min-height:44px">Clear all stickers on this device</button>
-        <p style="margin:6px 0 0;font-size:14px;color:#475569">This does not touch the science journal.</p>
+        <button class="btn white" id="g-reset" style="font-size:16px;min-height:44px">Clear both players' progress on this device</button>
+        <p style="margin:6px 0 0;font-size:14px;color:#475569">To start only one child again, use his button under The two players. This does not touch the science journal, the names or the pictures.</p>
       </div>`);
       const vs = $('#g-voice', o.el);
       const fill = () => {
@@ -1301,7 +1310,7 @@
       let armed = false;
       $('#g-reset', o.el).onclick = (e) => {
         if (!armed) { armed = true; e.target.textContent = 'Tap again to clear everything'; return; }
-        WL.state.stickers = {}; WL.state.guesses = {}; WL.state.cards = {}; WL.save();
+        [4, 6].forEach((a) => WL.resetPlayer(a));
         WL.LEGACY.forEach((l) => { try { localStorage.removeItem(l.key); } catch (er) {} });
         WL.refreshStars(); o.close(); render();
       };
