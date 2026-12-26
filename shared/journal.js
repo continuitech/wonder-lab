@@ -339,7 +339,7 @@
   function pageView(s, p, fresh) {
     s.show(`<h2 data-say id="wj-h">${esc(p.emoji)} ${esc(p.title)}</h2>
       <div class="wj-stage"><img class="wj-frame" alt="${p.kind === 'draw' ? 'Your drawing' : 'Your photo'}" id="wj-img"></div>
-      <p class="wj-date" data-say="${esc(day(p.t))}">${p.age === 6 ? '🦖' : '🐣'} ${esc(day(p.t))}</p>
+      <p class="wj-date" data-say="${esc(day(p.t))}">${WL.ageIcon(p.age)} ${esc(day(p.t))}</p>
       ${p.guess || p.saw ? `<div class="wj-notes">
         ${p.guess ? `<p data-say class="wj-n">🤔 I guessed: ${esc(p.guess[1])}.</p>` : ''}
         ${p.saw ? `<p data-say class="wj-n">👀 I saw: ${esc(p.saw[1])}.</p>` : ''}</div>` : ''}
@@ -397,7 +397,7 @@
       return;
     }
     box.innerHTML = `<div class="wj-grid">${pages.map((p, i) => `
-      <button class="wj-card" data-i="${i}" aria-label="${esc(p.title)}, ${esc(day(p.t))}"><img alt="" src="${s.url(p.thumb)}">${esc(p.emoji)} ${esc(p.title)}<small>${p.age === 6 ? '🦖' : '🐣'} ${esc(day(p.t))}</small></button>`).join('')}</div>`;
+      <button class="wj-card" data-i="${i}" aria-label="${esc(p.title)}, ${esc(day(p.t))}"><img alt="" src="${s.url(p.thumb)}">${esc(p.emoji)} ${esc(p.title)}<small>${WL.ageIcon(p.age)} ${esc(day(p.t))}</small></button>`).join('')}</div>`;
     $$('.wj-card', box).forEach((b) => b.onclick = () => { sfx('pop'); pageView(s, pages[+b.dataset.i]); });
     WL.autoSay($('#wj-h', s.el));
   }

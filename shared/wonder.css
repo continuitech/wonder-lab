@@ -99,7 +99,9 @@ img, svg { max-width: 100%; }
   font-size: 20px; font-weight: 600; padding: 4px 10px; cursor: pointer;
   display: flex; align-items: center; gap: 4px;
 }
-.age-switch button .emo { font-size: 26px; }
+.age-switch button .emo { font-size: 26px; display: flex; }
+.age-ico { width: 1.2em; height: 1.2em; vertical-align: -.28em; flex: none; }
+.age-switch .age-ico { width: 42px; height: 41px; }
 .age-switch button[aria-pressed="true"] { background: var(--sun); }
 
 /* ---------- Cards ---------- */
@@ -284,6 +286,7 @@ main [id] { scroll-margin-top: 96px; }
   .topbar .tools { gap: 6px; }
   .topbar .btn.round { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
   .age-switch button { min-width: 52px; padding: 4px 6px; gap: 2px; }
+  .age-switch .age-ico { width: 32px; height: 31px; }
   .star-count { padding: 4px 10px; font-size: 19px; }
 }
 @media (max-width: 560px) {

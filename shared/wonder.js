@@ -555,6 +555,14 @@
     return `<div class="sparky">${SPARKY_SVG}<div class="bubble" id="${id || 'sparky-says'}" data-say>${esc(text)}</div></div>`;
   }
 
+  /* The two player icons: a baby dinosaur in shades, just out of its egg (4), and a big spiky
+     T. rex in shades (6). WL.ageIcon(4) or WL.ageIcon(6) gives the picture, as tall as the text around it needs. */
+  const AGE_ICON = {
+    4: `<path d="M19 15 L21 3 L29 10 L34 1 L39 10 L47 3 L48 15 Z" fill="#fb923c"/><path d="M9 32 C9 16 19 9 33 9 S57 16 57 32 V52 H9 Z" fill="#4ade80"/><path d="M20 38 Q33 42 46 38 Q43 48.500 33 48.500 T20 38 Z" fill="#450a0a" stroke-width="2.4"/><path d="M24 40 l2.500 4 l3 -3.300 M42 40 l-2.500 4 l-3 -3.300" fill="#fff" stroke-width="1.4"/><path d="M7 19 H59 L56 28 Q54 32 49 32 H43 Q37 32 35 26 H31 Q29 32 23 32 H17 Q12 32 10 28 Z" fill="#0f172a" stroke-width="2"/><path d="M15 23.500 l8 -1.200 M41 23.500 l8 -1.200" stroke="#7dd3fc" stroke-width="3.600"/><path d="M6 47 L14 52 L21 46 L28 53 L36 47 L43 53 L51 46 L60 50 Q58 63 33 63 T6 47 Z" fill="#fff7ed" stroke-width="3"/><circle cx="20" cy="57" r="2.400" fill="#38bdf8" stroke="none"/><circle cx="45" cy="57.500" r="2.600" fill="#ef4444" stroke="none"/>`,
+    6: `<path d="M10 22 L4 9 L18 13 L20 1 L30 9 L36 0 L41 10 L52 2 L51 14 L62 11 L56 24 Z" fill="#fb923c"/><path d="M8 27 C8 14 19 9 33 9 S58 14 58 27 C58 33 61 37 61 45 C61 57 49 62 33 62 S5 57 5 45 C5 37 8 33 8 27 Z" fill="#ef4444"/><path d="M10 45 Q33 53 56 45 Q56 58 33 58 T10 45 Z" fill="#450a0a" stroke-width="2.6"/><path d="M13 46.500 L17 53 L21.500 48 L26 54.500 L30 49 L34 55 L38 49 L42 54.500 L46 48 L50 53 L53.500 46.500" fill="#fff" stroke-width="1.8"/><path d="M27 40.500 l2.500 1 M39 40.500 l-2.500 1" stroke-width="3.4"/><path d="M5 20 H61 L57 32 Q55 36 50 36 H44 Q38 36 36 28 H30 Q28 36 22 36 H16 Q11 36 9 32 Z" fill="#0f172a" stroke-width="2"/><path d="M13 25 l9 -1.500 M41 25 l9 -1.500" stroke="#fb923c" stroke-width="4"/>`
+  };
+  const ageIcon = (a) => `<svg class="age-ico" viewBox="0 0 66 64" aria-hidden="true" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">${AGE_ICON[a === 6 ? 6 : 4]}</svg>`;
+
   // ---------------------------------------------------------------- top bar
   /* mountTopbar({ title, logo, root:'../', hub:false, onStars }) */
   function mountTopbar(o) {
@@ -565,8 +573,8 @@
       <div class="title"><span class="logo" aria-hidden="true">${o.logo || '🧪'}</span><h1 data-say>${esc(o.title)}</h1></div>
       <div class="tools">
         <div class="age-switch" role="group" aria-label="Who is playing">
-          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Little scientist, age 4"><span class="emo">🐣</span>4</button>
-          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Big scientist, age 6"><span class="emo">🦖</span>6</button>
+          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Little scientist, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
+          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Big scientist, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
         </div>
         <button class="btn round white" id="wl-sound" aria-label="Sound on or off"><span class="emo">${state.sound ? '🔊' : '🔇'}</span></button>
         <button class="star-count" id="wl-stars" aria-label="My stickers">⭐ <span data-stars>${stickerTotal()}</span></button>
@@ -1097,7 +1105,7 @@
     age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy,
     rankedVoices, refreshVoices,
     confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
-    sparky, SPARKY_SVG, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
+    sparky, SPARKY_SVG, ageIcon, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,
     todayKey, mission, todaysMissionId, completeMission, afterSpeech, storyTimer,
     guess, check, sceneTap, realCard, realIdea, playPause, playInfo, playReset
   };

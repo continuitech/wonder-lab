@@ -454,8 +454,8 @@
     const SALTS = [[60, 300], [120, 345], [175, 285], [240, 330], [300, 375], [330, 290], [400, 335], [455, 285], [470, 372], [540, 300], [205, 372], [30, 365]];
     const saltBit = (x, y, s) => `<g transform="translate(${x} ${y}) rotate(${(x * 7) % 40}) scale(${s || 1})"><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#fff" stroke="#64748b" stroke-width="2"/><path d="M-6 -2 L0 1 L6 -2 M0 1 V6" stroke="#cbd5e1" stroke-width="1.5" fill="none"/></g>`;
     IMPL.sea = {
-      need: () => [{ key: 'sun', emoji: '☀️' }, { key: 'lens', emoji: '🔍' }, { key: 'cup', emoji: '🌧️' }],
-      tap: { '#sun': '[data-act="sun"]', '#lens': '[data-act="lens"]', '#cup': '[data-act="cup"]' },
+      need: () => [{ key: 'sun', emoji: '☀️' }, { key: 'lens', emoji: '🔍' }, { key: 'cup', emoji: '🌧️' }, { key: 'scope', emoji: '🔬' }],
+      tap: { '#scope': '[data-act="scope"]', '#sun': '[data-act="sun"]', '#lens': '[data-act="lens"]', '#cup': '[data-act="cup"]' },
       svg: () => `<defs>${grad('s-sky', '#7dd3fc', '#fef3c7')}${grad('s-sea', '#38bdf8', '#075985')}<linearGradient id="s-warm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#fdba74" stop-opacity="0"/></linearGradient><radialGradient id="s-glow"><stop offset=".35" stop-color="#fde047"/><stop offset="1" stop-color="#fde047" stop-opacity="0"/></radialGradient><clipPath id="lensclip"><circle r="92"/></clipPath></defs>
         <rect width="800" height="400" fill="url(#s-sky)"/>
         <g id="seacloud" transform="translate(640 80)" opacity="0">${cloudArt('#fff', 1.05)}</g>
@@ -465,10 +465,13 @@
         <g id="salts">${SALTS.map((p) => saltBit(p[0], p[1])).join('')}</g>
         <path d="M590 400 Q600 268 690 240 Q770 226 800 236 V400 Z" fill="#fde68a" stroke="${line}" stroke-width="4"/><path d="M768 240 q-6 -46 6 -80" stroke="#a16207" stroke-width="12" fill="none" stroke-linecap="round"/><g fill="#16a34a" stroke="${line}" stroke-width="3" stroke-linejoin="round"><path d="M774 160 q-34 -22 -60 4 q34 -8 60 -4 Z"/><path d="M774 160 q-20 -40 -52 -34 q34 10 52 34 Z"/><path d="M774 160 q4 -34 30 -44 q-10 26 -30 44 Z"/></g>
         <g id="cup" transform="translate(690 268)"><path d="M-30 -36 L-23 36 H23 L30 -36 Z" fill="#fff" fill-opacity=".85" stroke="${line}" stroke-width="4" stroke-linejoin="round"/><path id="cupw" d="M-24 34 H24 V34 H-24 Z" fill="#38bdf8"/><path d="M-30 -36 L-23 36 H23 L30 -36" fill="none" stroke="${line}" stroke-width="4" stroke-linejoin="round"/></g>
-        <g id="lens" transform="translate(530 340)"><path d="M16 16 L42 42" stroke="${line}" stroke-width="15" stroke-linecap="round"/><path d="M18 18 L41 41" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/><circle r="26" fill="#e0f2fe" fill-opacity=".85" stroke="${line}" stroke-width="6"/><path d="M-13 -5 q3 -9 12 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+        <g id="scope" opacity="0" transform="translate(626 336)"><rect x="-36" y="-40" width="72" height="78" rx="16" fill="#fff" fill-opacity=".9" stroke="${line}" stroke-width="4"/><text y="20" text-anchor="middle" font-size="54">🔬</text></g>
+        <g id="lens" transform="translate(500 340)"><path d="M16 16 L42 42" stroke="${line}" stroke-width="15" stroke-linecap="round"/><path d="M18 18 L41 41" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/><circle r="26" fill="#e0f2fe" fill-opacity=".85" stroke="${line}" stroke-width="6"/><path d="M-13 -5 q3 -9 12 -10" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/></g>
         ${me()}<g id="fx"></g><g id="zoom" opacity="0" transform="translate(360 190)"></g>`,
       controls: () => rowOf(btn('sun', '☀️', 'Warm the sea', { cls: 'big sun', key: 'sun' })),
-      more: () => rowOf(btn('lens', '🔍', 'Look at the sea up close', { key: 'lens' }), btn('cup', '🌧️', 'Catch the rain', { key: 'cup' })),
+      more: (L) => rowOf(btn('lens', '🔍', 'Look at the sea up close', { key: 'lens' }), btn('cup', '🌧️', 'Catch the rain', { key: 'cup' }), ...(L.st.full ? [btn('scope', '🔬', 'Look at the rain up close', { cls: 'big sun', key: 'scope' })] : [])),
+      /* what the lens or the microscope shows: sea water with salt, or rain water without */
+      upClose: (salt) => `<circle r="98" fill="${line}"/><g clip-path="url(#lensclip)"><rect x="-92" y="-92" width="184" height="184" fill="#38bdf8"/>${waves(-100, 100, -58, '#7dd3fc', 4)}${waves(-80, 100, 74, '#7dd3fc', 4)}${salt ? [[-60, -20], [-22, 18], [16, -34], [58, -8], [-52, 48], [34, 44], [-8, 60], [62, 30]].map((p) => saltBit(p[0], p[1], 1.8)).join('') : ''}<path d="M-66 -40 Q-52 -72 -18 -80" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/></g>`,
       start(L) { L.st.heat = 0; L.st.ms = 0.95; put(L, 330, 238, 0.95); },
       table(L) {
         if (L.age !== 6) return;
@@ -493,8 +496,8 @@
           if (!(await go(L, 640, 78, 800, { wob: 8, s: 0.8 }))) return;
           clearVap(L); look(L, 'water'); sfx('ding');
           note(L, 'The salt stayed behind!', 330, 200, '#fef08a', 2600);
-          L.tried('sun'); L.controls(IMPL.sea.more());
-          nextCue(L, 6000, L.age === 6 ? '🔍 Now test for salt! Tap the magnifying glass. Then tap the cup to catch the rain.' : '🔍 Now tap the magnifying glass. Then tap the cup to catch the rain!');
+          L.tried('sun'); L.controls(IMPL.sea.more(L));
+          nextCue(L, 6000, L.age === 6 ? '🔍 Now test for salt! Tap the magnifying glass. Then tap the glass to catch the rain.' : '🔍 Now tap the magnifying glass. Then tap the glass to catch the rain!');
           return;
         }
         if (act === 'lens') {
@@ -504,24 +507,35 @@
           z.innerHTML = `<circle r="98" fill="${line}"/><g clip-path="url(#lensclip)"><rect x="-92" y="-92" width="184" height="184" fill="#e0f2fe"/><rect x="-92" y="-22" width="184" height="114" fill="#38bdf8"/>${waves(-100, 100, -22, '#fff', 4)}${[[-60, 20], [-22, 48], [20, 12], [58, 40], [-52, 66], [34, 68], [0, 30]].map((p) => saltBit(p[0], p[1], 1.6)).join('')}
             <g class="ups">${[-58, -20, 22, 60].map((x) => `<path d="M${x} -28 q-7 -10 0 -20 t0 -18 M${x - 8} -58 L${x} -68 L${x + 8} -58" fill="none" stroke="#475569" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g></g><path d="M70 70 L112 112" stroke="${line}" stroke-width="20" stroke-linecap="round"/>`;
           say(L.age === 6 ? 'Up close, you can see the salt. Water floats away, but the salt stays. One litre of sea water has about 35 grams of salt.' : 'Look! The water floats away. The bits of salt stay in the sea.');
-          if (!(await tween(500, (t) => { z.setAttribute('opacity', String(t)); at(z, lerp(530, 360, t), lerp(340, 190, t), ` scale(${lerp(0.3, 1.25, t).toFixed(2)})`); }, E.out))) return;
+          if (!(await tween(500, (t) => { z.setAttribute('opacity', String(t)); at(z, lerp(500, 360, t), lerp(340, 190, t), ` scale(${lerp(0.3, 1.25, t).toFixed(2)})`); }, E.out))) return;
           L.tried('lens'); IMPL.sea.table(L);
           await pause(1700);
           return;
         }
         if (act === 'cup') {
           L.q('#zoom').setAttribute('opacity', '0');
-          say(L.age === 6 ? 'You fall as rain, right into the cup. Test it: almost no salt at all. Rain is fresh!' : 'You fall as rain, right into the cup. Is it salty? No! Rain is fresh.');
+          say(L.age === 6 ? 'You fall as rain, right into the glass. Is this water salty too? Let us test it!' : 'You fall as rain, right into the glass. Is it salty, like the sea?');
           look(L, 'water'); put(L, 640, 78, 0.8);
           const f = fallers(L, { n: 14, x0: 600, x1: 720, y0: 110, y1: 235 });
           if (!(await go(L, 690, 262, 900, { s: 0.55, ease: E.in }))) return;
           await f; sfx('splash');
           await tween(500, (t) => { const h = 44 * t; L.q('#cupw').setAttribute('d', `M-24 34 H24 L${(24 + h * 0.09).toFixed(1)} ${(34 - h).toFixed(1)} H${(-24 - h * 0.09).toFixed(1)} Z`); });
-          note(L, L.age === 6 ? 'Rain: almost no salt' : 'Not salty!', 640, 170, '#bbf7d0', 2600);
           L.tried('cup'); IMPL.sea.table(L);
+          if (L.st.full) return;
+          L.st.full = true; L.q('#scope').setAttribute('opacity', '1'); L.controls(IMPL.sea.more(L));
+          nextCue(L, 9000, '🔬 Is there any salt in the rain? Tap the microscope to look!');
+        }
+        if (act === 'scope') {
+          sfx('whoosh'); clearFlash(L.svg);
+          const z = L.q('#zoom'), six = L.age === 6, V = IMPL.sea.upClose;
+          const tag = (x, t, c) => `<rect x="${x - 112}" y="106" width="224" height="42" rx="21" fill="${c}" stroke="${line}" stroke-width="4"/><text x="${x}" y="135" text-anchor="middle" font-size="25" font-weight="700" font-family="Fredoka, sans-serif" fill="${line}">${t}</text>`;
+          z.innerHTML = `<rect x="-262" y="-116" width="524" height="280" rx="34" fill="#fff" stroke="${line}" stroke-width="5"/><g transform="translate(-126 -4)">${V(true)}</g><g transform="translate(126 -4)">${V(false)}</g>${tag(-126, '🌊 Sea: salt!', '#fecaca')}${tag(126, six ? '🌧️ Rain: hardly any' : '🌧️ Rain: no salt!', '#bbf7d0')}`;
+          say(six ? 'Look at them side by side. The sea water has lots of salt, and the rain has hardly any. Real salt in water is too small to see, even with a microscope, so we drew it big.' : 'Look! Salt in the sea water. No salt in the rain! Real salt in water is too tiny to see, so we drew it big.');
+          if (!(await tween(550, (t) => { z.setAttribute('opacity', String(t)); at(z, lerp(690, 400, t), lerp(268, 176, t), ` scale(${lerp(0.15, 1.12, t).toFixed(2)})`); }, E.out))) return;
+          sfx('ding'); L.tried('scope'); await pause(900);
         }
       },
-      notice: (L) => (L.age === 6 ? 'The Sun turned water into vapour, and it rose up. The salt stayed in the sea: about 35 grams in a litre. The rain had almost none!' : 'The Sun warmed the sea and water floated up. The salt stayed in the sea. The rain was not salty!')
+      notice: (L) => (L.age === 6 ? 'The Sun turned water into vapour, and it rose up. The salt stayed in the sea: about 35 grams in a litre. The microscope showed hardly any salt in the rain!' : 'The Sun warmed the sea and water floated up. The salt stayed in the sea. We looked at the rain up close, and it had no salt!')
     };
 
     /* ---------------- cloud: cool, gather, join, fall ---------------- */
@@ -529,7 +543,7 @@
     const LEVELS = [[300, 25], [235, 16], [170, 9], [112, 3]];
     IMPL.cloud = {
       need: () => [{ key: 'rise', emoji: '🌬️' }, { key: 'dust', emoji: '✨' }, { key: 'join', emoji: '🤝' }, { key: 'rain', emoji: '🌧️' }, { key: 'snow', emoji: '❄️' }],
-      tap: { '#wind': '[data-act="rise"]', '#dust': '[data-act="dust"]', '#drops': '[data-act="join"]', '#thermo': '[data-act^="t-"]', '#bigcloud': '[data-act="fall"]' },
+      tap: { '#wind': '[data-act="rise"]', '#dust': '[data-act="dust"]', '#drops': '[data-act="join"]', '#me': '[data-act="join"], [data-act="fall"]', '#thermo': '[data-act^="t-"]', '#bigcloud': '[data-act="fall"]' },
       svg: () => `<defs>${grad('c-sky', '#3730a3', '#bae6fd')}</defs><rect width="800" height="400" fill="url(#c-sky)"/>
         <path d="M0 352 Q160 300 330 344 T640 336 T800 344 V400 H0 Z" fill="#4ade80" stroke="${line}" stroke-width="4"/><path id="white" d="M0 352 Q160 300 330 344 T640 336 T800 344 V400 H0 Z" fill="#fff" stroke="${line}" stroke-width="4" opacity="0"/><ellipse id="pud" cx="430" cy="368" rx="0" ry="9" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/>
         <text x="650" y="350" font-size="46">🏡</text><text x="240" y="352" font-size="40">🌲</text>
@@ -540,12 +554,28 @@
         <g id="thermo" transform="translate(84 0)"><rect x="-54" y="36" width="108" height="292" rx="22" fill="#fff" fill-opacity=".9" stroke="${line}" stroke-width="4"/><text id="ttop" y="72" text-anchor="middle" font-size="30">❄️</text><rect x="-13" y="82" width="26" height="180" rx="13" fill="#f1f5f9" stroke="${line}" stroke-width="4"/><rect id="merc" x="-6" y="120" width="12" height="150" rx="6" fill="#ef4444"/><circle id="bulb" cy="276" r="24" fill="#ef4444" stroke="${line}" stroke-width="4"/><path d="M-32 214 H-16" stroke="#0284c7" stroke-width="5"/><text x="-40" y="204" font-size="22" font-weight="800" fill="#0284c7" font-family="Fredoka, sans-serif">0</text><text id="tnum" y="319" text-anchor="middle" font-size="22" font-weight="700" fill="${line}" font-family="Fredoka, sans-serif">25</text></g>
         ${me()}<g id="fx"></g>`,
       controls: () => rowOf(btn('rise', '🌬️', 'Rise up', { cls: 'big sun', key: 'rise' })),
-      fallCtl: (L) => rowOf(L.st.cold ? btn('t-warm', '🌡️', 'Make it a bit warmer') : btn('t-cold', '🌡️', 'Make it freezing'), btn('fall', '☁️', 'Let it fall', { cls: 'big sun' })),
+      fallCtl: (L) => rowOf(L.st.cold ? btn('t-warm', '🌡️', 'Make it a bit warmer', { cls: 'big sun' }) : btn('t-cold', '🌡️', 'Make it freezing', { cls: 'big sun' }), btn('fall', '☁️', 'Fall again', { cls: 'big white' })),
       temp(L, v) {
         L.st.temp = v; const y = 214 - v * 4, c = v < 0 ? '#0284c7' : '#ef4444', m = L.q('#merc');
         m.setAttribute('y', y.toFixed(1)); m.setAttribute('height', (264 - y).toFixed(1)); m.setAttribute('fill', c); L.q('#bulb').setAttribute('fill', c); L.q('#tnum').textContent = `${Math.round(v)} °C`;
       },
       start(L) { L.st.lvl = 0; L.st.cold = false; L.st.joins = 0; L.st.look = 'water'; look(L, 'vapour'); put(L, 424, 300, 0.95); IMPL.cloud.temp(L, 25); },
+      /* Down the drop goes: rain, or snow when the air is freezing. */
+      async fall(L) {
+        const I = IMPL.cloud;
+        const cold = L.st.cold; sfx(cold ? 'sparkle' : 'splash');
+        say(cold ? 'You grow into a snowflake, and float down softly. It is snowing!' : 'Down you fall. It is raining!');
+        L.q('#pud').setAttribute('rx', '0'); L.q('#white').setAttribute('opacity', '0');
+        const f = fallers(L, { n: 26, x0: 270, x1: 590, y0: 170, y1: 350, snow: cold, ms: cold ? 1900 : 1100 });
+        if (!(await go(L, 424, 340, cold ? 1900 : 900, { wob: cold ? 26 : 0, ease: cold ? undefined : E.in }))) return;
+        await f; if (!cold) { sfx('splash'); burst(L, 424, 345, ['💧'], 60); }
+        await tween(450, (t) => { if (cold) L.q('#white').setAttribute('opacity', (0.95 * t).toFixed(2)); else L.q('#pud').setAttribute('rx', (90 * t).toFixed(1)); });
+        note(L, cold ? '❄️ Snow!' : '🌧️ Rain!', 640, 210, '#fef08a', 2200);
+        L.tried(cold ? 'snow' : 'rain');
+        await pause(900); if (!L.alive()) return;
+        put(L, 424, 116, L.st.ms); L.controls(I.fallCtl(L));
+        if (!(L.has('snow') && L.has('rain'))) { nextCue(L, 3500, cold ? '🌡️ Now make the air a bit warmer. What will you turn into?' : '🌡️ Now tap the thermometer to make it freezing. What will you turn into?'); }
+      },
       async act(L, act) {
         const I = IMPL.cloud;
         if (act === 'rise') {
@@ -572,38 +602,26 @@
           return;
         }
         if (act === 'join') {
-          const n = ++L.st.joins, ds = [...L.svg.querySelectorAll('#drops .d')], take = ds.slice(-2);
+          const n = ++L.st.joins, ds = [...L.svg.querySelectorAll('#drops .d')], take = n < 3 ? ds.slice(-2) : ds;   // the last bump takes every drop that is left
           const from = take.map((d) => d.getAttribute('transform').match(/translate\(([\d.]+) ([\d.]+)/).slice(1).map(Number)), s0 = L.st.ms;
-          sfx('pop'); say(['', 'Bump! Two drops join you. You are bigger.', 'Bump! Bigger and heavier.', 'Bump! Now you are heavy. You are almost too heavy to float!'][n]);
+          sfx('pop'); say(['', 'Bump! Two drops join you. You are bigger.', 'Bump! Bigger and heavier.', 'Bump! That was the last one. Now you are too heavy to float!'][n]);
           if (!(await tween(650, (t) => { take.forEach((d, i) => at(d, lerp(from[i][0], 424, t), lerp(from[i][1], 112, t))); put(L, 424, 112, s0 + 0.2 * Math.max(0, t - 0.6) / 0.4); L.q('#bigcloud').setAttribute('opacity', (0.45 + 0.18 * (n - 1 + t)).toFixed(2)); }, E.in))) return;
           take.forEach((d) => d.remove()); sfx('boing'); await go(L, 424, 116, 260, { hop: 12 });
           if (n < 3) return;
           L.q('#dust').setAttribute('opacity', '0'); L.q('#drops').innerHTML = '';
-          L.tried('join'); L.controls(I.fallCtl(L));
-          nextCue(L, 4200, L.age === 6 ? '🌡️ Now you choose! Tap the thermometer to change the air. Tap the cloud to fall. Try it cool, and try it freezing.' : '🌡️ Tap the cloud to fall down. Then tap the thermometer, and fall again!');
-          return;
+          L.tried('join'); L.controls(''); L.cue('💧 Too heavy to float!', false);
+          await WL.afterSpeech(8000); if (!L.alive()) return;      // nothing left to join: the drop falls by itself
+          return I.fall(L);
         }
         if (act === 't-cold' || act === 't-warm') {
           L.st.cold = act === 't-cold'; const t0 = L.st.temp, t1 = L.st.cold ? -6 : 3; sfx('tick');
           say(L.st.cold ? 'Brr! Now the air is freezing, all the way down to the ground.' : 'Now the air is a bit warmer. It is not freezing.');
           await tween(500, (t) => I.temp(L, lerp(t0, t1, t)));
           L.q('#bigcloud path').setAttribute('fill', L.st.cold ? '#e0f2fe' : '#f1f5f9'); look(L, L.st.cold ? 'snow' : 'water');
-          L.controls(I.fallCtl(L)); return;
+          L.controls(''); await WL.afterSpeech(8000); if (!L.alive()) return;
+          return I.fall(L);
         }
-        if (act === 'fall') {
-          const cold = L.st.cold; sfx(cold ? 'sparkle' : 'splash');
-          say(cold ? 'You grow into a snowflake, and float down softly. It is snowing!' : 'Too heavy! Down you fall. It is raining!');
-          L.q('#pud').setAttribute('rx', '0'); L.q('#white').setAttribute('opacity', '0');
-          const f = fallers(L, { n: 26, x0: 270, x1: 590, y0: 170, y1: 350, snow: cold, ms: cold ? 1900 : 1100 });
-          if (!(await go(L, 424, 340, cold ? 1900 : 900, { wob: cold ? 26 : 0, ease: cold ? undefined : E.in }))) return;
-          await f; if (!cold) { sfx('splash'); burst(L, 424, 345, ['💧'], 60); }
-          await tween(450, (t) => { if (cold) L.q('#white').setAttribute('opacity', (0.95 * t).toFixed(2)); else L.q('#pud').setAttribute('rx', (90 * t).toFixed(1)); });
-          note(L, cold ? '❄️ Snow!' : '🌧️ Rain!', 640, 210, '#fef08a', 2200);
-          L.tried(cold ? 'snow' : 'rain');
-          await pause(900); if (!L.alive()) return;
-          put(L, 424, 116, L.st.ms); L.controls(I.fallCtl(L));
-          if (!(L.has('snow') && L.has('rain'))) { nextCue(L, 3500, cold ? '🌡️ Now make the air a bit warmer, and fall again!' : '🌡️ Now tap the thermometer to make it freezing, and fall again!'); }
-        }
+        if (act === 'fall') return I.fall(L);
       },
       notice: (L) => (L.age === 6 ? 'As you rose, the air cooled from 25 degrees to 3 degrees. Vapour gathered on dust, and drops joined up. Just above zero you fell as rain. Below zero you fell as snow!' : 'You rose up, and tiny drops joined together. In cool air you fell as rain. In freezing air you fell as snow!')
     };

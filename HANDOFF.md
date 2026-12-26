@@ -4,6 +4,11 @@
 
 **Next step:** nothing is half done. Waiting on the owner: how the voice wait and the journal's camera feel on the real tablet, how the boys get on with the new Reading Path on the tablet, his choice of voice, and his recordings of the letter sounds (then build them into Reading Path: see `RECORDED` in `read-explorer/data.js`). Next build when he asks: Reading Path level 19, for book lessons 74 and 75 (long u, qu, x, z, ordinary print). The owner's open items are in `ConversationLogs/tasks/TASKS_WonderLab.md` in this folder: local only, ignored by git, never commit it.
 
+**Owner's requests, 26 Dec (cache v59, NOT pushed):**
+- **Follow the Drop, Make a Cloud:** when the last drops have joined, the drop falls as rain by itself (it used to wait for a tap with nothing left to join). Changing the air with the thermometer also makes it fall by itself, as snow or rain. "Fall again" is only for repeats.
+- **Follow the Drop, Out of the Sea:** a fourth test. After the rain is caught, a microscope shows sea water (salt) and rain water (none) side by side. Sparky says that real dissolved salt is too small to see, so it is drawn big.
+- **New player icons:** a baby dinosaur in shades (age 4) and a spiky T. rex in shades (age 6), drawn in `shared/wonder.js` as `WL.ageIcon(4)` and `WL.ageIcon(6)`. Use these, not the chick and T. rex emoji, for the ages.
+
 **Tiny Parts! (25 Dec, owner's request; live, cache v58):** a new world (`parts-explorer/`) on the Mix and Change island. One idea: small parts join to make something new, atoms into molecules and word parts into words.
 - **Build a Molecule** (`parts:molecule`): water, oxygen, carbon dioxide, and methane at age 6. **Smelly Molecules** (`parts:smell`): peel an orange, then a fan, then a lid. **Number Words** (`parts:number`): uni, bi, tri with cycle, and octopus at age 6. **The Word Machine** (`parts:tools`): tele or micro with scope or phone, four real words. **Dinosaur Names** (`parts:dinos`): stego, brachio, tyranno, and tri-cerat-ops at age 6.
 - Every part has a picture and is read aloud, so a child who cannot read yet can play. `spoken()` in the kit has pronunciations for the parts.
