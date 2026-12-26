@@ -1,6 +1,6 @@
 # Wonder Lab handoff
 
-**Baton:** nobody (released by Claude Code, 26 Dec 2026). Live: `16c4d54`, cache `wonder-lab-v58-2026-12-25`: Tiny Parts, a new world (`parts-explorer/`), described below. All 29 live pages load clean at tablet and phone sizes, and all five Tiny Parts labs were played through on the live site. Not pushed: this note only.
+**Baton:** Claude Code (since 26 Dec 2026): two fixes in Follow the Drop. Live: `16c4d54`, cache `wonder-lab-v58-2026-12-25`: Tiny Parts, a new world (`parts-explorer/`), described below. All 29 live pages load clean at tablet and phone sizes, and all five Tiny Parts labs were played through on the live site. Not pushed: this note only.
 
 **Next step:** nothing is half done. Waiting on the owner: how the voice wait and the journal's camera feel on the real tablet, how the boys get on with the new Reading Path on the tablet, his choice of voice, and his recordings of the letter sounds (then build them into Reading Path: see `RECORDED` in `read-explorer/data.js`). Next build when he asks: Reading Path level 19, for book lessons 74 and 75 (long u, qu, x, z, ordinary print). The owner's open items are in `ConversationLogs/tasks/TASKS_WonderLab.md` in this folder: local only, ignored by git, never commit it.
 
