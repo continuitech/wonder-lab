@@ -1,9 +1,10 @@
 /* Wonder Lab service worker (root scope).
    BUMP CACHE_NAME ON EVERY RELEASE so families get the new files.
-   Pages: network first (fresh when online, cached when offline).
-   Everything else: cache first, refreshed in the background.
+   Our own pages, scripts and styles: network first, so a page never runs with last week's scripts;
+   the saved copy is used when offline, or when the network takes more than 3 seconds.
+   Everything else (icons, fonts): cache first, refreshed in the background.
    Every path in CORE_ASSETS must exist, or install fails: tools/check.py checks this. */
-const CACHE_NAME = 'wonder-lab-v60-2026-12-26';
+const CACHE_NAME = 'wonder-lab-v61-2026-12-26';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -71,11 +72,14 @@ const CORE_ASSETS = [
   './moon-explorer/index.html',
   './moon-explorer/data.js',
   './parts-explorer/index.html',
-  './parts-explorer/data.js'
+  './parts-explorer/data.js',
+  './cards-explorer/index.html',
+  './cards-explorer/data.js'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)));
+  // no-cache: the new version must not be filled with old files from the browser's own cache
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS.map((a) => new Request(a, { cache: 'no-cache' })))));
   self.skipWaiting();
 });
 
@@ -95,8 +99,13 @@ function stash(req, res) {
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then((res) => stash(req, res)).catch(() => caches.match(req).then((r) => r || caches.match('./index.html'))));
+  const url = new URL(req.url), page = req.mode === 'navigate';
+  if (page || (url.origin === self.location.origin && /\.(js|css|html)$/.test(url.pathname))) {
+    const saved = () => caches.match(req, { ignoreSearch: page }).then((r) => r || (page ? caches.match('./index.html') : undefined));
+    // no-cache: ask the server whether the file has changed, instead of trusting the browser's own copy
+    const net = fetch(page ? new Request(req.url, { cache: 'no-cache' }) : new Request(req, { cache: 'no-cache' })).then((res) => stash(req, res));
+    const slow = new Promise((resolve) => setTimeout(resolve, 3000)).then(saved);
+    e.respondWith(Promise.race([net, slow.then((r) => r || net)]).catch(() => saved().then((r) => r || net)));
     return;
   }
   e.respondWith(caches.match(req).then((cached) => {

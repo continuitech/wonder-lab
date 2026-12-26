@@ -228,6 +228,7 @@
     const app = $('#app');
 
     WL.mountTopbar({ title: 'Reading Path!', logo: '📖', root: '../' });
+    if (WL.captions) WL.captions(false);     // a caption would show the word before the child has read it
     WL.registerSW('../');
     WL.startBreakTimer('../');
 

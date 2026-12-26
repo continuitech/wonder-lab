@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flash Cards | Wonder Lab</title>
+  <meta name="description" content="Number cards and word cards in six levels each: counting, adding, taking away, times tables, first sounds, words and sentences.">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="../icon.svg">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../shared/wonder.css">
+  <style>
+    body { background: linear-gradient(170deg, #ccfbf1 0%, #e0f2fe 52%, #fef9c3 100%); background-attachment: fixed; }
+    .intro-row { display: flex; align-items: center; gap: 12px; margin: 12px 2px 14px; }
+    .sub-nav { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sub-nav h2 { flex: 1; min-width: 180px; font-size: clamp(24px, 4.8vw, 34px); }
+    .menu-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    @media (min-width: 1000px) { .menu-grid { grid-template-columns: repeat(3, 1fr); gap: 18px; } }
+    .tile-wrap { position: relative; display: flex; }
+    .tile-wrap .tile { flex: 1; }
+    .tile-wrap .hear {
+      position: absolute; top: 10px; right: 10px; z-index: 2; width: 64px; height: 64px; border-radius: 50%;
+      border: 3px solid var(--line); background: #fff; font-size: 26px; box-shadow: 0 4px 0 var(--line); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding: 0;
+    }
+    .tile-wrap .hear:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line); }
+    .tile .art { font-size: 80px; min-height: 140px; }
+    .tile .label h2 { font-size: 24px; }
+    .tile .sub { font-size: 17px; font-weight: 800; color: var(--ink-soft); padding: 0 16px 14px; margin-top: -6px; line-height: 1.3; }
+    .menu-foot { display: flex; justify-content: center; margin: 26px 0 6px; }
+    .tile .art .lv { position: absolute; left: 12px; bottom: 10px; background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 2px 14px; font-family: var(--font-display); font-size: 19px; font-weight: 700; color: var(--ink); }
+    .tile .art { position: relative; }
+    .ribbon.start { background: #86efac; }
+    .panel { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .piles { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+    .piles span { background: #fff; border: 3px solid var(--line); border-radius: 999px; padding: 4px 16px; }
+    .card-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+    .flash { flex: 0 1 560px; min-height: 236px; background: #fff; border: 5px solid var(--line); border-radius: 30px; box-shadow: 0 9px 0 var(--line), 9px 15px 0 -3px #cbd5e1, 9px 15px 0 0 var(--line); padding: 16px; margin-bottom: 14px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; }
+    .flash.back { background: #dcfce7; animation: flip .45s ease; }
+    @keyframes flip { 0% { transform: rotateY(90deg); } 100% { transform: rotateY(0); } }
+    .sum { font-family: var(--font-display); font-size: 74px; font-weight: 700; line-height: 1; }
+    .sum i { font-style: normal; color: #dc2626; }
+    .dots { display: block; width: auto; height: 104px; max-width: 100%; }
+    .things { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 12px; max-width: 420px; font-size: 62px; line-height: 1.1; }
+    .things.nbig { font-size: 50px; max-width: 350px; }
+    .word { font-family: var(--font-body); font-size: 92px; font-weight: 800; line-height: 1.05; letter-spacing: 3px; }
+    .word.long { font-size: 42px; letter-spacing: 1px; line-height: 1.25; }
+    .letter { font-family: var(--font-body); font-size: 110px; font-weight: 800; line-height: .95; color: #1d4ed8; }
+    .pic { font-size: 84px; line-height: 1.1; }
+    .line { margin: 0; font-size: 26px; font-weight: 800; }
+    #ans { max-width: 760px; width: 100%; margin: 0 auto; grid-template-columns: repeat(3, 1fr); }
+    #ans .choice { min-height: 118px; min-width: 0; }
+    #ans .num { font-family: var(--font-display); font-size: 54px; line-height: 1; }
+    #ans .wd { font-family: var(--font-body); font-size: 40px; line-height: 1; letter-spacing: 1px; }
+    #ans .two { font-size: 50px; white-space: nowrap; }
+    #ans .choice:disabled:not(.right) { opacity: .35; }
+    .below { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; min-height: 88px; align-items: center; }
+    .msg { margin: 0; text-align: center; font-size: 23px; font-weight: 800; min-height: 32px; }
+    .end { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .end .real-card { text-align: left; }
+    #print { display: none; }
+    @media print {
+      body { background: #fff; } body > *:not(#print) { display: none !important; }
+      #print { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+      #print .pc { display: grid; grid-template-columns: 1fr 1fr; border: 1px dashed #64748b; break-inside: avoid; height: 48mm; }
+      #print .pc > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2mm; overflow: hidden; padding: 2mm; text-align: center; }
+      #print .pc > div + div { border-left: 1px dotted #cbd5e1; }
+      #print .sum { font-size: 20pt; } #print .word, #print .letter { font-size: 26pt; } #print .word.long { font-size: 12pt; } #print .pic, #print .things { font-size: 20pt; } #print .dots { height: 15mm; } #print .line { font-size: 11pt; }
+    }
+    @media (max-width: 560px) {
+      .panel { padding: 12px; }
+      .flash { min-height: 190px; padding: 12px; }
+      .sum { font-size: 50px; } .word { font-size: 66px; } .word.long { font-size: 29px; } .letter { font-size: 84px; } .pic { font-size: 62px; }
+      .dots { height: auto; width: 100%; max-height: 100px; } .things { font-size: 44px; } .things.nbig { font-size: 36px; }
+      #ans { gap: 10px; } #ans .choice { min-height: 96px; padding: 6px; font-size: 16px; } #ans .num { font-size: 42px; } #ans .wd { font-size: 27px; letter-spacing: 0; } #ans .two { font-size: 27px; }
+      .sub-nav h2 { min-width: 110px; font-size: 23px; } .msg { font-size: 19px; } .piles { font-size: 16px; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap" id="app"></main>
+  <div id="print"></div>
+  <script src="../shared/wonder.js"></script>
+  <script src="./data.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const { $, $$, esc, sfx, say } = WL;
+    const DATA = window.CARDS_DATA, app = $('#app');
+    const kind = () => (/^#words/.test(location.hash) ? 'words' : 'math');
+    let deckId = kind(), deck = DATA.DECKS[deckId], level = null, run = 0;
+    const bar = WL.mountTopbar({ title: deck.world, logo: deck.logo, root: '../' });
+    WL.registerSW('../');
+    WL.startBreakTimer('../');
+
+    /* ------------------------------------------------------------ where are we: #math, #words, #math-add */
+    function sync() {
+      deckId = kind(); deck = DATA.DECKS[deckId];
+      const id = (location.hash.split('-')[1] || ''); level = deck.levels.find((l) => l.id === id) || null;
+      const h = $('h1', bar); delete h.dataset.wrapped; h.textContent = deck.world; $('.logo', bar).textContent = deck.logo;
+      document.title = deck.world.replace('!', '') + ' | Wonder Lab';
+      render();
+    }
+    function navigate(hash) { WL.stop(); if (location.hash !== hash) history.pushState(null, '', location.pathname + hash); sync(); window.scrollTo(0, 0); }
+    ['popstate', 'hashchange'].forEach((ev) => window.addEventListener(ev, () => { WL.stop(); sync(); }));
+    document.addEventListener('wl:age', () => render());
+    function render() { run++; if (WL.captions) WL.captions(!(level && level.hush)); if (level) play(); else menu(); }
+
+    /* ------------------------------------------------------------ the six levels */
+    function menu() {
+      const six = WL.age() === 6, has = (l) => WL.has(deck.prefix + ':' + l.id), L = deck.levels;
+      // where to start: the first level for this age that has no sticker yet
+      const start = L.find((l) => (six ? l.age === 6 : true) && !has(l)) || L.find((l) => !has(l));
+      const o = DATA.DECKS[deck.other];
+      app.innerHTML = `
+        <div class="intro-row">${WL.sparky(six ? deck.greet6 : deck.greet4, 'hi')}</div>
+        <div class="menu-grid">${L.map((l, i) => `<div class="tile-wrap">
+            <button class="tile" data-level="${l.id}" style="--c:${l.colour}">
+              ${has(l) ? '<span class="ribbon">⭐ Got it!</span>' : l === start ? '<span class="ribbon start">👉 Start here</span>' : ''}
+              <div class="art" aria-hidden="true" style="background:${l.colour}"><span class="picx">${l.emoji}</span><span class="lv">Level ${i + 1}</span></div>
+              <div class="label"><h2>${esc(l.name)}</h2></div><div class="sub">${esc(l.sub)}</div>
+            </button>
+            <button class="hear" data-hear="${i}" aria-label="Hear level ${i + 1}">🔊</button></div>`).join('')}</div>
+        <div class="menu-foot" style="gap:12px;flex-wrap:wrap"><button class="btn white" id="swap"><span class="emo">${o.logo}</span> ${esc(o.world)}</button>
+          <button class="btn white" id="grown"><span class="emo">🧑‍🔬</span> For grown-ups</button></div>`;
+      $$('[data-level]').forEach((b) => { b.onclick = () => { sfx('whoosh'); navigate(`#${deckId}-${b.dataset.level}`); }; });
+      $$('[data-hear]').forEach((b) => { b.onclick = () => { const i = +b.dataset.hear; sfx('tap'); say(`Level ${i + 1}. ${L[i].name}. ${has(L[i]) ? 'You have this sticker!' : ''}`); }; });
+      $('#swap').onclick = () => { sfx('tap'); navigate('#' + deck.other); };
+      $('#grown').onclick = () => { sfx('tap'); grown(); };
+      WL.autoSay($('#hi'));
+    }
+    function grown() {
+      WL.overlay(`<div class="grown"><h2 class="display" style="font-size:26px;margin:0 60px 10px 0">🧑‍🔬 Flash cards for grown-ups</h2><ul>${DATA.grown.map((g) => `<li>${esc(g)}</li>`).join('')}</ul></div>`);
+    }
+    function printCards(pool) {
+      $('#print').innerHTML = WL.shuffle(pool).slice(0, 24).map((c) => `<div class="pc"><div>${c.print || c.front}</div><div>${c.back}</div></div>`).join('');
+      window.print();
+    }
+
+    /* ------------------------------------------------------------ one round
+       Look, think, tap an answer. Right: the card turns over and shows why. Not right: a clue, and another
+       try; that card comes back once more before the end. The box (0 to 3) of each card is kept in
+       WL.state.cards, so the cards that were hard come out first next time. */
+    function play() {
+      const my = run, six = WL.age() === 6, lv = level, id = deck.prefix + ':' + lv.id, pool = lv.pool();
+      const boxes = (WL.state.cards || (WL.state.cards = {}))[id] || (WL.state.cards[id] = {});
+      const size = Math.min(pool.length, six ? DATA.ROUND6 : DATA.ROUND4);
+      const queue = WL.shuffle(pool).sort((a, b) => (boxes[a.k] || 0) - (boxes[b.k] || 0)).slice(0, size);
+      const round = WL.shuffle(queue).map((c) => ({ c, again: false }));
+      let known = 0, at = 0;
+      const n = deck.levels.indexOf(lv) + 1;
+      app.innerHTML = `<div class="sub-nav"><button class="btn white" id="btn-back"><span class="emo">⬅️</span> All levels</button><h2 data-say>${esc(lv.emoji)} Level ${n}: ${esc(lv.name)}</h2></div>
+        <section class="card panel" id="panel"></section>
+        <div class="menu-foot"><button class="btn white" id="pr" style="font-size:16px"><span class="emo">🧑‍🔬</span> Grown-ups: print these cards</button></div>`;
+      $('#btn-back').onclick = () => { sfx('tap'); navigate('#' + deckId); };
+      $('#pr').onclick = async () => { sfx('tap'); WL.stop(); if (await WL.gate('To print these cards, type the answer:')) printCards(pool); };
+      show();
+
+      function show() {
+        const { c, again } = round[at], order = WL.shuffle(c.choices.map((x, i) => i));
+        let tries = 0;
+        $('#panel').innerHTML = `
+          <div class="piles"><span data-say="Cards to go: ${round.length - at}">🃏 ${round.length - at} to go</span><span data-say="Cards you know: ${known}">⭐ ${known} I know</span></div>
+          <div class="card-row"><div class="flash" id="card">${c.front}</div><button class="btn round white" id="hear" aria-label="Hear it again"><span class="emo">🔊</span></button></div>
+          <p class="msg" id="msg" data-say>${esc(lv.hush ? 'Listen! Which word is it?' : c.say)}</p>
+          <div class="choices" id="ans">${order.map((i) => `<button class="choice" data-i="${i}"${c.choices[i][1] ? ` aria-label="${esc(c.choices[i][1])}"` : ''}>${c.choices[i][0]}</button>`).join('')}</div>
+          <div class="below" id="below">${c.help ? `<button class="btn white" id="help"><span class="emo">🔵</span> Show me ${lv.id === 'times' ? 'the groups' : 'dots'}</button>` : ''}</div>`;
+        const names = order.map((i) => c.choices[i][1]).filter(Boolean), msg = $('#msg');
+        // the little ones hear the answers too
+        const ask = () => { const list = names.length && (!six || lv.age === 4) ? names.slice(0, -1).join(', ') + ', or ' + names[names.length - 1] + '?' : ''; return (lv.hush ? [c.say] : [msg]).concat(list ? [list] : []); };
+        const tell = (t) => { delete msg.dataset.wrapped; msg.textContent = t; return say(msg); };
+        $('#hear').onclick = () => { sfx('tap'); if (!lv.hush) { delete msg.dataset.wrapped; msg.textContent = c.say; } say(ask()); };
+        const help = $('#help'); if (help) help.onclick = () => { sfx('pop'); help.remove(); $('#card').insertAdjacentHTML('beforeend', c.help); };
+        $$('#ans .choice').forEach((b) => { b.onclick = () => {
+          if (my !== run) return;
+          if (+b.dataset.i !== 0) { tries++; sfx('pop'); b.disabled = true; tell('Good try! ' + c.clue); return; }
+          sfx('ding'); b.classList.add('right'); $$('#ans .choice').forEach((x) => { x.disabled = true; });
+          const card = $('#card'); card.innerHTML = c.back; card.classList.add('back');
+          if (!tries) { known++; boxes[c.k] = Math.min(3, (boxes[c.k] || 0) + 1); } else { boxes[c.k] = 0; if (!again) round.push({ c, again: true }); }
+          WL.save();
+          tell(c.yes + (tries && !again ? ' This card will come back, so you can try it again.' : ''));
+          at++;
+          const last = at >= round.length;
+          $('#below').innerHTML = `<button class="btn big sun" id="card-next"><span class="emo">${last ? '🎉' : '▶️'}</span> ${last ? 'Finish' : 'Next card'}</button>`;
+          $('#card-next').onclick = () => { sfx('pop'); if (last) finish(); else show(); };
+        }; });
+        WL.autoSay(ask());
+      }
+
+      function finish() {
+        const next = deck.levels[n], r = six ? deck.real6 : deck.real4, st = { emoji: lv.emoji, name: lv.name + ' Cards' };
+        $('#panel').innerHTML = `<div class="end quiz-end">${WL.sparky(`All done! You knew ${known} of ${size} cards the first time. ${known >= size - 1 && next ? 'You are ready for the next level!' : 'Every try helps your brain to remember.'}`, 'end-say')}
+          ${WL.realCard(r[1], { emoji: r[0], id: 'try-real' })}
+          <div class="below">${next && known >= size - 1 ? `<button class="btn big sun" id="up"><span class="emo">⬆️</span> Level ${n + 1}: ${esc(next.name)}</button><button class="btn white" id="more"><span class="emo">🔁</span> Play again</button>` : '<button class="btn big sun" id="more"><span class="emo">🔁</span> Play again</button>'}</div></div>`;
+        const talk = () => { if (my === run) WL.autoSay([$('#end-say'), $('#try-real b'), $('#try-real p')]); };
+        const up = $('#up'); if (up) up.onclick = () => { sfx('whoosh'); navigate(`#${deckId}-${next.id}`); };
+        $('#more').onclick = () => { sfx('pop'); render(); window.scrollTo(0, 0); };
+        if (WL.has(id)) talk(); else WL.award(id, Object.assign(st, { onClose: talk }));
+      }
+    }
+    sync();
+  })();
+  </script>
+</body>
+</html>

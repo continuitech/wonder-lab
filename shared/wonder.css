@@ -311,6 +311,15 @@ main [id] { scroll-margin-top: 96px; }
    screen, and the play-time limit. New shared rules go below this line.
    ========================================================================== */
 
+/* ---------- Captions ---------- */
+.wl-cap { position: fixed; left: 50%; transform: translateX(-50%); z-index: 97; pointer-events: none; width: max-content; max-width: min(860px, calc(100vw - 20px));
+  background: rgba(15, 23, 42, .93); color: #fff; border: 3px solid #fff; border-radius: 18px; padding: 8px 18px; text-align: center;
+  font-family: var(--font-body); font-size: 24px; font-weight: 800; line-height: 1.35; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
+.wl-cap.low { bottom: 14px; }
+.wl-cap .rw.on { background: var(--sun); color: #0f172a; border-radius: 6px; box-shadow: 0 0 0 3px var(--sun); }
+.wl-cap .rw.past { background: none; color: #fde68a; }
+@media (max-width: 560px) { .wl-cap { font-size: 18px; padding: 6px 12px; } }
+
 /* ---------- Quiet note (WL.toast) ---------- */
 .wl-toast {
   position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 85;

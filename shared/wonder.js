@@ -11,7 +11,7 @@
     stickers: {},          // id -> { t: timestamp, gold: bool, e: emoji }
     guesses: {},           // id -> choice index (last guess)
     // breakMins: how long one play session may last (0 = no limit). restMins: how long the app then rests.
-    settings: { voice: '', rate: 0.92, autoRead: true, waitVoice: true, breakMins: 20, restMins: 30 }
+    settings: { voice: '', rate: 0.92, autoRead: true, waitVoice: true, captions: true, breakMins: 20, restMins: 30 }
   };
 
   // ---------------------------------------------------------------- store
@@ -284,10 +284,27 @@
     $$('.rw.on, .rw.past').forEach((s) => s.classList.remove('on', 'past'));
     $$('.choice.reading').forEach((c) => c.classList.remove('reading'));
   }
+  /* Captions: Sparky's words, shown when they are not already on the screen (his extra lines, or a text
+     that has scrolled out of sight). Each word lights up as he says it. settings.captions turns them off;
+     a page can call WL.captions(false) while showing the words would give the answer away. */
+  let capOn = true, capTimer = 0;
+  function hideCaption() { clearTimeout(capTimer); $$('.wl-cap').forEach((c) => c.remove()); }
+  function showCaption(ch) {
+    hideCaption();
+    if (!capOn || state.settings.captions === false || !ch.map.length) return;
+    const seen = (el) => { if (!el.isConnected) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.top >= 50 && r.bottom <= window.innerHeight; };
+    if (!ch.own && seen(ch.map[0].sp) && seen(ch.map[ch.map.length - 1].sp)) return;
+    const box = document.createElement('div'); box.className = 'wl-cap'; box.setAttribute('aria-hidden', 'true');
+    ch.map.forEach((m, i) => { const s = document.createElement('span'); s.className = 'rw'; s.textContent = m.raw; if (i) box.appendChild(document.createTextNode(' ')); box.appendChild(s); m.cap = s; });
+    // under the top bar, or at the bottom when a pop-up is open, so the buttons stay in sight
+    if ($('.overlay')) box.classList.add('low'); else { const bar = $('.topbar'); if (bar) box.style.top = Math.max(0, bar.getBoundingClientRect().bottom) + 8 + 'px'; }
+    document.body.appendChild(box);
+  }
   function setTalking(on) { $$('.sparky').forEach((s) => s.classList.toggle('talking', on)); }
 
   function stop() {
     runId++; timers.forEach(clearTimeout); timers = []; speaking = false; setTalking(false); clearMarks();
+    hideCaption();
     try { if (synth) synth.cancel(); } catch (e) {}
   }
 
@@ -303,7 +320,11 @@
     items.forEach((it) => {
       if (!it) return;
       if (typeof it === 'string') {
-        it.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+/).forEach((sent) => { const t = spoken(sent); if (t) chunks.push({ text: t, map: [] }); });
+        it.split(/(?<=[.!?])(?<!\b[A-Z]\.)\s+/).forEach((sent) => {
+          const c = { text: '', map: [], own: true };      // own: these words are nowhere on the page
+          sent.split(/\s+/).forEach((raw) => { const w = spoken(raw); if (!w) return; if (c.text) c.text += ' '; c.map.push({ start: c.text.length, len: w.length, raw }); c.text += w; });
+          if (c.text) chunks.push(c);
+        });
         return;
       }
       if (it.getClientRects().length === 0) return;
@@ -325,13 +346,14 @@
     let voice = null;
 
     return new Promise((resolve) => {
-      const mark = (map, i) => map.forEach((m, k) => { m.sp.classList.toggle('on', k === i); m.sp.classList.toggle('past', k < i); });
+      const mark = (map, i) => map.forEach((m, k) => [m.sp, m.cap].forEach((s) => { if (s) { s.classList.toggle('on', k === i); s.classList.toggle('past', k < i); } }));
       const next = (idx) => {
         if (myRun !== runId) return resolve();
         timers.forEach(clearTimeout); timers = [];
         if (idx >= chunks.length) {
           speaking = false; setTalking(false);
           timers.push(setTimeout(() => { if (myRun === runId) clearMarks(); }, 500));
+          capTimer = setTimeout(() => { if (myRun === runId) hideCaption(); }, 1200);
           return resolve();
         }
         const ch = chunks[idx];
@@ -344,9 +366,9 @@
         u.onstart = () => {
           if (myRun !== runId) return;
           voiceBy = Date.now() + longest;
-          setTalking(true);
+          setTalking(true); showCaption(ch);
           $$('.choice.reading').forEach((c) => c.classList.remove('reading'));
-          const owner = ch.map.length ? ch.map[0].sp.closest('.choice') : null;
+          const owner = ch.map.length && ch.map[0].sp ? ch.map[0].sp.closest('.choice') : null;
           if (owner) owner.classList.add('reading');
           if (!ch.map.length) return;
           mark(ch.map, 0);
@@ -560,10 +582,10 @@
     return `<div class="sparky">${SPARKY_SVG}<div class="bubble" id="${id || 'sparky-says'}" data-say>${esc(text)}</div></div>`;
   }
 
-  /* The two player icons: a baby dinosaur in shades, just out of its egg (4), and a big spiky
-     T. rex in shades (6). WL.ageIcon(4) or WL.ageIcon(6) gives the picture, as tall as the text around it needs. */
+  /* The two player icons: a Triceratops in shades (4) and a spiky T. rex in shades (6). Both look
+     tough on purpose: a 4 year old does not want to be the baby. WL.ageIcon(4) or WL.ageIcon(6) gives the picture, as tall as the text around it needs. */
   const AGE_ICON = {
-    4: `<path d="M19 15 L21 3 L29 10 L34 1 L39 10 L47 3 L48 15 Z" fill="#fb923c"/><path d="M9 32 C9 16 19 9 33 9 S57 16 57 32 V52 H9 Z" fill="#4ade80"/><path d="M20 38 Q33 42 46 38 Q43 48.500 33 48.500 T20 38 Z" fill="#450a0a" stroke-width="2.4"/><path d="M24 40 l2.500 4 l3 -3.300 M42 40 l-2.500 4 l-3 -3.300" fill="#fff" stroke-width="1.4"/><path d="M7 19 H59 L56 28 Q54 32 49 32 H43 Q37 32 35 26 H31 Q29 32 23 32 H17 Q12 32 10 28 Z" fill="#0f172a" stroke-width="2"/><path d="M15 23.500 l8 -1.200 M41 23.500 l8 -1.200" stroke="#7dd3fc" stroke-width="3.600"/><path d="M6 47 L14 52 L21 46 L28 53 L36 47 L43 53 L51 46 L60 50 Q58 63 33 63 T6 47 Z" fill="#fff7ed" stroke-width="3"/><circle cx="20" cy="57" r="2.400" fill="#38bdf8" stroke="none"/><circle cx="45" cy="57.500" r="2.600" fill="#ef4444" stroke="none"/>`,
+    4: `<path d="M33 2 L40 7 L48 4 L52 12 L61 12 L60 22 L65 29 L60 36 L61 46 L50 46 H16 L5 46 L6 36 L1 29 L6 22 L5 12 L14 12 L18 4 L26 7 Z" fill="#fb923c"/><path d="M33 9 C49 9 56 20 55 34 C54 42 50 45 46 47 H20 C16 45 12 42 11 34 C10 20 17 9 33 9 Z" fill="#0ea5e9"/><path d="M16 24 L12 3 L27 19 Z M50 24 L54 3 L39 19 Z" fill="#fff7ed" stroke-width="2.800"/><path d="M15 33 C15 25 22 21 33 21 S51 25 51 33 C51 40 54 44 52 51 C50 59 42 63 33 63 S16 59 14 51 C12 44 15 40 15 33 Z" fill="#22c55e"/><path d="M17 50 Q33 56 49 50 Q47 60 33 60 T17 50 Z" fill="#450a0a" stroke-width="2.400"/><path d="M20.500 51.300 L24 56 L27.500 52.600 L31 57 L33 53 L35 57 L38.500 52.600 L42 56 L45.500 51.300" fill="#fff" stroke-width="1.600"/><path d="M9 25 H57 L54 35 Q52 39 47 39 H42 Q37 39 35 32 H31 Q29 39 24 39 H19 Q14 39 12 35 Z" fill="#0f172a" stroke-width="2"/><path d="M16 30 l8 -1.400 M42 30 l8 -1.400" stroke="#7dd3fc" stroke-width="3.800"/><path d="M27.500 47 L33 34 L38.500 47 Z" fill="#fff7ed" stroke-width="2.800"/>`,
     6: `<path d="M10 22 L4 9 L18 13 L20 1 L30 9 L36 0 L41 10 L52 2 L51 14 L62 11 L56 24 Z" fill="#fb923c"/><path d="M8 27 C8 14 19 9 33 9 S58 14 58 27 C58 33 61 37 61 45 C61 57 49 62 33 62 S5 57 5 45 C5 37 8 33 8 27 Z" fill="#ef4444"/><path d="M10 45 Q33 53 56 45 Q56 58 33 58 T10 45 Z" fill="#450a0a" stroke-width="2.6"/><path d="M13 46.500 L17 53 L21.500 48 L26 54.500 L30 49 L34 55 L38 49 L42 54.500 L46 48 L50 53 L53.500 46.500" fill="#fff" stroke-width="1.8"/><path d="M27 40.500 l2.500 1 M39 40.500 l-2.500 1" stroke-width="3.4"/><path d="M5 20 H61 L57 32 Q55 36 50 36 H44 Q38 36 36 28 H30 Q28 36 22 36 H16 Q11 36 9 32 Z" fill="#0f172a" stroke-width="2"/><path d="M13 25 l9 -1.500 M41 25 l9 -1.500" stroke="#fb923c" stroke-width="4"/>`
   };
   const ageIcon = (a) => `<svg class="age-ico" viewBox="0 0 66 64" aria-hidden="true" stroke="#0f172a" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round" fill="none">${AGE_ICON[a === 6 ? 6 : 4]}</svg>`;
@@ -578,8 +600,8 @@
       <div class="title"><span class="logo" aria-hidden="true">${o.logo || '🧪'}</span><h1 data-say>${esc(o.title)}</h1></div>
       <div class="tools">
         <div class="age-switch" role="group" aria-label="Who is playing">
-          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Little scientist, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
-          <button data-age="6" aria-pressed="${age() === 6}" aria-label="Big scientist, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
+          <button data-age="4" aria-pressed="${age() === 4}" aria-label="Triceratops, age 4"><span class="emo">${ageIcon(4)}</span>4</button>
+          <button data-age="6" aria-pressed="${age() === 6}" aria-label="T. rex, age 6"><span class="emo">${ageIcon(6)}</span>6</button>
         </div>
         <button class="btn round white" id="wl-sound" aria-label="Sound on or off"><span class="emo">${state.sound ? '🔊' : '🔇'}</span></button>
         <button class="star-count" id="wl-stars" aria-label="My stickers">⭐ <span data-stars>${stickerTotal()}</span></button>
@@ -587,7 +609,7 @@
     document.body.prepend(bar);
     $$('.age-switch button', bar).forEach((b) => b.onclick = () => {
       sfx('pop'); setAge(+b.dataset.age);
-      say(+b.dataset.age === 6 ? 'Big scientist mode!' : 'Little scientist mode!');
+      say(+b.dataset.age === 6 ? 'T. rex mode!' : 'Triceratops mode!');
     });
     $('#wl-sound', bar).onclick = () => {
       state.sound = !state.sound; save();
@@ -1036,7 +1058,13 @@
   // ---------------------------------------------------------------- PWA
   function registerSW(root) {
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
-    window.addEventListener('load', () => { navigator.serviceWorker.register((root || './') + 'sw.js', { scope: root || './' }).catch(() => {}); });
+    // A new version has just arrived: show it now, but only if nobody has touched the page yet.
+    const had = !!navigator.serviceWorker.controller; let done = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      const touched = navigator.userActivation && navigator.userActivation.hasBeenActive;
+      if (had && !done && !touched && performance.now() < 20000) { done = true; location.reload(); }
+    });
+    window.addEventListener('load', () => { navigator.serviceWorker.register((root || './') + 'sw.js', { scope: root || './' }).then((r) => r.update()).catch(() => {}); });   // update(): look for a new version now, not some time later
   }
 
   // Pick n random items, stable for the day (for "Wonder of the Day")
@@ -1107,7 +1135,7 @@
 
   window.WL = {
     state, save, $, $$, esc, wait, reducedMotion, shuffle,
-    age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy,
+    age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy, captions: (on) => { capOn = !!on; if (!on) hideCaption(); },
     rankedVoices, refreshVoices,
     confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
     sparky, SPARKY_SVG, ageIcon, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,

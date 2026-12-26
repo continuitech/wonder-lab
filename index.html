@@ -544,6 +544,14 @@
       { id: 'tools', emoji: '🔭', name: 'Word Inventor' },
       { id: 'dinos', emoji: '🦕', name: 'Dino Name Decoder' }
     ];
+    const MATHCARD_STICKERS = [
+      { id: 'count', emoji: '🔢', name: 'Counting Cards' }, { id: 'add', emoji: '➕', name: 'Adding Cards' }, { id: 'take', emoji: '➖', name: 'Take Away Cards' },
+      { id: 'ten', emoji: '🔟', name: 'Make Ten Cards' }, { id: 'twenty', emoji: '🚀', name: 'Up to Twenty Cards' }, { id: 'times', emoji: '✖️', name: 'Times Cards' }
+    ];
+    const WORDCARD_STICKERS = [
+      { id: 'sounds', emoji: '👂', name: 'First Sound Cards' }, { id: 'short', emoji: '🐱', name: 'Short Word Cards' }, { id: 'blend', emoji: '🐸', name: 'Blend Word Cards' },
+      { id: 'long', emoji: '🪁', name: 'Long Vowel Cards' }, { id: 'sight', emoji: '👀', name: 'Tricky Word Cards' }, { id: 'sent', emoji: '📖', name: 'Sentence Cards' }
+    ];
     const MIX_STICKERS = [
       { id: 'colours', emoji: '🎨', name: 'Colour Mixer' },
       { id: 'dissolve', emoji: '🥄', name: 'Dissolve Detective' },
@@ -572,6 +580,10 @@
         prog: () => `⭐ ${MELT_STICKERS.filter((s) => WL.has('melt:' + s.id)).length} / ${MELT_STICKERS.length} stickers` },
       { id: 'mix', title: 'Mix & Fizz!', say: 'Mix and Fizz! Mix paint colours, stir things into water, shake oil and water, make fizz, and turn cabbage juice into a colour changer!', emoji: '🫧', deco: ['🎨', '🟣'], url: './mix-explorer/index.html', color: '#c026d3', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${MIX_STICKERS.filter((s) => WL.has('mix:' + s.id)).length} / ${MIX_STICKERS.length} stickers` },
+      { id: 'mathcards', title: 'Number Cards!', say: 'Number Cards! Flashcards for counting, adding, taking away and times tables. Start easy, and climb up six levels!', emoji: '🃏', deco: ['➕', '🔢'], url: './cards-explorer/index.html#math', color: '#0d9488', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${MATHCARD_STICKERS.filter((s) => WL.has('mathcards:' + s.id)).length} / ${MATHCARD_STICKERS.length} stickers` },
+      { id: 'wordcards', title: 'Word Cards!', say: 'Word Cards! Flashcards for first sounds, words and whole sentences. Start easy, and climb up six levels!', emoji: '🔤', deco: ['🐱', '📖'], url: './cards-explorer/index.html#words', color: '#be123c', ribbon: 'NEW', fresh: true,
+        prog: () => `⭐ ${WORDCARD_STICKERS.filter((s) => WL.has('wordcards:' + s.id)).length} / ${WORDCARD_STICKERS.length} stickers` },
       { id: 'parts', title: 'Tiny Parts!', say: 'Tiny Parts! Join atoms to build molecules, and join word parts to build science words and dinosaur names!', emoji: '🧩', deco: ['⚛️', '🔤'], url: './parts-explorer/index.html', color: '#7c3aed', ribbon: 'NEW', fresh: true,
         prog: () => `⭐ ${PARTS_STICKERS.filter((s) => WL.has('parts:' + s.id)).length} / ${PARTS_STICKERS.length} stickers` },
       { id: 'machines', title: 'Simple Machines!', say: 'Simple Machines! Lift heavy boulders with levers, hoist buckets with pulleys, spin toothed gears, roll up gentle ramps, and wind a bucket up a well!', emoji: '⚙️', deco: ['⚖️', '🎡'], url: './machines-explorer/index.html', color: '#d97706', ribbon: 'NEW',
@@ -734,7 +746,7 @@
       fractions: ['frac', FRAC_STICKERS], times: ['times', TIMES_STICKERS],
       forces: ['forces', FORCES_STICKERS], float: ['float', FLOAT_STICKERS], machines: ['machines', MACHINES_STICKERS],
       waves: ['waves', WAVES_STICKERS], magnet: ['magnet', MAGNET_STICKERS], echo: ['echo', ECHO_STICKERS],
-      melt: ['melt', MELT_STICKERS], mix: ['mix', MIX_STICKERS], parts: ['parts', PARTS_STICKERS],
+      melt: ['melt', MELT_STICKERS], mix: ['mix', MIX_STICKERS], parts: ['parts', PARTS_STICKERS], mathcards: ['mathcards', MATHCARD_STICKERS], wordcards: ['wordcards', WORDCARD_STICKERS],
       body: ['body', BODY_STICKERS], plant: ['plant', PLANT_STICKERS], nature: ['nature', NATURE_STICKERS],
       builders: ['builders', BUILDERS_STICKERS], ocean: ['ocean', OCEAN_STICKERS], dino: ['dino', DINO_STICKERS],
       drop: ['drop', DROP_STICKERS], earth: ['earth', EARTH_STICKERS], weather: ['weather', WEATHER_STICKERS], moon: ['moon', MOON_STICKERS], solar: ['solar', SOLAR_STICKERS],
@@ -750,11 +762,11 @@
     // call: how Sparky names it; say: what the speaker button reads. Worlds are listed in tile order.
     const ISLANDS = [
       { id: 'reading', name: 'Reading', emoji: '📖', deco: ['🪁', '⭐'], color: '#dc2626', land: '#86efac',
-        call: 'Reading Island', say: 'Reading Island! Read stories with hidden pictures, and play memory games.',
-        worlds: ['read', 'memory'] },
+        call: 'Reading Island', say: 'Reading Island! Read stories with hidden pictures, flip word cards, and play memory games.',
+        worlds: ['read', 'wordcards', 'memory'] },
       { id: 'maths', name: 'Maths', emoji: '🔢', deco: ['🍕', '🌳'], color: '#2563eb', land: '#a3e635',
-        call: 'Maths Island', say: 'Maths Island! Share food fairly in the Fraction Kitchen, and climb the Times Table Treehouse.',
-        worlds: ['fractions', 'times'] },
+        call: 'Maths Island', say: 'Maths Island! Flip number cards, share food fairly in the Fraction Kitchen, and climb the Times Table Treehouse.',
+        worlds: ['mathcards', 'fractions', 'times'] },
       { id: 'physics', name: 'How Things Move', sub: 'Physics', emoji: '⚙️', deco: ['🧲', '🛟'], color: '#d97706', land: '#4ade80',
         call: 'How Things Move Island', science: 'physics',
         say: 'How Things Move! Physics Island: pushes and pulls, floating and sinking, machines, sound and light, magnets, and echoes.',
@@ -1149,6 +1161,7 @@
           <option value="0.8">Slow</option><option value="0.92">Normal</option><option value="1.05">Quick</option></select></div>
         <div class="row"><label><input type="checkbox" id="g-auto"> Read each screen aloud automatically</label></div>
         <div class="row"><label><input type="checkbox" id="g-wait"> Wait for Sparky to finish talking before the next step</label></div>
+        <div class="row"><label><input type="checkbox" id="g-cap"> Show Sparky's words as captions when they are not on the page (never in Reading Path, where they would give the answer away)</label></div>
         <p style="margin:4px 0 0;font-size:14px;color:#475569">Tip: on a Windows computer, Microsoft Edge has the most natural voices. On an Android tablet or phone, the device chooses the voice: open Settings, then Accessibility (or System, then Languages), then Text-to-speech output. Make sure the engine is Speech Services by Google. Tap the gear beside it, then Install voice data, then English. Listen to each voice, pick the one you like and let it download, so it also works offline. Then reopen Wonder Lab and choose the same English here as the Narrator. On iPhone or iPad: Settings, Accessibility, Spoken Content, Voices, English.</p>
 
         <h3>⏰ Play time</h3>
@@ -1164,7 +1177,7 @@
           <li><b>Play alongside when you can.</b> Young children learn most when a grown-up talks with them about what is on screen. Ask "What do you think will happen?" before the answer, and "What did you notice?" after it.</li>
           <li><b>Off the screen is the goal.</b> Every Science Hero ends with a Home Lab experiment to do for real. Treat the app as the starting pistol.</li>
           <li><b>Praise the guess, not the right answer.</b> Scientists are surprised all the time. The app celebrates wrong guesses too.</li>
-          <li><b>Pick the right age.</b> ${WL.ageIcon(4)} 4 gives shorter stories and simpler reasons; ${WL.ageIcon(6)} 6 gives the longer story, the "why" in more depth and a measuring challenge.</li>
+          <li><b>Pick the right age.</b> ${WL.ageIcon ? WL.ageIcon(4) : ''} 4 gives shorter stories and simpler reasons; ${WL.ageIcon ? WL.ageIcon(6) : ''} 6 gives the longer story, the "why" in more depth and a measuring challenge.</li>
           <li><b>Short sessions, at a calm time.</b> Ten to twenty minutes is plenty, and the play-time limit above keeps it so. Not in the hour before bed, and not as the way to settle an upset child.</li>
           <li><b>Two children, one tablet.</b> Let the older one read and explain while the younger one taps. Explaining to someone else is one of the best ways to learn.</li>
         </ul>
@@ -1203,6 +1216,7 @@
       rate.onchange = () => { st.rate = parseFloat(rate.value); WL.save(); say('This is how fast I will read.'); };
       const auto = $('#g-auto', o.el); auto.checked = !!st.autoRead; auto.onchange = () => { st.autoRead = auto.checked; WL.save(); };
       const wv = $('#g-wait', o.el); wv.checked = st.waitVoice !== false; wv.onchange = () => { st.waitVoice = wv.checked; WL.save(); };
+      const cp = $('#g-cap', o.el); cp.checked = st.captions !== false; cp.onchange = () => { st.captions = cp.checked; WL.save(); };
       const playLine = () => {
         const p = WL.playInfo();
         $('#g-play', o.el).innerHTML = p.on
@@ -1232,7 +1246,7 @@
       let armed = false;
       $('#g-reset', o.el).onclick = (e) => {
         if (!armed) { armed = true; e.target.textContent = 'Tap again to clear everything'; return; }
-        WL.state.stickers = {}; WL.state.guesses = {}; WL.save();
+        WL.state.stickers = {}; WL.state.guesses = {}; WL.state.cards = {}; WL.save();
         WL.LEGACY.forEach((l) => { try { localStorage.removeItem(l.key); } catch (er) {} });
         WL.refreshStars(); o.close(); render();
       };

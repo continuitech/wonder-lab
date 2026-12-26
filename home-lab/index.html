@@ -211,7 +211,7 @@
       if (stage === 'intro') {
         body = `
           <p class="kidline" data-say id="k-line">${esc(x.kid)}</p>
-          <div class="job"><span class="emo">${WL.ageIcon(big ? 6 : 4)}</span><span data-say id="k-job">Your job: ${esc(big ? x.job6 : x.job4)}</span></div>
+          <div class="job"><span class="emo">${WL.ageIcon ? WL.ageIcon(big ? 6 : 4) : (big ? '🦖' : '⭐')}</span><span data-say id="k-job">Your job: ${esc(big ? x.job6 : x.job4)}</span></div>
           ${hasGold(x)
             ? `<p class="gold-note" data-say id="k-gold">⭐ You did this one for real! Do it again any time.</p>`
             : `<div class="gold-note"><span class="gold-wait" aria-hidden="true">${x.emoji}</span><span data-say id="k-gold">Do it for real with a grown-up to win the gold sticker!</span></div>`}
@@ -486,7 +486,7 @@
         <h3>The Scientist Loop</h3>
         <p style="margin:0"><b>Wonder</b> (ask a question), <b>Guess</b> (predict), <b>Test</b>, <b>Notice</b>, <b>Explain</b>. The app walks the children through each part. A wrong guess is the best part: try "Ooh, surprising! Why do you think that happened?"</p>
         <h3>Two ages, one team</h3>
-        <p style="margin:0">Switch the age at the top (${WL.ageIcon(4)} 4 or ${WL.ageIcon(6)} 6). The 4-year-old gets hands-on jobs (pouring, dropping, counting). The 6-year-old gets measuring, comparing and explaining. Ask the older one to teach it back to the younger one.</p>
+        <p style="margin:0">Switch the age at the top (${WL.ageIcon ? WL.ageIcon(4) : ''} 4 or ${WL.ageIcon ? WL.ageIcon(6) : ''} 6). The 4-year-old gets hands-on jobs (pouring, dropping, counting). The 6-year-old gets measuring, comparing and explaining. Ask the older one to teach it back to the younger one.</p>
         <h3>Screens off for the doing</h3>
         <p style="margin:0">The phone or tablet is the guide, not the experiment. First the children fetch the things and tick each one; then the app asks them to put the tablet down where everyone can see it. Read the step, do it together, then tap Next. Play time does not count down while the things are fetched and the steps are done. Ten to twenty minutes is plenty: stop while it is still fun.</p>
         <h3>Grown-up rules</h3>
