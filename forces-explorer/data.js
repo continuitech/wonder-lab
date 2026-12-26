@@ -146,8 +146,8 @@
         q6: 'A child stands on a skateboard and throws a heavy ball forward. What happens to the child?',
         choices: [['⬅️', 'Rolls backward'], ['➡️', 'Rolls forward after the ball'], ['🧍', 'Stays still']], answer: 0
       },
-      cue4: 'Try all three: the skateboard, the balloon and the swimmer!',
-      cue6: 'Try all three. On the skateboard, throw a heavy ball and a light ball!',
+      cue4: 'First, the skateboard. Throw the ball! Which way will the skater roll?',
+      cue6: 'First, the skateboard. Throw the heavy ball, then the light ball. Which one pushes the skater back more?',
       age4: {
         title: 'Every Push Has a Push Back',
         text: 'Throw a ball forward, and you get pushed backward! Air rushes out of a balloon one way, and the balloon zooms the other way. A swimmer pushes water back and glides forward.',

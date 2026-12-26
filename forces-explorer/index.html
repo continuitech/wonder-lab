@@ -84,7 +84,7 @@
     .lab-loop:not(.pre-guess) .btn.notyet.locked { opacity: 1; filter: none; }
   </style>
 </head>
-<body>
+<body data-guide>
   <main class="wrap" id="app"></main>
 
   <script src="../shared/wonder.js"></script>
@@ -938,7 +938,22 @@
         if (sc === 'balloon') return `<button class="btn big pink" data-act="let-go" data-key="balloon"><span class="emo">✋</span> Let go!</button>`;
         return `<button class="btn big" data-act="stroke" data-key="swim"><span class="emo">💪</span> Swim stroke!</button>`;
       },
-      start: (L) => { L.st.sc = 'skate'; L.st.swimX = 120; L.st.balloonGone = false; IMPL.rocket.ready(L, 'heavy'); },
+      start: (L) => { L.st.sc = 'skate'; L.st.swimX = 120; L.st.balloonGone = false; L.st.turn = 0; $('#lab-cue').setAttribute('data-own', ''); IMPL.rocket.ready(L, 'heavy'); },
+      // Each part asks its own question, and when it is done Sparky says which part is next.
+      ASK: {
+        skate: (A) => (A === 6 ? '🛹 Throw the heavy ball, then the light ball. Which one pushes the skater back more?' : '🛹 Throw the ball! Which way will the skater roll?'),
+        balloon: () => '🎈 The air will rush out of the back. Which way will the balloon go? Let go!',
+        swim: () => '🏊 The swimmer will push the water back. Which way will the swimmer go? Tap Swim stroke!'
+      },
+      parts: (L) => [['skate', 'Skateboard', '🛹', L.has('heavy') && (L.age !== 6 || L.has('light'))], ['balloon', 'Balloon', '🎈', L.has('balloon')], ['swim', 'Swimmer', '🏊', L.has('swim')]],
+      marks(L, next) { IMPL.rocket.parts(L).forEach((p) => { const b = $(`#ctl [data-act="sc-${p[0]}"]`); if (b) { b.classList.toggle('tried', !!p[3]); b.classList.toggle('next-up', p[0] === next); } }); },
+      async then(L) {
+        const I = IMPL.rocket, turn = ++L.st.turn, P = I.parts(L), here = P.find((p) => p[0] === L.st.sc), next = P.find((p) => !p[3]);
+        I.marks(L);
+        if (!here[3] || !next) return;
+        await WL.afterSpeech(9000); if (!L.alive() || turn !== L.st.turn) return;
+        I.marks(L, next[0]); L.cue(`${next[2]} Next, the ${next[1].toLowerCase()}! Tap ${next[1]}.`);
+      },
       ready(L, which) {
         const b = L.q('#tball'); if (!b) return;
         b.innerHTML = BALLS[which]; at(b, SK.X + 50, SK.Y - 80);
@@ -958,7 +973,7 @@
           if (sc === 'skate') IMPL.rocket.ready(L, 'heavy');
           L.st.swimX = 120; L.st.balloonGone = false;
           sfx('pop');
-          say(sc === 'skate' ? 'Skateboard. Throw the ball!' : (sc === 'balloon' ? 'A grown-up blew up the balloon. Let go!' : 'A swimmer in the pool. Tap swim stroke!'));
+          L.st.turn++; IMPL.rocket.marks(L); L.cue(IMPL.rocket.ASK[sc](L.age));
           return;
         }
         if (act.startsWith('throw-')) {
@@ -994,6 +1009,7 @@
             L.readout(`<table>${rows.join('')}</table>`);
           }
           say(which === 'heavy' ? 'Whoa! The ball went forward and the skater rolled backward!' : 'The light ball pushed back only a tiny bit.');
+          IMPL.rocket.then(L);
           return;
         }
         if (act === 'let-go') {
@@ -1022,6 +1038,7 @@
           sfx('tick');
           L.tried('balloon');
           say('Zoom! The air rushed out the back, and the balloon zoomed forward!');
+          IMPL.rocket.then(L);
           return;
         }
         if (act === 'stroke') {
@@ -1046,7 +1063,7 @@
           if (x1 >= 640) {
             sfx('ding');
             L.tried('swim');
-            say('You touched the wall! Pushing water back made the swimmer go forward.');
+            say('You touched the wall! Pushing water back made the swimmer go forward.'); IMPL.rocket.then(L);
           } else say(x1 >= 480 ? 'Push the water back again!' : 'Splash! Push the water back.');
         }
       },

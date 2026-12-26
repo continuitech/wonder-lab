@@ -651,7 +651,7 @@
         // The drop cannot skip a step: each one needs the one before it.
         const WAIT = { 2: 'There is nothing to cool yet. First, tap the Sun to warm the sea!', 3: 'There is no cloud yet!', 4: 'The river is dry. First, make it rain!' };
         const next = () => [1, 2, 3, 4].forEach((n) => $('#wa-' + n).classList.toggle('locked', n > wcStep + 1));
-        wcGo(0);
+        wcGo(0); setTimeout(() => { const q = $('#lab-cue'); if (q) q.setAttribute('data-own', ''); }, 0);      // this lab gives its own next step
         [1, 2, 3, 4].forEach((n) => { $('#wa-' + n).onclick = () => {
           if (n > wcStep + 1) { sfx('tap'); say(n === 3 ? WAIT[3] + (wcStep ? ' Cool the vapour first. Tap the cold air!' : ' First, tap the Sun to warm the sea!') : WAIT[n]); return false; }
           story.cancel(); $('#step-banner').hidden = true;

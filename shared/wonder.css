@@ -312,14 +312,19 @@ main [id] { scroll-margin-top: 96px; }
    screen, and the play-time limit. New shared rules go below this line.
    ========================================================================== */
 
-/* ---------- Captions ---------- */
-.wl-cap { position: fixed; left: 50%; transform: translateX(-50%); z-index: 97; pointer-events: none; width: max-content; max-width: min(860px, calc(100vw - 20px));
-  background: rgba(15, 23, 42, .93); color: #fff; border: 3px solid #fff; border-radius: 18px; padding: 8px 18px; text-align: center;
-  font-family: var(--font-body); font-size: 24px; font-weight: 800; line-height: 1.35; box-shadow: 0 6px 18px rgba(0, 0, 0, .3); }
-.wl-cap.low { bottom: 14px; }
+/* ---------- Captions: Sparky's words in the top banner ---------- */
+.wl-cap { position: absolute; top: 6px; bottom: 6px; z-index: 3; pointer-events: none; overflow: hidden; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; column-gap: .28em;
+  background: var(--line); color: #fff; border-radius: 18px; padding: 2px 16px; text-align: center; font-family: var(--font-body); font-size: 25px; font-weight: 800; line-height: 1.22; }
 .wl-cap .rw.on { background: var(--sun); color: #0f172a; border-radius: 6px; box-shadow: 0 0 0 3px var(--sun); }
 .wl-cap .rw.past { background: none; color: #fde68a; }
-@media (max-width: 560px) { .wl-cap { font-size: 18px; padding: 6px 12px; } }
+.topbar.cap .title { visibility: hidden; }
+.cap-strip { display: none; position: relative; flex: 0 0 100%; height: 46px; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+.wl-cap.strip { inset: 0; border-radius: 12px; font-size: 18px; padding: 0 8px; line-height: 1.12; }
+.topbar.cap .cap-title { visibility: hidden; }
+.wl-cap.over { position: fixed; z-index: 97; bottom: auto; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(860px, calc(100vw - 20px)); border: 3px solid #fff; padding: 8px 18px; }
+.wl-cap.over.high { top: 10px; } .wl-cap.over.low { top: auto; bottom: 14px; }
+@media (max-width: 480px) { .topbar { flex-wrap: wrap; row-gap: 4px !important; } .cap-strip { display: flex; } }
+body.nocaps .cap-strip { display: none !important; }
 
 /* ---------- Quiet note (WL.toast) ---------- */
 .wl-toast {
@@ -343,6 +348,14 @@ main [id] { scroll-margin-top: 96px; }
 .guess-first.done .choices { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); }
 .guess-first.done .choice .lbl { min-width: 0; overflow-wrap: break-word; }
 .guess-first.done .choice:not(.picked):not(.right) { opacity: .45; }
+/* ...to one line, until the explanation shows the whole question again */
+.guess-first.done:not(.shown) .q-row, .guess-first.done:not(.shown) .choice:not(.picked) { display: none; }
+.guess-first.done:not(.shown) { margin: 0 0 8px; }
+.guess-first.done:not(.shown) .choices { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.guess-first.done:not(.shown) .choices::before { content: 'Your guess:'; font-family: var(--font-display); font-size: 21px; font-weight: 600; }
+.guess-first.done:not(.shown) .choice { min-height: 0; padding: 4px 18px 4px 12px; border-width: 3px; box-shadow: none; border-radius: 999px; font-size: 20px; }
+.guess-first.done:not(.shown) .choice .emo { font-size: 28px; }
+.btn.next-up { box-shadow: 0 6px 0 var(--line), 0 0 0 6px var(--sun), 0 0 0 9px var(--line); }
 
 /* A lab button the child has tried gets a tick */
 .btn.tried::after {

@@ -288,7 +288,7 @@
      that has scrolled out of sight). Each word lights up as he says it. settings.captions turns them off;
      a page can call WL.captions(false) while showing the words would give the answer away. */
   let capOn = true, capTimer = 0;
-  function hideCaption() { clearTimeout(capTimer); $$('.wl-cap').forEach((c) => c.remove()); }
+  function hideCaption() { clearTimeout(capTimer); $$('.wl-cap').forEach((c) => c.remove()); $$('.topbar.cap').forEach((b) => b.classList.remove('cap')); }
   function showCaption(ch) {
     hideCaption();
     if (!capOn || state.settings.captions === false || !ch.map.length) return;
@@ -296,9 +296,22 @@
     if (!ch.own && seen(ch.map[0].sp) && seen(ch.map[ch.map.length - 1].sp)) return;
     const box = document.createElement('div'); box.className = 'wl-cap'; box.setAttribute('aria-hidden', 'true');
     ch.map.forEach((m, i) => { const s = document.createElement('span'); s.className = 'rw'; s.textContent = m.raw; if (i) box.appendChild(document.createTextNode(' ')); box.appendChild(s); m.cap = s; });
-    // under the top bar, or at the bottom when a pop-up is open, so the buttons stay in sight
-    if ($('.overlay')) box.classList.add('low'); else { const bar = $('.topbar'); if (bar) box.style.top = Math.max(0, bar.getBoundingClientRect().bottom) + 8 + 'px'; }
-    document.body.appendChild(box);
+    // In the top banner, so the words never cover the page: where the title is, or on a phone in the strip
+    // under the buttons. Over a pop-up they go at the top too, or at the bottom when the pop-up reaches that high.
+    const bar = $('.topbar'), sheet = $$('.overlay .sheet').pop(), strip = bar && $('.cap-strip', bar);
+    if (sheet || !bar) {
+      box.classList.add('over', !sheet || sheet.getBoundingClientRect().top > 84 ? 'high' : 'low');
+      document.body.appendChild(box); return;
+    }
+    if (strip && strip.getClientRects().length) { box.classList.add('strip'); strip.appendChild(box); }
+    else {
+      const b = bar.getBoundingClientRect(), home = $('#wl-home', bar), tools = $('.tools', bar).getBoundingClientRect();
+      box.style.left = (home ? home.getBoundingClientRect().right - b.left + 12 : 14) + 'px'; box.style.right = b.right - tools.left + 12 + 'px';
+      bar.appendChild(box);
+    }
+    bar.classList.add('cap');
+    // long sentences get smaller letters until they fit
+    for (let f = 24; f >= 12 && box.scrollHeight > box.clientHeight + 1; f -= 1) box.style.fontSize = f + 'px';
   }
   /* The page follows the voice: what Sparky reads slides into view, and a question comes with all its
      answers. It keeps still for a few seconds after somebody has scrolled by hand. */
@@ -636,7 +649,7 @@
         </div>
         <button class="btn round white" id="wl-sound" aria-label="Sound on or off"><span class="emo">${state.sound ? '🔊' : '🔇'}</span></button>
         <button class="star-count" id="wl-stars" aria-label="My stickers">⭐ <span data-stars>${stickerTotal()}</span></button>
-      </div>`;
+      </div>${state.settings.captions === false ? '' : `<div class="cap-strip" aria-hidden="true"><span class="cap-title">${o.logo || '🧪'} ${esc(o.title)}</span></div>`}`;
     document.body.prepend(bar);
     $$('.age-switch button', bar).forEach((b) => b.onclick = () => {
       sfx('pop'); setAge(+b.dataset.age);
@@ -944,7 +957,7 @@
         sfx('pop');
         b.classList.add('picked');
         btns.forEach((x) => { x.disabled = true; });
-        box.classList.add('done');
+        box.classList.add('done');       // the question shrinks to one line, "Your guess: ...", so it is not in the way of the test
         if (o.id) { state.guesses[o.id] = picked; save(); }
         if (o.onPick) o.onPick(picked, picked === o.answer);
       };
@@ -955,7 +968,7 @@
       picked: () => picked,
       right: () => (picked < 0 ? null : picked === o.answer),
       line: () => (picked >= 0 && picked === o.answer ? 'You guessed it!' : 'Surprise! Scientists love surprises.'),
-      reveal: () => { btns.forEach((b) => { if (+b.dataset.i === o.answer) b.classList.add('right'); }); },
+      reveal: () => { box.classList.add('shown'); btns.forEach((b) => { if (+b.dataset.i === o.answer) b.classList.add('right'); }); },
       hear
     };
   }
@@ -1086,6 +1099,42 @@
   }
   function realIdea() { const i = REAL_IDEAS[Math.floor(Math.random() * REAL_IDEAS.length)]; return { emoji: i[0], text: i[1] }; }
 
+  /* What next? After each test the instruction names the next one and its button gets a ring, so a child
+     never has to work out what is left. It works by itself for labs with #lab-btns; a page whose test
+     buttons are in #ctl with data-key asks for it with <body data-guide>. A lab that gives its own
+     instructions sets data-own on #lab-cue. */
+  const guide = { host: null, n: 0, due: 0, go: 0 };
+  const guideSay = (cue, btn, lead) => {
+    const emo = $('.emo', btn), label = Array.from(btn.childNodes).filter((x) => x !== emo).map((x) => x.textContent).join(' ').replace(/\s+/g, ' ').trim();
+    btn.classList.add('next-up');
+    delete cue.dataset.wrapped; cue.hidden = false; cue.textContent = `👉 ${lead} ${label}`.replace(/([^.!?])$/, '$1.');
+    autoSay(cue);
+  };
+  // Pick, then go: once the ringed thing has been picked, the ring moves to the big button that starts the test.
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.next-up[data-key]');
+    if (b && !e.defaultPrevented) { b.classList.remove('next-up'); guide.go = Date.now() + 900; }
+  });
+  function guideTick() {
+    const cue = $('#lab-cue'), host = $('#lab-btns') || (document.body.hasAttribute('data-guide') ? $('#ctl') : null), done = $('#explain');
+    if (!cue || !host || cue.hasAttribute('data-own') || (done && !done.hidden)) { guide.host = null; return; }
+    const btns = $$('.btn', host).filter((b) => (b.id || b.dataset.key) && b.getClientRects().length), tried = btns.filter((b) => b.classList.contains('tried')).length;
+    if (guide.host !== host || tried < guide.n) { guide.host = host; guide.n = tried; guide.due = 0; return; }
+    if (tried !== guide.n) { guide.n = tried; guide.go = 0; guide.due = Date.now() + 500; $$('.next-up', host).forEach((b) => b.classList.remove('next-up')); }
+    if (guide.go && !speaking && Date.now() > guide.go && !host.classList.contains('busy')) {
+      guide.go = 0;
+      const go = $$('.btn.big[data-act]:not([data-key]):not(.tried):not(:disabled)', host).find((b) => b.getClientRects().length);
+      if (go) guideSay(cue, go, 'Now tap:');
+      return;
+    }
+    if (!guide.due || speaking || Date.now() < guide.due || host.classList.contains('busy')) return;
+    guide.due = 0;
+    const next = btns.find((b) => !b.classList.contains('tried') && !b.classList.contains('locked') && !b.disabled);
+    if (!next || !tried) return;
+    guideSay(cue, next, 'Next, try:');
+  }
+  setInterval(guideTick, 200);
+
   // ---------------------------------------------------------------- PWA
   function registerSW(root) {
     if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
@@ -1166,7 +1215,7 @@
 
   window.WL = {
     state, save, $, $$, esc, wait, reducedMotion, shuffle,
-    age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy, captions: (on) => { capOn = !!on; if (!on) hideCaption(); },
+    age, setAge, sfx, say, sayChoices, choiceSeq, sayWhenReady, autoSay, stop, isSpeaking: () => speaking, voiceBusy, captions: (on) => { capOn = !!on; document.body.classList.toggle('nocaps', !on); if (!on) hideCaption(); },
     rankedVoices, refreshVoices,
     confetti, overlay, toast, award, has, stickerTotal, refreshStars, legacyCount, LEGACY,
     sparky, SPARKY_SVG, ageIcon, player, setPlayer, mountTopbar, gate, startBreakTimer, registerSW, dayIndex,

@@ -109,7 +109,7 @@
     function sync() {
       deckId = kind(); deck = DATA.DECKS[deckId];
       const id = (location.hash.split('-')[1] || ''); level = deck.levels.find((l) => l.id === id) || null; table = level && level.tables ? location.hash.split('-')[2] || '' : '';
-      const h = $('h1', bar); delete h.dataset.wrapped; h.textContent = deck.world; $('.logo', bar).textContent = deck.logo;
+      const h = $('h1', bar); delete h.dataset.wrapped; h.textContent = deck.world; $('.logo', bar).textContent = deck.logo; const ct = $('.cap-title', bar); if (ct) ct.textContent = deck.logo + ' ' + deck.world;
       document.title = deck.world.replace('!', '') + ' | Wonder Lab';
       render();
     }
